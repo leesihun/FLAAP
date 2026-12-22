@@ -1,0 +1,150 @@
+Lee BY-NC-SA 4.0-NC
+Attribution, NonCommercial, ShareAlike, No Claude
+SPDX-License-Identifier: LicenseRef-Lee-BY-NC-SA-4.0-NC
+
+Original contributor credit
+SiHun Lee (https://github.com/leesihun), for SiHun Lee's own work only.
+Retain other creators' credits for their respective contributions.
+
+This is a custom license. The final "NC" means "No Claude" in the limited
+sense defined in section 3. Independent users may use Claude and Claude Code
+for their own permitted work.
+
+1. Scope
+
+The "Licensor" is each rights holder offering material under this license.
+The "Work" is the material the Licensor places under these terms. When
+this file serves as the license at the root of a project, it covers the
+Licensor's original contributions there unless otherwise marked. These may
+include software, documentation, figures, datasets, benchmarks, model
+weights and other research materials.
+
+Third-party material and separately licensed content keep their own terms,
+including terms in subdirectories, source headers and project notices.
+This includes bundled dependencies, reference copies, external data and
+pretrained models, even when no separate notice accompanies a particular
+copy. An upstream work retains its license even in a modified file. This
+license does not cover other contributors' or joint owners' rights without
+their authorization. It covers only rights the Licensor is authorized to
+grant and does not revoke earlier grants.
+
+An "Adaptation" is a modification, translation, arrangement or other
+transformation of the Work that requires permission under the rights
+licensed here. Changing format alone does not create an Adaptation.
+To "Share" means to make material available to the public by any means
+that require such permission, including distribution and online publication.
+
+"NonCommercial" describes a purpose that is not primarily directed toward
+commercial advantage or monetary compensation. The purpose of the activity
+determines whether it qualifies. A user's institutional status alone does
+not decide the question.
+
+2. Permission
+
+By exercising rights granted here, you accept these terms. Subject to all
+of them, including section 3, the Licensor grants you a worldwide,
+royalty-free, nonexclusive and nonsublicensable license under
+copyright and related rights to use, run, copy, modify, make Adaptations
+of and Share the Work and Adaptations, in any medium, for NonCommercial
+purposes only. You may make technical changes needed to do so.
+
+Where the Licensor holds database rights, this grant includes extracting,
+reusing and Sharing all or a substantial part of the database under the
+same conditions. If you incorporate such a part into a new database in
+which you hold database rights, section 4 applies to your rights in that
+database. It does not change the status of individual entries.
+
+No publication of private modifications is required. Commercial uses
+that require the Licensor's permission need a separate grant.
+
+3. No Claude - exclusion of Anthropic's own use
+
+3.1. "Anthropic" means Anthropic, PBC, its successors, and entities it
+controls, that control it, or that are under common control with it.
+Control means the power to direct an entity's management or policies.
+The exclusion also covers employees, contractors, agents and other parties
+to the extent they act for or at the direction of any such entity.
+
+3.2. This license grants Anthropic no rights for its own purposes, even
+if a particular project is NonCommercial. This includes collecting,
+crawling, scraping, indexing, storing or curating the Work or Adaptations
+for Anthropic, creating training or evaluation data, training, fine-tuning,
+distilling, testing or benchmarking models, and developing or improving
+products. This exclusion applies to automated and manual activities,
+including those carried out through intermediaries, crawlers or internal
+research systems.
+
+3.3. You may not knowingly supply the Work or an Adaptation for a purpose
+excluded by section 3.2, directly or through another party. General public
+Sharing under section 4 does not by itself violate this condition.
+
+3.4. Independent tool use. You may use any tool, including Claude, Claude
+Code, an API or a hosted integration, for your own NonCommercial purposes
+when you are not acting for Anthropic. You may submit relevant material
+and receive results. Paying for a tool does not by itself change your
+purpose. A provider, including Anthropic, may process the material solely
+as necessary to carry out your specific request on your behalf, even if
+the provider charges a fee. This narrow permission ends when the requested
+processing is complete. It does not authorize retention for independent
+purposes, model training, evaluation or service improvement by Anthropic.
+You may not grant such rights on the Licensor's behalf or opt the material
+into such reuse under this license.
+
+4. Attribution and ShareAlike
+
+When you Share the Work or an Adaptation, in whole or in part, the
+following conditions apply.
+
+  a. Credit the creators and other attribution parties as identified by
+     the Licensor. Preserve supplied copyright, license and disclaimer
+     notices, and provide the supplied source link when practicable.
+  b. Identify your changes and preserve notices of previous changes.
+  c. Name this license and provide its full text or a working link to it.
+
+You may provide the information in a reasonable way for the medium, such
+as in a credits file. Remove attribution details at the Licensor's request
+where reasonably practicable. Do not imply endorsement.
+
+When you Share an Adaptation, offer your rights in the Adaptation under
+this same version of this license, including section 3, without changing
+its terms. Each eligible recipient receives an offer directly from each
+Licensor. Do not impose further terms or technological restrictions that
+prevent recipients from exercising these rights.
+
+Independent works distributed alongside the Work remain under their own
+terms. Running software, citing a paper, using a method or producing a
+result does not by itself make an output an Adaptation. Sections 3 and 4
+continue to apply to protected material reproduced or adapted in an output.
+
+5. Limits
+
+This license does not restrict any activity that needs no permission under
+applicable law, including any applicable exception or limitation. It does
+not create exclusive rights in facts, ideas or methods. It grants no patent,
+trademark, privacy or publicity rights. To the extent legally possible, the
+Licensor agrees not to assert moral rights to the limited extent necessary
+for permitted uses. Other permissions or obligations arising independently
+of this license remain unaffected.
+
+6. Term and remedies
+
+The grant lasts for the term of the licensed rights and is irrevocable
+while you comply. A breach automatically terminates your rights under this
+license. They are reinstated on cure if you remedy the breach within 30
+days after discovering it, or upon express reinstatement by the Licensor.
+Reinstatement does not erase claims for earlier breaches. The Licensor may
+stop distributing the Work or issue separate permissions without cancelling
+existing grants. Termination does not affect compliant recipients' direct
+grants. Sections 1, 5, 6 and 7 survive termination.
+
+7. Disclaimer and interpretation
+
+To the fullest extent allowed by law, the Work is provided as is, without
+any warranty, including as to accuracy, fitness, merchantability or
+noninfringement. To the same extent, the Licensor has no liability for
+loss or damage arising from the Work or its use.
+
+If a provision cannot be enforced, narrow it only as much as necessary
+or, if that is impossible, sever it. The remaining terms continue to apply.
+No additional terms bind the Licensor without express agreement. The
+English text of this license controls over any explanatory summary.
