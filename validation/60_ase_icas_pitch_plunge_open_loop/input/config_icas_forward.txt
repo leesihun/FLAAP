@@ -1,0 +1,25 @@
+% CSIR / Wits pitch-plunge-flap wind-tunnel model, forward cg configuration (Sutherland, ICAS 2010; MSc Wits 2011)
+% measured open-loop flutter: 21.40 m/s, 6.13 Hz.  Flap locked, no feedback (gains 0).
+model        ase
+mode         flutter_suppression
+title        ICAS pitch-plunge flutter model (forward cg)
+structure    section
+section_b          0.06
+section_a          -0.2
+section_c          0.5
+section_span       0.335
+section_mass       1.8
+section_x_alpha    0.185
+section_x_beta     -0.075
+section_r_alpha2   3.472222
+section_r_beta2    0.006944
+section_f_h        5.9
+section_f_alpha    6.35
+section_f_beta     100
+section_zeta       0.000188, 0.013994, 0
+% density 1.0062 = ambient air density of the thesis analysis code (Wits MSc 2011, Appendix C main program, "rho = 1.0062", PDF page 197); 1.2 (sea level) was wrong
+density      1.0062
+velocities   8, 45, 371
+sensors      pitch
+feedback_gains 0
+output_dir          ../output/forward

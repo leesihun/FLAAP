@@ -1,0 +1,26 @@
+Wang 2021 2-D LCO at 20 m/s: amplitude definitions on the baseline time history (alpha/delta, window t > 0.7 t_end)
+  halfpp                 0.3252
+  max|a|                 1.3223
+  max-mean               0.3702
+  mean-min               0.2802
+  rms(mean removed)      0.2279
+  rms(with mean)         0.9790
+  1st harmonic           0.2085
+  pp(full)               0.6504
+  mean                   0.9521
+  reference text p.20: 0.46 (paper, definition not stated); Fig. 24 SSI curve read: 0.322, Henon-RK45 point 0.311
+
+One change at a time (mode time, 20 m/s); columns: half p-p / delta (window), f [Hz] (route), max|a|/delta, rms/delta, route kind and amplitude/delta
+  baseline (alpha0 = 1 delta, t_end 20, dt 0.002)   0.3252   4.249   1.3223   0.2279  route: lco 0.3252
+  alpha0 = 0.5 delta                               0.3252   4.249   1.3223   0.2279  route: lco 0.3252
+  alpha0 = 2 delta                                 0.3252   4.249   1.3223   0.2282  route: lco 0.3252
+  alpha0 = 3 delta                                 7.3779   4.991   7.3779   5.1637  route: lco 7.3779
+  t_end 40 s (window t > 28 s)                     0.3252   4.249   1.3223   0.2282  route: lco 0.3252
+  dt 0.0005                                        0.3252   4.249   1.3223   0.2279  route: lco 0.3252
+  density 1.18                                     0.3124   4.255   1.3106   0.2189  route: lco 0.3124
+  density 1.30                                     0.3464   4.239   1.3415   0.2426  route: lco 0.3464
+  damping zeta x 0                                 0.4437   4.246   1.3420   0.2586  route: irregular 0.4437
+  damping zeta x 2                                 0.2978   4.335   1.3149   0.2096  route: lco 0.2978
+  x_alpha 0.05 (c.g. closer to e.a.)               0.0000   5.772   1.0950   0.0000  route: decay 0.0000
+  x_alpha 0.15                                     0.0000   5.723   1.0950   0.0000  route: decay 0.0000
+  alpha0 = 5 delta (3-D LCO start)                 7.3779   4.991   7.3779   5.1713  route: lco 7.3779

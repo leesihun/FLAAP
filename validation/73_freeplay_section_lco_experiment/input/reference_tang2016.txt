@@ -1,0 +1,44 @@
+% Reference: Tang D., Dowell E.H., "Experimental Aeroelastic Models Design and Wind Tunnel Testing for Correlation with New Theory",
+%   Aerospace 2016, 3(2), 12 (CC BY 3.0), section 3.1 (NACA 0012 wing-flap section with flap freeplay, Duke University wind tunnel).
+%   File: validation/research/run_2026-12-13/freeplay_exp/downloads/td2016.pdf, SHA-256 C8CA5FE901D835D883410D70526D28E26442AD0A5876DB43A989A0677FA39EA0
+%   URL:  https://mdpi-res.com/d_attachment/aerospace/aerospace-03-00012/article_deploy/aerospace-03-00012.pdf?version=1460635833
+%   (SOURCES.txt of run_2026-12-13/freeplay_exp)
+% Reference level: EXPERIMENT (Duke wind tunnel, "Test") and the authors' own theory ("Theory (Duke)", Peters finite-state 2-D aerodynamics) and ZAERO (CFD, from ZONA).
+% Page numbers are the journal pagination ("n of 25").  Values read from Fig. 5 (vector drawing, extracted from the PDF drawing commands):
+% reference_tang2016_fig5_digitized.csv, uncertainty about 0.005 in the amplitude, 0.05 m/s in the speed; the frequency panel is a staircase
+% (the authors' FFT resolution about 0.1 Hz), so frequencies read from it carry +/- 0.1 Hz.
+
+% --- Table 5, p.12 (text printed in the paper) ---
+vacuum_freq_plunge_coupled_hz_theory     4.37     # Table 5 p.12 "omega_h (coupled)" Computational
+vacuum_freq_plunge_coupled_hz_test       4.45     # Table 5 p.12 Experimental
+vacuum_freq_pitch_coupled_hz_theory      8.32
+vacuum_freq_pitch_coupled_hz_test        8.45
+vacuum_freq_flap_coupled_hz_theory       17.64
+vacuum_freq_flap_coupled_hz_test         17.37
+flutter_speed_m_s_theory                 27.3     # Table 5 p.12 "U_F" (theory of the paper)
+flutter_speed_m_s_test                   26.5     # Table 5 p.12 and text p.12 ("measured flutter flow velocity is 26.5 m/s ... zero initial angle of attack")
+flutter_freq_hz_theory                   6.05     # Table 5 p.12
+flutter_freq_hz_test                     6.25     # Table 5 p.12 and text p.12
+
+% --- text of section 3.1, p.12 (before Fig. 5) ---
+lco_onset_m_s_theory_text                4.55     # text p.12 "between 4.55 and 14.1 m/s for the theory"
+lco_onset_m_s_test_text                  4.67     # text p.12 "no LCO when U < 4.67 m/s"
+branch_jump_m_s_theory                   14.1     # text p.12 plunge-dominated -> flap-dominated
+branch_jump_m_s_test                     13.26    # text p.12
+catastrophic_m_s_theory                  27.4     # text p.12 (amplitude grows abruptly)
+catastrophic_m_s_test                    25.6     # text p.12 (test stopped)
+plunge_branch_freq_hz                    4.5, 5.0 # text p.12 "about 4.5 to 5 Hz for both the theory and experiment"
+flap_branch_freq_hz_theory               9.0, 9.5 # text p.12
+flap_branch_freq_hz_test                 10.0, 10.5   # text p.12
+
+% --- Fig. 5, p.13, read from the vector drawing (see CSV) ---
+% The text onset speeds above do not agree with the points drawn in Fig. 5 itself: theory flap amplitude 0.005 at 3.93 m/s and 0.382 at 4.38 m/s;
+% test points: first LCO point at 4.514 m/s (plunge 0.0732 at 4.514; flap 0.361 at 4.52).  The drawn points are the better reference for the onset window:
+lco_onset_window_m_s_theory_fig5         3.93, 4.38    # no LCO at 3.93, LCO at 4.38 (point spacing 0.45 m/s)
+lco_onset_window_m_s_test_fig5           4.38, 4.52    # test: no LCO at 4.38, LCO at 4.52
+branch_jump_window_m_s_theory_fig5       13.94, 14.39  # flap amplitude 0.506 -> 0.524 and frequency 4.96 -> 9.06 Hz between these points
+branch_jump_window_m_s_test_fig5         13.09, 14.09  # flap 0.438 -> 0.549, frequency 4.96 -> 10.21 Hz
+% Flap amplitude normalisation (p.11): rms of the flap angle / (2 delta), 2 delta = 4.24 deg; plunge / (2 delta b), pitch / (2 delta).
+% The paper does not say whether the plotted flap angle is relative to the wing or absolute (to the free stream); the tests used an RVDT (relative).
+% The 2026-12-14 comparison found the absolute angle alpha + beta reproduces the Duke theory curve; the relative angle is also reported by FLAAP.
+% Hinge half gap delta = 2.12 deg: p.11 ("2 x delta = 2 x 2.12 deg"), Table 4 p.12 gives the other inputs.

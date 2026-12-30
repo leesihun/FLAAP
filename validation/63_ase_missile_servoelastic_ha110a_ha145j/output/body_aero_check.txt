@@ -1,0 +1,117 @@
+% Body aerodynamics of the HA145J missile: FLAAP zona6 source panels vs slender-body theory
+% written by build/body_aero_check.py (see its docstring for the formulas and conventions)
+body_nose_x_m -1.524
+body_length_m 3.81
+body_radius_m 0.254
+nose_cone_length_m 0.381
+base_area_m2 0.202683
+mach 0.8
+x_ref_m 0.410385
+x_ref_note modal c.g. of ha_missile_flaap.bdf (log.txt GPWG)
+cn_alpha_sbt_analytic_per_base_area 2
+cn_alpha_sbt_quadrature_per_base_area 2
+cn_alpha_zona6_M0.8_per_base_area 0.60126
+cn_alpha_zona6_M0_per_base_area 0.591956
+x_cp_sbt_m -1.27
+x_cp_sbt_analytic_m -1.27
+x_cp_zona6_M0.8_m -6.99202
+x_cp_zona6_M0_m -6.98873
+cm_alpha_sbt_per_qSbL 0.882092
+cm_alpha_zona6_M0.8_per_qSbL 1.16818
+cm_alpha_note nose-up moment about x_ref per q, per rad, divided by S_b * body length (positive = destabilising)
+zona6_M0_n_axial16_n_half_circ6_cn_alpha_per_base_area 0.591956
+zona6_M0_n_axial16_n_half_circ6_cm_alpha_per_qSbL 1.14959
+zona6_M0_n_axial32_n_half_circ6_cn_alpha_per_base_area 0.57832
+zona6_M0_n_axial32_n_half_circ6_cm_alpha_per_qSbL 1.18204
+zona6_M0_n_axial32_n_half_circ12_cn_alpha_per_base_area 0.597915
+zona6_M0_n_axial32_n_half_circ12_cm_alpha_per_qSbL 1.15584
+zona6_M0_n_axial64_n_half_circ12_cn_alpha_per_base_area 0.57913
+zona6_M0_n_axial64_n_half_circ12_cm_alpha_per_qSbL 1.15582
+slender_model_cn_alpha_per_base_area 2
+slender_model_x_cp_m -1.25238
+zona6_N_on_rings_behind_the_nose_cone_per_base_area_M0.8 -0.244356
+zona6_peak_cumulative_N_per_base_area_M0.8 1.6905
+sbt_N_behind_the_nose_cone_per_base_area 0.00166528
+note_x_cp_zona6 x_cp of the zona6 body alone is meaningless (net normal force is a small difference of nose lift and aft load)
+wing_body_steady_note FULL model (both halves) per q per rad; moments nose-up about x_ref
+zona6_L_wing_exposed 2.00315
+zona6_L_body 1.24194
+zona6_L_total 3.2451
+zona6_M_wing_exposed -2.43699
+zona6_M_body -0.519799
+zona6_M_total -2.95679
+zona6_x_cp_total_m 1.32154
+dlm_wing_alone_L_all_boxes 3.38758
+dlm_wing_alone_L_exposed_boxes 2.00426
+dlm_wing_alone_M_all_boxes -4.24121
+sbt_body_L 0.405366
+sbt_body_M 0.681171
+sbt_plus_dlm_wing_all_boxes_L 3.79295
+sbt_plus_dlm_wing_all_boxes_M -3.56004
+sbt_plus_dlm_wing_all_boxes_x_cp_m 1.34898
+gaf_note Q[i,j] = int h_i f_j/q dx, force of mode j on mode i, per q, full body; modes plunge (h = 1) and pitch (h = -(x - x_ref), nose up) of the body; k = omega bref / U, bref = 0.381 m
+wing_gaf_note full model Q per q, modes about x_ref; dlm_wing_alone = all 225 DLM boxes (carry-through boxes counted as wing) without any body
+pitch_damping_Im_Qpp_over_k_sbt_k0.1 -3.74291
+pitch_damping_Im_Qpp_over_k_zona6_k0.1 -1.27542
+plunge_force_Im_Qpz_over_k_sbt_k0.1 -1.06395
+plunge_force_Im_Qpz_over_k_zona6_k0.1 -0.327583
+
+table body_normal_force_by_ring
+x_lo_m x_hi_m r_mid_m dN_sbt_per_qSb dN_zona6_M0.8_per_qSb cum_sbt cum_zona6
+-1.5240 -1.4874 0.0122 0.0181 0.0124 0.0181 0.0124
+-1.4874 -1.3790 0.0605 0.2701 0.1657 0.2882 0.1781
+-1.3790 -1.2029 0.1554 1.1255 0.6676 1.4136 0.8456
+-1.2029 -0.9660 0.2540 0.5776 0.6646 1.9912 1.5102
+-0.9660 -0.6774 0.2540 0.0000 0.1283 1.9912 1.6385
+-0.6774 -0.3480 0.2540 0.0000 0.0360 1.9912 1.6745
+-0.3480 0.0094 0.2540 0.0000 0.0121 1.9912 1.6866
+0.0094 0.3810 0.2540 0.0000 0.0039 1.9912 1.6905
+0.3810 0.7526 0.2540 0.0000 -0.0002 1.9912 1.6903
+0.7526 1.1100 0.2540 0.0000 -0.0044 1.9912 1.6859
+1.1100 1.4394 0.2540 0.0000 -0.0118 1.9912 1.6741
+1.4394 1.7280 0.2540 0.0000 -0.0290 1.9912 1.6451
+1.7280 1.9649 0.2540 0.0000 -0.0722 1.9912 1.5728
+1.9649 2.1410 0.2540 0.0000 -0.1770 1.9912 1.3959
+2.1410 2.2494 0.2540 0.0000 -0.3901 1.9912 1.0057
+2.2494 2.2860 0.2540 0.0000 -0.4045 1.9912 0.6013
+end
+
+table body_gaf_rigid_modes
+k element sbt_quadrature_re sbt_quadrature_im zona6_re zona6_im flaap_slender_re flaap_slender_im
+0.001 plunge/plunge 0.00001 -0.00106 0.00001 -0.00032 0.00001 -0.00106
+0.001 plunge/pitch 0.40537 0.00578 0.12186 0.00359 0.40536 0.00574
+0.001 pitch/plunge -0.00000 -0.00179 -0.00000 -0.00237 -0.00000 -0.00177
+0.001 pitch/pitch 0.68118 -0.00374 0.90211 -0.00123 0.67404 -0.00370
+0.1 plunge/plunge 0.09930 -0.10640 0.10507 -0.03276 0.09881 -0.10640
+0.1 plunge/pitch 0.39579 0.57790 0.11121 0.36538 0.39505 0.57408
+0.1 pitch/plunge -0.00958 -0.17879 -0.01537 -0.24067 -0.01020 -0.17691
+0.1 pitch/pitch 0.78714 -0.37429 1.02821 -0.12754 0.77708 -0.37019
+0.5 plunge/plunge 2.48256 -0.53198 2.81570 -0.52707 2.47025 -0.53198
+0.5 plunge/pitch 0.16585 2.88949 0.20800 2.14392 0.14748 2.87038
+0.5 pitch/plunge -0.23952 -0.89393 -0.69555 -1.34491 -0.25491 -0.88455
+0.5 pitch/pitch 3.33040 -1.87146 3.95739 -1.40728 3.25026 -1.85093
+1.0 plunge/plunge 9.93023 -1.06395 10.99858 -4.93078 9.88101 -1.06395
+1.0 plunge/pitch -0.55271 5.77898 1.77588 4.15451 -0.62616 5.74076
+1.0 pitch/plunge -0.95808 -1.78785 -3.62020 -1.43608 -1.01964 -1.76910
+1.0 pitch/pitch 11.27811 -3.74291 10.94273 -7.00668 10.97896 -3.70186
+end
+
+table wing_body_gaf_rigid_modes
+k element zona6_wing_body_re zona6_wing_body_im dlm_wing_alone_re dlm_wing_alone_im sbt_body_plus_dlm_wing_re sbt_body_plus_dlm_wing_im
+0.001 plunge/plunge 0.00002 -0.00852 0.00001 -0.00889 0.00002 -0.00996
+0.001 plunge/pitch 3.24509 0.01957 3.38758 0.01747 3.79294 0.02325
+0.001 pitch/plunge -0.00001 0.00776 -0.00001 0.01113 -0.00001 0.00934
+0.001 pitch/pitch -2.95677 -0.02330 -4.24120 -0.02416 -3.56002 -0.02790
+0.1 plunge/plunge 0.16061 -0.85727 0.05561 -0.88882 0.15492 -0.99521
+0.1 plunge/pitch 3.19885 1.96952 3.32476 1.75453 3.72055 2.33243
+0.1 pitch/plunge -0.12257 0.78090 -0.10461 1.11423 -0.11419 0.93545
+0.1 pitch/pitch -2.73646 -2.35324 -4.11312 -2.42822 -3.32598 -2.80251
+0.5 plunge/plunge 3.98555 -5.47850 1.43846 -5.05187 3.92102 -5.58385
+0.5 plunge/pitch 2.99325 10.89074 2.26832 9.58356 2.43417 12.47305
+0.5 pitch/plunge -3.04136 5.16754 -2.71868 6.61376 -2.95820 5.71983
+0.5 pitch/pitch 1.43312 -14.08102 -1.71611 -13.71274 1.61430 -15.58419
+1.0 plunge/plunge 12.30415 -16.58415 2.74165 -11.32867 12.67188 -12.39262
+1.0 plunge/pitch 5.22556 21.06862 1.57258 18.53867 1.01987 24.31765
+1.0 pitch/plunge -6.94473 15.40100 -5.45178 16.36989 -6.40986 14.58204
+1.0 pitch/pitch 7.65202 -32.73225 -0.22534 -28.11289 11.05277 -31.85580
+end

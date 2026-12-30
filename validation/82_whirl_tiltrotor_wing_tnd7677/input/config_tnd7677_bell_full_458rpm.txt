@@ -1,0 +1,59 @@
+% FLAAP config - whirl flutter / wing-mode stability of a tiltrotor in airplane mode: NASA TN D-7677 (Johnson 1974),
+% Bell 25-ft gimballed stiff-inplane proprotor windmilling on the tip of the full-stiffness cantilever wing,
+% 458 rpm, velocity sweep 30 - 215 kn (Fig. 28; test points to about 200 kn, no flutter boundary reached).
+% Every input comes from Table 3 (printed p.139-142) and the report text: reference_tnd7677.txt lists each value, its
+% page and the conversion to SI; the lag frequency table is Fig. 16(b) (458 rpm) and the twist table Fig. 14(a), both
+% digitised (digitized_tnd7677.txt); the lag table is extended linearly from 0.3 down to V / Omega R 0.1 (run_tnd7677.py).  run_tnd7677.py runs this case and its variants and compares with the test.
+% Assumed (not in the report, README.md): rotor root cutout 0 and tip end 1, hub mass / spin inertia 0, linear lift
+% (no stall), constant c_d0 0.0065, wing C_L_alpha = 2 pi AR / (AR + 2) = 4.82, wing C_L0 = C_D0 = 0, sweep and
+% dihedral couplings dropped except the effective elastic axis (torsion about h_EA, bending about the spar h).
+model                  whirl
+mode                   forward
+title                  TN D-7677 Bell proprotor on the full-stiffness wing, 458 rpm
+% ---- rotor (Table 3 p.139-140)
+rotor_blades           3
+rotor_radius           3.82
+rotor_chord            0.35603      # sigma pi R / N
+rotor_root_cutout      0.0
+rotor_tip_end          1.0
+rotor_lift_slope       5.7
+rotor_cd0              0.0065       # constant term of eq. (56a), p.49
+rotor_cl_max           50           # linear lift as the theory
+rotor_twist_table      0.05, 34.45, 0.1, 31.34, 0.15, 27.70, 0.2, 24.45, 0.25, 21.05, 0.3, 17.75, 0.35, 14.68, 0.4, 11.49, 0.45, 8.75, 0.5, 6.54, 0.55, 4.90, 0.6, 3.55, 0.65, 2.24, 0.7, 1.09, 0.75, -0.42, 0.8, -1.63, 0.85, -3.49, 0.9, -4.06, 0.95, -5.25
+rotor_rpm              458.0        # + : clockwise seen from behind on the right wing (sgn Omega = +1)
+rotor_polar_inertia    0.0          # hub not given: the blades come from the blade data
+rotor_mass             0.0
+rotor_torque           0.0          # windmilling (autorotation)
+rotor_inflow           momentum
+rotor_flap             gimballed
+rotor_blade_mass       59.944       # M*_b I_b / R^2
+rotor_blade_static_moment 65.492    # about the gimbal centre (S_zeta + e M_b)
+rotor_blade_inertia    142.0        # I*_beta I_b
+rotor_flap_spring      17330.6      # gimbal spring: nu_beta^2 = 1 + 0.0355 (600 ft/s / Omega R)^2
+rotor_flap_damping     0.0005       # g_s_beta 0.1 % = 2 zeta
+rotor_delta3_deg       -15.0        # K_P = -0.268 (p.143)
+rotor_lag              hinged       # equivalent lag hinge of the elastic stiff-inplane blade
+rotor_lag_offset       0.11799      # M e^2 + 2 S_zeta e + I_zeta = I_0
+rotor_lag_static_moment 38.474      # S*_zeta I_b / R
+rotor_lag_inertia      95.14        # I*_zeta I_b
+rotor_lag_frequency_table 0.1, 1.7465, 0.2, 1.6771, 0.3, 1.6077, 0.35, 1.5730, 0.4, 1.5366, 0.45, 1.5052, 0.5, 1.4755, 0.55, 1.4490, 0.6, 1.4243, 0.65, 1.4028, 0.7, 1.3796, 0.75, 1.3623, 0.8, 1.3433, 0.85, 1.3267, 0.9, 1.3135, 0.95, 1.2970, 1, 1.2838, 1.05, 1.2705, 1.1, 1.2581, 1.15, 1.2474, 1.2, 1.2358, 1.25, 1.2267, 1.3, 1.2176, 1.35, 1.2077, 1.4, 1.1986, 1.45, 1.1912, 1.5, 1.1813, 1.55, 1.1730, 1.6, 1.1648
+rotor_lag_damping      0.0025       # g_s_zeta 0.5 % = 2 zeta
+rotor_speed_dof        free         # autorotation: zeta_0 is the rotor speed perturbation
+% ---- wing modes and pylon (Table 3 p.140-141, eqs. 177-191).  Reference point: wing tip effective elastic axis,
+% h_EA behind the hub on the shaft.  q2 carries a lateral hub translation -eta' (h_EA - h) so that its yaw acts about the spar.
+support                wing_modes
+pivot_distance         1.30644      # h_EA = 0.342 R
+wing_mode1             name=q1 mass=858.39 stiffness=9.20e6 damping=9030 translation=0,0,5.09206 rotation=1.74,0,0
+wing_mode2             name=q2 mass=858.39 stiffness=2.50e7 damping=27300 translation=5.09206,-0.53839,0 rotation=0,0,-1.74
+wing_mode3             name=p mass=3.0033 stiffness=1.77e6 damping=955 rotation=0,1,0
+wing_pylon_mass        631.71       # m*_P (N/2) I_b / y_T^2
+wing_pylon_cg          -0.191, 0, 0 # z_PEA ahead of the effective elastic axis
+wing_pylon_inertia     0, 256.878, 231.318   # roll (not in the theory), pitch I_Py, yaw I_Px about the elastic axis
+wing_span              5.09206      # y_T = 1.333 R
+wing_chord             1.57766      # c_w = 0.413 R
+wing_lift_slope        4.82         # assumed: 2 pi AR / (AR + 2), AR 6.6
+wing_ac_offset         -0.01        # x_A / c_w
+% ---- flight
+density                1.25857      # gamma I_b / (a c R^4)
+velocities             15.43332, 110.60546, 38    # 30 .. 215 kn in 5 kn steps
+output_dir             ../output/full_458rpm

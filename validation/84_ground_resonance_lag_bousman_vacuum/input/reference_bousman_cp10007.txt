@@ -1,0 +1,59 @@
+% Reference (level: experiment; secondary: three other codes) - NASA CP-10007, W. G. Bousman (1988), "A comparison of
+% theory and experiment for coupled rotor-body stability of a hingeless rotor model in hover under simulated vacuum
+% conditions", ITR Methodology Assessment Workshop, pp. 27-40.  NTRS 19880017767 (US government work).
+% Source file: validation/research/benchmark_search_2026-12-22/3_rotor_ground_air_resonance/
+%   NASA_CP10007_Bousman_1988_rotor_body_vacuum.pdf, 14 pages, SHA-256
+%   0d03ace3bc17ab2012bd9ef62f9540faefd1c388e460a012b203476746286cd2.  PDF page n = printed page 26 + n.
+% Every number below was checked on the PDF page (text layer and page image, 2026-12-23).
+% Measured data: Table 11 (Case 1, p.37) and Table 12 (Case 2, p.38) in the two CSV files of this folder
+% (data_bousman_cp10007_vacuum_case1_table11.csv, ..._case2_table12.csv; every row cites the page).
+% Code curves (DART, E927-1, FLAIR): figures only, read in digitized_cp10007_figs.txt.
+% Units: 1 lbm = 0.45359237 kg, 1 in = 0.0254 m, 1 lbm in^2 = 2.92640e-4 kg m^2, 1 in-lb = 0.112984829 N m.
+
+% ---- rotor
+rotor_radius_cm              38.01      % Table 1, p.27
+blade_chord_cm               1.26       % Table 1, p.27
+hinge_offset_e_over_R        0.224      % Table 1, p.27; flap and lead-lag flexures have the same offset (p.27)
+lock_number                  0.0182     % Table 1, p.27 (gamma = rho a c R^4 (1 + cd0 / a) / I, p.27-28)
+blades                       3          % Table 3, p.31
+lift_curve_slope             0.0        % Table 3, p.31 (circular rods)
+profile_drag_cd0             1.0        % Table 3, p.31 (assumed by the report, Re 10 000 - 35 000)
+rotor_height_above_gimbal_cm 24.1       % Table 3, p.31
+flexure_centreline_BS_in     3.35       % p.31 text (flap flexure centreline = hinge); 3.35 / 14.963 = 0.2239
+rod_start_BS_in              5.423      % Table 7, p.35 (tantalum rod from B.S. 5.423 to 14.963 in = R)
+blade_mass_lbm               1.570      % Table 8, p.36, adjusted measurement (measured 1.582, calculated 1.574)
+blade_centroid_in            8.594      % Table 8, p.36, from the rotor centre, adjusted (measured 8.455, calc. 8.580)
+blade_flap_lag_inertia_lbmin2 59.87     % Table 8, p.36, about B.S. 3.35, adjusted (measured 60.48, calc. 61.99)
+blade_pitch_inertia_lbmin2   0.116      % Table 8, p.36 (calculated; not used)
+rotor_polar_inertia_lbin2    414.0      % Table 8, p.36 (calculated, unit printed lb-in.2; not used, see README)
+flap_frequency_nonrot_Hz     3.01       % Table 9, p.36 (from a ratio with a conventional blade; flap stop)
+lag_frequency_nonrot_Hz      6.39       % Table 9, p.36 (measured; calculated 6.04, -5.5 %)
+lag_damping_nonrot_pct       0.185      % p.31 text ("0.185 % critical")
+flap_damping                 0          % p.28 text ("there is no flap damping")
+% derived (not printed): lag / flap static moment S = 1.570 (8.594 - 3.35) = 8.233 lbm in = 0.094855 kg m;
+% hinge springs K = I omega^2: flap 6.2666, lag 28.243 N m/rad (the report recommends matching the measured
+% nonrotating frequencies, p.31).
+
+% ---- body on the gimbal (Case 2 configuration)
+body_mass_lbm                42.48      % p.31 text; c.g. assumed at the gimbal centre (not used: no translation DOF)
+gimbal_stiffness_pitch_inlb  1480       % Table 10, p.36 (measured)
+gimbal_stiffness_roll_inlb   849        % Table 10, p.36
+inertia_about_gimbal_pitch_lbmin2 1710  % Table 10, p.36: body + hub hardware inboard of the flexure, WITHOUT the rotor
+inertia_about_gimbal_roll_lbmin2  603   % Table 10, p.36
+rotor_inertia_about_gimbal_lbmin2 543   % Table 10 footnote a, p.36: added only for the "uncoupled body frequency" row
+uncoupled_body_frequency_pitch_Hz 2.54  % Table 10 (calculated with 1710 + 543: sqrt(1480 g / 2253) / 2 pi = 2.535)
+uncoupled_body_frequency_roll_Hz  2.69  % Table 10 (603 + 543: 2.69 Hz); this check shows 1710 / 603 exclude the rotor
+body_damping_pct             3          % p.36 text (assumed: "representative values"; gimbal friction is Coulomb)
+% Table 2, p.28: nonrotating coupled body frequencies (measured)
+case1_pitch_Hz               27.0       % pitch locked out
+case1_roll_Hz                2.56
+case2_pitch_Hz               2.58
+case2_roll_Hz                2.55
+
+% ---- key results (text)
+case2_ground_resonance_rpm   875        % p.29: "At about 875 rpm, the regressing lead-lag and body pitch modes coalesce"
+case2_stable_at_870_unstable_at_880 1   % Table 12, p.38: sigma -0.022 / -0.034..-0.265 / -0.126 at 870; +0.570 / +0.395..0.632 / +0.603 at 880
+case1_weak_instability_rpm   675        % p.29: "a weak instability at 675 and 680 rpm" (Table 11 p.37: +0.010, +0.005, +0.003 at 670 rpm)
+case1_lag_zero_rpm_flair     500        % p.28: FLAIR regressing lead-lag "reaches a zero frequency at about 500 rpm"
+% Table 12 prints the damping column header as "Hz"; Table 11 prints "sec^-1".  Figs. 6 / 12 plot the same numbers as
+% sigma [sec^-1]; both are taken as the decay rate Re(lambda) [1/s] (negative = stable).

@@ -1,0 +1,9 @@
+  TSD lifting it  1: |R|/|R0| = 1.991e-01  lam = 1.000  supersonic upper/lower = 0/0  (5.6 s)
+  TSD lifting it  2: |R|/|R0| = 1.143e-02  lam = 1.000  supersonic upper/lower = 0/0  (10.7 s)
+  TSD lifting it  3: |R|/|R0| = 3.622e-05  lam = 1.000  supersonic upper/lower = 0/0  (15.8 s)
+  TSD lifting it  4: |R|/|R0| = 4.135e-10  lam = 1.000  supersonic upper/lower = 0/0  (21.2 s)
+inviscid_nx48 steady residual 4.135023259010443e-10 linear residual 1.2438452165951425e-12 CL 0.5042580567604935
+
+real	0m38.090s
+user	0m0.343s
+sys	0m0.296s

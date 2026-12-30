@@ -1,0 +1,33 @@
+% BSCW rectangular supercritical wing, NASA AePW-2 Case 1 (Tab 863): TSD mean flow WITH a turbulent boundary layer.
+% Same wing, sections and grid as config_bscw_tab863_ames.txt, plus the test conditions of the boundary layer:
+% tsd_reynolds 3.418e6 (chord Reynolds number of the test) and tsd_transition 0.075 (trip strip at 7.5 % chord).
+% The 10 Hz pitch response is the small-amplitude (time-linearised) response about the viscous mean flow
+% (tsd_pitch_order 0, the only pitch choice the launcher allows with tsd_reynolds; finite amplitude gives CFG-TSD-015).
+% It equals ../run_viscous.py (output/lin_viscous_nx24.npz); compared with Tab 863 by ../compare_bscw.py.
+% Values: taken from the test documentation as reported by another session (NTRS 20150006027, Table 4; BSCW overview
+% slides), not re-read by the author of this file; the documents are not in this repository.
+model tsd
+mode steady
+title BSCW forced pitch 10 Hz, TSD with turbulent boundary layer (Re 3.418e6, small amplitude)
+surface1 wing, 0, 0, 0, .4064, 0, .8128, 0, .4064, 10, 12
+mach .70
+symmetry symmetric
+alpha 3
+tsd_gamma 1.113
+tsd_sections 0.0 sections/bscw_y0.5.dat 0.015625 sections/bscw_y0.5.dat 0.6 sections/bscw_y19.2.dat 0.9375 sections/bscw_y30.0.dat 1.0 sections/bscw_y30.0.dat
+tsd_nx 24
+tsd_ny 10
+tsd_nz 22
+tsd_flux_scheme eo
+tsd_conservative_thickness false
+tsd_reynolds 3.418e6
+tsd_reynolds_length 0.4064
+tsd_transition 0.075
+tsd_coefficients ames
+tsd_pitch_k 0.10814469769568202
+tsd_pitch_deg 1
+tsd_pitch_axis_x 0.12192
+tsd_pitch_order 0
+plots false
+verbose false
+output_dir ../output/bscw_ames_viscous

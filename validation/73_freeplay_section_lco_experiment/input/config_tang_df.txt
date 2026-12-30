@@ -1,0 +1,29 @@
+% FLAAP config - Tang & Dowell (2016) Aerospace 3(2):12, section 3.1: NACA 0012 wing + flap section, flap freeplay (Duke wind tunnel)
+% Parameters: Table 4, p. 12 (per unit span; section_span 1).  Assumptions A1-A5: see ../README.md
+model           freeplay
+structure       section
+nonlinearity    freeplay
+freeplay_deg    2.12          # half gap delta (2 delta = 2 x 2.12 deg, p. 11)
+density         1.225            # A3: not given in the paper (ISA sea level 1.225)
+section_b          0.127
+section_a          -0.5
+section_c          0.5
+section_mass       1.73
+section_total_mass 3.525
+section_span       1
+section_x_alpha    0.33043557
+section_x_beta     0.017887215
+section_r_alpha2   0.66300711
+section_r_beta2    0.0089595555
+section_f_h        6.3516917
+section_f_alpha    8.0117625
+section_f_beta     16.186926
+section_zeta       0.0033, 0.0175, 0.032   # plunge, pitch, flap (Table 4)
+mode            describing_function
+title           Tang & Dowell 2016 section 3.1 - flap freeplay LCO (describing function + time marching)
+velocities      1.0, 30.0, 59           # sweep [m/s], step 0.5
+tm_velocities   6.0, 10.0, 13.0, 15.0, 20.0, 25.0   # time marching, flap start 2 delta
+initial_deflection_deg 4.24      # initial flap rotation = the full gap 2 delta
+t_end           40.0
+dt              0.002
+output_dir      ../output/tang_df

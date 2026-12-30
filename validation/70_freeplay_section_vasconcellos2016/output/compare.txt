@@ -1,0 +1,24 @@
+[V1] linear flutter speed of the Table 1 section (config_section_df, no calibration): FLAAP | paper numerical | %% | experiment | %%
+   9.232 | 9.20 | +0.35 % | 15.20 | -39.26 %   (other-code level for the first; experiment has the hardening pitch spring)
+   FLAAP describing function of the uncalibrated section (freeplay half gap 1 deg): LCO from V_fold 1.875 m/s, K=0 flutter V_f0 3.052 m/s; no reference value exists
+
+[V2] calibrated rig case (pitch frequency raised so that the LINEAR flutter speed is 15.2 m/s; freeplay half gap 3.57 deg)
+   V_f_linear (route) 15.200  [equal to 15.2 by construction: NOT a validation]
+   describing function: V_fold 5.000, V_f0 (K=0 inside the gap) 9.882 m/s;  stable LCO ranges:
+      5.00 - 12.00 m/s (U/Uf 0.329 - 0.789), amplitude 1.178 -> 1.087 delta0
+      13.75 - 14.75 m/s (U/Uf 0.905 - 0.970), amplitude 1.025 -> 1.621 delta0
+   time marching (flap start 2 delta, 60 s): U/Uf | V | kind | flap RMS (relative, mean removed) [deg] | paper Fig. 8a (RMS)
+      0.900 | 13.68 | decay    |      0.315
+      0.950 | 14.44 | lco      |      3.017
+      1.000 | 15.20 | growing  |     25.603
+      1.040 | 15.81 | growing  | 747675.600
+      1.070 | 16.26 | growing  | 717786.500
+   paper Fig. 8a: RMS 2.25 at 0.902 (decreasing path), 3.1 at 1.00 (increasing), about 3.4 at 1.065; the paper's own numerical model (Fig. 8b): 3.03 at 0.935, 3.25 at 1.00
+
+[V3] time-marching continuation (config_rig_calibrated_bif, step 0.182 m/s = 0.012 Uf): speed windows classified as a limit cycle
+   sweep up  : 7.60-9.60 m/s (0.500-0.631 Uf); 9.96-12.14 m/s (0.655-0.799 Uf); 13.96-15.05 m/s (0.918-0.990 Uf)
+              growing (unbounded) from 13.78 m/s (0.906 Uf)
+   sweep down: 7.60-12.14 m/s (0.500-0.799 Uf); 13.78-15.05 m/s (0.906-0.990 Uf)
+              growing (unbounded) from 15.23 m/s (1.002 Uf)
+   decreasing-path lowest LCO of the upper window: 0.906 Uf (reference exp 0.902: +0.5 %; paper numerical 0.935: -3.1 %)
+   increasing-path first LCO of the upper window: 0.918 Uf (reference exp 1.000: -8.2 %; paper numerical 1.000: -8.2 %)

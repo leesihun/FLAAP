@@ -1,0 +1,78 @@
+% Reference data for the 3-D freeplay case "root-pivot swept wing with freeplay, nonlinear time response"
+% Source: M. Aydin, "Freeplay Induced Limit Cycle Oscillation Prediction by Using Equivalent Stiffness Methodology",
+%         MSc thesis, Middle East Technical University, 2023-12-11, Section 3.2.2 (printed pages 37-46 = PDF pages 61-70).
+%         PDF page = printed page + 24.  See ../SOURCE.md for URL and SHA-256.
+% Reference level: OTHER CODE (ZAERO 9.3 NLFLT, as reported in the thesis; no experiment).  The thesis also shows a second curve
+%         (its own "equivalent stiffness" time-domain code) that is NOT an independent reference for FLAAP; it only shows the
+%         spread between two codes.
+% Every number below is copied from the page named; values marked "figure" are digitised readings (see digitized/).
+
+% ---- model (Section 3.2.2, printed p.37-39) ----
+model              AGARD 445.6 weakened wing, tapered swept wing, NACA 65A004 (printed p.37 text; Fig 3.16 label says NACA65A040, typo)
+planform           root chord 0.56 m, tip chord 0.37 m, semispan 0.76 m, quarter-chord sweep 45 deg    % printed p.38, Fig 3.16
+material_density   381.98 kg/m3         % printed p.37, Table 3.1
+E_spanwise         3.15e9 Pa            % Table 3.1 (Exx)
+E_chordwise        4.16e8 Pa            % Table 3.1 (Ezz)
+G_xz               4.39e8 Pa            % Table 3.1
+poisson            0.31                 % Table 3.1
+fe_model           200 QUAD4, 232 GRID, total wing mass 1.68 kg    % printed p.39
+root_support       "one bush element at the root": translational 1e9 N/m, rotational 1e9 N m/rad on all DOFs except the pitching DOF
+root_pitch_spring  1e3 N m/rad          % printed p.38
+pivot_location     node marked by a red circle in Fig 3.17 (printed p.39), on the root chord at about 50 % of root chord (figure reading, +-5 % chord)
+fictitious_mass    1.4e5 kg m2 on the pitching DOF of the bush node (numerical device of the fictitious-mass method, not physics)   % p.39
+
+% ---- ground-test-like calibration quantities (printed p.42-43, Table 3.2, Table 3.3; FE results, NOT measurements) ----
+% natural frequencies of the wing with the pitch spring 1e3 N m/rad ("Nominal"), Hz
+table nominal_modes
+mode freq_Hz_direct freq_Hz_fictitious_mass description
+1  6.63   6.63   bending-rotation (rigid pitch about pivot)
+2  34.91  34.91  wing tip bending-rotation
+3  38.90  38.90  torsion
+4  84.76  84.76  second torsion-rotation
+end
+% pitch spring removed ("Free")
+table free_modes
+mode freq_Hz_direct freq_Hz_fictitious_mass
+1  0.00   0.00
+2  28.68  28.69
+3  38.89  38.89
+4  77.99  78.01
+end
+
+% ---- freeplay and flow cases (printed p.43-45, Tables 3.4, 3.5) ----
+freeplay_half_width_deg  0.5     % "+-0.5 deg freeplay" printed p.43; gap in root pitch spring (stiffness 1e3 outside the gap, 0 inside; assumed, see README)
+initial_condition        4.0 deg root rotation, then free response, record 0..5.5 s; histories shown for t = 5.0..5.5 s (LCO)
+
+table cases
+case mach  rho_kg_m3 V_m_s
+A    0.678 0.15      231.3      % Table 3.4, printed p.44; "no flow nonlinearity such as shock" (thesis)
+B    0.954 0.037     307.2      % Table 3.5, printed p.45; transonic: ZAERO used ZTRAN (CFD-corrected GAFs), CFL3D Cp in Fig 3.19
+end
+
+% ---- reference LCO results: root rotation angle history, ZAERO NLFLT curve (Fig 3.20 printed p.45 = PDF p.69; Fig 3.21 printed p.46 = PDF p.70) ----
+% Digitised from the embedded raster (491x397 and 548x442 px), axes frames located from the plot box; reading uncertainty
+% +-0.03 deg in amplitude (line width plus 1 px), +-0.004 s in time.  The y-axis label in the thesis reads "Control Surface Deflection"
+% but the caption says "Rotation Angle History of the Root Connection"; the caption is used.
+table zaero_lco
+case amp_peak_deg amp_valley_deg freq_Hz  source
+A    0.86         -0.85          17.7      Fig 3.20 (figure reading)
+B    0.53         -0.53          9.6       Fig 3.21 (figure reading)
+end
+% second curve in the same figures (the thesis' own code, different method; for the spread only)
+table equiv_stiffness_lco
+case amp_peak_deg amp_valley_deg freq_Hz
+A    0.98         -0.97          17.7
+B    0.54         -0.54          9.7
+end
+% Spread between the two codes in the thesis: case A amplitude 14 % (0.98 vs 0.86), case B 2 %.  Phase offset in time is arbitrary.
+% Note: in case B the LCO amplitude is only 0.03 deg above the freeplay half-width (0.5 deg) -> amplitude carries almost no
+% information about the aerodynamics; the frequency (9.6 Hz) and the onset/existence of LCO are the informative quantities.
+
+% ---- what the source does NOT give ----
+%  - exact pivot position and axis direction, plate thickness distribution of the FE model, whether the freeplay is a gap in the bush spring
+%    (stiffness 1e3 outside, 0 inside) or an equivalent-stiffness iteration (the latter is the thesis' own method).
+%  - linear flutter speed / flutter frequency of the wing without freeplay (not stated anywhere in the thesis).
+%  - the ZAERO model (box layout, number of reduced frequencies, modes retained).
+%  - experimental data of any kind.
+% Third document cited by the thesis for this wing: Carrese, Joseph, Marzocca, Levinski (2017), AIAA 2017-?, "Aeroelastic response of the AGARD 445.6
+% wing with freeplay nonlinearity" (thesis ref [46], 58th AIAA SDM conf.); not downloaded (paywalled), may contain the numbers above in more detail.

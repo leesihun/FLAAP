@@ -1,0 +1,59 @@
+number          63
+folder          63_ase_missile_servoelastic_ha110a_ha145j
+capability      "서보 공탄성 안정성 (조종 루프 포함, 미사일)"
+analysis        ase
+regime          subsonic
+complexity      complex
+level           other code
+reference       "MSC Nastran Aeroelastic Analysis User's Guide 2023.1 의 미사일 예제 HA110A (서보 공탄성, 바람 없음, PDF 594 ~ 608쪽)와 HA145J (마하 0.8, 속도 500 ~ 1000 ft/s, 회전속도 자이로 피치 댐퍼 폐루프 PK 해석, PDF 609 ~ 622쪽)에 인쇄된 고유값 표. 시험이 아니라 MSC Nastran 의 결과이고, 마하 0.8 선형 공력(DLM 날개 + 몸체)입니다."
+config          input/config_ha145j_ss.txt
+deck            63_ase_missile_servoelastic_ha110a_ha145j.pptx
+figure          output/comparison.png
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "서보 · 자이로 부분은 맞는다: 바람 없는 HA110A 의 닫힌 루프 근 10개(탄성 3개, 자이로, 서보 실근 2개)는 주파수 0.11 % 이내, 감쇠 3.2 % 이내(대부분 1 % 이내)이고, HA145J 의 자이로 모드 감쇠는 0.08 % 이내, 탄성 모드 주파수는 0.2 % 이내, 서보 실근은 +4.8 % 이다. 그러나 비행 중 짧은 주기 근은 주파수가 +8 ~ +30 %, 500 ft/s 에서 실수부가 -27 % 차이 나고(600, 700 ft/s 두 속도는 근의 대응도 확인하지 못함), 탄성 모드 감쇠는 최대 -7.8 % 이다. 플리퍼를 고정한 짧은 주기도 주파수가 +15 % 라 서보가 아니라 공력(몸체 모델 포함) 차이이며, 이 부분이 기준과 비교 가능한 범위를 제한해 판정은 limited 이다. 기준이 시험이 아니라 다른 해석 코드이다. 몸체를 Nastran 과 같은 가는 몸체 이론으로 바꿔도 차이는 줄지 않고, 주파수는 날개-몸체 간섭 처리에 가장 민감하다 (Nastran 의 간섭 요소는 FLAAP 에 없음)."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "HA110A 1차 탄성(45 Hz) 근 실수부"  "바람 없음, 루프 닫힘"  "1/s"  -3.48538  -3.60068  3.20  "MSC Aeroelastic Guide 2023.1 PDF 606쪽 근 7"
+  "HA110A 1차 탄성(45 Hz) 근 허수부"  "바람 없음, 루프 닫힘"  "rad/s"  283.623  283.585  0.01  "MSC Aeroelastic Guide 2023.1 PDF 606쪽 근 7"
+  "HA110A 2차 탄성(126 Hz) 근 실수부"  "바람 없음, 루프 닫힘"  "1/s"  -20.2043  -20.1083  -0.48  "MSC Aeroelastic Guide 2023.1 PDF 606쪽 근 12"
+  "HA110A 2차 탄성(126 Hz) 근 허수부"  "바람 없음, 루프 닫힘"  "rad/s"  792.866  792.446  0.05  "MSC Aeroelastic Guide 2023.1 PDF 606쪽 근 12"
+  "HA110A 3차 탄성(251 Hz) 근 실수부"  "바람 없음, 루프 닫힘"  "1/s"  -62.1198  -61.568  -0.90  "MSC Aeroelastic Guide 2023.1 PDF 606쪽 근 14"
+  "HA110A 3차 탄성(251 Hz) 근 허수부"  "바람 없음, 루프 닫힘"  "rad/s"  1568.08  1566.63  0.09  "MSC Aeroelastic Guide 2023.1 PDF 606쪽 근 14"
+  "HA110A 자이로 근 실수부"  "바람 없음, 루프 닫힘"  "1/s"  -266.646  -266.61  -0.01  "MSC Aeroelastic Guide 2023.1 PDF 606쪽 근 9"
+  "HA110A 자이로 근 허수부"  "바람 없음, 루프 닫힘"  "rad/s"  269.519  269.21  0.11  "MSC Aeroelastic Guide 2023.1 PDF 606쪽 근 9"
+  "HA110A 서보 실근 1"  "바람 없음, 루프 닫힘"  "1/s"  -56.2226  -56.3239  0.18  "MSC Aeroelastic Guide 2023.1 PDF 606쪽 근 5"
+  "HA110A 서보 실근 2 (액추에이터)"  "바람 없음, 루프 닫힘"  "1/s"  -440.514  -440.291  -0.05  "MSC Aeroelastic Guide 2023.1 PDF 606쪽 근 10"
+  "HA110A 고유진동수 1차"  "플리퍼 고정(FLAAP) 대 자유(Nastran)"  Hz  45.1353  45.1723  -0.08  "MSC Aeroelastic Guide 2023.1 PDF 604쪽 실고유값 표"
+  "HA110A 고유진동수 2차"  "플리퍼 고정(FLAAP) 대 자유(Nastran)"  Hz  126.331  126.742  -0.32  "MSC Aeroelastic Guide 2023.1 PDF 604쪽 실고유값 표"
+  "HA110A 고유진동수 3차"  "플리퍼 고정(FLAAP) 대 자유(Nastran)"  Hz  249.437  251.037  -0.64  "MSC Aeroelastic Guide 2023.1 PDF 604쪽 실고유값 표"
+  "HA145J 짧은 주기 근 실수부"  "500 ft/s"  "1/s"  -7.45866  -5.88757  -26.68  "MSC Aeroelastic Guide 2023.1 PDF 618쪽 Flutter Summary Point 3"
+  "HA145J 짧은 주기 근 주파수"  "500 ft/s"  Hz  1.02655  0.951108  7.93  "MSC Aeroelastic Guide 2023.1 PDF 618쪽 Flutter Summary Point 3"
+  "HA145J 짧은 주기 근 실수부"  "800 ft/s"  "1/s"  -25.1178  -24.7684  -1.41  "MSC Aeroelastic Guide 2023.1 PDF 618쪽 Flutter Summary Point 3"
+  "HA145J 짧은 주기 근 주파수"  "800 ft/s"  Hz  4.55716  3.51251  29.74  "MSC Aeroelastic Guide 2023.1 PDF 618쪽 Flutter Summary Point 3"
+  "HA145J 짧은 주기 근 실수부"  "900 ft/s"  "1/s"  -24.7016  -24.5429  -0.65  "MSC Aeroelastic Guide 2023.1 PDF 618쪽 Flutter Summary Point 3"
+  "HA145J 짧은 주기 근 주파수"  "900 ft/s"  Hz  5.79088  4.75494  21.79  "MSC Aeroelastic Guide 2023.1 PDF 618쪽 Flutter Summary Point 3"
+  "HA145J 짧은 주기 근 실수부"  "1000 ft/s"  "1/s"  -24.041  -24.0561  0.06  "MSC Aeroelastic Guide 2023.1 PDF 618쪽 Flutter Summary Point 3"
+  "HA145J 짧은 주기 근 주파수"  "1000 ft/s"  Hz  6.90382  5.82122  18.60  "MSC Aeroelastic Guide 2023.1 PDF 618쪽 Flutter Summary Point 3"
+  "HA145J 1차 탄성 근 실수부"  "500 ft/s"  "1/s"  -5.09482  -5.43006  6.17  "MSC Aeroelastic Guide 2023.1 PDF 618쪽 Flutter Summary Point 5"
+  "HA145J 1차 탄성 근 실수부"  "1000 ft/s"  "1/s"  -7.00495  -6.85429  -2.20  "MSC Aeroelastic Guide 2023.1 PDF 618쪽 Flutter Summary Point 5"
+  "HA145J 2차 탄성 근 실수부"  "500 ft/s"  "1/s"  -21.2886  -20.5338  -3.68  "MSC Aeroelastic Guide 2023.1 PDF 619쪽 Flutter Summary Point 6"
+  "HA145J 2차 탄성 근 실수부"  "1000 ft/s"  "1/s"  -23.474  -21.9498  -6.94  "MSC Aeroelastic Guide 2023.1 PDF 619쪽 Flutter Summary Point 6"
+  "HA145J 3차 탄성 근 실수부"  "500 ft/s"  "1/s"  -62.8506  -66.4526  5.42  "MSC Aeroelastic Guide 2023.1 PDF 619쪽 Flutter Summary Point 7"
+  "HA145J 3차 탄성 근 실수부"  "1000 ft/s"  "1/s"  -64.1114  -63.3075  -1.27  "MSC Aeroelastic Guide 2023.1 PDF 619쪽 Flutter Summary Point 7"
+  "HA145J 자이로 모드 근 실수부"  "500 ft/s"  "1/s"  -266.058  -266.002  -0.02  "MSC Aeroelastic Guide 2023.1 PDF 618쪽 Point 4"
+  "HA145J 자이로 모드 근 실수부"  "1000 ft/s"  "1/s"  -265.572  -265.785  0.08  "MSC Aeroelastic Guide 2023.1 PDF 618쪽 Point 4"
+  "HA145J 서보 실근"  "500 ft/s"  "1/s"  -44.757  -46.9989  4.77  "MSC Aeroelastic Guide 2023.1 PDF 617쪽 덜 중요한 실근"
+  "HA145J 플리퍼 고정 짧은 주기 주파수"  "500 ft/s"  Hz  1.36205  1.183  15.14  "MSC Aeroelastic Guide 2023.1 PDF 611쪽 본문"
+  "HA145J 플리퍼 고정 짧은 주기 주파수"  "1000 ft/s"  Hz  2.72068  2.362  15.19  "MSC Aeroelastic Guide 2023.1 PDF 611쪽 본문"
+  "HA145J 플리퍼 고정 짧은 주기 g = 2 zeta"  "500 ft/s"  "-"  0.249092  0.2708  -8.02  "MSC Aeroelastic Guide 2023.1 PDF 611쪽 본문"
+end
+
+table causes
+  item  gap  cause  status
+  "짧은 주기 근 주파수 (500 ~ 1000 ft/s)"  "+8 ~ +30 %"  "플리퍼를 고정해 서보 · 자이로 루프를 빼고 비교해도 주파수가 +15 % 차이 난다 (Nastran 본문 1.183 Hz, FLAAP 1.362 Hz). 따라서 서보가 아니라 공력 차이다. 환산 진동수 점 수와 지연항 수(4개를 6개로)를 바꾸어도 짧은 주기 근은 0.2 % 이하로만 변한다 (확인됨). 몸체를 가는 몸체 이론(body_method slender, Nastran CAERO2 와 같은 이론)으로 바꿔도 플리퍼 고정 1000 ft/s 주파수는 +15 % 에서 +18 % 로 줄지 않는다 (확인됨, output/body_method_comparison.txt). 같은 가는 몸체에서 날개-몸체 간섭 처리만 바꾸면 −57 % (이월 박스 없음) ~ −14 % (이월 박스 하중을 몸체에 싣지 않음) ~ +18 % (싣음)로 변하고, MSC 값은 그 사이에 있다 (확인됨). 피치 모멘트가 날개(−4)와 몸체(+1)의 큰 수의 차이라 간섭 처리에 민감하다. 남은 원인은 FLAAP 에 없는 Nastran 간섭 요소(몸체와 날개의 상호 유도)다 (유력한 후보). 몸체 단독의 CNα · 모멘트는 두 이론이 크게 다르다 (원천 패널 0.60, 가는 몸체 2.0 / 밑면적; output/body_aero_check.txt)."  candidate
+  "짧은 주기 근 실수부, 500 ft/s"  "-27 %"  "절댓값 차이는 1.6 1/s 로 작다. 같은 공력 차이로 보이나 따로 시험하지 않았다."  unknown
+  "짧은 주기 근, 600, 700 ft/s"  "비교하지 않음"  "이 두 속도에서는 FLAAP 의 근이 복소 쌍과 실근으로 바뀌어 Nastran 의 어느 근에 대응하는지 정할 수 없어 비교 표에 넣지 않았다."  unknown
+  "탄성 모드 감쇠 (실수부)"  "최대 -7.8 %, 500 ft/s 에서 +6.2 % 와 +5.4 %"  "절댓값은 0.3 ~ 3.6 1/s 로 작다. 지연항 근사를 쓰지 않는 표 기반 PK 로 풀면 차이가 5.9 % 이내로 줄어, 일부는 지연항 근사에서 온다. 나머지(구조 감쇠 g 표의 주파수 보간 대신 모드마다 하나의 감쇠비)는 따로 시험하지 않았다."  candidate
+end

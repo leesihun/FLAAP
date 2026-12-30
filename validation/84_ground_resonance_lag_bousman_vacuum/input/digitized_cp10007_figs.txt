@@ -1,0 +1,46 @@
+% Code curves read from the figures of NASA CP-10007, Bousman (1988), "A comparison of theory and experiment for
+% coupled rotor-body stability of a hingeless rotor model in hover under simulated vacuum conditions", pp. 27-40.
+% Source file: validation/research/benchmark_search_2026-12-22/3_rotor_ground_air_resonance/
+%   NASA_CP10007_Bousman_1988_rotor_body_vacuum.pdf (SHA-256 0d03ace3...286cd2); PDF page 14 = printed page 40.
+% The report prints the code results only as curves (no tables).  Method (digitize_cp10007.py): the figure is
+% rendered from the PDF (scanned, 1-bit) at 400 / 500 dpi, the axis ticks are located by pixel search, and the dark
+% pixel runs in the image column at each rotor speed are listed; the run that belongs to each curve was chosen by
+% looking at the rendered figure (curve labels, line style, symbols of the data that sit on top of the lines).
+% Calibration and reading uncertainty:
+%   Fig. 10 (FLAIR panel "AL", Case 2 modal frequencies): x ticks every 100 rpm, 62.7 px per 100 rpm, 0 rpm at
+%     x = 180 px; y ticks 1 Hz apart, 62.8 px per Hz, 0 Hz at y = 479.8 px (the drawn axis line sits 6 px higher,
+%     0.1 Hz).  Uncertainty: frequency +-0.10 Hz, rotor speed +-10 rpm.
+%   Fig. 12 (composite, Case 2 regressing lead-lag damping sigma [1/s], axis drawn with negative = stable upward):
+%     x ticks every 100 rpm at 107.9 px per 100 rpm (600 rpm at x = 815.5, 1000 rpm at x = 1247 px); sigma = 0 at
+%     y = 369 px, -0.4 1/s at y = 151.5 px (543.75 px per 1/s).  Uncertainty: sigma +-0.015 1/s (line width),
+%     rotor speed +-10 rpm.  The three codes and the stippled data band cross sigma = 0 at the same place in the
+%     figure, at 862-867 rpm by this calibration; Table 12 puts the test crossing between 870 and 880 rpm, so the
+%     figure reading may carry a bias of about -10 rpm.
+% Codes: DART (HH1, Hughes), E927-1 (HH2, Hughes), FLAIR (AL, US Army Aeromechanics Laboratory) (Table 13 p.40).
+
+% FLAIR (Fig. 10 "AL" panel, PDF p.14; same curves as Fig. 5c, PDF p.4), Case 2
+table flair_case2_frequency
+  rpm  regr_lag_Hz  body_pitch_Hz  body_roll_Hz  regr_flap_Hz
+  750  2.08  3.39  5.11  1.03
+  780  2.34  3.42  5.26  1.00
+  900  nan   3.49  5.84  0.97
+  950  3.66  nan   6.08  0.95
+  1000 3.96  nan   6.32  0.89
+end
+% FLAIR regressing lead-lag frequency reaches zero at about 500 rpm: figure (curve touches the axis at x 491-495 px,
+% 497-503 rpm) and text p.28 ("reaches a zero frequency at about 500 rpm").
+flair_lag_zero_rpm  500
+
+% Fig. 12 (PDF p.14; same curves as Fig. 6, PDF p.4), Case 2 regressing lead-lag damping sigma [1/s]
+table codes_case2_damping
+  rpm  e927_sigma  flair_sigma  dart_sigma
+  400  -0.149  -0.114  -0.034
+  500  -0.143  -0.114  nan
+  600  -0.141  nan     -0.023
+  700  -0.141  -0.125  -0.021
+  800  -0.138  nan     -0.023
+end
+% sigma = 0 (stability boundary) of E927-1, FLAIR and DART in Fig. 12: 865 +- 10 rpm (all three within the width
+% of the plunge, 862-867 rpm by the calibration above).
+codes_case2_boundary_rpm  865
+codes_case2_boundary_uncertainty_rpm  10

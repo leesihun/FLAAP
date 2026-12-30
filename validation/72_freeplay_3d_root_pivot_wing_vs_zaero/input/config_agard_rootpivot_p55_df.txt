@@ -1,0 +1,26 @@
+% FLAAP config - AGARD 445.6 weakened wing with root-pivot freeplay, ZAERO case A of Aydin (METU MSc 2023, sec. 3.2.2, Table 3.4)
+% Nonlinear element = CELAS2 9001 (pitch spring 1e3 N m/rad at the pivot grid 9000) replaced by a freeplay of half-gap 0.5 deg.
+% mode describing_function: LCO amplitude and frequency versus speed (harmonic balance), time marching at 231.3 m/s as a check.
+% Structure: wing_deck.py (pivot 55 % of the root chord = the upper end of the 50 +- 5 % figure reading; NOT chosen from the LCO result (sensitivity variant, see README), plate mass 1.68 kg).
+% Assumptions (README.md): symmetric half model (wall image), damping 0.005, DLM, 10 x 20 QUAD4 plate, 8 x 16 aerodynamic boxes.
+model            freeplay
+mode             describing_function
+title            AGARD 445.6 root-pivot freeplay LCO - describing function, case A (M 0.678, V 231.3 m/s) (pivot 55 %)
+structure        nastran
+structure_file   wing_rootpivot_p55.bdf
+units            si
+nmodes           8
+damping          0.005
+symmetry         symmetric
+surface1         wing, 0.0, 0.0, 0.0, 0.558677, 0.80952425, 0.762, 0.0, 0.36858, 8, 16
+bref             0.2793385
+mach             0.678
+k_list           0.001, 0.005, 0.01, 0.02, 0.04, 0.07, 0.1, 0.15, 0.2, 0.3, 0.45, 0.7, 1.0
+nonlinear1       freeplay celas=9001 gap=0.5 name=root_pivot initial=4.0
+density          0.15
+velocities       100, 320, 45
+tm_velocities    231.3
+t_end            5.5
+dt               0.001
+animation        false
+output_dir       ../output/df_p55

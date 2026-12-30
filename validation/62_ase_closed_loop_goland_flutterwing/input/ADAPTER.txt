@@ -1,0 +1,25 @@
+ADAPTER.txt - what was changed or generated to run FlutterWing (DLR) in FLAAP.
+Nothing in benchmark_search_2026-12-13/6X_ase_closed_loop/FlutterWing_DLR/ was edited. No FLAAP source was changed.
+
+Inputs transcribed from define/define_Goland_Structure_Aero.m (lines: dimensions block) into FLAAP keys:
+  s=6.096 -> beam_span; c=1.8288 -> beam_chord; xf=0.33 -> beam_ea; xm=0.43 -> beam_cg; rho_bar=35.71 -> beam_mass;
+  I_Tym=8.64 -> beam_inertia; EI_xxa=9.77e6 -> beam_ei; GI_Tya=0.99e6 -> beam_gj (FLAAP's shipped Goland uses 0.987e6; here 0.99e6 as in the file);
+  num_ele=10 -> nelem 10; num_modes=5 -> nmodes 5; dampRatio=0 -> damping 0.0; rho=1.020 -> density 1.020; Ma=0 -> mach 0.0;
+  np_c=5, np_s=10 -> nchord 5, nspan 10; k_red (14 values) -> k_list (same 14 values; both definitions are k = omega*semichord/V);
+  SYM=1 -> symmetry symmetric; num_poles=6 -> nlag 6.
+Changes in meaning (physics differs from the MATLAB model, not tuned):
+  1. RFA: FLAAP Roger fit has an (ik)^2 term and lag roots beta_l = 1.7 kmax (l/(nlag+1))^2 (flaap/aero/rfa.py:6-10);
+     FlutterWing's fit is Q0 + ik Q1 + sum QL ik/(ik - a_r) with a_r = -kmax/(np:-1:1) (no (ik)^2 term; flap-acceleration apparent mass set to zero on purpose).
+  2. DLM kernel: FLAAP's own DLM, not DLMpro (Quartic/Desmarais). Panel grid is the same 5x10.
+  3. Structure -> aero coupling: FLAAP spline on the beam nodes; FlutterWing couples by the beam shape functions along a rigid chordwise bar.
+  4. Flap: control1 flap, beam, 0.8, 0.7, 1.0 = hinge at 0.8 c, span 70-100 % (= panels 8-10 of the TE row). Positive = TE down in both programs.
+  5. Actuator: actuator1 flap, 2, 32, 0.9 = K=1, d=0.9, f0=32 Hz PT2 (define_PT2Actuator.m). FLAAP actuator has unit DC gain, same form.
+  6. Sensor: accelerometer at the hinge midpoint (x = 0.8 c = 1.46304 m from the LE, y = 0.85 s = 5.1816 m), method spline (default).
+     FlutterWing reads along z_s (DOWN) and divides by omega_1^2 (build_G_pre.m: OutScale = Kff(1,1)/Mff(1,1)); FLAAP z is up,
+     so gain = -1/omega_1^2 = -1/48.1611219676^2 = -4.311285748645173e-4 (omega_1 of FLAAP's own mode 1; FlutterWing's is 7.67 Hz rounded -> 0.13 % different omega_1^2).
+  7. Controller: controller_goland.npz = A, B, C, D of data/Goland_Cont_nO4_lpf.mat decoded by make_controller.py directly from the
+     __function_workspace__ byte stream (same numbers as DERIVED_controller_matrices.txt, bit-identical). Used as element 'K', in=imu, out=flap_cmd (u = +K y,
+     the lft(P,K) convention of TUTORIAL ch.10; MATLAB feedback(G,-K)).
+  8. Velocity grid: 20..190 m/s in 171 steps (1 m/s) instead of FlutterWing's 42 points; V_f_closed is a bisection on all roots of the 59-state matrix
+     (structure, actuator, controller, lag states).
+Not modelled in either program: actuator limits, structural damping (zero), flap mass/inertia (FLAAP: control inertia none given -> 0).

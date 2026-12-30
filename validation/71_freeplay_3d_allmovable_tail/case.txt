@@ -1,0 +1,33 @@
+number          71
+folder          71_freeplay_3d_allmovable_tail
+capability      "유격 LCO: 3차원 전가동 꼬리날개"
+analysis        freeplay
+regime          subsonic
+complexity      complex
+level           experiment
+reference       Tang & Dowell, Aerospace 2016, 3(2), 12, 3.2절 (p.14-18): Duke 풍동 전동 수평꼬리(all-movable tail)의 시험(그림의 "test")과 논문 자체 이론(3-D 시간영역 선형 VLM + freeplay, 다른 코드이며 실험이 아님). 선형 플러터 속도 23 m/s는 이론값뿐이고 시험값은 논문에 없다. 그림 값은 PDF 벡터 도면에서 읽었다 (읽기 불확실성 약 1 %).
+config          input/config_tail_B_df.txt
+deck            71_freeplay_3d_allmovable_tail.pptx
+grade           not comparable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        일치하지 않는다. 시험체의 질량, 관성, 무게중심 편심 d가 논문에 없어 지상시험 값에 맞춰 입력을 가정했고, d가 선형 플러터 속도를 지배해 모델이 갈린다. 지상시험을 맞춘 모델 A는 선형 플러터 속도가 논문 이론 23 m/s보다 +23.7 %이고 LCO가 없으며, 이론 주파수를 맞춘 모델 B는 -31.4 %이고 LCO가 있으나 진폭이 논문 이론보다 +27 ~ +130 % (9 ~ 12 m/s)이다. 모델 C는 d를 23 m/s에 맞춘 것이라 독립 비교가 아니다. 이 사례는 검증으로 세지 않으며 부족한 입력은 시험체의 질량, 관성, 무게중심 편심, 구조 감쇠 측정값이다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "선형 플러터 속도 (모델 A, 지상시험 맞춤)"  "V_f, K = 공칭"  m/s  28.45439  23  23.72  "Tang & Dowell 2016 p.16, 이론값 (시험값 없음)"
+  "선형 플러터 속도 (모델 B, 이론 주파수 맞춤)"  "V_f, K = 공칭"  m/s  15.76726  23  -31.45  "Tang & Dowell 2016 p.16, 이론값 (시험값 없음)"
+  "선형 플러터 속도 (모델 C, 23 m/s에 맞춤)"  "V_f, K = 공칭, 맞춘 값이라 독립 비교 아님"  m/s  22.99632  23  -0.02  "Tang & Dowell 2016 p.16, 이론값"
+  "LCO 시작 속도 (모델 B, 기술함수)"  "반간극 0.25 deg"  m/s  5.5  5  10.00  "Tang & Dowell 2016 p.16, 시험 약 5 m/s 이상 (모델 A, C는 LCO 없음)"
+  "rms 뿌리 회전 (모델 B)"  "9 m/s, 반간극 0.25 deg, alpha0 0"  deg  0.4315  0.341  26.6  "Tang & Dowell 2016 Fig. 8 이론선 (PDF 벡터 도면에서 읽음)"
+  "rms 뿌리 회전 (모델 B)"  "12 m/s, 반간극 0.25 deg, alpha0 0"  deg  0.7316  0.318  129.8  "Tang & Dowell 2016 Fig. 8 이론선"
+  "rms 뿌리 회전 (모델 B)"  "15 m/s, 반간극 0.25 deg, alpha0 0 (V_f 15.8 가까이)"  deg  3.2819  0.407  705.8  "Tang & Dowell 2016 Fig. 8 이론선"
+end
+
+table causes
+  item  gap  cause  status
+  "선형 플러터 속도"  "A +23.7 %, B -31.4 %"  "무게중심 편심 d를 0 ~ 60 mm로 바꾸면 V_f가 29.0 ~ 14.8 m/s로 움직인다 (d 4 mm 23.5, 26.4 mm 15.8). d와 질량, 관성은 논문에 없고 지상시험으로 정할 수 없어 A, B로 갈린다 (입력 누락, README)."  confirmed
+  "낮은 속도 LCO가 없음"  "모델 A, C 없음, 모델 B는 9 m/s부터"  "FLAAP는 뿌리 힌지가 풀리면 진동 불안정 없이 실수 발산만 계산하고 논문 이론은 U > 0에서 LCO가 있다. 가능한 원인은 입력 누락 (d, 감쇠, hub 관성)과 공력 차이 (논문은 VLM, 벽면 영상, 점성 마찰)이며 FLAAP 결함은 배제하지 못했다."  unknown
+  "LCO 진폭 (모델 B)"  "+27 ~ +130 % (9 ~ 12 m/s)"  "V_f 오차 (15.8 대 23 m/s) 때문에 속도-진폭 곡선이 크게 밀린다. V/V_f를 맞춘 비교는 아직 하지 않았다."  unknown
+  "기술함수 대 시간 적분 (모델 C)"  "7 m/s 이상 LCO 대 감쇠"  "기술함수는 LCO를 예측하나 시간 적분은 초기값 10 delta까지 감쇠한다. 단일 조화, 영평균 가정의 한계로 보이나 확인하지 못했다."  candidate
+  "정상 받음각 예하중 (Table 6)"  "방향이 반대"  "모델 B에서 예하중은 낮은 속도에서 LCO를 없애는데 논문은 높은 속도에서 없어진다. 후보는 정적 공력 모멘트의 부호와 크기 (d에 민감)이며 확인하지 못했다."  unknown
+end

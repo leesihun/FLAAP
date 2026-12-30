@@ -1,0 +1,32 @@
+% FLAAP config - Wang, Wu & Yang (2021) Appl. Sci. 11(2):741: plunge-pitch section with PITCH freeplay
+% Inputs: Table A1 (p. 23-24) divided by the span L = 0.4 m (eq. (13): structure / L = aero per unit span), rho 1.225 (p. 12);
+% Assumptions W1-W6: see ../README.md.
+%   M = 2.900 kg, S = -0.029 kg m (h up: FLAAP S_alpha = +0.029), I_alpha = 0.024 kg m^2, K_h = 2372 N/m, K_alpha = 35.50 N m/rad,
+%   C_h = 3.32 N s/m, C_alpha = 0.04 N m s/rad, b = 0.100 m, a = -0.25, half gap 0.05 deg (2 delta = 0.1 deg, p. 11)
+% per unit span: m = 7.25 kg/m, x_alpha = S_alpha / (m b) = 0.1, r_alpha^2 = I_alpha / (m b^2) = 0.82759,
+%   f_h = sqrt(K_h / m) / 2 pi, f_alpha = sqrt(K_alpha / I_alpha) / 2 pi, zeta_i = C_i / (2 sqrt(K_i M_ii))
+model           freeplay
+structure       section
+section_flap    false            # 2-DOF plunge-pitch section [h, alpha]
+freeplay_dof    alpha            # freeplay on the pitch spring
+nonlinearity    freeplay
+freeplay_deg    0.05             # half gap delta
+density         1.225
+section_b          0.1
+section_a          -0.25
+section_mass       7.25
+section_total_mass 7.25
+section_span       1
+section_x_alpha    0.1
+section_r_alpha2   0.8275862069
+section_f_h        4.551750777
+section_f_alpha    6.121088904
+section_zeta       0.02001482267, 0.0216675695   # plunge, pitch
+mode            describing_function
+title           Wang 2021 plunge-pitch section, pitch freeplay - describing function + 2-D LCO time marching (alpha0 = delta)
+velocities      10.0, 30.0, 81          # DF sweep [m/s], step 0.25
+tm_velocities   12.5, 13.0, 14.0, 16.0, 18.0, 20.0, 22.0, 23.0   # 2-D LCO check (alpha0 = delta)
+initial_deflection_deg 0.05      # alpha0 / delta = 1 (only the pitch angle non-zero, as in the paper)
+t_end           20.0
+dt              0.002
+output_dir      ../output/wang_df

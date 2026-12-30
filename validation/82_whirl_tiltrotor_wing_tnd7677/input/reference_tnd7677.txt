@@ -1,0 +1,134 @@
+% Reference (level: experiment, plus the report's own theory as secondary reference) - NASA TN D-7677, W. Johnson
+% (1974), "Dynamics of Tilting Proprotor Aircraft in Cruise Flight".  Full-scale Bell 25-ft (R 3.82 m) gimballed,
+% stiff-inplane proprotor, windmilling on the tip of a cantilever wing in the Ames 40- by 80-foot wind tunnel.
+% Source file: validation/research/run_2026-12-16/dl/tnd7677/tnd7677.pdf, SHA-256
+% d4195b91d2dd4531c4ca209e98dc85894171d2a66309fde1938e8edd80df9a6c (NTRS copy, 264 PDF pages).
+% Printed page = PDF page - 14.  Every number below was read off the PDF page images (Table 3, printed p.139-142 =
+% PDF 153-156, and the text pages named); nothing is from memory.  Figure data (test points and theory curves):
+% digitized_tnd7677.txt, made by digitize_tnd7677.py from the page images.
+case_id                82_whirl_tiltrotor_wing_tnd7677
+level                  experiment
+source                 "NASA TN D-7677 Table 3 p.139-142; test description p.149-151; figures 28-31 and 33 p.205-210 (printed)"
+%
+% ---------------------------------------------------------------- Table 3, Bell column, printed p.139 (PDF 153)
+% rotor type: gimballed, stiff inplane
+blades                     3
+radius_m                   3.82          # (12.5 ft)
+lock_number                3.83          # gamma
+solidity                   0.089         # sigma
+pitch_flap_KP              -0.268        # K_P = tan delta_3; p.143: "The Bell rotor has -15 deg of delta_3"
+lift_slope                 5.7           # a
+rotation_sign              +1            # sgn Omega: p.143 "the Bell rotor rotates clockwise on the right wing"
+tip_speed_mps              183           # Omega R (600 ft/sec)
+rpm                        458           # 7.63 Hz, 48.0 rad/sec
+flap_frequency             "[1 + 0.0355 (600 / Omega R)^2]^(1/2), Omega R in ft/sec (fig. 16(a))"
+coning_frequency           1.85          # nu_beta0 (p.143: only approximate; coning does not participate significantly)
+lag_frequency              "figure 16(b)"    # digitised: table fig16b_lag_frequency of digitized_tnd7677.txt
+collective_lag_frequency   0             # nu_zeta0, autorotation (Table 3 p.140 'Except in autorotation')
+Ib_kgm2                    142           # characteristic blade inertia (105 slug-ft^2); all I* are normalised by it
+I_beta_star                1.000
+I_beta0_star               0.779
+I_zeta_star                0.670
+I_zeta0_star               0.670
+I_0_star                   1.0
+I_beta_alpha_star          1.0
+I_zeta0_alpha_star         0.787
+% ---------------------------------------------------------------- Table 3 continued, printed p.140 (PDF 154)
+S_zeta_star                1.035
+S_beta0_star               1.212
+M_b_star                   6.160
+% "Except in autorotation where I*_zeta0 = 1, I*_zeta0alpha = 1, nu_zeta0 = 0"
+% blade structural damping (g_s; p.115: g_s is twice the fraction of critical damping)
+g_s_beta_pct               0.1
+g_s_beta0_pct              0.5
+g_s_zeta_pct               0.5
+g_s_zeta0_pct              0.5
+% wing / pylon, dimensionless (lengths / R, inertias / ((N/2) I_b), masses * R^2 / ((N/2) I_b) * y_T^2 as stated below)
+semispan_yT_over_R         1.333         # p.143: "The wing semispan is 5.1 m (16.67 ft) from the tunnel floor to the rotor shaft"
+chord_cw_over_R            0.413
+mast_height_h_over_R       0.261         # wing tip spar to hub (nomenclature p.-6)
+mast_height_hEA_over_R     0.342         # wing tip effective elastic axis to hub
+pylon_cg_zPEA_over_R       0.050         # pylon c.g. ahead of the wing tip effective elastic axis (p.114)
+m_P_star                   76.9          # m_P y_T^2 / ((N/2) I_b)  (checked: S*_w = m*_P z_PEA / y_T = 2.884 = printed 2.88)
+I_Px_star                  1.086         # pylon yaw inertia about the wing tip effective elastic axis (p.114)
+I_Py_star                  1.206         # pylon pitch inertia about the same axis (p.114)
+I_qw_star                  4.03          # wing bending generalised inertia (both q1 and q2, eq. 182)
+I_pw_star                  0.0141        # wing torsion generalised inertia
+C_pq_star                  0.667
+S_w_star                   2.88
+% ---------------------------------------------------------------- Table 3 continued, printed p.141 (PDF 155)
+xi_w_yB                    0.535         # mode shape parameter of the swept-wing model (eqs. 187-190)
+eta_w_slope_yT             1.74          # eta_w'(y_T): bending slope at the tip (mode normalised to y_T at the tip, p.109)
+sweep_deg                  -6.5
+dihedral_deg               0
+thickness_ratio_pct        13.5
+aspect_ratio               6.6
+aero_centre_xA_over_cw     -0.01
+cmac                       -0.005
+% full-stiffness wing (dimensional)
+K_q1_full                  9.20e6        # kg m^2/sec^2 (6.793e6 slug ft^2/sec^2)
+K_q2_full                  2.50e7        # (1.840e7)
+K_p_full                   1.77e6        # (1.305e6)
+C_q1_full                  9030          # kg m^2/sec (6653 slug ft^2/sec, zeta = 1 percent)
+C_q2_full                  27300         # (20,185, 1.8 percent)
+C_p_full                   955           # (703, 1.5 percent)
+K_star_full                "18.72 50.70 3.595"
+C_star_full                "0.880 2.67 0.093"
+typical_freq_full          "q1 3.2 Hz 0.42/rev, q2 5.35 Hz 0.70/rev, p 9.95 Hz 1.30/rev"
+% ---------------------------------------------------------------- Table 3 concluded, printed p.142 (PDF 156)
+K_q1_quarter               2.28e6        # (1.687e6)
+K_q2_quarter               6.60e6        # (4.863e6)
+K_p_quarter                5.30e5        # (3.908e5)
+C_q1_quarter               3590          # (2646 slug ft^2/sec, zeta = 0.8 percent).  The PDF text layer reads '5590';
+%                                          the page image, 2646 slug ft^2/s * 1.3558 = 3587 and C* = 0.35 all give 3590.
+C_q2_quarter               4700          # (3462, 0.6 percent)
+C_p_quarter                441           # (325, 1.0 percent)
+K_star_quarter             "4.65 13.40 1.077"
+C_star_quarter             "0.35 0.458 0.043"
+typical_freq_quarter       "q1 1.5 Hz 0.40/rev, q2 2.6 Hz 0.68/rev, p 5.65 Hz 1.48/rev (at 229 rpm)"
+%
+% ---------------------------------------------------------------- report text used
+% p.49 (PDF 63), eq. (56a): section drag c_d = 0.0065 - 0.0216 alpha + 0.4 alpha^2 (used only to check Mach / stall effects,
+%   p.50); the rotor coefficients of the theory keep a constant c_d0 (p.20) -> FLAAP rotor_cd0 0.0065 (the constant term).
+% p.66 (PDF 80): in autorotation nu_zeta0 = 0 and zeta_0 is the rotor speed perturbation (free rotor speed).
+% p.109-118 (PDF 123-132): wing modes q1 (vertical bending, positive up, hub vertical y_T q1, shaft roll eta' q1),
+%   q2 (chordwise bending, positive rearward, hub longitudinal y_T q2, shaft yaw eta' q2), p (torsion, nose-up pitch);
+%   the bending couplings use the spar mast height h, torsion the effective elastic axis h_EA (eqs. 183, 187, 191);
+%   eq. (182): q1 inertia I_qw + m_P y_T^2 (no pylon roll inertia), q2 inertia I_qw + I_Px eta'^2 + m_P y_T^2,
+%   torsion I_pw + I_Py, bending-torsion coupling S_w = m_P y_T z_PEA.
+% p.115 (PDF 129): C = sqrt(K I) g_s with g_s twice the fraction of critical damping, measured rotor off, V = 0.
+% p.115: wing mode shapes approximated by xi_w = y / y_T (torsion) and eta_w = y^2 / y_T (bending) for C*_pq.
+% p.121 (PDF 135), eqs. (193)-(195): wing aerodynamic forces with the wing C_L_alpha, C_L0, C_D0 (no values given in Table 3).
+% p.143 (PDF 157): K_P = tan delta_3 = -0.268; blade structural damping only approximate; the figures 16/17 give the
+%   blade frequencies up to 550 rpm and at 229 rpm for the quarter-stiffness wing.
+% p.144 (PDF 158): wing structural damping not well known -> uncertainty in the predicted damping levels.
+% p.149-150 (PDF 163-164): test technique - aerodynamic shaker vane on the wing tip, decay of the transient; tunnel limit
+%   about 200 knots; best suited to q1.  Fig. 28: velocity sweep at 458 rpm.  Fig. 29: rpm sweeps at 185, 162, 150 kn.
+%   Fig. 30: quarter-stiffness wing at 229 rpm; collective limit reached at 155 kn (V / Omega R = 0.875), above it
+%   V / Omega R about 0.840 with the rotor speed rising; theory with the actual rotor speed and with 229 rpm held.
+%   Fig. 31: quarter stiffness, rpm sweeps at 150 and 170 kn.
+% p.151 (PDF 165): Fig. 33 - q1 damping vs V / Omega R; the full / quarter difference comes from the lag motion
+%   (zeta - 1 / q1 resonance); theory without zeta_1C, zeta_1S is almost identical to the quarter-stiffness result.
+% No test point reached a flutter boundary (all measured dampings positive up to the tunnel limit of about 200 knots).
+%
+% ---------------------------------------------------------------- SI values derived for FLAAP (run_tnd7677.py does the same)
+% c = sigma pi R / N; rho = gamma I_b / (a c R^4); (N/2) I_b = 213 kg m^2.
+blade_chord_m              0.35603
+density_kgm3               1.25857      # from the Lock number (the test density is not printed)
+blade_mass_kg              59.944       # M*_b I_b / R^2
+lag_static_moment_kgm      38.474       # S*_zeta I_b / R
+lag_inertia_kgm2           95.14        # I*_zeta I_b
+lag_hinge_offset_m         0.45073      # equivalent hinge e: M e^2 + 2 S_zeta e + I_zeta = I_0 (= I*_0 I_b); e / R = 0.11799
+flap_static_moment_kgm     65.492       # about the gimbal centre: S_zeta + e M_b
+flap_inertia_kgm2          142.0        # I*_beta I_b
+gimbal_spring_Nm           17330.6      # 0.0355 (N/2) I_b (600 ft/s / R)^2 (nu_beta formula, independent of Omega)
+semispan_m                 5.09206
+wing_chord_m               1.57766
+h_m                        0.99702
+h_EA_m                     1.30644
+z_PEA_m                    0.19100
+pylon_mass_kg              631.71
+I_Px_kgm2                  231.318
+I_Py_kgm2                  256.878
+I_qw_kgm2                  858.39
+I_pw_kgm2                  3.0033

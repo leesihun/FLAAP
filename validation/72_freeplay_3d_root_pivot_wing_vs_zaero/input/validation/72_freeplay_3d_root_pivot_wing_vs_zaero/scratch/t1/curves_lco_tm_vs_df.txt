@@ -1,0 +1,18 @@
+% ==========================================================================
+% FLAAP result file  curves_lco_tm_vs_df.txt
+% LCO amplitude: time marching vs describing function
+% written 2026-12-16 22:08:53  (format flaap-txt 1: key value lines + 'table ... end' blocks)
+% ==========================================================================
+kind          curves
+title         LCO amplitude: time marching vs describing function
+xlabel        V [m/s]
+ylabel        A [deg]
+logy          false
+meta          {}
+curves        A [deg]:time marching, A [deg]:describing function
+
+% x = V [m/s]; one column per curve (A [deg])
+table curves
+      x  "A [deg]:time marching"  "A [deg]:describing function"
+  231.3                0.0746445                            nan
+end

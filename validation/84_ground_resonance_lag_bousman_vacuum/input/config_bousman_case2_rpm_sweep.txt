@@ -1,0 +1,48 @@
+% FLAAP config - ground resonance in vacuo over the rotor speed: NASA CP-10007 (W. G. Bousman, 1988, pp. 27-40), hingeless
+% model rotor with 3 tantalum rods (simulated vacuum, Lock number 0.0182) on flap + lag flexures (e/R 0.224), carried by a
+% gimbal with body pitch and roll springs; Case 2 (pitch and roll free).  The same model as config_bousman_case2_875rpm.txt,
+% but the rotor speed is swept by the route itself (rpm_range, |rpm| start, stop, count) and the aerodynamics are left out
+% (in_vacuo true).  The route gives the frequency and decay rate of every mode over the rotor speed (curves_whirl_rpm*.txt,
+% figures/flutter_whirl_rpm.png) and the first rpm of instability (summary.whirl_rpm); the test has 870 rpm stable and
+% 880 rpm unstable (Table 12 p.38), "about 875 rpm" in the text (p.29).
+% Every input and its page: reference_bousman_cp10007.txt (lbm / in units of the report converted to SI there).
+% Model: rigid blades on coincident flap and lag hinges (the flexure centreline, B.S. 3.35 in), hinge springs from
+% the measured nonrotating frequencies (Table 9: flap 3.01 Hz, lag 6.39 Hz; K = I omega^2 as the report recommends,
+% p.31), body = two tilt DOFs about the gimbal 24.1 cm below the rotor plane (Table 3), springs and inertias of
+% Table 10 (the inertias exclude the rotor: FLAAP adds the blades as point masses).
+% Differences from the 875 rpm config: no density / rotor_lift_slope / rotor_cd0 / rotor_root_cutout / rotor_twist_deg / collective_deg /
+% rotor_inflow / velocities (air-load keys, not read with in_vacuo); the lag damper is the measured 0.185 % of the
+% nonrotating lag frequency as a constant viscous damper (rotor_lag_damping_basis nonrotating), the same model as
+% run_bousman.py (there 0.00185 omega0 / (nu Omega) is recomputed at every rpm).
+model                  whirl
+mode                   upward
+title                  CP-10007 tantalum-rod rotor on the gimbal, Case 2, rotor speed sweep, vacuum
+in_vacuo               true
+% ---- rotor (Table 1 p.27, Table 3 p.31, Table 8 p.36)
+rotor_blades           3
+rotor_radius           0.3801       # R 38.01 cm
+rotor_chord            0.0126       # c 1.26 cm (rod)
+rotor_rpm              875          # only the sign (sense of rotation) is read; the speeds are rpm_range
+rpm_range              250, 1000, 76     # |rpm| 250 ... 1000 every 10 rpm
+rotor_polar_inertia    0.0          # hub inboard of the flexure: in the body (p.31); its spin inertia neglected
+rotor_mass             0.0
+rotor_flap             hinged
+rotor_flap_offset      0.22386      # e = 3.35 in (flexure centreline) / R; Table 1: 0.224
+rotor_blade_mass       0.71214      # 1.570 lbm (Table 8, adjusted)
+rotor_blade_static_moment 0.094855  # m (8.594 - 3.35) in = 8.233 lbm in (Table 8 centroid, adjusted)
+rotor_blade_inertia    0.017520     # 59.87 lbm in^2 about B.S. 3.35 (Table 8, adjusted)
+rotor_flap_spring      6.2666       # I (2 pi 3.01 Hz)^2 (Table 9, measured)
+rotor_flap_damping     0.0          # no flap damping (p.28)
+rotor_lag              hinged
+rotor_lag_offset       0.22386      # same offset as the flap flexure (p.27)
+rotor_lag_spring       28.243       # I (2 pi 6.39 Hz)^2 (Table 9, measured)
+rotor_lag_damping      0.00185      # 0.185 % critical of the nonrotating lag frequency (p.31)
+rotor_lag_damping_basis nonrotating # a constant viscous damper c = 2 zeta sqrt(k I)
+% ---- body on the gimbal (Table 3 p.31, Table 10 p.36, text p.31-36)
+pivot_distance         0.241        # rotor plane 24.1 cm above the gimbal axes
+pylon_pitch_stiffness  167.218      # 1480 in-lb/rad
+pylon_roll_stiffness   95.924       # 849 in-lb/rad
+pylon_pitch_inertia    0.50041      # 1710 lbm in^2 about the gimbal (without the rotor)
+pylon_roll_inertia     0.17646      # 603 lbm in^2
+pylon_damping          0.03         # 3 % assumed in the report (p.36)
+output_dir             ../output/case2_rpm_sweep

@@ -1,0 +1,14 @@
+Tang & Dowell 2016 section: one change at a time. V_f = linear flutter speed [m/s]; fold = DF fold speed [m/s] (step 0.5);
+for V = 10 / 20 / 25 m/s from a flap start of 2 delta: flap rms (alpha+beta)/(2 delta) and frequency [Hz]
+variant                                              V_f  fold |     A10   f10 |     A20   f20 |     A25   f25
+baseline                                          27.679  4.00 |   0.502  4.68 |   0.596  9.29 |   0.604  8.99   lco/lco/lco
+m_total 3.625 (printed Mh)                        28.414  4.00 |   0.496  4.62 |   0.602  9.30 |   0.612  9.04   lco/lco/lco
+rho 1.18                                          28.106  4.00 |   0.503  4.68 |   0.594  9.30 |   0.604  9.04   lco/lco/lco
+rho 1.30                                          27.014  4.00 |   0.502  4.70 |   0.599  9.26 |   0.604  8.89   lco/lco/lco
+flap natural frequency x 1.10 (K_beta x 1.21)     27.570  4.00 |   0.477  4.67 |   0.555  9.24 |   0.571  8.95   lco/lco/lco
+flap natural frequency x 0.90 (K_beta x 0.81)     27.831  4.00 |   0.535  4.69 |   0.657  9.33 |   0.652  9.04   lco/lco/lco
+pitch natural frequency x 1.05                       nan  4.00 |   0.486  4.69 |   0.620  9.80 |   0.634  9.61   lco/lco/lco
+plunge natural frequency x 1.05                   26.273  4.00 |   0.519  4.89 |   0.590  9.27 |   0.596  8.94   lco/lco/lco
+flap damping zeta_beta = 0                        27.685  3.00 |   0.385  7.12 |   0.606  9.78 |   0.603  9.45   decay/lco/lco
+all damping zeta = 0                              27.689  1.00 |   0.434  7.64 |   0.627  9.69 |   0.632  9.29   irregular/lco/lco
+flap damping zeta_beta x 2                        27.672  4.50 |   0.511  4.63 |   0.588  8.97 |   0.607  8.67   lco/lco/lco

@@ -1,0 +1,41 @@
+number          73
+folder          73_freeplay_section_lco_experiment
+capability      "유격 LCO: 2차원 단면의 진폭, 주파수, 시작 속도"
+analysis        freeplay
+regime          subsonic
+complexity      simple
+level           experiment
+reference       Tang and Dowell, Aerospace 3(2):12 (2016) sect. 3.1, Duke 풍동 시험과 저자 이론 (flap 유격). 보조 비교: Wang, Wu, Yang, Appl. Sci. 11(2):741 (2021), 다른 수치 코드 (시험 아님, 피치 유격)
+config          input/config_tang_df.txt
+deck            73_freeplay_section_lco_experiment.pptx
+figure          output/figures/compare_tang_fig5.png
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        Tang 선형 플러터 속도는 시험 +4.4 %, LCO 시작 속도는 4.0 m/s로 본문 값 대비 -12 % (논문 그림의 이론 구간 안), flap 진폭은 15 m/s 이상에서 시험과 -3.6 ~ -5.5 %이나 6 ~ 13 m/s에서 +13 ~ +30 %이고, Wang 2차원 진폭 0.325는 논문 그림 값 0.322와 +1.1 %이지만 논문 본문 값 0.46과는 -29 %로 본문이 그림과 맞지 않는다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "선형 플러터 속도"  "Tang, 시험"  m/s  27.679  26.5  4.45  "Tang 2016 본문 p.12 (풍동 시험)"
+  "선형 플러터 주파수"  "Tang, 시험"  Hz  6.028  6.25  -3.5  "Tang 2016 본문 p.12 (풍동 시험)"
+  "LCO 시작 속도"  "Tang, 시험 본문값 4.67"  m/s  4.0  4.67  -14.3  "Tang 2016 본문 p.12 (풍동 시험)"
+  "LCO 시작 속도"  "Tang, 논문 이론 본문값 4.55 (다른 해석)"  m/s  4.0  4.55  -12.1  "Tang 2016 본문 p.12 (저자 이론)"
+  "flap rms 진폭 / (2 delta)"  "Tang, 6 m/s, flap 절대각"  1  0.425  0.375  13.4  "Tang 2016 Fig. 5 (그림에서 읽음, 시험)"
+  "flap rms 진폭 / (2 delta)"  "Tang, 10 m/s, flap 절대각"  1  0.502  0.386  30.1  "Tang 2016 Fig. 5 (그림에서 읽음, 시험)"
+  "flap rms 진폭 / (2 delta)"  "Tang, 13 m/s, flap 절대각"  1  0.498  0.436  14.2  "Tang 2016 Fig. 5 (그림에서 읽음, 시험)"
+  "flap rms 진폭 / (2 delta)"  "Tang, 15 m/s, flap 절대각"  1  0.540  0.562  -3.9  "Tang 2016 Fig. 5 (그림에서 읽음, 시험)"
+  "flap rms 진폭 / (2 delta)"  "Tang, 20 m/s, flap 절대각"  1  0.596  0.618  -3.6  "Tang 2016 Fig. 5 (그림에서 읽음, 시험)"
+  "flap rms 진폭 / (2 delta)"  "Tang, 25 m/s, flap 절대각"  1  0.604  0.639  -5.5  "Tang 2016 Fig. 5 (그림에서 읽음, 시험)"
+  "2차원 LCO 진폭 A/delta"  "Wang, 20 m/s, 논문 그림 24 값 (다른 코드)"  1  0.3252  0.3215  1.1  "Wang 2021 Fig. 24 p.22 (그림에서 읽음, 다른 수치 코드)"
+  "2차원 LCO 진폭 A/delta"  "Wang, 20 m/s, 논문 본문 값 (다른 코드)"  1  0.3252  0.46  -29.3  "Wang 2021 본문 p.20 (본문이 그림과 맞지 않음)"
+  "3차원 LCO 진폭 A/delta"  "Wang, 20 m/s, 시간 적분 (다른 코드)"  1  7.378  7.271  1.5  "Wang 2021 Fig. 24 p.22 (다른 수치 코드)"
+  "선형 플러터 속도"  "Wang (다른 코드)"  m/s  26.167  26.0  0.6  "Wang 2021 본문 p.21 (다른 수치 코드)"
+end
+
+table causes
+  item  gap  cause  status
+  "Tang LCO 시작 속도"  "-12 ~ -14 %"  "논문 본문(이론 4.55, 시험 4.67 m/s)이 자기 그림 5와 어긋난다. 그림에서 이론의 시작은 3.93 ~ 4.38 m/s 사이이고 FLAAP 4.0 m/s는 그 안이다. 입력 중 감쇠만 시작 속도를 움직이며 (flap 감쇠 2배 4.5, 0이면 3.0 m/s) 논문 코드의 감쇠 적용 방식은 적혀 있지 않다."  candidate
+  "Tang 시험 대비 진폭·주파수"  "최대 +88 %"  "flap 진폭 +13 ~ +30 % (6 ~ 13 m/s), 피치 +88 %, 플런지 -40 % (20 m/s), flap 가지 주파수 -11 %. 논문의 자체 이론도 시험과 같은 방향으로 어긋나고 FLAAP는 이론과 대부분 10 % 안이다. 원인은 모른다 (시험 장치의 플런지 제한기 등은 두 계산 모두 넣지 않았으나 원인으로 확인하지 못함)."  unknown
+  "Tang 플런지 에서 flap 가지로 건너뛰는 속도"  "시작 조건에 따라"  "공존하는 두 진동 중 어느 쪽에서 시작하느냐에 따라 12 ~ 14.25 m/s로 달라진다 (논문 이론 14.1, 시험 13.26 m/s). 논문은 이론의 시작 조건과 시험 절차를 적지 않았다."  unknown
+  "Wang 2차원 진폭 20 m/s"  "-29.3 % (본문)"  "논문 본문의 0.46이 논문 자신의 Fig. 24 값 0.322와 맞지 않는다. FLAAP는 그림 값과 +1.1 %로 일치한다. 진폭 정의, 시작 조건, 시간 간격, 밀도를 바꿔도 0.46은 나오지 않았다."  confirmed
+  "Wang 3차원 진폭, 플러터 속도 근처"  "+5.5 ~ +109 %"  "진폭이 플러터 속도에서 급격히 커져, 선형 플러터 속도의 0.6 % 차이 (26.17 대 약 26.0 m/s)가 크게 보인다. 각자의 플러터 속도에서 같은 거리로 비교하면 -2.4 ~ -3.6 % (24.5 ~ 25.5 m/s)이다."  candidate
+end

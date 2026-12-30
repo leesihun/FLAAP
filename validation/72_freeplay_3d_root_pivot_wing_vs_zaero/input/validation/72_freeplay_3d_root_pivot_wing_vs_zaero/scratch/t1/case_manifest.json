@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "status": "ok",
+  "model": "freeplay",
+  "mode": "describing_function",
+  "inputs": {
+    "structure_file": {
+      "file": "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\72_freeplay_3d_root_pivot_wing_vs_zaero\\input\\wing_rootpivot_p45.bdf",
+      "sha256": "8fb664ca23a6513c6f56582d438a69293112f2edd05c000f49a2bf7d4656cfac"
+    }
+  },
+  "config_sha256": "2857a7adc93f683478ec9d19a0dd7b072d8b64f7f88e964a67bbccccf25dfe66",
+  "convergence": {},
+  "conditions": {
+    "mach": 0.678,
+    "density": 0.15,
+    "aero_method": "dlm",
+    "nmodes": 8,
+    "symmetry": "symmetric"
+  },
+  "records": [],
+  "quality": {
+    "analysis_status": "ok",
+    "tsd_mean": null,
+    "tsd_linear_residual": null,
+    "pk_sweep": null,
+    "pk_root": null,
+    "mach_matched": null,
+    "experiment": "not assessed by launcher"
+  },
+  "mode_frequencies_hz": [
+    6.883500494955271,
+    33.99398940565043,
+    39.6793744785581,
+    88.08872353467873,
+    95.2030036618261,
+    154.44650494890058,
+    155.3750037916936,
+    159.97849202242617,
+    293.76670689750523
+  ],
+  "structural_cards": {
+    "supported": {
+      "CELAS2": 1,
+      "CQUAD4": 200,
+      "EIGRL": 1,
+      "GRID": 232,
+      "MAT8": 1,
+      "PARAM": 1,
+      "PSHELL": 200,
+      "RBE2": 1,
+      "SPC1": 1
+    },
+    "irrelevant": {},
+    "load": {},
+    "unsupported": {}
+  },
+  "missing_includes": [],
+  "fe": {
+    "skipped_by_fe": {},
+    "unsupported": {}
+  }
+}

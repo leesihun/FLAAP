@@ -1,0 +1,52 @@
+kind            modes
+title           BACT rigid wing on PAPA: plunge and pitch
+name            bact_papa
+structure       modal_txt
+n_modes         2
+n_nodes         9
+node_numbering  1-based
+
+table modes
+  mode label freq_hz omega_rad_s gen_mass
+     1 "plunge" 3.343845354 21.01 88.73092963
+     2 "pitch" 5.207549738 32.72 3.796290246
+end
+
+table nodes
+  node x y z id
+  1 0 0 0 1
+  2 0.2032 0 0 2
+  3 0.4064 0 0 3
+  4 0 0.4064 0 4
+  5 0.2032 0.4064 0 5
+  6 0.4064 0.4064 0 6
+  7 0 0.8128 0 7
+  8 0.2032 0.8128 0 8
+  9 0.4064 0.8128 0 9
+end
+
+table shape.1
+  node ux uy uz
+  1 0 0 1
+  2 0 0 1
+  3 0 0 1
+  4 0 0 1
+  5 0 0 1
+  6 0 0 1
+  7 0 0 1
+  8 0 0 1
+  9 0 0 1
+end
+
+table shape.2
+  node ux uy uz
+  1 0 0 0.2032
+  2 0 0 -0
+  3 0 0 -0.2032
+  4 0 0 0.2032
+  5 0 0 -0
+  6 0 0 -0.2032
+  7 0 0 0.2032
+  8 0 0 -0
+  9 0 0 -0.2032
+end

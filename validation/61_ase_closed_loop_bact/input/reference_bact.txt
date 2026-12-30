@@ -1,0 +1,68 @@
+% Reference: NASA Benchmark Active Controls Technology (BACT) wing, wind-tunnel tests in the Langley TDT (air and R-12 heavy gas).
+% Level: experiment (open-loop flutter points, closed-loop tests up to the tunnel limit) plus other codes (analyses in the papers).
+% THE EXPERIMENT GIVES ONLY A LOWER BOUND FOR THE CLOSED-LOOP FLUTTER PRESSURE: the closed loop was stable up to the tunnel
+% dynamic-pressure limit of 200 psf; no closed-loop flutter point was measured.
+%
+% Source documents (downloaded 2026-12-16 to validation/research/run_2026-12-16/dl/, not stored in the repo):
+%   [W] M.R. Waszak, "Modeling the Benchmark Active Control Technology Wind-Tunnel Model for Application to Flutter
+%       Suppression", AIAA Paper 96-3437   dl/waszak1996/waszak1996.pdf
+%   [M] V. Mukhopadhyay, "Transonic Flutter Suppression Control Law Design, Analysis and Wind-Tunnel Results",
+%       IFASD 1999, Williamsburg   dl/muk1999/muk1999.pdf
+%   [S] Scott et al., BACT open-loop aerodynamic data (NTRS 20040105534)   SHA-256 d0d455b67367671a71673008bd6e0996c136810932ac679380c6cd5864057fa5
+%   SHA-256 [W] c7689ab4cc449b5417e4c462ea414e88a02a65c02773b6ed600b9739e2ae9a35 ; [M] c7a308f5a362f8dc34bddacf5b5068dc59e1424028b1448431854883757a07e1
+%   (page numbers are the PDF page numbers; the source URLs of [W] and [M] were found by search and are not recorded here.)
+%
+% ---- model data used (Waszak [W], PDF page numbers) -----------------------------------------------------------------
+% [W] p.7 Table 1 (mass, stiffness, damping): m 6.08 slug; I_theta 2.80 slug-ft2; Kh 2686 lb/ft; Ktheta 3000 ft-lb;
+%      omega_h 21.01 rad/s; omega_theta 32.72 rad/s; zeta_h 0.0014; zeta_theta 0.0010; S_theta 0.0142 slug-ft;
+%      S_deltaTE 0.00288 slug-ft; S_theta,deltaTE 0.00157 slug-ft2.  "The center of gravity and shear center were nearly
+%      coincident and located at the mid-chord point of the wing."
+% [W] p.8 Table 2 (valid "only at a single Mach number, 0.77, and a single dynamic pressure" 143 psf in R-12):
+%      CL_alpha 4.584; CM_alpha 1.490; CL_alphadot -3.1064; CL_q 2.5625; CM_alphadot -2.6505; CM_q -0.4035;
+%      CL_deltaTE 0.63; CM_deltaTE -0.0246 (per rad); "l distance between shear center and aerodynamic center
+%      -0.175 %c" (printed so; read as -0.175 c; the sign convention of this offset is not given, see README).
+% [W] p.9 Table 3 (actuator): k_TE 1.02 deg/deg; zeta_TE 0.56; omega_TE 165.3 rad/s.  Accelerometers (distance from the
+%      shear centre, ft): d_LEI -0.599; d_LEO -0.599; d_TEI 0.433; d_TEO 0.420.
+% [W] p.2 Fig. 1: chord c = 16 in, span 32 in, trailing-edge control from 0.45 b to 0.75 b (0.30 b = 9.6 in wide), 0.25 c = 4 in chord.
+%
+% ---- open-loop flutter (experiment) ----------------------------------------------------------------------------------
+% [S] p.9: "For the M=0.63 and q=158 psf flutter point ... flutter frequency of 4.3 Hz"   (R-12)
+mach_0.63_R12_flutter_q_psf 158
+mach_0.63_R12_flutter_freq_hz 4.3
+% [W] p.10 "Flutter Properties": "experienced flutter ... at a dynamic pressure of approximately 148 psf at a Mach number
+%      of 0.77"; Waszak's numerical model 150.8 psf, 4.16 Hz; ISAC models 156 to 163 psf, about 4.22 Hz.  (R-12)
+mach_0.77_R12_flutter_q_psf 148
+mach_0.77_waszak_model_q_psf 150.8
+mach_0.77_waszak_model_freq_hz 4.16
+% [M] p.10 text: "The tests in air indicated an increase in the flutter instability boundary from the open-loop dynamic
+%      pressure of 158 psf (Mach 0.38) to the tunnel limit of 200 psf."
+mach_0.38_air_flutter_q_psf 158
+% [M] p.10: "The tests at Mach 0.8 indicated an increase in the flutter stability boundary from the open-loop dynamic pressure
+%      of 142 psf to the tunnel upper limit of 200 psf."  (heavy gas)
+mach_0.80_R12_flutter_q_psf 142
+% [S] p.9: the boundary has "a transonic dip near M=0.77 followed by a sharp upward turn of the boundary near M=0.8"
+%      (that the two papers differ: [W] 148 psf at M 0.77, [M] 142 psf at M 0.8, [S] a dip at 0.77: the reading of the
+%       boundary from Fig. 14 of [S] has an uncertainty of several psf and is not used as a number)
+% [M] p.3: analytic open-loop flutter of the paper's own model in air: 128 psf, 4.5 Hz (Mach 0.5 for the Figs 4-5 of the paper).
+mach_0.5_air_muk_analysis_flutter_q_psf 128
+mach_0.5_air_muk_analysis_flutter_freq_hz 4.5
+%
+% ---- closed loop (control law 3) -------------------------------------------------------------------------------------
+% [M] p.6: law 3, x1' = -10 x1 + 10 (zte - 0.4 zle), x2' = 5 x1 - 5 x2, dte[deg] = 50 x1 + x2;  p.10 digital implementation:
+%      25 Hz anti-aliasing 157/(s+157) on the sensor difference, washout 5s/(s+5), delay (400-s)/(400+s) on the command;
+%      Fig. 14 shows "neg fb".
+% [M] p.2, 10, 11: stable up to the tunnel limit 200 psf, in air (from 158 psf at M 0.38) and in R-12 (from 142 psf at M 0.8).
+closed_loop_stable_up_to_q_psf 200
+% [M] p.10: "stable with gain variation from 0.25 to 7, and phase variation from -90 to 60 degrees" (Mach number and
+%      dynamic pressure of these tests are not stated at that place).
+gain_variation_tested_stable_low 0.25
+gain_variation_tested_stable_high 7
+phase_variation_tested_stable_deg -90, 60
+% [M] p.6: designed with sigma_min(I + KG) = 0.8 at the plant input at 225 psf (analytic model, Mach 0.5, air; open-loop
+%      flutter of that model 128 psf), "equivalent to +45 degrees phase and -5 dB to 12 dB gain margins".
+muk_design_sigma_min_I_plus_KG 0.8
+muk_design_phase_margin_deg 45
+muk_design_gain_margin_db -5, 12
+% [M] p.6: "computational delay and antialiasing filters added 20 degrees phase lag".
+%
+% Not available in the text: test uncertainty of any of these numbers (only "approximately 148 psf" in [W]).

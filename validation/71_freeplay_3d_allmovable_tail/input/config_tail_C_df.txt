@@ -1,0 +1,26 @@
+% FLAAP config - all-movable tail with root freeplay, 3-D modal + DLM/RFA plant: model C (model B with the c.g. offset fitted to the 23 m/s linear flutter speed)
+% Tang and Dowell, Aerospace 2016, 3(2), 12, sec. 3.2.  Nonlinear element = CELAS2 9001 (root rotation spring,
+% ks = 2.895 N m/rad) replaced by a freeplay of half-gap 0.25 deg.  Mode describing_function: linear flutter speeds
+% (V_f_nominal = with the stiff root spring, V_f_gap = free root), LCO amplitude / frequency versus speed, time-marching check.
+% Deck written by ../tail_deck.py (see README.md).  Assumptions: rho 1.225, damping 0.005, wing without wall image.
+model            freeplay
+mode             describing_function
+title            All-movable tail - root freeplay LCO, model C (model B with the c.g. offset fitted to the 23 m/s linear flutter speed)
+structure        nastran
+structure_file   tail_C_flutterfit.bdf
+units            si
+nmodes           8
+damping          0.005
+symmetry         none
+surface1         tail, 0.0, 0.0, 0.0, 0.247, 0.0396, 0.397, 0.0, 0.132, 8, 14
+bref             0.095
+mach             0.0
+kmax             2.0
+nk               14
+nonlinear1       freeplay celas=9001 gap=0.25 name=root_freeplay
+density          1.225
+velocities       2, 40, 77
+tm_velocities    8, 12, 16
+t_end            10.0
+animation        false
+output_dir       ../output/C_df

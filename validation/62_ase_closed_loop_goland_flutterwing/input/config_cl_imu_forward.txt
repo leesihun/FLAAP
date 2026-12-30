@@ -1,0 +1,34 @@
+% FlutterWing Goland wing + DLR AFS controller (data/Goland_Cont_nO4_lpf.mat) in FLAAP ase / flutter_suppression.
+% Plant: same inputs as config_ol_flutter.txt. Flap = outer 3 of 10 spanwise panels of the TE row (eta 0.7-1.0,
+% hinge 0.8 c). Actuator PT2 32 Hz, d = 0.9. Accelerometer at hinge midpoint (0.8 c, 85 % span).
+% Sign / scale (FlutterWing build_G_pre, TUTORIAL ch.9-10): the controller input is the acceleration along z_s (down)
+% divided by omega_1^2; u = +K y.  FLAAP z is up, so the sensor gain is -1/omega_1^2 with omega_1 = 48.1611 rad/s
+% (FLAAP mode 1, 7.665 Hz; FlutterWing quotes 7.67 Hz).
+model        ase
+mode         flutter_suppression
+title        FlutterWing Goland closed loop, accelerometer 0.3 c forward (x = 0.5 c)
+structure    beam
+beam_span    6.096
+beam_chord   1.8288
+beam_ei      9.77e6
+beam_gj      0.99e6
+beam_mass    35.71
+beam_inertia 8.64
+beam_ea      0.33
+beam_cg      0.43
+nelem        10
+symmetry     symmetric
+nmodes       5
+damping      0.0
+mach         0.0
+nchord       5
+nspan        10
+k_list       0, 0.001, 0.01, 0.02, 0.05, 0.07, 0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 0.9, 1.1
+nlag         6
+density      1.020
+control1     flap, beam, 0.8, 0.7, 1.0
+actuator1    flap, 2, 32.0, 0.9
+sensor1      imu, acc, at=0.9144, 5.1816, 0.0, dir=0, 0, 1, gain=-4.311285748645173e-4
+element1     K, ss, file=controller_goland.npz, in=imu, out=flap_cmd
+velocities   20, 190, 171
+output_dir   ../output/cl_imu_forward

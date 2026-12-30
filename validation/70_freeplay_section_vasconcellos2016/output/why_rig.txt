@@ -1,0 +1,8 @@
+Vasconcellos 2016 rig case, one change at a time.  V_f = linear flutter speed; V_f0 = flutter speed with zero stiffness inside the gap; DF windows = stable LCO ranges of the describing function [m/s];
+RMS = flap rms relative to the wing, mean removed [deg], time marching 60 s from a flap start of 2 delta at U/Uf = 0.92 / 0.95 / 0.98 (Uf = the variant's own V_f) and kind
+baseline (delta 3.57, f_alpha calibrated to 15.2)            V_f  15.200 V_f0   9.882 | DF windows 5.00-12.00; 13.75-14.75 | RMS (0.92/0.95/0.98): lco 2.66  lco 3.02  lco 4.00
+delta 1.785 (3.57 read as the FULL gap)                      V_f  15.200 V_f0   9.882 | DF windows 5.00-12.00; 13.75-14.75 | RMS (0.92/0.95/0.98): lco 1.33  lco 1.51  lco 2.00
+f_alpha calibrated to 15.1 (paper numerical value)           V_f  15.100 V_f0   9.854 | DF windows 5.00-12.00; 13.75-14.50 | RMS (0.92/0.95/0.98): lco 2.71  lco 3.05  lco 4.04
+no calibration: f_alpha = 17.16 rad/s (Table 1), delta 3.57  V_f   9.232 V_f0     nan | DF windows 5.00-9.00 | RMS (0.92/0.95/0.98): lco 2.95  lco 3.09  lco 3.39
+damping zeta x 2 (Conner 1997 values x 2)                    V_f  15.312 V_f0  14.426 | DF windows 5.00-7.75; 14.50-14.75 | RMS (0.92/0.95/0.98): decay 0.00  growing 0.54  lco 3.27
+damping zeta x 0.5                                           V_f  15.150 V_f0     nan | DF windows 5.00-14.50 | RMS (0.92/0.95/0.98): lco 2.88  lco 3.26  lco 4.49

@@ -1,0 +1,46 @@
+number          82
+folder          82_whirl_tiltrotor_wing_tnd7677
+capability      "whirl 플러터: 날개 모드 위 틸트로터 프로프로터 (블레이드 lag, 회전수 자유도, 날개 공력)"
+analysis        whirl
+regime          subsonic
+complexity      simple
+level           experiment
+reference       "NASA TN D-7677, W. Johnson (1974), Ames 40x80 ft 풍동 실물 Bell 25-ft 짐벌 프로프로터 + 외팔 날개 (그림 28-31, 33의 시험점). 같은 보고서의 Johnson 이론 곡선은 2차 기준. 시험은 플러터 경계에 닿지 않음"
+config          input/config_tnd7677_bell_full_458rpm.txt
+deck            82_whirl_tiltrotor_wing_tnd7677.pptx
+figure          output/tnd7677_fig28.png
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "시험은 플러터 경계에 닿지 않았고 (약 200 kn까지 안정), 안정한 날개 모드를 비교한다. 전 강성 458 rpm의 q1 감쇠비는 시험 10점에서 평균 +0.0044 (평균 |차| 0.0054, 시험 평균 0.0315의 +14 %)로 Johnson 이론 (0.0046)과 같은 수준이고, 80-165 kn은 ±0.007 안이다. q1 / ζ-1 lag 공진 근처 (176-201 kn, 185 kn rpm 스윕)는 +0.011 ~ +0.046 높다. 진동수는 q1 +5 %, q2 -4 %, p +7.5 % (Johnson 대비 +2 ~ +3 %). lag을 빼면 Johnson의 lag 없는 곡선을 +0.002로 따라간다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "q1 감쇠비"  "전 강성 458 rpm, 150 kn"  -  0.0373  0.0344  8.4  "시험, 그림 28(b) p.205 (디지털화)"
+  "q1 감쇠비"  "전 강성 458 rpm, 162.5 kn"  -  0.0452  0.0416  8.7  "시험, 그림 28(b) p.205"
+  "q1 감쇠비"  "전 강성 458 rpm, 176 kn (q1/ζ-1 공진)"  -  0.0579  0.0403  43.7  "시험, 그림 28(b) p.205"
+  "q1 감쇠비"  "전 강성 458 rpm, 201 kn"  -  0.0528  0.0424  24.5  "시험, 그림 28(b) p.205"
+  "q1 감쇠비 평균 (headline)"  "전 강성 458 rpm, 80-201 kn 10점"  -  0.0359  0.0315  14.0  "시험, 그림 28(b) p.205"
+  "q1 진동수"  "전 강성 458 rpm, 101 kn"  /rev  0.4137  0.4109  0.7  "시험, 그림 28(a) p.205"
+  "q1 진동수"  "전 강성 458 rpm, 201 kn"  /rev  0.4166  0.3788  10.0  "시험, 그림 28(a) p.205"
+  "q2 진동수"  "전 강성 458 rpm, 101 kn"  /rev  0.6854  0.6996  -2.0  "시험, 그림 28(a) p.205"
+  "p 진동수"  "전 강성 458 rpm, 101 kn"  /rev  1.3780  1.3039  5.7  "시험, 그림 28(a) p.205"
+  "q1 감쇠비"  "1/4 강성 229 rpm, 150 kn"  -  0.0611  0.0445  37.3  "시험, 그림 30(b) p.207"
+  "q1 감쇠비"  "1/4 강성, 150 kn, 451 rpm"  -  0.0316  0.0343  -7.9  "시험, 그림 31 p.208"
+  "q1 감쇠비"  "전 강성, 185 kn, 480 rpm (공진대)"  -  0.0680  0.0286  137.8  "시험, 그림 29(a) p.206"
+  "q1 감쇠비 최대"  "전 강성 458 rpm (FLAAP 185 kn, Johnson 175 kn)"  -  0.0666  0.0519  28.3  "Johnson 이론 곡선, 그림 28(b) (2순위)"
+  "q1 감쇠비, 주기 lag 없음"  "전 강성 458 rpm, V/ΩR 0.5"  -  0.0336  0.0312  7.7  "Johnson 이론 (ζ1C, ζ1S 없음), 그림 33(a) p.210 (2순위)"
+  "q1 감쇠비"  "1/4 강성 229 rpm, 150 kn"  -  0.0610  0.0575  6.1  "Johnson 이론, 그림 30(b) (2순위)"
+  "q2 감쇠비"  "전 강성 458 rpm, 100 kn"  -  0.0360  0.0487  -26.1  "Johnson 이론, 그림 28(c) (2순위)"
+  "q1 진동수"  "전 강성 458 rpm, 30 kn"  /rev  0.4178  0.4109  1.7  "Johnson 이론, 그림 28(a) (2순위)"
+  "p 진동수"  "전 강성 458 rpm, 30 kn"  /rev  1.3887  1.3547  2.5  "Johnson 이론, 그림 28(a) (2순위)"
+end
+
+table causes
+  item  gap  cause  status
+  "q1 감쇠 봉우리와 그림 29 185 kn"  "봉우리 0.067 vs 시험 0.040, Johnson 0.052; 185 kn rpm 스윕 +0.017 ~ +0.046"  "q1과 ζ-1 lag 모드의 공진. 같은 ν_ζ (그림 16(b))에서 FLAAP의 결합 ζ-1 진동수가 V/ΩR 0.35-0.6에서 Johnson보다 0.02-0.046 /rev 높고, 그 차이는 콜렉티브가 클수록 커진다. 후보: 탄성 stiff-inplane 블레이드의 lag 굽힘은 큰 피치에서 면외 성분을 갖지만 FLAAP 등가 힌지는 면내 회전이다. ν_ζ를 0.03 /rev 낮추면 봉우리가 170 kn으로 옮겨진다 (공진 위치가 입력 불확실성 안에서 민감)."  candidate
+  "q1 진동수"  "+1 ~ +10 % (고속일수록), 1/4 강성 +10 %"  "시험의 q1은 속도에 따라 0.41 -> 0.38 /rev로 내려가지만 FLAAP는 거의 일정하다. Johnson 이론도 저속에서 FLAAP와 1.9 % 차이이고 Table 3의 1/4 강성 typical 0.40 /rev도 시험보다 높다. 시험 쪽인지 모델 쪽인지 분리하지 못했다."  unknown
+  "p 진동수"  "+7.5 % vs 시험, +2.7 % vs Johnson"  "시험 점이 ±0.07 /rev 흩어진다. Johnson과의 차이는 후퇴각 결합 (δ_w3, ξ_w 항)을 넣지 않은 것이 후보지만 확인하지 않았다."  unknown
+  "q2 감쇠 vs Johnson"  "-0.012 (-25 %)"  "Johnson은 유도속도 섭동을 넣지 않는다 (p.13-14). 섭동 없는 유도속도 (rotor_inflow frozen)에서 차이가 -0.0086으로 줄어든다. 나머지는 모른다. 시험 2점 (0.044, 0.032)은 FLAAP 0.036을 사이에 둔다."  candidate
+  "1/4 강성 q1, p 감쇠 vs 시험"  "+0.011, +0.016"  "Johnson 이론도 같은 방향 (+0.006, +0.015)이고 FLAAP - Johnson은 +0.0015, +0.0023이다. 공통 후보: 날개 구조 감쇠 (p.144 'not well known')와 가정한 날개 C_Lα."  candidate
+  "p 감쇠 vs 시험 (전 강성)"  "평균 |차| 0.014"  "시험 점이 0.025-0.068로 흩어지고 Johnson 이론도 같은 크기로 어긋난다 (0.0144). 시험 흩어짐이다."  confirmed
+end

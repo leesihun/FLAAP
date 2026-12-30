@@ -1,0 +1,60 @@
+% MSC Nastran example HA145J: aeroservoelastic stability of a flexible missile with a rate-gyro pitch damper
+% (MSC Nastran Aeroelastic Analysis User's Guide 2023.1, PDF p.609-622; struct.dat / servo.dat of HA110A, PDF p.600-602).
+% Structure: the source's beam + lumped-mass half model (ha_missile_flaap.bdf, flipper locked for the modes,
+% the flipper rotation is the control input FLIP).  Aero: the source's CAERO1 flipper (10 x 15 DLM boxes) and
+% CAERO2 body (FLAAP: source panels of aero_method zona6, not Nastran's slender body) from ha145j_aero.bdf.
+% Servo (servo.dat, TF cards; text p.582-584): rate gyro e4 = Kg p theta / (p^2/wg^2 + 2 zg p/wg + 1),
+% Kg = 0.13, wg = 376.991 rad/s, zg = 0.7; e1 = e4 (command ec = 0); e2 = Kp delta, Kp = 1; e3 = e1 - e2;
+% actuator delta = Ka e3 / (p (Ta p + 1)), Ka = 50 1/s, Ta = 0.002 s.  The stiff spring K_f between the structural
+% and the servo flipper angle (SPOINT 49 / EPOINT 50, 1631.7 Hz) is not modelled: FLAAP's actuator moves the
+% flipper directly (the rigid-actuator variant of the source text, p.584).
+model          ase
+mode           statespace
+title          HA145J missile, rate-gyro pitch damper, M 0.8 sea level, state space (all roots)
+structure      nastran
+structure_file ha_missile_flaap.bdf
+units          in_lbf_s
+% aero model of ha145j_aero.bdf as FLAAP keys (model ase does not read aero_deck): in -> m (x 0.0254)
+aero_method    zona6
+symmetry       symmetric
+bref           0.381
+% CAERO1 101: LE (60, 10, 0) in, chords 30 in, span to y = 30 in, 10 strips x 15 chordwise boxes
+surface1       flip101, 1.524, 0.254, 0.0, 0.762, 1.524, 0.762, 0.0, 0.762, 15, 10
+% the whole flipper turns (hinge 0): FLAAP turns an all-moving control about its leading edge (x = 60 in), the
+% source about x = 75 in (mid-chord).  The inertia data below are therefore given about x = 60 in such that the
+% inertial coupling with the fuselage is the one about x = 75 in (S60 = S75, I60 = I75 + 15 in x S75; README).
+control1       FLIP, flip101, 0.0, 0.0, 1.0
+% SPLINE2 1 on SET1 1 (grids 21-23, 27-29): the surface name ends in the CAERO1 id 101
+spline_scope   surface
+spline_bulk    ha145j_aero.bdf
+% CAERO2 1500 / PAERO2 1520: nose at x = -60 in, length 150 in, half-widths AEFACT 1515 at AEFACT 1505 stations
+body1          fus, -1.524, 0.0, 0.0, 3.81, 0.254
+body_sections1 profile, 0.0, 0.0, 0.381, 0.254, 0.762, 0.254, 1.524, 0.254, 2.286, 0.254, 3.048, 0.254, 3.81, 0.254
+body_grids1    1, thru, 10
+% the flipper root is at the body side (y = 10 in = radius): carry-through boxes inside the body (FLAAP CFG-BODY-007)
+body_carry     auto
+rigid_modes    true
+nmodes         3
+% TABDMP1 (g = 0.03 / 0.05 / 0.08 at 45.2 / 126.7 / 251 Hz, viscous, KDAMP 1) -> zeta = g / 2 = 0.015 / 0.025 / 0.04
+% at the three elastic modes.  The ase route takes one damping ratio for all modes, so the case is run once per
+% value (study): each elastic mode is compared in the run that carries its own zeta.
+damping        0.015
+study_key      damping
+study_values   0.015, 0.025005, 0.04
+mach           0.8
+k_list         0.001, 0.1, 0.2, 0.5, 1.0, 4.0
+% RHOREF 1.1468e-7 lbf s^2/in^4 (AERO card) = 1.22557 kg/m^3; FLFACT 3: 6000 ... 12000 in/s = 500 ... 1000 ft/s
+density        1.22557
+velocity       152.4
+statespace_velocities 152.4, 182.88, 213.36, 243.84, 274.32, 304.8
+% flipper 5 lb, c.g. 1 in ahead of the hinge (text p.580; MAT1 10 / 20 densities): m = 2.26851 kg,
+% S75 = -0.057620 kg m, I75 = 375 lb in^2 = 0.109766 kg m^2 (uniform halves); about x = 60 in:
+% S60 = S75 (moment of the coupling, see above), I60 = I75 + 0.381 m x S75 = 0.087813 kg m^2
+hinge_inertia        0.087813
+hinge_static_moment  -0.057620
+actuator1      FLIP, tf, num=50, den=0.002, 1, 0
+sensor1        q45, rot_rate, at=0, 0, 0, axis=0, 1, 0, method=node
+sensor2        dpos, control, control=FLIP
+element1       gyro, tf, num=0.13, den=7.0362e-6, 3.7136e-3, 1, in=q45, out=e4
+element2       err, sum, in=+e4, -dpos, out=FLIP_cmd
+output_dir     ../output/ha145j_ss

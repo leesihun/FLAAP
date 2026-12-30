@@ -1,0 +1,28 @@
+% FLAAP resolved config (C:\Users\Lee\Desktop\Huni\FLAAP\validation\72_freeplay_3d_root_pivot_wing_vs_zaero\input\config_agard_rootpivot_df.txt) - defaults included
+% re-runnable: paths are relative to this file's folder; only the keys this route/mode reads
+model           freeplay
+mode            describing_function
+title           "AGARD 445.6 root-pivot freeplay LCO - describing function, case A (M 0.678, V 231.3 m/s)"
+structure       nastran
+structure_file  ../../../../wing_rootpivot_p45.bdf
+units           si
+nmodes          8
+damping         0.005
+symmetry        symmetric
+surface1        wing, 0, 0, 0, 0.558677, 0.80952425, 0.762, 0, 0.36858, 8, 16
+bref            0.2793385
+mach            0.678
+k_list          0.001, 0.005, 0.01, 0.02, 0.04, 0.07, 0.1, 0.15, 0.2, 0.3, 0.45, 0.7, 1
+nonlinear1      freeplay, celas=9001, gap=0.5, name=root_pivot, initial=4.0
+density         0.15
+velocities      100, 320, 45
+tm_velocities   231.3
+t_end           5.5
+dt              0.001
+animation       false
+output_dir      .
+length_scale    1
+mass_scale      1
+plots           false
+verbose         true
+nonlinearity    freeplay

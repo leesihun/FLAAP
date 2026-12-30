@@ -1,0 +1,29 @@
+% FLAAP config - all-movable tail (model B), root freeplay with a steady angle of attack alpha0 (aerodynamic preload).
+% alpha0 is the nominal root angle against the flow; the freeplay gap sits around the zero-angle position, so the steady
+% aerodynamic root moment pushes the root off the gap centre (Tang and Dowell 2016, sec. 3.2.3, Table 6).
+% mode time: one speed, starts from the steady state of the plant and an initial root deflection of 1 half-gap.
+model            freeplay
+mode             time
+title            All-movable tail - root freeplay with alpha0 = 1 deg (time marching)
+structure        nastran
+structure_file   tail_B_theoryfreq.bdf
+units            si
+nmodes           8
+damping          0.005
+symmetry         none
+surface1         tail, 0.0, 0.0, 0.0, 0.247, 0.0396, 0.397, 0.0, 0.132, 8, 14
+bref             0.095
+mach             0.0
+kmax             2.0
+nk               14
+nonlinear1       freeplay celas=9001 gap=0.25 name=root_freeplay initial=0.25
+nonlinear_scan   none
+density          1.225
+velocity         12
+alpha0           1.0
+probe_node       41                # tail tip grid; rms tip displacement / velocity in the result
+probe_comp       3
+t_end            10.0
+dt               0.002
+animation        false
+output_dir       ../output/B_preload_time

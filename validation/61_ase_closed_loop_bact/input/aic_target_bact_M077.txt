@@ -1,0 +1,28 @@
+% AIC-correction target for the BACT wing at Mach 0.77: sectional lift slope = DLM distribution scaled to the measured
+% planform CL_alpha 4.584 (Waszak AIAA 96-3437 Table 2, p.8), centre of pressure of every strip moved forward by
+% 0.0450 chord so that the planform CM_alpha about mid-chord is the measured 1.490 (Table 2): x_cp,overall = 0.5 - CM_alpha/CL_alpha = 0.1750.
+% DLM strip values (cl_dlm, xcp_dlm) are those of the uncorrected FLAAP run (aic_correction.txt); only the two Table 2 numbers are the reference.
+kind aic_correction_target
+table strips
+  mach  surface  eta  cl_alpha  x_cp
+  0.77  1  0.0250  5.62888  0.18529
+  0.77  1  0.0750  5.61777  0.18515
+  0.77  1  0.1250  5.59540  0.18487
+  0.77  1  0.1750  5.56151  0.18445
+  0.77  1  0.2250  5.51564  0.18388
+  0.77  1  0.2750  5.45721  0.18314
+  0.77  1  0.3250  5.38541  0.18223
+  0.77  1  0.3750  5.29922  0.18111
+  0.77  1  0.4250  5.19735  0.17978
+  0.77  1  0.4750  5.07819  0.17820
+  0.77  1  0.5250  4.93967  0.17634
+  0.77  1  0.5750  4.77920  0.17415
+  0.77  1  0.6250  4.59339  0.17159
+  0.77  1  0.6750  4.37780  0.16858
+  0.77  1  0.7250  4.12633  0.16505
+  0.77  1  0.7750  3.83030  0.16089
+  0.77  1  0.8250  3.47646  0.15597
+  0.77  1  0.8750  3.04264  0.15010
+  0.77  1  0.9250  2.48551  0.14299
+  0.77  1  0.9750  1.69212  0.13424
+end

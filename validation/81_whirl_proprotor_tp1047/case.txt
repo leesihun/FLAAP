@@ -1,0 +1,32 @@
+number          81
+folder          81_whirl_proprotor_tp1047
+capability      "whirl 플러터: 플랩 힌지가 있는 프로프로터"
+analysis        whirl
+regime          subsonic
+complexity      simple
+level           experiment
+reference       NASA TP-1047, Kvaternik and Kohn (1977), 랭글리 TDT 풍동 시험 76점 (표 II). 같은 보고서의 두 이론 (표 III)은 2차 기준
+config          input/config_tp1047_run40_p26_forward.txt
+deck            81_whirl_proprotor_tp1047.pptx
+figure          output/tp1047_vf_tp.png
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        시험 76점에서 플러터 속도 V_F/ΩR의 평균 오차는 -1.4 %이지만 평균 절대 오차는 9.5 % (점별 -27 ~ +27 %)이고, 후진 whirl 플러터 주파수는 +14 %, 예제 config 3개는 V_F -3.9 ~ -8.1 %, 주파수 +7 ~ +21 %이다. 발표된 두 이론도 같은 정도 어긋난다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도 V_F/ΩR"  "run 40 pt 26, 전진 whirl, e/R 0.05 (headline)"  -  0.7365  0.78  -5.6  "TP-1047 표 II (PDF pp.38-40)"
+  "플러터 주파수 ω_F/Ω"  "run 40 pt 26, 전진 whirl"  -  0.4495  0.42  7.0  "TP-1047 표 II (PDF pp.38-40)"
+  "플러터 속도 V_F/ΩR"  "run 43 pt 5, 후진 whirl"  -  1.0764  1.12  -3.9  "TP-1047 표 II (PDF pp.38-40)"
+  "플러터 주파수 ω_F/Ω"  "run 43 pt 5, 후진 whirl"  -  0.2911  0.24  21.3  "TP-1047 표 II (PDF pp.38-40)"
+  "플러터 속도 V_F/ΩR"  "run 53 pt 9, 후진 whirl, e/R 0.13"  -  0.671  0.73  -8.1  "TP-1047 표 II (PDF pp.38-40)"
+  "플러터 주파수 ω_F/Ω"  "run 53 pt 9, 후진 whirl, e/R 0.13"  -  0.1836  0.16  14.7  "TP-1047 표 II (PDF pp.38-40)"
+end
+
+table causes
+  item  gap  cause  status
+  "V_F 점별 편차 (76점, 평균 절대 9.5 %)"  "-27 ~ +27 %"  "같은 시험 런의 점들은 오차 부호가 같고 발표된 이론 ref. 15 / ref. 1도 평균 절대 10.8 % / 9.8 %로 같은 정도 어긋난다. 입력을 하나씩 바꿔도 (플랩 감쇠, 파일론 감쇠, δ3, 양력 구간 끝 등) 평균 절대 오차는 9.5 % 아래로 내려가지 않았다. 많이 움직이는 입력은 보고서가 측정하지 않았거나 5 ~ 10 % 정도로만 적은 값이다."  unknown
+  "후진 whirl 플러터 주파수 ω_F"  "+14 %"  "발표된 두 이론도 +14.0 % / +13.0 %로 같다. 준정상 공력의 플랩 강성이 후보이다: Theodorsen 지연 + 유한 블레이드 보정 옵션에서 ω_F 평균이 +9.7 %에서 -0.1 %로 바뀐다. 확인된 것은 아니다."  candidate
+  "시험 런별 편차 (런 64 / 65)"  "+14 ~ +17 % / -21 ~ -27 %"  "런 64와 65는 감쇠와 요 진동수가 같고 파일론 피치 진동수만 다른데 (4.0 / 4.6 Hz) 오차 부호가 바뀐다. 이유는 찾지 못했다."  unknown
+  "전진 whirl 시험인데 후진 whirl이 먼저 나온 점"  "방향 2 / 76점"  "보고서 p.14가 run 48, 50, 65에서 시험 경계 가까이 두 플러터 경계가 있다고 적었고, FLAAP와 두 이론 모두 전진 경계 바로 아래에서 후진 경계를 찾는다. 전진 경계 자체는 -0.7 %, -1.7 %이다."  confirmed
+end

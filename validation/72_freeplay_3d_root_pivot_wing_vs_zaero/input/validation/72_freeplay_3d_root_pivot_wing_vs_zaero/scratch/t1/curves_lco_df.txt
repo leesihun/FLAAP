@@ -1,0 +1,65 @@
+% ==========================================================================
+% FLAAP result file  curves_lco_df.txt
+% Describing-function LCO amplitude and frequency
+% written 2026-12-16 22:08:52  (format flaap-txt 1: key value lines + 'table ... end' blocks)
+% ==========================================================================
+kind             curves
+title            Describing-function LCO amplitude and frequency
+xlabel           V [m/s]
+ylabel           A [deg]
+logy             false
+meta.V_f_linear  194.6367
+meta.V_f0        233.1664
+meta.V_fold      190.0
+meta.element     root_pivot
+curves           A [deg]:stable 1, f [Hz]:stable 1, A [deg]:all 1, f [Hz]:all 1, A [deg]:all 2, f [Hz]:all 2
+
+% x = V [m/s]; one column per curve (A [deg])
+table curves
+    x  "A [deg]:stable 1"  "f [Hz]:stable 1"  "A [deg]:all 1"  "f [Hz]:all 1"  "A [deg]:all 2"  "f [Hz]:all 2"
+  100                 nan                nan              nan             nan              nan             nan
+  105                 nan                nan              nan             nan              nan             nan
+  110                 nan                nan              nan             nan              nan             nan
+  115                 nan                nan              nan             nan              nan             nan
+  120                 nan                nan              nan             nan              nan             nan
+  125                 nan                nan              nan             nan              nan             nan
+  130                 nan                nan              nan             nan              nan             nan
+  135                 nan                nan              nan             nan              nan             nan
+  140                 nan                nan              nan             nan              nan             nan
+  145                 nan                nan              nan             nan              nan             nan
+  150                 nan                nan              nan             nan              nan             nan
+  155                 nan                nan              nan             nan              nan             nan
+  160                 nan                nan              nan             nan              nan             nan
+  165                 nan                nan              nan             nan              nan             nan
+  170                 nan                nan              nan             nan              nan             nan
+  175                 nan                nan              nan             nan              nan             nan
+  180                 nan                nan              nan             nan              nan             nan
+  185                 nan                nan              nan             nan              nan             nan
+  190                 nan                nan          1.51167         33.3076              nan             nan
+  195                 nan                nan          1.15463         32.6584              nan             nan
+  200                 nan                nan         0.969813         32.0935              nan             nan
+  205                 nan                nan         0.848443         31.5626              nan             nan
+  210                 nan                nan         0.759626         31.0496              nan             nan
+  215                 nan                nan         0.690204         30.5481              nan             nan
+  220                 nan                nan         0.633235         30.0557              nan             nan
+  225                 nan                nan         0.584238         29.5724              nan             nan
+  230                 nan                nan         0.538625         29.1007              nan             nan
+  235                 nan                nan              nan             nan              nan             nan
+  240                 nan                nan              nan             nan              nan             nan
+  245             28.1199            33.9804          28.1199         33.9804              nan             nan
+  250             11.5868            33.7366          11.5868         33.7366              nan             nan
+  255             6.81491            33.4509          6.81491         33.4509              nan             nan
+  260             4.56387            33.1113          4.56387         33.1113              nan             nan
+  265             3.25184             32.697          0.51226         27.0687          3.25184          32.697
+  270             2.37844            32.1666         0.591197         27.3147          2.37844         32.1666
+  275             1.71903            31.4078         0.699121         27.9167          1.71903         31.4078
+  280                 nan                nan              nan             nan              nan             nan
+  285                 nan                nan              nan             nan              nan             nan
+  290                 nan                nan              nan             nan              nan             nan
+  295                 nan                nan              nan             nan              nan             nan
+  300                 nan                nan              nan             nan              nan             nan
+  305                 nan                nan              nan             nan              nan             nan
+  310                 nan                nan              nan             nan              nan             nan
+  315                 nan                nan              nan             nan              nan             nan
+  320                 nan                nan              nan             nan              nan             nan
+end

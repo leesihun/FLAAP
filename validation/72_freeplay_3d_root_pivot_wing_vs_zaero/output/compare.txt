@@ -1,0 +1,61 @@
+% Case 72: AGARD 445.6 root-pivot freeplay LCO, case A (M 0.678, rho 0.15, V 231.3 m/s, gap +-0.5 deg, 4 deg start).
+% Reference: ZAERO NLFLT, Aydin 2023 Fig. 3.20: amplitude 0.855 deg (0.86 / -0.85, reading +-0.03), 17.7 Hz.  Thesis' own 2nd code: 0.975 deg, 17.7 Hz.
+% Time-marching amplitude = half peak-to-peak of the last 20 % of the 5.5 s run; kind: lco | decay | growing (no bound by the gap) | irregular.
+
+variant         change                                   ground modes [Hz] (ref 6.63 34.91 38.90 84.76) | linear V_f nominal [m/s] f | V_f free hinge [m/s] f     | time marching at 231.3: kind amp[deg] f[Hz] | vs ZAERO amp % / f %
+base            pivot 45 % (frequency fit)                 6.88  33.99  39.68  88.09    | 194.6 34.9             | 233.2 28.8                 | decay (final amp 0.0746) 28.9      | no LCO: -100 / -
+damping0        damping 0                                  6.88  33.99  39.68  88.09    | none none              | 103.8 155.4                | growing (final amp 5.59e+04) 34.3  | no LCO: -100 / -
+damping002      damping 0.02                               6.88  33.99  39.68  88.09    | 263.9 20.3             | 246.0 18.8                 | decay (final amp 2.55e-07) 29.0    | no LCO: -100 / -
+pivot50         pivot 50 %                                 7.06  35.65  39.39  90.86    | 260.5 20.3             | 237.1 18.5                 | decay (final amp 1.69e-06) 17.1    | no LCO: -100 / -
+pivot40         pivot 40 % (outside +-5 %)                 6.71  32.37  39.91  85.17    | 207.4 33.7             | 232.3 28.3                 | decay (final amp 0.107) 28.4       | no LCO: -100 / -
+pivot55         pivot 55 %                                 7.24  37.27  39.01  89.28    | 255.1 20.0             | 225.3 17.5                 | lco 0.654 18.08                    | -24 / +2
+fe_8x16         FE 8x16 QUAD4                              6.81  33.80  39.53  87.62    | 192.7 34.7             | 233.5 28.5                 | growing (final amp 499) 34.1       | no LCO: -100 / -
+fe_16x32        FE 16x32 QUAD4                             6.95  34.20  40.41  88.60    | 195.7 35.3             | 237.4 29.3                 | decay (final amp 9.57e-05) 29.5    | no LCO: -100 / -
+aero_12x24      aero boxes 12x24                           6.88  33.99  39.68  88.09    | 191.8 34.9             | 230.2 29.0                 | growing (final amp 4.7e+03) 34.3   | no LCO: -100 / -
+aero_6x12       aero boxes 6x12                            6.88  33.99  39.68  88.09    | 198.5 34.8             | 238.3 28.5                 | decay (final amp 0.00195) 28.8     | no LCO: -100 / -
+nmodes4         4 modes                                    6.88  33.99  39.68  88.09    | 196.4 34.9             | 237.6 28.7                 | growing (final amp 213) 34.3       | no LCO: -100 / -
+nmodes6         6 modes                                    6.88  33.99  39.68  88.09    | 194.5 34.9             | 231.7 28.9                 | growing (final amp 213) 34.3       | no LCO: -100 / -
+nmodes12        12 modes                                   6.88  33.99  39.68  88.09    | 195.1 34.8             | 238.8 28.5                 | decay (final amp 0.000745) 28.8    | no LCO: -100 / -
+nosym           no wall image                              6.88  33.99  39.68  88.09    | 287.4 23.9             | 272.2 23.1                 | decay (final amp 1.03e-13) 27.8    | no LCO: -100 / -
+axis_x          hinge about x (flap), not y                6.85  31.29  48.35  81.13    | 267.7 17.5             | 303.7 15.2                 | decay (final amp 2.16e-05) 0.0     | no LCO: -100 / -
+matched_mach    Mach 0.784 (matches V, a=295)              6.88  33.99  39.68  88.09    | 198.8 34.8             | 228.5 28.7                 | growing (final amp 219) 34.3       | no LCO: -100 / -
+init10          start 10 deg                               6.88  33.99  39.68  88.09    | 194.6 34.9             | 233.2 28.8                 | growing (final amp 382) 34.3       | no LCO: -100 / -
+init30          start 30 deg                               6.88  33.99  39.68  88.09    | 194.6 34.9             | 233.2 28.8                 | None (final amp 0) 0.0             | no LCO: -100 / -
+p55_damping0    pivot 55 % + damping 0                     7.24  37.27  39.01  89.28    | none none              | none none                  | lco 0.644 18.23                    | -25 / +3
+p55_damping002  pivot 55 % + damping 0.02                  7.24  37.27  39.01  89.28    | 254.2 19.6             | 224.0 17.0                 | lco 0.687 17.72                    | -20 / +0
+p55_fe_8x16     pivot 55 % + FE 8x16 QUAD4                 7.15  37.01  38.89  88.74    | 253.7 20.0             | 223.0 17.4                 | lco 0.688 18.22                    | -20 / +3
+p55_fe_16x32    pivot 55 % + FE 16x32 QUAD4                7.31  37.53  39.73  90.53    | 261.6 20.4             | 232.8 18.0                 | decay (final amp 0.000107) 17.6    | no LCO: -100 / -
+p55_aero_12x24  pivot 55 % + aero boxes 12x24              7.24  37.27  39.01  89.28    | 256.6 19.8             | 226.6 17.4                 | lco 0.627 17.85                    | -27 / +1
+p55_nmodes6     pivot 55 % + 6 modes                       7.24  37.27  39.01  89.28    | 255.3 20.0             | 225.2 17.5                 | lco 0.656 18.09                    | -23 / +2
+p55_nmodes12    pivot 55 % + 12 modes                      7.24  37.27  39.01  89.28    | 255.4 20.0             | 227.1 17.6                 | lco 0.616 18.03                    | -28 / +2
+p55_nosym       pivot 55 % + no wall image                 7.24  37.27  39.01  89.28    | 279.5 23.5             | 251.2 21.6                 | decay (final amp 1.92e-12) 32.7    | no LCO: -100 / -
+p50_damping0    pivot 50 % + damping 0                     7.06  35.65  39.39  90.86    | none none              | 108.2 155.4                | decay (final amp 5.24e-07) 21.5    | no LCO: -100 / -
+p50_damping002  pivot 50 % + damping 0.02                  7.06  35.65  39.39  90.86    | 259.5 20.0             | 235.7 18.0                 | decay (final amp 2.78e-05) 17.1    | no LCO: -100 / -
+p50_fe_8x16     pivot 50 % + FE 8x16 QUAD4                 6.98  35.42  39.25  90.33    | 259.0 20.3             | 235.0 18.4                 | decay (final amp 4.99e-05) 17.6    | no LCO: -100 / -
+p50_fe_16x32    pivot 50 % + FE 16x32 QUAD4                7.13  35.87  40.12  91.33    | 187.6 36.4             | 245.0 19.0                 | decay (final amp 5.84e-09) 16.3    | no LCO: -100 / -
+p50_aero_12x24  pivot 50 % + aero boxes 12x24              7.06  35.65  39.39  90.86    | 262.0 20.2             | 238.7 18.4                 | decay (final amp 7e-07) 16.8       | no LCO: -100 / -
+p50_nmodes6     pivot 50 % + 6 modes                       7.06  35.65  39.39  90.86    | 260.7 20.4             | 237.1 18.5                 | decay (final amp 2.93e-06) 17.3    | no LCO: -100 / -
+p50_nmodes12    pivot 50 % + 12 modes                      7.06  35.65  39.39  90.86    | 260.5 20.4             | 238.5 18.6                 | decay (final amp 9.14e-08) 16.9    | no LCO: -100 / -
+p50_nosym       pivot 50 % + no wall image                 7.06  35.65  39.39  90.86    | 283.9 23.8             | 262.7 22.4                 | decay (final amp 1.69e-12) 31.3    | no LCO: -100 / -
+pv42            pivot 42 %                                 6.78  33.01  39.82  86.33    | 201.6 34.2             | 231.2 28.6                 | growing (final amp 2.68e+04) 33.7  | no LCO: -100 / -
+pv44            pivot 44 %                                 6.85  33.66  39.73  87.50    | 196.6 34.7             | 231.8 28.8                 | growing (final amp 1.81e+03) 34.1  | no LCO: -100 / -
+pv46            pivot 46 %                                 6.92  34.32  39.63  88.67    | 193.5 35.1             | 236.0 28.8                 | decay (final amp 0.00819) 29.0     | no LCO: -100 / -
+pv47            pivot 47 %                                 6.95  34.65  39.57  89.24    | 194.4 35.3             | 243.6 19.0                 | decay (final amp 0.000387) 29.2    | no LCO: -100 / -
+pv48            pivot 48 %                                 6.99  34.98  39.51  89.81    | 262.4 20.5             | 241.5 18.9                 | decay (final amp 7.56e-06) 29.4    | no LCO: -100 / -
+pv49            pivot 49 %                                 7.03  35.32  39.45  90.35    | 261.5 20.4             | 239.4 18.7                 | decay (final amp 2.71e-07) 18.7    | no LCO: -100 / -
+pv51            pivot 51 %                                 7.10  35.98  39.32  91.26    | 259.5 20.3             | 234.9 18.3                 | decay (final amp 4.03e-05) 17.5    | no LCO: -100 / -
+pv52            pivot 52 %                                 7.13  36.30  39.25  91.29    | 258.5 20.2             | 232.5 18.1                 | decay (final amp 0.00379) 17.8     | no LCO: -100 / -
+pv53            pivot 53 %                                 7.17  36.63  39.17  90.81    | 257.4 20.1             | 230.2 17.9                 | lco 0.542 18.04                    | -37 / +2
+pv54            pivot 54 %                                 7.20  36.95  39.09  90.10    | 256.3 20.1             | 227.7 17.7                 | lco 0.605 18.06                    | -29 / +2
+pv56            pivot 56 %                                 7.27  37.59  38.92  88.37    | 253.9 19.9             | 222.8 17.3                 | lco 0.691 18.13                    | -19 / +2
+pv58            pivot 58 %                                 7.34  38.19  38.75  86.29    | 251.5 19.7             | 217.6 16.9                 | lco 0.790 18.20                    | -8 / +3
+pv60            pivot 60 %                                 7.41  38.43  38.90  83.88    | 248.8 19.5             | 212.3 16.5                 | growing (final amp 0.975) 18.1     | no LCO: -100 / -
+
+ground modes, base vs Table 3.3: 6.88 vs 6.63 (+3.8 %)  33.99 vs 34.91 (-2.6 %)  39.68 vs 38.9 (+2.0 %)  88.09 vs 84.76 (+3.9 %)
+ground modes, pivot50: 7.06 (+6.5 %)  35.65 (+2.1 %)  39.39 (+1.3 %)  90.86 (+7.2 %)
+ground modes, pivot55: 7.24 (+9.2 %)  37.27 (+6.8 %)  39.01 (+0.3 %)  89.28 (+5.3 %)
+
+describing-function ranges (base): A stable limit cycle exists from 245 to 275 m/s; amplitude 28.12 -> 1.719 deg, frequency 33.98 -> 31.41 Hz.
+describing-function ranges (pivot50): A stable limit cycle exists from 170 to 260 m/s; amplitude 3.326 -> 1.287 deg, frequency 35.44 -> 32.18 Hz.
+describing-function ranges (pivot55): A stable limit cycle exists from 230 to 240 m/s; amplitude 0.6059 -> 0.8726 deg, frequency 18.02 -> 18.91 Hz.
+thesis' own second code (equivalent stiffness): amplitude 0.975 deg = +14 % vs ZAERO, frequency 17.7 Hz (0 %): the reference spread.

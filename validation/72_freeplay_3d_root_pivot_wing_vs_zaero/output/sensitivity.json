@@ -1,0 +1,2648 @@
+{
+ "base": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.884,
+   33.994,
+   39.679,
+   88.089
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 0.07464449,
+   "amplitude_h1_deg": 0.04164318,
+   "mean_deg": 0.0003750969,
+   "freq_hz": 28.88326,
+   "growth": 0.5120212,
+   "rms_deg": 0.03144899
+  },
+  "df": {
+   "V_f_nominal": 194.6367,
+   "f_f_nominal_hz": 34.88676,
+   "V_f_gap": 233.1664,
+   "f_f_gap_hz": 28.80993,
+   "V_fold": 190.0,
+   "lco_ranges_note": "A stable limit cycle exists from 245 to 275 m/s; amplitude 28.12 -> 1.719 deg, frequency 33.98 -> 31.41 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 245.0,
+     "V_to": 275.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 28.11987,
+     "A_to": 1.719029,
+     "f_from_hz": 33.98036,
+     "f_to_hz": 31.40784,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "damping0": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.0",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.884,
+   33.994,
+   39.679,
+   88.089
+  ],
+  "time": {
+   "kind": "growing",
+   "amplitude_deg": 55872.02,
+   "amplitude_h1_deg": 14395.49,
+   "mean_deg": 656.8789,
+   "freq_hz": 34.30962,
+   "growth": 6.866011,
+   "rms_deg": 14583.93
+  },
+  "df": {
+   "V_f_nominal": null,
+   "f_f_nominal_hz": null,
+   "V_f_gap": 103.8009,
+   "f_f_gap_hz": 155.375,
+   "V_fold": 180.0,
+   "lco_ranges_note": "A stable limit cycle exists from 255 to 275 m/s; amplitude 27.46 -> 2.374 deg, frequency 33.85 -> 32.11 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 255.0,
+     "V_to": 275.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 27.46035,
+     "A_to": 2.374078,
+     "f_from_hz": 33.85167,
+     "f_to_hz": 32.11192,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "damping002": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.02",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.884,
+   33.994,
+   39.679,
+   88.089
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 2.553183e-07,
+   "amplitude_h1_deg": 4.150359e-08,
+   "mean_deg": -1.113854e-08,
+   "freq_hz": 29.0168,
+   "growth": 0.00900909,
+   "rms_deg": 4.487469e-08
+  },
+  "df": {
+   "V_f_nominal": 263.9315,
+   "f_f_nominal_hz": 20.2515,
+   "V_f_gap": 246.018,
+   "f_f_gap_hz": 18.81197,
+   "V_fold": 215.0,
+   "lco_ranges_note": "A stable limit cycle exists from 215 to 265 m/s; amplitude 2.195 -> 1.37 deg, frequency 33.39 -> 31.04 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 215.0,
+     "V_to": 265.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 2.195253,
+     "A_to": 1.370439,
+     "f_from_hz": 33.38694,
+     "f_to_hz": 31.0362,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pivot50": {
+  "deck": {
+   "pivot": 0.5,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.061,
+   35.646,
+   39.388,
+   90.859
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 1.685782e-06,
+   "amplitude_h1_deg": 2.809279e-07,
+   "mean_deg": 8.104873e-08,
+   "freq_hz": 17.09337,
+   "growth": 0.03012982,
+   "rms_deg": 3.477742e-07
+  },
+  "df": {
+   "V_f_nominal": 260.5107,
+   "f_f_nominal_hz": 20.34576,
+   "V_f_gap": 237.1353,
+   "f_f_gap_hz": 18.50421,
+   "V_fold": 170.0,
+   "lco_ranges_note": "A stable limit cycle exists from 170 to 260 m/s; amplitude 3.326 -> 1.287 deg, frequency 35.44 -> 32.18 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 170.0,
+     "V_to": 260.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 3.3258,
+     "A_to": 1.287278,
+     "f_from_hz": 35.44,
+     "f_to_hz": 32.17991,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pivot40": {
+  "deck": {
+   "pivot": 0.4,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.706,
+   32.368,
+   39.909,
+   85.173
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 0.1072353,
+   "amplitude_h1_deg": 0.0669381,
+   "mean_deg": 0.0003890321,
+   "freq_hz": 28.36227,
+   "growth": 0.5929678,
+   "rms_deg": 0.04969385
+  },
+  "df": {
+   "V_f_nominal": 207.3533,
+   "f_f_nominal_hz": 33.73712,
+   "V_f_gap": 232.266,
+   "f_f_gap_hz": 28.34761,
+   "V_fold": 205.0,
+   "lco_ranges_note": "A stable limit cycle exists from 270 to 280 m/s; amplitude 14.15 -> 3.082 deg, frequency 32.24 -> 31.1 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 270.0,
+     "V_to": 280.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 14.14501,
+     "A_to": 3.081849,
+     "f_from_hz": 32.23972,
+     "f_to_hz": 31.10274,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pivot55": {
+  "deck": {
+   "pivot": 0.55,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.237,
+   37.272,
+   39.01,
+   89.281
+  ],
+  "time": {
+   "kind": "lco",
+   "amplitude_deg": 0.6536118,
+   "amplitude_h1_deg": 0.6402597,
+   "mean_deg": 1.617192e-06,
+   "freq_hz": 18.08348,
+   "growth": 1.000006,
+   "rms_deg": 0.4537642
+  },
+  "df": {
+   "V_f_nominal": 255.1304,
+   "f_f_nominal_hz": 19.97411,
+   "V_f_gap": 225.2717,
+   "f_f_gap_hz": 17.53503,
+   "V_fold": 230.0,
+   "lco_ranges_note": "A stable limit cycle exists from 230 to 240 m/s; amplitude 0.6059 -> 0.8726 deg, frequency 18.02 -> 18.91 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 230.0,
+     "V_to": 240.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 0.605943,
+     "A_to": 0.8726414,
+     "f_from_hz": 18.0181,
+     "f_to_hz": 18.91023,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "fe_8x16": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "y",
+   "nchord": 8,
+   "nspan": 16,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.81,
+   33.8,
+   39.531,
+   87.621
+  ],
+  "time": {
+   "kind": "growing",
+   "amplitude_deg": 498.5097,
+   "amplitude_h1_deg": 247.6767,
+   "mean_deg": -1.55003,
+   "freq_hz": 34.0805,
+   "growth": 2.229018,
+   "rms_deg": 194.6375
+  },
+  "df": {
+   "V_f_nominal": 192.6529,
+   "f_f_nominal_hz": 34.72624,
+   "V_f_gap": 233.4893,
+   "f_f_gap_hz": 28.48776,
+   "V_fold": 190.0,
+   "lco_ranges_note": "A stable limit cycle exists from 245 to 270 m/s; amplitude 28.15 -> 2.131 deg, frequency 33.76 -> 31.73 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 245.0,
+     "V_to": 270.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 28.15283,
+     "A_to": 2.130785,
+     "f_from_hz": 33.76272,
+     "f_to_hz": 31.73061,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "fe_16x32": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "y",
+   "nchord": 16,
+   "nspan": 32,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.946,
+   34.195,
+   40.407,
+   88.596
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 9.570969e-05,
+   "amplitude_h1_deg": 1.667128e-05,
+   "mean_deg": -2.150403e-06,
+   "freq_hz": 29.4753,
+   "growth": 0.05473187,
+   "rms_deg": 2.05844e-05
+  },
+  "df": {
+   "V_f_nominal": 195.6731,
+   "f_f_nominal_hz": 35.2719,
+   "V_f_gap": 237.432,
+   "f_f_gap_hz": 29.28635,
+   "V_fold": 195.0,
+   "lco_ranges_note": "A stable limit cycle exists from 265 to 285 m/s; amplitude 18.08 -> 1.882 deg, frequency 33.89 -> 31.71 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 265.0,
+     "V_to": 285.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 18.08391,
+     "A_to": 1.881878,
+     "f_from_hz": 33.89356,
+     "f_to_hz": 31.71367,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "aero_12x24": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "12, 24",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.884,
+   33.994,
+   39.679,
+   88.089
+  ],
+  "time": {
+   "kind": "growing",
+   "amplitude_deg": 4700.672,
+   "amplitude_h1_deg": 1525.217,
+   "mean_deg": -38.80161,
+   "freq_hz": 34.32793,
+   "growth": 4.459099,
+   "rms_deg": 1390.415
+  },
+  "df": {
+   "V_f_nominal": 191.7817,
+   "f_f_nominal_hz": 34.94743,
+   "V_f_gap": 230.1534,
+   "f_f_gap_hz": 28.98159,
+   "V_fold": 190.0,
+   "lco_ranges_note": "A stable limit cycle exists from 255 to 280 m/s; amplitude 45.79 -> 2.142 deg, frequency 33.88 -> 31.77 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 255.0,
+     "V_to": 280.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 45.79231,
+     "A_to": 2.141832,
+     "f_from_hz": 33.88161,
+     "f_to_hz": 31.7739,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "aero_6x12": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "6, 12",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.884,
+   33.994,
+   39.679,
+   88.089
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 0.001948546,
+   "amplitude_h1_deg": 0.0004854915,
+   "mean_deg": 3.832067e-06,
+   "freq_hz": 28.84676,
+   "growth": 0.1325924,
+   "rms_deg": 0.000499521
+  },
+  "df": {
+   "V_f_nominal": 198.4517,
+   "f_f_nominal_hz": 34.80792,
+   "V_f_gap": 238.2642,
+   "f_f_gap_hz": 28.53263,
+   "V_fold": 190.0,
+   "lco_ranges_note": "A stable limit cycle exists from 190 to 195 m/s; amplitude 7.393 -> 27.12 deg, frequency 34.62 -> 34.77 Hz; a stable limit cycle exists from 230 to 265 m/s; amplitude 71.31 -> 1.92 deg, frequency 34.26 -> 31.87 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 190.0,
+     "V_to": 195.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 7.393122,
+     "A_to": 27.1236,
+     "f_from_hz": 34.6152,
+     "f_to_hz": 34.77237,
+     "A_unit": "deg"
+    },
+    {
+     "V_from": 230.0,
+     "V_to": 265.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 71.30597,
+     "A_to": 1.920197,
+     "f_from_hz": 34.26407,
+     "f_to_hz": 31.87422,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "nmodes4": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "4",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.884,
+   33.994,
+   39.679,
+   88.089
+  ],
+  "time": {
+   "kind": "growing",
+   "amplitude_deg": 213.0381,
+   "amplitude_h1_deg": 126.9501,
+   "mean_deg": 0.766678,
+   "freq_hz": 34.33402,
+   "growth": 1.779728,
+   "rms_deg": 94.72341
+  },
+  "df": {
+   "V_f_nominal": 196.3526,
+   "f_f_nominal_hz": 34.88816,
+   "V_f_gap": 237.5914,
+   "f_f_gap_hz": 28.66443,
+   "V_fold": 190.0,
+   "lco_ranges_note": "A stable limit cycle exists from 190 to 195 m/s; amplitude 7.65 -> 53.3 deg, frequency 34.67 -> 34.86 Hz; a stable limit cycle exists from 240 to 275 m/s; amplitude 138.6 -> 1.677 deg, frequency 34.21 -> 31.46 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 190.0,
+     "V_to": 195.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 7.649551,
+     "A_to": 53.30157,
+     "f_from_hz": 34.6677,
+     "f_to_hz": 34.86262,
+     "A_unit": "deg"
+    },
+    {
+     "V_from": 240.0,
+     "V_to": 275.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 138.5971,
+     "A_to": 1.676623,
+     "f_from_hz": 34.20844,
+     "f_to_hz": 31.45816,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "nmodes6": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "6",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.884,
+   33.994,
+   39.679,
+   88.089
+  ],
+  "time": {
+   "kind": "growing",
+   "amplitude_deg": 212.9117,
+   "amplitude_h1_deg": 125.9898,
+   "mean_deg": -0.7929248,
+   "freq_hz": 34.33128,
+   "growth": 1.795157,
+   "rms_deg": 94.12519
+  },
+  "df": {
+   "V_f_nominal": 194.5032,
+   "f_f_nominal_hz": 34.91285,
+   "V_f_gap": 231.6632,
+   "f_f_gap_hz": 28.92075,
+   "V_fold": 190.0,
+   "lco_ranges_note": "A stable limit cycle exists from 240 to 275 m/s; amplitude 83.75 -> 1.567 deg, frequency 34.19 -> 31.3 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 240.0,
+     "V_to": 275.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 83.75224,
+     "A_to": 1.567383,
+     "f_from_hz": 34.19425,
+     "f_to_hz": 31.29622,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "nmodes12": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "12",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.884,
+   33.994,
+   39.679,
+   88.089
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 0.0007445437,
+   "amplitude_h1_deg": 0.0001846445,
+   "mean_deg": -1.328027e-05,
+   "freq_hz": 28.821,
+   "growth": 0.1335652,
+   "rms_deg": 0.000191248
+  },
+  "df": {
+   "V_f_nominal": 195.1444,
+   "f_f_nominal_hz": 34.80827,
+   "V_f_gap": 238.8163,
+   "f_f_gap_hz": 28.45084,
+   "V_fold": 190.0,
+   "lco_ranges_note": "A stable limit cycle exists from 230 to 265 m/s; amplitude 111.2 -> 1.629 deg, frequency 34.19 -> 31.4 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 230.0,
+     "V_to": 265.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 111.1995,
+     "A_to": 1.62901,
+     "f_from_hz": 34.19112,
+     "f_to_hz": 31.40404,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "nosym": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "none",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.884,
+   33.994,
+   39.679,
+   88.089
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 1.026525e-13,
+   "amplitude_h1_deg": 1.756718e-14,
+   "mean_deg": -7.228129e-15,
+   "freq_hz": 27.82436,
+   "growth": 5.666585e-05,
+   "rms_deg": 1.381224e-14
+  },
+  "df": {
+   "V_f_nominal": 287.3637,
+   "f_f_nominal_hz": 23.9364,
+   "V_f_gap": 272.1927,
+   "f_f_gap_hz": 23.10092,
+   "V_fold": 210.0,
+   "lco_ranges_note": "A stable limit cycle exists from 210 to 275 m/s; amplitude 3.646 -> 1.487 deg, frequency 34.24 -> 31.44 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 210.0,
+     "V_to": 275.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 3.646076,
+     "A_to": 1.486848,
+     "f_from_hz": 34.2402,
+     "f_to_hz": 31.44179,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "axis_x": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "x",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.847,
+   31.293,
+   48.352,
+   81.13
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 2.162463e-05,
+   "amplitude_h1_deg": 2.162463e-05,
+   "mean_deg": 0.01016761,
+   "freq_hz": null,
+   "growth": 1.003042,
+   "rms_deg": 1.249066e-05
+  },
+  "df": {
+   "V_f_nominal": 267.6589,
+   "f_f_nominal_hz": 17.46193,
+   "V_f_gap": 303.6928,
+   "f_f_gap_hz": 15.15288,
+   "V_fold": null,
+   "lco_ranges_note": "no stable limit cycle at any swept speed",
+   "lco_ranges": []
+  }
+ },
+ "matched_mach": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.784",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.884,
+   33.994,
+   39.679,
+   88.089
+  ],
+  "time": {
+   "kind": "growing",
+   "amplitude_deg": 218.6498,
+   "amplitude_h1_deg": 114.2981,
+   "mean_deg": 1.344912,
+   "freq_hz": 34.33065,
+   "growth": 2.103763,
+   "rms_deg": 88.06665
+  },
+  "df": {
+   "V_f_nominal": 198.7788,
+   "f_f_nominal_hz": 34.82333,
+   "V_f_gap": 228.4734,
+   "f_f_gap_hz": 28.66777,
+   "V_fold": 190.0,
+   "lco_ranges_note": "A stable limit cycle exists from 190 to 195 m/s; amplitude 5.807 -> 19.24 deg, frequency 34.51 -> 34.74 Hz; a stable limit cycle exists from 250 to 280 m/s; amplitude 23.29 -> 1.602 deg, frequency 33.94 -> 31.19 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 190.0,
+     "V_to": 195.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 5.806913,
+     "A_to": 19.24097,
+     "f_from_hz": 34.50675,
+     "f_to_hz": 34.74304,
+     "A_unit": "deg"
+    },
+    {
+     "V_from": 250.0,
+     "V_to": 280.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 23.2903,
+     "A_to": 1.601722,
+     "f_from_hz": 33.94484,
+     "f_to_hz": 31.18977,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "init10": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "10.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.884,
+   33.994,
+   39.679,
+   88.089
+  ],
+  "time": {
+   "kind": "growing",
+   "amplitude_deg": 381.8244,
+   "amplitude_h1_deg": 205.5539,
+   "mean_deg": 1.998476,
+   "freq_hz": 34.28966,
+   "growth": 2.027102,
+   "rms_deg": 157.2697
+  },
+  "df": {
+   "V_f_nominal": 194.6367,
+   "f_f_nominal_hz": 34.88676,
+   "V_f_gap": 233.1664,
+   "f_f_gap_hz": 28.80993,
+   "V_fold": 190.0,
+   "lco_ranges_note": "A stable limit cycle exists from 245 to 275 m/s; amplitude 28.12 -> 1.719 deg, frequency 33.98 -> 31.41 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 245.0,
+     "V_to": 275.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 28.11987,
+     "A_to": 1.719029,
+     "f_from_hz": 33.98036,
+     "f_to_hz": 31.40784,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "init30": {
+  "deck": {
+   "pivot": 0.45,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "30.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.884,
+   33.994,
+   39.679,
+   88.089
+  ],
+  "time": {
+   "kind": null,
+   "amplitude_deg": null,
+   "amplitude_h1_deg": null,
+   "mean_deg": null,
+   "freq_hz": null,
+   "growth": null,
+   "rms_deg": null
+  },
+  "df": {
+   "V_f_nominal": 194.6367,
+   "f_f_nominal_hz": 34.88676,
+   "V_f_gap": 233.1664,
+   "f_f_gap_hz": 28.80993,
+   "V_fold": 190.0,
+   "lco_ranges_note": "A stable limit cycle exists from 245 to 275 m/s; amplitude 28.12 -> 1.719 deg, frequency 33.98 -> 31.41 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 245.0,
+     "V_to": 275.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 28.11987,
+     "A_to": 1.719029,
+     "f_from_hz": 33.98036,
+     "f_to_hz": 31.40784,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p55_damping0": {
+  "deck": {
+   "pivot": 0.55,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.0",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.237,
+   37.272,
+   39.01,
+   89.281
+  ],
+  "time": {
+   "kind": "lco",
+   "amplitude_deg": 0.6441842,
+   "amplitude_h1_deg": 0.6299429,
+   "mean_deg": 7.597208e-06,
+   "freq_hz": 18.22822,
+   "growth": 0.9999394,
+   "rms_deg": 0.445359
+  },
+  "df": {
+   "V_f_nominal": null,
+   "f_f_nominal_hz": null,
+   "V_f_gap": null,
+   "f_f_gap_hz": null,
+   "V_fold": 145.0,
+   "lco_ranges_note": "A stable limit cycle exists from 145 to 240 m/s; amplitude 4.082 -> 0.8541 deg, frequency 36.77 -> 19.04 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 145.0,
+     "V_to": 240.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 4.082084,
+     "A_to": 0.8541419,
+     "f_from_hz": 36.76942,
+     "f_to_hz": 19.04471,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p55_damping002": {
+  "deck": {
+   "pivot": 0.55,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.02",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.237,
+   37.272,
+   39.01,
+   89.281
+  ],
+  "time": {
+   "kind": "lco",
+   "amplitude_deg": 0.687192,
+   "amplitude_h1_deg": 0.6702064,
+   "mean_deg": 5.281024e-08,
+   "freq_hz": 17.71697,
+   "growth": 0.9999923,
+   "rms_deg": 0.4743716
+  },
+  "df": {
+   "V_f_nominal": 254.2027,
+   "f_f_nominal_hz": 19.61327,
+   "V_f_gap": 223.9932,
+   "f_f_gap_hz": 17.00831,
+   "V_fold": 225.0,
+   "lco_ranges_note": "A stable limit cycle exists from 225 to 235 m/s; amplitude 0.5321 -> 0.7487 deg, frequency 17.12 -> 18.14 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 225.0,
+     "V_to": 235.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 0.5321181,
+     "A_to": 0.7486937,
+     "f_from_hz": 17.12196,
+     "f_to_hz": 18.13617,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p55_fe_8x16": {
+  "deck": {
+   "pivot": 0.55,
+   "axis": "y",
+   "nchord": 8,
+   "nspan": 16,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.15,
+   37.007,
+   38.889,
+   88.739
+  ],
+  "time": {
+   "kind": "lco",
+   "amplitude_deg": 0.6878835,
+   "amplitude_h1_deg": 0.6840681,
+   "mean_deg": -8.98552e-07,
+   "freq_hz": 18.22338,
+   "growth": 1.0,
+   "rms_deg": 0.4833939
+  },
+  "df": {
+   "V_f_nominal": 253.6752,
+   "f_f_nominal_hz": 19.97258,
+   "V_f_gap": 222.972,
+   "f_f_gap_hz": 17.44518,
+   "V_fold": 180.0,
+   "lco_ranges_note": "A stable limit cycle exists from 180 to 200 m/s; amplitude 1.862 -> 1.516 deg, frequency 35.37 -> 34.68 Hz; a stable limit cycle exists from 225 to 235 m/s; amplitude 0.5512 -> 0.7614 deg, frequency 17.66 -> 18.61 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 180.0,
+     "V_to": 200.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 1.861735,
+     "A_to": 1.516117,
+     "f_from_hz": 35.36888,
+     "f_to_hz": 34.68287,
+     "A_unit": "deg"
+    },
+    {
+     "V_from": 225.0,
+     "V_to": 235.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 0.5512122,
+     "A_to": 0.7613652,
+     "f_from_hz": 17.65889,
+     "f_to_hz": 18.60508,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p55_fe_16x32": {
+  "deck": {
+   "pivot": 0.55,
+   "axis": "y",
+   "nchord": 16,
+   "nspan": 32,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.312,
+   37.529,
+   39.733,
+   90.532
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 0.0001067039,
+   "amplitude_h1_deg": 4.009823e-05,
+   "mean_deg": 1.712276e-06,
+   "freq_hz": 17.61322,
+   "growth": 0.2809961,
+   "rms_deg": 3.431755e-05
+  },
+  "df": {
+   "V_f_nominal": 261.5873,
+   "f_f_nominal_hz": 20.36146,
+   "V_f_gap": 232.8406,
+   "f_f_gap_hz": 17.98248,
+   "V_fold": 180.0,
+   "lco_ranges_note": "A stable limit cycle exists from 180 to 225 m/s; amplitude 2.696 -> 1.513 deg, frequency 36.47 -> 34.87 Hz; a stable limit cycle exists from 235 to 245 m/s; amplitude 0.5578 -> 0.7977 deg, frequency 18.21 -> 19.15 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 180.0,
+     "V_to": 225.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 2.695754,
+     "A_to": 1.513012,
+     "f_from_hz": 36.47119,
+     "f_to_hz": 34.86895,
+     "A_unit": "deg"
+    },
+    {
+     "V_from": 235.0,
+     "V_to": 245.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 0.5577967,
+     "A_to": 0.7977084,
+     "f_from_hz": 18.21056,
+     "f_to_hz": 19.15148,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p55_aero_12x24": {
+  "deck": {
+   "pivot": 0.55,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "12, 24",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.237,
+   37.272,
+   39.01,
+   89.281
+  ],
+  "time": {
+   "kind": "lco",
+   "amplitude_deg": 0.627317,
+   "amplitude_h1_deg": 0.6091191,
+   "mean_deg": 5.634242e-08,
+   "freq_hz": 17.85177,
+   "growth": 1.000638,
+   "rms_deg": 0.4309863
+  },
+  "df": {
+   "V_f_nominal": 256.5621,
+   "f_f_nominal_hz": 19.80618,
+   "V_f_gap": 226.6206,
+   "f_f_gap_hz": 17.4442,
+   "V_fold": 170.0,
+   "lco_ranges_note": "A stable limit cycle exists from 170 to 220 m/s; amplitude 1.966 -> 1.381 deg, frequency 35.81 -> 34.36 Hz; a stable limit cycle exists from 230 to 240 m/s; amplitude 0.5797 -> 0.8211 deg, frequency 17.78 -> 18.67 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 170.0,
+     "V_to": 220.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 1.965534,
+     "A_to": 1.381098,
+     "f_from_hz": 35.81254,
+     "f_to_hz": 34.35613,
+     "A_unit": "deg"
+    },
+    {
+     "V_from": 230.0,
+     "V_to": 240.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 0.5796881,
+     "A_to": 0.8211478,
+     "f_from_hz": 17.78248,
+     "f_to_hz": 18.66605,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p55_nmodes6": {
+  "deck": {
+   "pivot": 0.55,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "6",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.237,
+   37.272,
+   39.01,
+   89.281
+  ],
+  "time": {
+   "kind": "lco",
+   "amplitude_deg": 0.6558234,
+   "amplitude_h1_deg": 0.6416709,
+   "mean_deg": -7.956716e-07,
+   "freq_hz": 18.086,
+   "growth": 1.000005,
+   "rms_deg": 0.4546835
+  },
+  "df": {
+   "V_f_nominal": 255.263,
+   "f_f_nominal_hz": 19.98396,
+   "V_f_gap": 225.1702,
+   "f_f_gap_hz": 17.52322,
+   "V_fold": 230.0,
+   "lco_ranges_note": "A stable limit cycle exists from 230 to 240 m/s; amplitude 0.6075 -> 0.8734 deg, frequency 18.02 -> 18.91 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 230.0,
+     "V_to": 240.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 0.6075371,
+     "A_to": 0.8734094,
+     "f_from_hz": 18.01716,
+     "f_to_hz": 18.9096,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p55_nmodes12": {
+  "deck": {
+   "pivot": 0.55,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "12",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.237,
+   37.272,
+   39.01,
+   89.281
+  ],
+  "time": {
+   "kind": "lco",
+   "amplitude_deg": 0.6161635,
+   "amplitude_h1_deg": 0.6038795,
+   "mean_deg": -2.064961e-07,
+   "freq_hz": 18.0262,
+   "growth": 1.000002,
+   "rms_deg": 0.4270156
+  },
+  "df": {
+   "V_f_nominal": 255.447,
+   "f_f_nominal_hz": 20.00326,
+   "V_f_gap": 227.0525,
+   "f_f_gap_hz": 17.63441,
+   "V_fold": 230.0,
+   "lco_ranges_note": "A stable limit cycle exists from 230 to 240 m/s; amplitude 0.574 -> 0.8285 deg, frequency 17.95 -> 18.88 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 230.0,
+     "V_to": 240.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 0.5740274,
+     "A_to": 0.8285426,
+     "f_from_hz": 17.94711,
+     "f_to_hz": 18.88263,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p55_nosym": {
+  "deck": {
+   "pivot": 0.55,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "none",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.237,
+   37.272,
+   39.01,
+   89.281
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 1.918186e-12,
+   "amplitude_h1_deg": 3.023166e-13,
+   "mean_deg": -1.10321e-13,
+   "freq_hz": 32.65637,
+   "growth": 0.0002642393,
+   "rms_deg": 2.671633e-13
+  },
+  "df": {
+   "V_f_nominal": 279.5206,
+   "f_f_nominal_hz": 23.53462,
+   "V_f_gap": 251.2086,
+   "f_f_gap_hz": 21.59678,
+   "V_fold": 255.0,
+   "lco_ranges_note": "A stable limit cycle exists from 255 to 265 m/s; amplitude 0.5798 -> 0.8101 deg, frequency 21.97 -> 22.81 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 255.0,
+     "V_to": 265.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 0.5797514,
+     "A_to": 0.8101221,
+     "f_from_hz": 21.97437,
+     "f_to_hz": 22.81417,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p50_damping0": {
+  "deck": {
+   "pivot": 0.5,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.0",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.061,
+   35.646,
+   39.388,
+   90.859
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 5.236421e-07,
+   "amplitude_h1_deg": 1.010111e-08,
+   "mean_deg": -2.396415e-08,
+   "freq_hz": 21.52186,
+   "growth": 0.01148227,
+   "rms_deg": 8.155691e-08
+  },
+  "df": {
+   "V_f_nominal": null,
+   "f_f_nominal_hz": null,
+   "V_f_gap": 108.1946,
+   "f_f_gap_hz": 155.375,
+   "V_fold": 160.0,
+   "lco_ranges_note": "A stable limit cycle exists from 160 to 165 m/s; amplitude 8.227 -> 25.9 deg, frequency 35.98 -> 36.12 Hz; a stable limit cycle exists from 210 to 265 m/s; amplitude 97.47 -> 1.393 deg, frequency 35.71 -> 32.37 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 160.0,
+     "V_to": 165.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 8.227395,
+     "A_to": 25.90353,
+     "f_from_hz": 35.97553,
+     "f_to_hz": 36.11855,
+     "A_unit": "deg"
+    },
+    {
+     "V_from": 210.0,
+     "V_to": 265.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 97.47075,
+     "A_to": 1.392821,
+     "f_from_hz": 35.70672,
+     "f_to_hz": 32.37331,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p50_damping002": {
+  "deck": {
+   "pivot": 0.5,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.02",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.061,
+   35.646,
+   39.388,
+   90.859
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 2.78015e-05,
+   "amplitude_h1_deg": 5.468658e-06,
+   "mean_deg": -8.130849e-07,
+   "freq_hz": 17.07573,
+   "growth": 0.07421425,
+   "rms_deg": 6.347285e-06
+  },
+  "df": {
+   "V_f_nominal": 259.5053,
+   "f_f_nominal_hz": 19.96414,
+   "V_f_gap": 235.6634,
+   "f_f_gap_hz": 17.96441,
+   "V_fold": 240.0,
+   "lco_ranges_note": "no stable limit cycle at any swept speed",
+   "lco_ranges": []
+  }
+ },
+ "p50_fe_8x16": {
+  "deck": {
+   "pivot": 0.5,
+   "axis": "y",
+   "nchord": 8,
+   "nspan": 16,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.981,
+   35.42,
+   39.25,
+   90.328
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 4.987544e-05,
+   "amplitude_h1_deg": 9.810862e-06,
+   "mean_deg": -1.628018e-06,
+   "freq_hz": 17.60864,
+   "growth": 0.0802693,
+   "rms_deg": 1.192683e-05
+  },
+  "df": {
+   "V_f_nominal": 258.9601,
+   "f_f_nominal_hz": 20.34826,
+   "V_f_gap": 234.9518,
+   "f_f_gap_hz": 18.43658,
+   "V_fold": 170.0,
+   "lco_ranges_note": "A stable limit cycle exists from 170 to 255 m/s; amplitude 3.91 -> 1.551 deg, frequency 35.36 -> 32.57 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 170.0,
+     "V_to": 255.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 3.91026,
+     "A_to": 1.550939,
+     "f_from_hz": 35.35626,
+     "f_to_hz": 32.57182,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p50_fe_16x32": {
+  "deck": {
+   "pivot": 0.5,
+   "axis": "y",
+   "nchord": 16,
+   "nspan": 32,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.13,
+   35.872,
+   40.116,
+   91.325
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 5.839215e-09,
+   "amplitude_h1_deg": 5.719951e-10,
+   "mean_deg": 2.858746e-10,
+   "freq_hz": 16.29696,
+   "growth": 0.004408635,
+   "rms_deg": 9.59449e-10
+  },
+  "df": {
+   "V_f_nominal": 187.6182,
+   "f_f_nominal_hz": 36.35421,
+   "V_f_gap": 244.9861,
+   "f_f_gap_hz": 18.97693,
+   "V_fold": 180.0,
+   "lco_ranges_note": "A stable limit cycle exists from 180 to 185 m/s; amplitude 13.19 -> 54.56 deg, frequency 36.27 -> 36.34 Hz; a stable limit cycle exists from 220 to 270 m/s; amplitude 83.48 -> 1.554 deg, frequency 35.89 -> 32.85 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 180.0,
+     "V_to": 185.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 13.18763,
+     "A_to": 54.55538,
+     "f_from_hz": 36.27122,
+     "f_to_hz": 36.34356,
+     "A_unit": "deg"
+    },
+    {
+     "V_from": 220.0,
+     "V_to": 270.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 83.48002,
+     "A_to": 1.554216,
+     "f_from_hz": 35.89474,
+     "f_to_hz": 32.84728,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p50_aero_12x24": {
+  "deck": {
+   "pivot": 0.5,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "12, 24",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.061,
+   35.646,
+   39.388,
+   90.859
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 7.000903e-07,
+   "amplitude_h1_deg": 1.198405e-07,
+   "mean_deg": 1.256009e-07,
+   "freq_hz": 16.76834,
+   "growth": 0.01817825,
+   "rms_deg": 1.249841e-07
+  },
+  "df": {
+   "V_f_nominal": 262.0351,
+   "f_f_nominal_hz": 20.17407,
+   "V_f_gap": 238.6551,
+   "f_f_gap_hz": 18.40585,
+   "V_fold": 170.0,
+   "lco_ranges_note": "A stable limit cycle exists from 170 to 270 m/s; amplitude 4.508 -> 1.216 deg, frequency 35.65 -> 31.74 Hz; a stable limit cycle exists from 315 to 320 m/s (and it still exists at the last swept speed); amplitude 6.991 -> 33.15 deg, frequency 92.05 -> 92.36 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 170.0,
+     "V_to": 270.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 4.507573,
+     "A_to": 1.215615,
+     "f_from_hz": 35.6492,
+     "f_to_hz": 31.74471,
+     "A_unit": "deg"
+    },
+    {
+     "V_from": 315.0,
+     "V_to": 320.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": true,
+     "A_from": 6.990879,
+     "A_to": 33.15205,
+     "f_from_hz": 92.04822,
+     "f_to_hz": 92.35536,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p50_nmodes6": {
+  "deck": {
+   "pivot": 0.5,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "6",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.061,
+   35.646,
+   39.388,
+   90.859
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 2.928224e-06,
+   "amplitude_h1_deg": 5.461771e-07,
+   "mean_deg": -1.363835e-07,
+   "freq_hz": 17.29543,
+   "growth": 0.03200806,
+   "rms_deg": 6.106785e-07
+  },
+  "df": {
+   "V_f_nominal": 260.6551,
+   "f_f_nominal_hz": 20.35453,
+   "V_f_gap": 237.0791,
+   "f_f_gap_hz": 18.49618,
+   "V_fold": 170.0,
+   "lco_ranges_note": "A stable limit cycle exists from 170 to 260 m/s; amplitude 3.39 -> 1.413 deg, frequency 35.46 -> 32.48 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 170.0,
+     "V_to": 260.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 3.389531,
+     "A_to": 1.412833,
+     "f_from_hz": 35.46232,
+     "f_to_hz": 32.4824,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p50_nmodes12": {
+  "deck": {
+   "pivot": 0.5,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "12",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.061,
+   35.646,
+   39.388,
+   90.859
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 9.136989e-08,
+   "amplitude_h1_deg": 1.045614e-08,
+   "mean_deg": 4.969584e-09,
+   "freq_hz": 16.9052,
+   "growth": 0.007526659,
+   "rms_deg": 1.56128e-08
+  },
+  "df": {
+   "V_f_nominal": 260.457,
+   "f_f_nominal_hz": 20.35413,
+   "V_f_gap": 238.5042,
+   "f_f_gap_hz": 18.58032,
+   "V_fold": 175.0,
+   "lco_ranges_note": "A stable limit cycle exists from 175 to 245 m/s; amplitude 4.851 -> 1.49 deg, frequency 35.57 -> 32.85 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 175.0,
+     "V_to": 245.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 4.85089,
+     "A_to": 1.489659,
+     "f_from_hz": 35.5683,
+     "f_to_hz": 32.8521,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "p50_nosym": {
+  "deck": {
+   "pivot": 0.5,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "none",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.061,
+   35.646,
+   39.388,
+   90.859
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 1.693275e-12,
+   "amplitude_h1_deg": 2.536267e-13,
+   "mean_deg": 1.045582e-13,
+   "freq_hz": 31.25962,
+   "growth": 0.0001732213,
+   "rms_deg": 2.28725e-13
+  },
+  "df": {
+   "V_f_nominal": 283.8626,
+   "f_f_nominal_hz": 23.76532,
+   "V_f_gap": 262.6761,
+   "f_f_gap_hz": 22.38586,
+   "V_fold": 190.0,
+   "lco_ranges_note": "A stable limit cycle exists from 190 to 270 m/s; amplitude 3.063 -> 0.6834 deg, frequency 35.29 -> 23.11 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 190.0,
+     "V_to": 270.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 3.063488,
+     "A_to": 0.6833641,
+     "f_from_hz": 35.28848,
+     "f_to_hz": 23.10712,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pv42": {
+  "deck": {
+   "pivot": 0.42,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.777,
+   33.012,
+   39.823,
+   86.335
+  ],
+  "time": {
+   "kind": "growing",
+   "amplitude_deg": 26806.82,
+   "amplitude_h1_deg": 6763.489,
+   "mean_deg": -385.9134,
+   "freq_hz": 33.68459,
+   "growth": 6.797202,
+   "rms_deg": 7014.526
+  },
+  "df": {
+   "V_f_nominal": 201.6398,
+   "f_f_nominal_hz": 34.20645,
+   "V_f_gap": 231.2438,
+   "f_f_gap_hz": 28.5845,
+   "V_fold": 200.0,
+   "lco_ranges_note": "A stable limit cycle exists from 260 to 280 m/s; amplitude 41.82 -> 2.077 deg, frequency 33.06 -> 30.96 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 260.0,
+     "V_to": 280.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 41.82164,
+     "A_to": 2.07746,
+     "f_from_hz": 33.0568,
+     "f_to_hz": 30.96386,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pv44": {
+  "deck": {
+   "pivot": 0.44,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.848,
+   33.665,
+   39.73,
+   87.505
+  ],
+  "time": {
+   "kind": "growing",
+   "amplitude_deg": 1814.506,
+   "amplitude_h1_deg": 710.9251,
+   "mean_deg": -17.79209,
+   "freq_hz": 34.08508,
+   "growth": 3.291752,
+   "rms_deg": 596.9024
+  },
+  "df": {
+   "V_f_nominal": 196.5888,
+   "f_f_nominal_hz": 34.66543,
+   "V_f_gap": 231.7981,
+   "f_f_gap_hz": 28.76364,
+   "V_fold": 190.0,
+   "lco_ranges_note": "A stable limit cycle exists from 250 to 275 m/s; amplitude 42.76 -> 2.1 deg, frequency 33.7 -> 31.59 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 250.0,
+     "V_to": 275.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 42.76069,
+     "A_to": 2.099842,
+     "f_from_hz": 33.70254,
+     "f_to_hz": 31.59111,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pv46": {
+  "deck": {
+   "pivot": 0.46,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.919,
+   34.324,
+   39.627,
+   88.669
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 0.0081859,
+   "amplitude_h1_deg": 0.002686209,
+   "mean_deg": 8.381111e-05,
+   "freq_hz": 28.99899,
+   "growth": 0.2408659,
+   "rms_deg": 0.002462034
+  },
+  "df": {
+   "V_f_nominal": 193.5231,
+   "f_f_nominal_hz": 35.09703,
+   "V_f_gap": 236.04,
+   "f_f_gap_hz": 28.79161,
+   "V_fold": 185.0,
+   "lco_ranges_note": "A stable limit cycle exists from 185 to 190 m/s; amplitude 6.419 -> 23.27 deg, frequency 34.85 -> 35.04 Hz; a stable limit cycle exists from 235 to 270 m/s; amplitude 60.63 -> 1.929 deg, frequency 34.43 -> 32.02 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 185.0,
+     "V_to": 190.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 6.418746,
+     "A_to": 23.26555,
+     "f_from_hz": 34.84629,
+     "f_to_hz": 35.04395,
+     "A_unit": "deg"
+    },
+    {
+     "V_from": 235.0,
+     "V_to": 270.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 60.62832,
+     "A_to": 1.928616,
+     "f_from_hz": 34.42677,
+     "f_to_hz": 32.0248,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pv47": {
+  "deck": {
+   "pivot": 0.47,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.954,
+   34.654,
+   39.571,
+   89.242
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 0.0003874517,
+   "amplitude_h1_deg": 7.999188e-05,
+   "mean_deg": -7.436931e-06,
+   "freq_hz": 29.15119,
+   "growth": 0.08652804,
+   "rms_deg": 9.01719e-05
+  },
+  "df": {
+   "V_f_nominal": 194.4052,
+   "f_f_nominal_hz": 35.28198,
+   "V_f_gap": 243.6312,
+   "f_f_gap_hz": 19.03705,
+   "V_fold": 180.0,
+   "lco_ranges_note": "A stable limit cycle exists from 180 to 190 m/s; amplitude 4.141 -> 31.62 deg, frequency 34.9 -> 35.26 Hz; a stable limit cycle exists from 225 to 270 m/s; amplitude 58.72 -> 1.561 deg, frequency 34.8 -> 31.77 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 180.0,
+     "V_to": 190.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 4.140839,
+     "A_to": 31.62191,
+     "f_from_hz": 34.89724,
+     "f_to_hz": 35.26492,
+     "A_unit": "deg"
+    },
+    {
+     "V_from": 225.0,
+     "V_to": 270.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 58.72192,
+     "A_to": 1.560539,
+     "f_from_hz": 34.80016,
+     "f_to_hz": 31.77388,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pv48": {
+  "deck": {
+   "pivot": 0.48,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   6.99,
+   34.985,
+   39.513,
+   89.805
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 7.557441e-06,
+   "amplitude_h1_deg": 1.000099e-06,
+   "mean_deg": -8.104599e-08,
+   "freq_hz": 29.43861,
+   "growth": 0.02434684,
+   "rms_deg": 1.463925e-06
+  },
+  "df": {
+   "V_f_nominal": 262.4122,
+   "f_f_nominal_hz": 20.4763,
+   "V_f_gap": 241.5192,
+   "f_f_gap_hz": 18.86304,
+   "V_fold": 180.0,
+   "lco_ranges_note": "A stable limit cycle exists from 180 to 265 m/s; amplitude 6.742 -> 1.649 deg, frequency 35.31 -> 32.27 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 180.0,
+     "V_to": 265.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 6.742215,
+     "A_to": 1.648864,
+     "f_from_hz": 35.3099,
+     "f_to_hz": 32.27164,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pv49": {
+  "deck": {
+   "pivot": 0.49,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.025,
+   35.316,
+   39.452,
+   90.35
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 2.707577e-07,
+   "amplitude_h1_deg": 7.650083e-09,
+   "mean_deg": 3.301857e-08,
+   "freq_hz": 18.65869,
+   "growth": 0.01033341,
+   "rms_deg": 3.878384e-08
+  },
+  "df": {
+   "V_f_nominal": 261.4789,
+   "f_f_nominal_hz": 20.41231,
+   "V_f_gap": 239.3538,
+   "f_f_gap_hz": 18.68549,
+   "V_fold": 175.0,
+   "lco_ranges_note": "A stable limit cycle exists from 175 to 265 m/s; amplitude 4.73 -> 1.286 deg, frequency 35.41 -> 31.82 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 175.0,
+     "V_to": 265.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 4.729507,
+     "A_to": 1.285665,
+     "f_from_hz": 35.41024,
+     "f_to_hz": 31.81576,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pv51": {
+  "deck": {
+   "pivot": 0.51,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.096,
+   35.975,
+   39.32,
+   91.263
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 4.025726e-05,
+   "amplitude_h1_deg": 7.813412e-06,
+   "mean_deg": 1.274904e-06,
+   "freq_hz": 17.46035,
+   "growth": 0.08109659,
+   "rms_deg": 9.596789e-06
+  },
+  "df": {
+   "V_f_nominal": 259.5072,
+   "f_f_nominal_hz": 20.27665,
+   "V_f_gap": 234.8635,
+   "f_f_gap_hz": 18.31865,
+   "V_fold": 170.0,
+   "lco_ranges_note": "A stable limit cycle exists from 170 to 255 m/s; amplitude 3.907 -> 1.216 deg, frequency 35.74 -> 32.35 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 170.0,
+     "V_to": 255.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 3.90746,
+     "A_to": 1.216403,
+     "f_from_hz": 35.73584,
+     "f_to_hz": 32.35284,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pv52": {
+  "deck": {
+   "pivot": 0.52,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.131,
+   36.303,
+   39.249,
+   91.291
+  ],
+  "time": {
+   "kind": "decay",
+   "amplitude_deg": 0.003788841,
+   "amplitude_h1_deg": 0.001604452,
+   "mean_deg": 4.938282e-05,
+   "freq_hz": 17.83607,
+   "growth": 0.3519417,
+   "rms_deg": 0.001339699
+  },
+  "df": {
+   "V_f_nominal": 258.4681,
+   "f_f_nominal_hz": 20.20498,
+   "V_f_gap": 232.5404,
+   "f_f_gap_hz": 18.12936,
+   "V_fold": 165.0,
+   "lco_ranges_note": "A stable limit cycle exists from 165 to 245 m/s; amplitude 2.636 -> 1.378 deg, frequency 35.67 -> 33.19 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 165.0,
+     "V_to": 245.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 2.635519,
+     "A_to": 1.378228,
+     "f_from_hz": 35.66781,
+     "f_to_hz": 33.18702,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pv53": {
+  "deck": {
+   "pivot": 0.53,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.167,
+   36.629,
+   39.173,
+   90.805
+  ],
+  "time": {
+   "kind": "lco",
+   "amplitude_deg": 0.5424642,
+   "amplitude_h1_deg": 0.5324789,
+   "mean_deg": -1.078488e-06,
+   "freq_hz": 18.04303,
+   "growth": 1.00001,
+   "rms_deg": 0.3771107
+  },
+  "df": {
+   "V_f_nominal": 257.3924,
+   "f_f_nominal_hz": 20.13065,
+   "V_f_gap": 230.1659,
+   "f_f_gap_hz": 17.9357,
+   "V_fold": 165.0,
+   "lco_ranges_note": "A stable limit cycle exists from 165 to 240 m/s; amplitude 2.461 -> 0.7359 deg, frequency 35.78 -> 18.88 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 165.0,
+     "V_to": 240.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 2.461079,
+     "A_to": 0.7359203,
+     "f_from_hz": 35.77784,
+     "f_to_hz": 18.87515,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pv54": {
+  "deck": {
+   "pivot": 0.54,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.202,
+   36.952,
+   39.094,
+   90.099
+  ],
+  "time": {
+   "kind": "lco",
+   "amplitude_deg": 0.6046398,
+   "amplitude_h1_deg": 0.5867278,
+   "mean_deg": -3.84292e-07,
+   "freq_hz": 18.05763,
+   "growth": 0.9999964,
+   "rms_deg": 0.415967
+  },
+  "df": {
+   "V_f_nominal": 256.28,
+   "f_f_nominal_hz": 20.0537,
+   "V_f_gap": 227.7425,
+   "f_f_gap_hz": 17.73765,
+   "V_fold": 170.0,
+   "lco_ranges_note": "A stable limit cycle exists from 170 to 220 m/s; amplitude 2.253 -> 1.458 deg, frequency 35.8 -> 34.27 Hz; a stable limit cycle exists from 230 to 240 m/s; amplitude 0.5593 -> 0.7994 deg, frequency 17.97 -> 18.89 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 170.0,
+     "V_to": 220.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 2.2533,
+     "A_to": 1.457609,
+     "f_from_hz": 35.79574,
+     "f_to_hz": 34.26832,
+     "A_unit": "deg"
+    },
+    {
+     "V_from": 230.0,
+     "V_to": 240.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 0.5592751,
+     "A_to": 0.7993636,
+     "f_from_hz": 17.97144,
+     "f_to_hz": 18.89458,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pv56": {
+  "deck": {
+   "pivot": 0.56,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.272,
+   37.587,
+   38.923,
+   88.371
+  ],
+  "time": {
+   "kind": "lco",
+   "amplitude_deg": 0.6914989,
+   "amplitude_h1_deg": 0.690864,
+   "mean_deg": 2.286548e-07,
+   "freq_hz": 18.13158,
+   "growth": 0.999999,
+   "rms_deg": 0.4881544
+  },
+  "df": {
+   "V_f_nominal": 253.943,
+   "f_f_nominal_hz": 19.89186,
+   "V_f_gap": 222.7561,
+   "f_f_gap_hz": 17.32772,
+   "V_fold": 225.0,
+   "lco_ranges_note": "A stable limit cycle exists from 225 to 235 m/s; amplitude 0.5567 -> 0.7731 deg, frequency 17.57 -> 18.51 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 225.0,
+     "V_to": 235.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 0.5566713,
+     "A_to": 0.773064,
+     "f_from_hz": 17.56573,
+     "f_to_hz": 18.50915,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pv58": {
+  "deck": {
+   "pivot": 0.58,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.342,
+   38.191,
+   38.749,
+   86.291
+  ],
+  "time": {
+   "kind": "lco",
+   "amplitude_deg": 0.7898258,
+   "amplitude_h1_deg": 0.8012999,
+   "mean_deg": 2.511757e-07,
+   "freq_hz": 18.19851,
+   "growth": 1.0,
+   "rms_deg": 0.5670002
+  },
+  "df": {
+   "V_f_nominal": 251.4541,
+   "f_f_nominal_hz": 19.71947,
+   "V_f_gap": 217.6031,
+   "f_f_gap_hz": 16.89859,
+   "V_fold": 220.0,
+   "lco_ranges_note": "A stable limit cycle exists from 220 to 235 m/s; amplitude 0.5577 -> 0.9158 deg, frequency 17.16 -> 18.55 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 220.0,
+     "V_to": 235.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 0.5576837,
+     "A_to": 0.9158138,
+     "f_from_hz": 17.16056,
+     "f_to_hz": 18.54756,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ },
+ "pv60": {
+  "deck": {
+   "pivot": 0.6,
+   "axis": "y",
+   "nchord": 10,
+   "nspan": 20,
+   "tscale": 0.9943
+  },
+  "cfg": {
+   "damping": "0.005",
+   "symmetry": "symmetric",
+   "nmodes": "8",
+   "surface": "8, 16",
+   "mach": "0.678",
+   "initial": "4.0",
+   "gap": "0.5"
+  },
+  "freq_hz": [
+   7.411,
+   38.431,
+   38.896,
+   83.876
+  ],
+  "time": {
+   "kind": "growing",
+   "amplitude_deg": 0.9753572,
+   "amplitude_h1_deg": 0.935019,
+   "mean_deg": 0.07207959,
+   "freq_hz": 18.0747,
+   "growth": 1.037565,
+   "rms_deg": 0.6843251
+  },
+  "df": {
+   "V_f_nominal": 248.8051,
+   "f_f_nominal_hz": 19.53572,
+   "V_f_gap": 212.312,
+   "f_f_gap_hz": 16.45026,
+   "V_fold": 215.0,
+   "lco_ranges_note": "A stable limit cycle exists from 215 to 235 m/s; amplitude 0.5614 -> 1.116 deg, frequency 16.76 -> 18.57 Hz.",
+   "lco_ranges": [
+    {
+     "V_from": 215.0,
+     "V_to": 235.0,
+     "from_is_sweep_start": false,
+     "to_is_sweep_end": false,
+     "A_from": 0.5614423,
+     "A_to": 1.116428,
+     "f_from_hz": 16.75517,
+     "f_to_hz": 18.57267,
+     "A_unit": "deg"
+    }
+   ]
+  }
+ }
+}

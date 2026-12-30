@@ -1,0 +1,41 @@
+number          84
+folder          84_ground_resonance_lag_bousman_vacuum
+capability      "지상 공진 (블레이드 리드래그 + 기체 지지, 진공)"
+analysis        whirl
+regime          subsonic
+complexity      simple
+level           experiment
+reference       "NASA CP-10007, W. G. Bousman (1988) pp.27-40, 탄탈 막대 3엽 로터 + 피치/롤 짐벌 모형 시험 (표 11, 12), 같은 보고서의 다른 코드 3종 (E927-1, FLAIR, DART) 곡선은 그림에서 읽음 (2순위)"
+config          input/config_bousman_case2_rpm_sweep.txt
+deck            84_ground_resonance_lag_bousman_vacuum.pptx
+figure          output/bousman_case2_comparison.png
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "Case 2 (몸체 피치 + 롤 자유)의 지상 공진 시작 회전수는 시험 875 rpm (870 안정, 880 불안정)에 대해 FLAAP 900 rpm (+2.9 %)이고 시험 쪽 코드 3종은 약 865 rpm (그림 읽음 ±10)이다. 다만 재생 lag 진동수는 700-880 rpm에서 -13 ~ -15 %로 낮고 (870 rpm 2.82 대 3.26 Hz), 시작 회전수의 일치는 이 오차와 body pitch +5 %, roll +7 %가 서로 상쇄한 결과이다. 재생 lag 감쇠는 진공 가정에서 -0.081 대 시험 -0.132 1/s (시험 막대의 공기 항력을 넣으면 -0.150). Case 1의 flap-lag 약한 불안정은 FLAAP 708 rpm, 0.142 1/s로 시험 670 rpm, 0.010 1/s보다 늦고 훨씬 크다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "지상 공진 시작 회전수"  "Case 2, 감쇠 0 통과 (시험: 870 안정, 880 불안정)"  rpm  900.4  875  2.9  "시험, 표 12 p.38, 본문 p.29 (약 875)"
+  "지상 공진 시작 회전수"  "Case 2, E927-1 / FLAIR / DART 곡선이 감쇠 0을 지나는 곳"  rpm  900.4  865  4.1  "다른 코드, 그림 12 p.40 (그림 읽음, ±10 rpm)"
+  "재생 lag 진동수"  "Case 2, 250 rpm"  Hz  2.726  2.77  -1.6  "시험, 표 12 p.38 (3점 평균)"
+  "재생 lag 진동수"  "Case 2, 700 rpm"  Hz  1.494  1.763  -15.3  "시험, 표 12 p.38 (3점 평균)"
+  "재생 lag 진동수"  "Case 2, 870 rpm"  Hz  2.819  3.257  -13.4  "시험, 표 12 p.38 (3점 평균)"
+  "body pitch 진동수"  "Case 2, 870 rpm"  Hz  3.555  3.383  5.1  "시험, 표 12 p.38 (3점 평균)"
+  "body roll 진동수"  "Case 2, 870 rpm"  Hz  6.098  5.693  7.1  "시험, 표 12 p.38 (3점 평균)"
+  "재생 flap 진동수"  "Case 2, 870 rpm"  Hz  1.074  1.107  -2.9  "시험, 표 12 p.38 (3점 평균)"
+  "재생 lag 감쇠 (감쇠 1/s, 음수 = 안정), 진공"  "Case 2, 250-850 rpm 시험 점 평균"  1/s  -0.0810  -0.1318  38.5  "시험, 표 12 p.38"
+  "재생 lag 감쇠, 막대 항력 포함 (민감도)"  "Case 2, 250-850 rpm 시험 점 평균, 밀도 1.21 kg/m3, cd0 1.0"  1/s  -0.1501  -0.1318  -13.9  "시험, 표 12 p.38 (표 3의 cd0 1.0은 보고서의 가정)"
+  "재생 lag 진동수"  "Case 2, 780 rpm, FLAIR 곡선 대비"  Hz  2.119  2.34  -9.5  "다른 코드 FLAIR, 그림 10 p.40 (그림 읽음, ±0.10 Hz)"
+  "body roll 진동수"  "Case 2, 780 rpm, FLAIR 곡선 대비"  Hz  5.628  5.26  7.0  "다른 코드 FLAIR, 그림 10 p.40 (그림 읽음, ±0.10 Hz)"
+  "재생 lag 감쇠"  "Case 2, 700 rpm, E927-1 곡선 대비"  1/s  -0.0742  -0.141  47.4  "다른 코드 E927-1, 그림 12 p.40 (그림 읽음, ±0.015 1/s)"
+  "flap-lag 약한 불안정 회전수"  "Case 1 (롤만), 감쇠 최대"  rpm  708  670  5.7  "시험, 표 11 p.37 (670 rpm에서 +0.010, +0.005, +0.003). 본문 p.29는 675, 680"
+  "flap-lag 약한 불안정 최대 감쇠율"  "Case 1 (롤만)"  1/s  0.142  0.010  1320  "시험, 표 11 p.37"
+end
+
+table causes
+  item  gap  cause  status
+  "재생 lag 진동수"  "-9 ~ -15 % (870 rpm -13 %, 영점 부근 450-600 rpm은 절대차 0.15-0.2 Hz로 -23 ~ -42 %)"  "회전 lag 진동수를 정하는 e S / I가 입력 (표 8 조정값)은 0.461인데 시험 Case 1 점에 맞추면 0.423이다 (-8 %). lag 진동수가 0이 되는 회전수는 FLAAP 522, 시험에서 약 505 rpm. 보고서도 표의 질량과 강성 입력에 오차가 있다고 쓰고 (DART는 곡선이 약 50 rpm 밀림), E927-1은 입력을 측정 진동수에 맞춰 고쳤다. 후보는 막대와 플렉셔의 탄성 변형을 등가 힌지 한 개로 줄인 것이다. 표 8 계산값 열을 쓰면 870 rpm에서 -8 %로 줄고 시작 회전수는 877 rpm이 된다"  candidate
+  "body pitch, roll 진동수"  "+5 % (pitch, 850-870 rpm), +5 ~ +8 % (roll)"  "표 10 자체가 계산한 roll 진동수가 측정보다 +5.5 % 높다 (pitch는 -1.6 %). FLAAP는 이 입력을 그대로 썼다. 회전부 관성은 FLAAP 점질량 계산 623 lbm in2, 표 10 543. 543을 쓰면 roll이 더 올라가 이유가 아니다"  candidate
+  "재생 lag 감쇠"  "진공 계산 -0.081 대 시험 -0.132 (38 % 작음)"  "시험 막대는 공기 중에서 항력 계수 1.0이라 구조 감쇠 (0.185 %) 외에 프로파일 항력 감쇠가 있다 (보고서 p.28도 같은 설명). 항력을 넣으면 -0.150으로 시험보다 14 % 크다. 몸체 감쇠 3 %는 보고서의 가정이고 실제는 쿨롱 마찰이다"  candidate
+  "Case 1 flap-lag 불안정"  "회전수 +5.7 %, 최대 감쇠율 0.142 대 0.010"  "연성 회전수는 lag 진동수 오차 (첫 행)와 같은 방향으로 밀린다. 크기 차이는 항력을 넣으면 0.076으로 줄지만 시험 0.010에는 못 미친다. 시험은 670 rpm 한 점에서만 양수이고 본문은 675, 680 rpm이라고 써서 표와 어긋난다. 나머지는 모른다"  unknown
+end

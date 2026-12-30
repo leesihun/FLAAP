@@ -1,0 +1,8 @@
+  TSD lifting it  1: |R|/|R0| = 4.612e-01  lam = 1.000  supersonic upper/lower = 71/0  (43.4 s)
+  TSD lifting it  2: |R|/|R0| = 5.666e-02  lam = 1.000  supersonic upper/lower = 197/0  (82.8 s)
+  TSD lifting it  3: |R|/|R0| = 1.844e-03  lam = 1.000  supersonic upper/lower = 189/0  (122.5 s)
+  TSD lifting it  4: |R|/|R0| = 4.187e-04  lam = 1.000  supersonic upper/lower = 200/0  (149.9 s)
+  TSD lifting it  5: |R|/|R0| = 2.158e-05  lam = 1.000  supersonic upper/lower = 203/0  (186.9 s)
+  TSD lifting it  6: |R|/|R0| = 6.011e-08  lam = 1.000  supersonic upper/lower = 203/0  (221.8 s)
+  TSD lifting it  7: |R|/|R0| = 2.129e-12  lam = 1.000  supersonic upper/lower = 203/0  (259.8 s)
+steady residual 2.129251228157106e-12 linear residual 7.800903437552544e-12

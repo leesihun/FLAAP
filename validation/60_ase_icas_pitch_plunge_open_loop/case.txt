@@ -1,0 +1,30 @@
+number          60
+folder          60_ase_icas_pitch_plunge_open_loop
+capability      "ASE 개루프 플러터: 2차원 단면"
+analysis        ase
+regime          subsonic
+complexity      simple
+level           experiment
+reference       "Sutherland, MSc 학위논문 Univ. of the Witwatersrand 2011 표 6.6 (인쇄 p.135), ICAS 2010 논문 459 표 4.1. CSIR/Wits 피치-플런지-플랩 풍동 모델의 플러터 속도와 주파수 시험값(플랩 고정, 제어 없음). 같은 표에 저자 자신의 해석(P-method, U-g)이 있다. 시험값의 불확도는 적혀 있지 않다."
+config          input/config_icas_baseline.txt
+deck            60_ase_icas_pitch_plunge_open_loop.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "플러터 속도는 기준 c.g. +1.8 %, 뒤쪽 c.g. -0.9 %로 시험과 5 % 이내이고, 앞쪽 c.g.만 -6.2 %이다. 저자 자신의 P-method 해석도 앞쪽에서 시험보다 -5.7 % 낮아 같은 차이를 가진다 (FLAAP은 그 해석과 0.5 % 안에서 일치). 이 차이의 원인은 유력한 후보(앞쪽 c.g. 모델 자료의 불확실성)일 뿐 확인되지 않았다. 주파수는 세 경우 모두 +-2.5 % 이내이다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "개방 루프 플러터 속도"  "기준 c.g."  m/s  23.4168  23.01  1.77  "Sutherland 2011 표 6.6 (인쇄 p.135), 시험값"
+  "개방 루프 플러터 속도"  "앞쪽 c.g."  m/s  20.0761  21.40  -6.19  "Sutherland 2011 표 6.6 (인쇄 p.135), 시험값"
+  "개방 루프 플러터 속도"  "뒤쪽 c.g."  m/s  29.72747  30.00  -0.91  "Sutherland 2011 표 6.6 (인쇄 p.135), 시험 플러터 30.00 m/s (안정 여유 외삽 발생점 30.60 m/s, 그림 6.46)"
+  "개방 루프 플러터 주파수"  "기준 c.g."  Hz  5.974385  5.83  2.48  "Sutherland 2011 표 6.6 (인쇄 p.135), 시험값"
+  "개방 루프 플러터 주파수"  "앞쪽 c.g."  Hz  6.058741  6.13  -1.16  "Sutherland 2011 표 6.6 (인쇄 p.135), 시험값"
+  "개방 루프 플러터 주파수"  "뒤쪽 c.g."  Hz  6.100554  6.02  1.34  "Sutherland 2011 표 6.6 (인쇄 p.135), 시험값"
+end
+
+table causes
+  item  gap  cause  status
+  "앞쪽 c.g. 플러터 속도"  "-6.2 %"  "저자 자신의 P-method 해석도 시험보다 -5.7 % 낮고 FLAAP은 그 해석과 0.5 % 안에서 같으므로, 해석 방법의 차이가 아니라 모델 자료나 2차원 이론 쪽에 있다. 고유진동수 1 ~ 2 % 변화만으로 속도가 이 차이보다 크게 움직이고, 무게중심과 관성은 CAD 도면에서 추정한 값이다. 입력 불확실성이 유력한 후보이나 차이를 닫는 단일 파라미터 변경은 알려져 있지 않다."  candidate
+  "2차원 이론의 한계"  "-6.2 %"  "2차원 이론은 유한 날개, 터널 벽, 플랩 틈, 센서 질량을 포함하지 않는다. 출처 해석도 같은 한계를 가져 이 영향은 따로 시험하지 못했다."  unknown
+  "시험값의 불확도"  "-"  "출처에 시험값의 불확도가 적혀 있지 않아 6.2 %가 시험 오차 범위 안인지 알 수 없다."  unknown
+end

@@ -1,0 +1,17 @@
+% FLAAP config - Vasconcellos et al. (2016) J. Vib. Control 22(6) rig: control-surface freeplay LCO, pitch stiffness CALIBRATED to the measured flutter speed
+% Table 1 of the paper (b, a, c, rho, m_W, m_T, omega_h, omega_beta, x_alpha, x_beta, r^2) = FLAAP section defaults; freeplay 3.57 deg taken as the half gap delta (assumption)
+% Calibration (assumption C1): the rig's pitch spring hardens, so its linear flutter speed U_f is not 9.2 m/s but 15.2 m/s (measured, p.1638).  FLAAP has no pitch polynomial
+% in this plant; the pitch frequency is raised from 17.16 to 33.63 rad/s (5.3525 Hz) so that the LINEAR flutter speed of FLAAP equals 15.2 m/s.  See ../README.md
+model           freeplay
+mode            describing_function
+title           Vasconcellos 2016 rig - freeplay LCO, pitch stiffness calibrated to U_f = 15.2 m/s
+structure       section
+nonlinearity    freeplay
+freeplay_deg    3.57              # half gap delta (assumption; the paper says "freeplay of about 3.57 deg")
+section_f_alpha 5.3524710         # [Hz] calibrated to the measured flutter speed 15.2 m/s (default 17.16 rad/s = 2.7311 Hz)
+velocities      5.0, 18.0, 53          # DF sweep [m/s], step 0.25
+tm_velocities   13.68, 14.44, 15.2, 15.81, 16.26    # U/U_f = 0.90, 0.95, 1.00, 1.04, 1.07 for U_f = 15.2 m/s
+initial_deflection_deg 7.14       # flap start = full gap 2 delta
+t_end           60.0
+dt              0.002
+output_dir      ../output/rig_df

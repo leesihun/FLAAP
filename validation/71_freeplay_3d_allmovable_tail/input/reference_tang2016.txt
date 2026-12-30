@@ -1,0 +1,50 @@
+% Reference numbers of case 71 (all-movable tail with root freeplay).
+% Source: D. Tang and E. H. Dowell, "Experimental Aeroelastic Models Design and Wind Tunnel Testing for Correlation with
+%   New Theory", Aerospace 2016, 3(2), 12, sec. 3.2 (open access, CC BY 3.0).
+%   PDF: https://mdpi-res.com/d_attachment/aerospace/aerospace-03-00012/article_deploy/aerospace-03-00012.pdf?version=1460635833
+%   SHA-256 of the file read: c8ca5fe901d835d883410d70526d28e26442ad0a5876db43a989a0677fa39ea0
+%   Page numbers are the journal page (x of 25).  The page images were rendered at 200 dpi and read by eye; figure
+%   values were taken from the vector drawing of the PDF (digitize_fig7d.py, digitize_fig8.py).
+% Reference level: EXPERIMENT (Duke wind tunnel, "test") and the paper's own theory (3-D time-domain linear VLM +
+%   freeplay; "theory" = another code, not an independent experiment).  Material constants, masses and the air
+%   density are NOT in the paper (see README.md, assumptions).
+
+%% geometry and structure given in the paper (p.14-15)
+root_chord_m                 0.247
+tip_chord_m                  0.132
+span_m                       0.397
+leading_edge_sweep_deg       5.7
+airfoil                      NACA 0012
+spar_length_m                0.397
+spar_width_m                 0.01905
+spar_thickness_m             0.00127
+elastic_axis_chord_fraction  0.33          # also the rotation axis
+ribs                         14 sections of 2.6 cm, plastic ribs 0.15 cm, balsa 0.2 cm between them
+root_stiffness_ks_N_m        2.895         # p.16 "ks = 2.895 Nm"
+uncoupled_root_frequency_hz  7.5           # p.16
+freeplay_half_gaps_deg       0.1, 0.25, 0.5, 1.0     # p.16 (delta)
+nominal_angles_alpha0_deg    1, 2, 4, 6, 8           # p.17 (and 0)
+
+%% ground vibration test (p.16, text)
+cantilever_theory_hz         3.99, 23.1, 30.2        # bending 1, bending 2, torsion 1 (root locked)
+cantilever_test_hz           4.0, 25.1, 27.75
+% Fig. 7d (p.15): natural frequencies versus uncoupled root frequency; values read from the vector drawing, +-0.1 Hz:
+%   see reference_tang2016_fig7d_digitized.csv (test points at 7.5, 11.5, 18.0, 22.7 Hz; theory curves)
+
+%% linear flutter (p.16)
+linear_flutter_speed_theory_m_s   23        # "linear flutter speed without free play is 23 m/s"; no experimental value is given
+lco_onset_test_m_s                5         # "experimental LCO occurs when flow velocity is larger than about 5 m/s" (dry friction below)
+lco_theory                        "theoretical LCO occurs over essentially the whole flow velocity range for which U > 0"
+
+%% Fig. 8 (p.17): rms tip bending velocity [m/s] and rms root rotation [deg] versus flow velocity, alpha0 = 0 (a,b) and 2 deg (c,d)
+% theory lines (21 vertices, 1 m/s apart) and test markers, 4 gaps: reference_tang2016_fig8_digitized.csv
+
+%% Table 6 (p.18): flow velocity at which the LCO disappeared U_no-LCO [m/s]: theory / (test); None = LCO over the whole range
+% alpha0 \ delta    0.1 deg        0.25 deg       0.5 deg      1.0 deg
+table6_alpha0_1      17/(15.7)      None           None         None
+table6_alpha0_2      12/(13.5)      16/(14.6)      None         None
+table6_alpha0_4      8/(0)          13/(11)        16/(14.1)    None
+table6_alpha0_6      0/(0)          10/(0)         15/(13)      17/(14.7)
+table6_alpha0_8      0/(0)          0/(0)          13.5/(0)     15.5/(12)
+% "0" is not defined in the paper; it is read as "the LCO never exists above the friction limit" (the preload exceeds the gap
+% at all speeds).  p.17 observation (4): LCO also disappears below about 6.5 m/s (friction).

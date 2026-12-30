@@ -1,0 +1,46 @@
+number          64
+folder          64_ase_control_synthesis_edwards1977
+capability      "제어기 설계 (LQR, 플러터 억제)"
+analysis        ase
+regime          subsonic
+complexity      simple
+level           other code
+reference       "Edwards (1977) NASA CR-148019 의 3자유도 날개 단면(휨, 비틀림, 플랩) 해석: 표 V-7 의 열린 루프 고유값, LQR 이득, 닫힌 루프 고유값 (PDF 154쪽)과 본문의 열린 루프 플러터 속도 3.0, 닫힌 루프 안정 범위 3.0 ~ 3.80 (PDF 156, 159쪽). 시험이 아니라 같은 시대의 해석 결과(일반화 Theodorsen 정확해)이며, 마하 0 이다."
+config          input/config_edwards_route_lqr_flapact.txt
+deck            64_ase_control_synthesis_edwards1977.pptx
+figure          output/comparison.png
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "열린 루프 근(지연항 4개: 굽힘 실수부 -0.3 %, 비틀림 +0.8 %), 원 논문 이득을 FLAAP 모델에 넣은 닫힌 루프 굽힘 근(-4.975 대 -4.975), FLAAP 이 직접 설계한 LQR 의 닫힌 루프 근(논문 Pade 경우 -0.7 % 이내)이 5 % 이내로 맞는다. 설계 경로 route 는 플랩을 구조 자유도가 아니라 액추에이터로 다루므로 열린 루프 근이 3 % 이내, 플러터 속도 +0.1 %, 닫힌 루프 안정 구간 3.04 ~ 3.76 (논문 3.0 ~ 3.80)로 맞는다. 그러나 4개 지연항으로 설계한 이득의 닫힌 루프 굽힘 근은 논문의 유리함수 경우보다 -29 % 차이가 나는데, 논문 자신의 설계 오차 1.56 rad/s(표 값으로는 1.81)가 원인이라 확인되었다. 상태 이득 벡터는 지연 상태의 정의가 모델마다 달라 항목별 비교가 되지 않는다(휨 이득 3개는 5 % 이내, 비틀림 · 플랩 각도 이득은 부호까지 다름). 기준이 시험이 아니라 다른 해석이다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "열린 루프 굽힘 근 실수부"  "라이브러리, 지연항 4개"  "1/s"  6.40336  6.42  -0.26  "Edwards 1977 표 V-7, PDF 154쪽"
+  "열린 루프 굽힘 근 허수부"  "라이브러리, 지연항 4개"  "rad/s"  71.0112  71.03  -0.03  "Edwards 1977 표 V-7, PDF 154쪽"
+  "열린 루프 비틀림 근 실수부"  "라이브러리, 지연항 4개"  "1/s"  -28.4563  -28.68  0.78  "Edwards 1977 표 V-7, PDF 154쪽"
+  "열린 루프 비틀림 근 허수부"  "라이브러리, 지연항 4개"  "rad/s"  73.7841  73.56  0.30  "Edwards 1977 표 V-7, PDF 154쪽"
+  "열린 루프 굽힘 근 실수부"  "route, 플랩을 액추에이터로, Jones 지연항 2개"  "1/s"  6.62159  6.42  3.14  "Edwards 1977 표 V-7, PDF 154쪽"
+  "열린 루프 비틀림 근 실수부"  "route, 플랩을 액추에이터로, Jones 지연항 2개"  "1/s"  -29.5478  -28.68  -3.03  "Edwards 1977 표 V-7, PDF 154쪽"
+  "열린 루프 비틀림 근 허수부"  "route, 플랩을 액추에이터로, Jones 지연항 2개"  "rad/s"  71.1835  73.56  -3.23  "Edwards 1977 표 V-7, PDF 154쪽"
+  "열린 루프 플러터 속도 U/(b w_alpha)"  "route"  "-"  3.00346  3.0  0.12  "Edwards 1977 본문, PDF 156쪽"
+  "닫힌 루프 굽힘 근 실수부"  "원 논문 이득 C 를 FLAAP 모델(지연항 4개)에 넣음"  "1/s"  -4.97508  -4.975  0.00  "Edwards 1977 표 V-7, PDF 154쪽"
+  "닫힌 루프 굽힘 근 허수부"  "원 논문 이득 C 를 FLAAP 모델(지연항 4개)에 넣음"  "rad/s"  70.0046  69.94  0.09  "Edwards 1977 표 V-7, PDF 154쪽"
+  "닫힌 루프 비틀림 근 실수부"  "원 논문 이득 C 를 FLAAP 모델(지연항 4개)에 넣음"  "1/s"  -28.5368  -28.68  0.50  "Edwards 1977 표 V-7, PDF 154쪽"
+  "닫힌 루프 굽힘 근 실수부"  "FLAAP LQR (Jones 지연항 2개) 를 정확한 계에, 논문 Pade 경우와 비교"  "1/s"  -5.82849  -5.79  -0.66  "Edwards 1977 표 V-7, PDF 154쪽"
+  "닫힌 루프 비틀림 근 실수부"  "FLAAP LQR (Jones 지연항 2개) 를 정확한 계에, 논문 Pade 경우와 비교"  "1/s"  -32.6719  -32.89  0.66  "Edwards 1977 표 V-7, PDF 154쪽"
+  "닫힌 루프 굽힘 근 실수부"  "FLAAP LQR (지연항 4개) 를 정확한 계에, 논문 유리함수 경우와 비교"  "1/s"  -6.43244  -4.975  -29.30  "Edwards 1977 표 V-7, PDF 154쪽"
+  "LQR 이득 h/b"  "FLAAP 지연항 2개, 논문 Pade 경우"  "-"  2.52212  2.517  0.20  "Edwards 1977 표 V-7, PDF 154쪽"
+  "LQR 이득 hdot"  "FLAAP 지연항 2개, 논문 Pade 경우"  "-"  0.0449365  0.045  -0.14  "Edwards 1977 표 V-7, PDF 154쪽"
+  "LQR 이득 alphadot"  "FLAAP 지연항 2개, 논문 Pade 경우"  "-"  0.0116279  0.01168  -0.45  "Edwards 1977 표 V-7, PDF 154쪽"
+  "LQR 이득 betadot"  "FLAAP 지연항 2개, 논문 Pade 경우"  "-"  0.00051742  0.0005183  -0.17  "Edwards 1977 표 V-7, PDF 154쪽"
+  "닫힌 루프 안정 구간 하한 U/(b w_alpha)"  "route, 이득을 3.25 에서 고정"  "-"  3.04  3.0  1.33  "Edwards 1977 본문, PDF 156쪽 (3.0 아래는 불안정)"
+  "닫힌 루프 안정 구간 상한 U/(b w_alpha)"  "route, 이득을 3.25 에서 고정"  "-"  3.76  3.80  -1.05  "Edwards 1977 본문, PDF 159쪽 (정적 발산 약 3.80)"
+end
+
+table causes
+  item  gap  cause  status
+  "닫힌 루프 굽힘 근 실수부 (지연항 4개 설계)"  "-29 %"  "논문의 유리함수 모델은 설계 극점 -6.42 가 아니라 -4.975 로 닫힌다 (논문 135쪽: 설계 오차 1.56 rad/s, 표 V-7 의 값으로는 1.81). FLAAP 의 지연 상태 모델은 -6.40 을 예측하고 정확한 계에서 -6.43 으로 닫혀 오차가 0.10 이다. 논문 이득을 FLAAP 모델에 넣으면 -4.975 가 정확히 나와 모델 자체는 맞는다."  confirmed
+  "LQR 이득 alpha, beta (각도 이득)"  "+52 %, 부호 다름"  "공력 지연 상태를 정의하는 방식이 모델마다 달라 각도에 걸리는 이득이 같은 값으로 나오지 않는다. h, hdot, alphadot, betadot 이득 4개는 Pade 경우와 5 % 이내로 맞는다. 닫힌 루프 근으로 비교하는 것이 맞다."  candidate
+  "열린 루프 근, 지연항 2개 Jones 근사"  "+7.9 %, -8.6 %"  "같은 종류의 2개 지연항 근사인 논문 Pade 경우(6.987, -31.27)와 FLAAP 은 0.9 %, 0.4 % 이내로 맞는다. 차이는 지연항 근사의 거칠기에서 온다. 지연항 4개로 맞추면 0.3 ~ 0.8 % 이다."  confirmed
+  "route 열린 루프 비틀림 허수부"  "-3.2 %"  "route 는 플랩을 구조 자유도가 아닌 액추에이터로 두어 플랩과 비틀림의 공력 연성이 빠진다."  candidate
+end

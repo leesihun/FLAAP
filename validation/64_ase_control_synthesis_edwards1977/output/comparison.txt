@@ -1,0 +1,97 @@
+% Comparison of FLAAP with Edwards 1977 (NASA CR-148019) Table V-7; U / (b w_alpha) = 3.25, M = 0, A = 0, B = 1
+% Edwards sign of real parts: the unstable bending root has Re > 0.
+
+table compare
+  quantity condition unit flaap reference diff_pct source
+  "Open loop bending root, real part" "route, 2 Jones lags" 1/s 6.62159 6.42 +3.14 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop bending root, imaginary part" "route, 2 Jones lags" rad/s 70.6783 71.03 -0.50 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop torsion root, real part" "route, 2 Jones lags" 1/s -29.5478 -28.68 -3.03 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop torsion root, imaginary part" "route, 2 Jones lags" rad/s 71.1835 73.56 -3.23 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop flutter speed U/(b w_alpha)" "route" - 3.00346 3 +0.12 "NASA CR-148019 text, PDF p.156"
+  "Open loop bending root, real part" "library, 4 fitted lags (18 states)" 1/s 6.40336 6.42 -0.26 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop bending root, imaginary part" "library, 4 fitted lags (18 states)" rad/s 71.0112 71.03 -0.03 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop torsion root, real part" "library, 4 fitted lags (18 states)" 1/s -28.4563 -28.68 +0.78 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop torsion root, imaginary part" "library, 4 fitted lags (18 states)" rad/s 73.7841 73.56 +0.30 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop flap root, real part" "library, 4 fitted lags (18 states)" 1/s -14.5703 -14.59 +0.13 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop flap root, imaginary part" "library, 4 fitted lags (18 states)" rad/s 339.859 339.9 -0.01 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop bending root, real part" "library, 2 Jones lags (12 states)" 1/s 6.92422 6.42 +7.85 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop bending root, imaginary part" "library, 2 Jones lags (12 states)" rad/s 71.012 71.03 -0.03 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop torsion root, real part" "library, 2 Jones lags (12 states)" 1/s -31.1395 -28.68 -8.58 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop torsion root, imaginary part" "library, 2 Jones lags (12 states)" rad/s 72.8468 73.56 -0.97 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop flap root, real part" "library, 2 Jones lags (12 states)" 1/s -14.5304 -14.59 +0.41 "NASA CR-148019 Table V-7, PDF p.154"
+  "Open loop flap root, imaginary part" "library, 2 Jones lags (12 states)" rad/s 339.651 339.9 -0.07 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop bending root, real part" "Edwards gains C on the FLAAP plant (4 lags)" 1/s -4.97508 -4.975 -0.00 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop bending root, imaginary part" "Edwards gains C on the FLAAP plant (4 lags)" rad/s 70.0046 69.94 +0.09 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop torsion root, real part" "Edwards gains C on the FLAAP plant (4 lags)" 1/s -28.5368 -28.68 +0.50 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop torsion root, imaginary part" "Edwards gains C on the FLAAP plant (4 lags)" rad/s 73.2026 73.55 -0.47 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop flap root, real part" "Edwards gains C on the FLAAP plant (4 lags)" 1/s -14.6225 -14.59 -0.22 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop flap root, imaginary part" "Edwards gains C on the FLAAP plant (4 lags)" rad/s 339.822 339.9 -0.02 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop bending root, real part" "FLAAP LQR (2 Jones lags) on the exact system vs Pade case" 1/s -5.82849 -5.79 -0.66 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop bending root, imaginary part" "FLAAP LQR (2 Jones lags) on the exact system vs Pade case" rad/s 71.458 71.48 -0.03 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop torsion root, real part" "FLAAP LQR (2 Jones lags) on the exact system vs Pade case" 1/s -32.6719 -32.89 +0.66 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop torsion root, imaginary part" "FLAAP LQR (2 Jones lags) on the exact system vs Pade case" rad/s 69.6342 69.45 +0.27 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop flap root, real part" "FLAAP LQR (2 Jones lags) on the exact system vs Pade case" 1/s -13.8436 -13.85 +0.05 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop flap root, imaginary part" "FLAAP LQR (2 Jones lags) on the exact system vs Pade case" rad/s 339.692 339.7 -0.00 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop bending root, real part" "FLAAP LQR (4 lags) on the exact system vs rational case" 1/s -6.43244 -4.975 -29.30 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop bending root, imaginary part" "FLAAP LQR (4 lags) on the exact system vs rational case" rad/s 70.9178 69.94 +1.40 "NASA CR-148019 Table V-7, PDF p.154"
+  "LQR gain h/b" "FLAAP 2 Jones lags vs Pade case (physical states)" - 2.52212 2.517 +0.20 "NASA CR-148019 Table V-7, PDF p.154"
+  "LQR gain alpha" "FLAAP 2 Jones lags vs Pade case (physical states)" - -1.20227 -2.519 +52.27 "NASA CR-148019 Table V-7, PDF p.154"
+  "LQR gain beta" "FLAAP 2 Jones lags vs Pade case (physical states)" - 0.69385 -0.1076 +744.84 "NASA CR-148019 Table V-7, PDF p.154"
+  "LQR gain hdot" "FLAAP 2 Jones lags vs Pade case (physical states)" - 0.0449365 0.045 -0.14 "NASA CR-148019 Table V-7, PDF p.154"
+  "LQR gain alphadot" "FLAAP 2 Jones lags vs Pade case (physical states)" - 0.0116279 0.01168 -0.45 "NASA CR-148019 Table V-7, PDF p.154"
+  "LQR gain betadot" "FLAAP 2 Jones lags vs Pade case (physical states)" - 0.00051742 0.0005183 -0.17 "NASA CR-148019 Table V-7, PDF p.154"
+  "LQR gain h/b" "FLAAP 4 lags vs rational case (physical states)" - 2.57133 2.901 -11.36 "NASA CR-148019 Table V-7, PDF p.154"
+  "LQR gain alpha" "FLAAP 4 lags vs rational case (physical states)" - -1.09063 -2.197 +50.36 "NASA CR-148019 Table V-7, PDF p.154"
+  "LQR gain beta" "FLAAP 4 lags vs rational case (physical states)" - 0.760163 -0.09393 +909.29 "NASA CR-148019 Table V-7, PDF p.154"
+  "LQR gain hdot" "FLAAP 4 lags vs rational case (physical states)" - 0.044508 0.04124 +7.92 "NASA CR-148019 Table V-7, PDF p.154"
+  "LQR gain alphadot" "FLAAP 4 lags vs rational case (physical states)" - 0.0111877 0.007558 +48.03 "NASA CR-148019 Table V-7, PDF p.154"
+  "LQR gain betadot" "FLAAP 4 lags vs rational case (physical states)" - 0.000505035 0.0001064 +374.66 "NASA CR-148019 Table V-7, PDF p.154"
+  "Closed loop stable band, lower limit U/(b w_alpha)" "route, flap root of Table V-7 as actuator" - 3.04 3 +1.33 "NASA CR-148019 text, PDF p.156 (unstable below 3.0)"
+  "Closed loop stable band, upper limit U/(b w_alpha)" "route, flap root of Table V-7 as actuator" - 3.76 3.8 -1.05 "NASA CR-148019 text, PDF p.159 (about 3.80)"
+end
+
+% closed-loop poles of the route (design point), both actuator choices
+table route_poles
+  run kind re im
+  route_lqr poles_open 6.62159 70.6783
+  route_lqr poles_open 0 300
+  route_lqr poles_open -13.695 0
+  route_lqr poles_open -14.7875 0
+  route_lqr poles_open -14.7875 0
+  route_lqr poles_open -29.5478 71.1835
+  route_lqr poles_open -79.0039 0
+  route_lqr poles_open -97.5 0
+  route_lqr poles_open -97.5 0
+  route_lqr poles_closed -1.06581e-13 300
+  route_lqr poles_closed -6.62159 70.6783
+  route_lqr poles_closed -13.695 0
+  route_lqr poles_closed -14.7875 -4.20046e-14
+  route_lqr poles_closed -14.7875 4.20046e-14
+  route_lqr poles_closed -29.5478 71.1835
+  route_lqr poles_closed -79.0039 0
+  route_lqr poles_closed -97.5 0
+  route_lqr poles_closed -97.5 0
+  route_lqr_flapact poles_open 6.62159 70.6783
+  route_lqr_flapact poles_open -13.695 0
+  route_lqr_flapact poles_open -14.5901 339.901
+  route_lqr_flapact poles_open -14.7875 0
+  route_lqr_flapact poles_open -14.7875 0
+  route_lqr_flapact poles_open -29.5478 71.1835
+  route_lqr_flapact poles_open -79.0039 0
+  route_lqr_flapact poles_open -97.5 0
+  route_lqr_flapact poles_open -97.5 0
+  route_lqr_flapact poles_closed -6.62159 70.6783
+  route_lqr_flapact poles_closed -13.695 0
+  route_lqr_flapact poles_closed -14.5901 339.901
+  route_lqr_flapact poles_closed -14.7875 0
+  route_lqr_flapact poles_closed -14.7875 0
+  route_lqr_flapact poles_closed -29.5478 71.1835
+  route_lqr_flapact poles_closed -79.0039 0
+  route_lqr_flapact poles_closed -97.5 0
+  route_lqr_flapact poles_closed -97.5 0
+end
+
+% stable band of the closed loop with the gains fixed at U/(b w) = 3.25 (route), speeds in m/s = U/(b w) x 100
+band route_lqr 304 325
+band route_lqr_flapact 304 376
+band_open_flutter_route_lqr_flapact 300.35

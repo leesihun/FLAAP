@@ -1,0 +1,39 @@
+% Reference: Wang X., Wu Z., Yang C., "Integration of Freeplay-Induced Limit Cycles Based On a State Space Iterating Scheme",
+%   Appl. Sci. 2021, 11(2), 741 (CC BY).  Plunge-pitch section with PITCH freeplay (Table A1, p.23-24).
+%   File: validation/research/run_2026-12-13/freeplay_exp/downloads/w2021.pdf, SHA-256 65B7D0A7872D2C930983667D7AEB002E75D9FBD155860FAFA12B93EE64019ABD
+%   URL:  https://mdpi-res.com/d_attachment/applsci/applsci-11-00741/article_deploy/applsci-11-00741-v2.pdf?version=1610704231
+% Reference level: ANOTHER NUMERICAL CODE (the authors' state space iterating scheme SSI and Henon-RK45 time integration of a minimum-state
+% aeroelastic model).  This is NOT an experiment.  Page numbers are the journal pagination ("n of 25").
+% "3-D LCO" = three-domain LCO (the motion passes the whole freeplay gap and both outer stiffness regions, amplitude > 1 delta);
+% "2-D LCO" = two-domain LCO (two stiffness subdomains only, amplitude < or about 1 delta).  Amplitude = "non-dimensional amplitude" (not
+% defined in the paper); FLAAP uses half peak-to-peak of the pitch angle / delta (the definition that reproduces the 3-D value 7.22 - 7.27).
+
+linear_flutter_m_s                      26.0      # text p.21 sect. 6.2: the 3-D LCO "ends at about 26.0 m/s", where A_LCO surges over 100 and f_LCO increases to 5.22 Hz
+linear_flutter_freq_hz                  5.22      # same place
+lco_3d_onset_m_s                        12.4      # text p.21 ("airspeed from 12.4 to 26.0 m/s")
+lco_3d_amp_at_onset                     2.48, 2.85    # text p.21 "A_LCO ... 2.48-2.85" (depends on the initial condition)
+lco_3d_freq_at_onset_hz                 4.29, 4.51    # text p.21
+lco_3d_amp_20ms                         7.22, 7.27    # text p.20 sect. 6.1 (non-dimensional amplitude fluctuating within 7.22-7.27)
+lco_3d_freq_20ms_hz                     4.98      # text p.20
+lco_2d_range_m_s                        12.2, 23.0    # text p.21
+lco_2d_amp_range                        0.082, 0.487  # text p.21 (12.2 m/s ... 23.0 m/s)
+lco_2d_freq_range_hz                    4.74, 3.76    # text p.21 (12.2 m/s -> 23.0 m/s)
+lco_2d_amp_20ms_text                    0.46      # text p.20 "about 0.46"   (see README: disagrees with Fig. 24 of the same paper)
+lco_2d_freq_20ms_hz                     4.26      # text p.20
+% Fig. 24 p.22 read from the vector drawing: reference_wang2021_fig24_digitized.csv, 2-D LCO at 20.016 m/s: 0.3221 (SSI);
+% the Henon-RK45 point of Fig. 24 at 20 m/s is about 0.311 (extraction of 2026-12-14, freeplay_cause/FINDINGS.md section 1; not re-extracted here).
+% I checked the page image of Fig. 24 at 200 dpi (2-D curve crosses 20 m/s about halfway between 10^-1 and 10^0, i.e. 0.3): consistent with 0.32, not with 0.46.
+% Fig. 25 (frequencies) could not be calibrated (tick labels are offset from the curves); frequencies are the text values only.
+
+% --- inputs: Table A1, p.23-24 ---
+span_L_m                                0.4
+mass_kg                                 2.9
+static_moment_S_kg_m                    -0.029    # h up, S = -M x_alpha (ADAPTER W3); half gap 2 delta = 0.1 deg (p.11)
+inertia_alpha_kg_m2                     0.024
+K_h_N_m                                 2372
+K_alpha_N_m_rad                         35.50
+C_h_N_s_m                               3.32
+C_alpha_N_m_s_rad                       0.04
+b_m                                     0.100
+a_semichord                             -0.25
+% air density is not in Table A1; rho = 1.225 (p.12)

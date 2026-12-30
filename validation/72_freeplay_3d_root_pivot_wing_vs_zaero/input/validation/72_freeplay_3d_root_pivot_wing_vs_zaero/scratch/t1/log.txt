@@ -1,0 +1,58 @@
+== FLAAP freeplay/describing_function: AGARD 445.6 root-pivot freeplay LCO - describing function, case A (M 0.678, V 231.3 m/s)
+nonlinear flutter on structure nastran: 1 element(s)
+[stage 1/6] Structure and modes
+  nastran FE: 200 quads, 0 trias, 0 CONM2, 1 RBE2, 0 RBE3, 0 bars/beams, 0 rods, 1 springs, 0 bushes, 0 CMASS/CONM1, 0 RBAR; 1327 free DOFs (SPC set 1 [case control], 0 PS DOFs, MPC set None)
+  nastran FE: GPWG check (reference basic origin): mass 1.67998, cg [0.56634, 0.32973, 0.     ] (from reference [0.56634, 0.32973, 0.     ]), inertia about cg Ixx 0.0777654 Iyy 0.0902289 Izz 0.167994 Ixy 0.0738187 Ixz 0 Iyz 0, principal [0.00992, 0.15808, 0.16799]
+  nastran FE: mass 1.67998 deck units (shell 0.746659, conm2 0), CG [0.5663, 0.3297, 0.0]; modes 6.884, 33.99, 39.68, 88.09, 95.2, 154.4, 155.4, 160 Hz
+  structure bounding box 1.178 x 0.762 x 0 m (x, y, z; units si, length_scale 1, mass_scale 1)
+[stage 2/6] Aerodynamic mesh
+  aero_method auto -> dlm (no fuselage found)
+[stage 3/6] Structure-aero coupling
+  residual vectors: modal basis 8 -> 9 modes (Rayleigh-Ritz); highest 293.8 Hz
+mode  label                  freq [Hz]      omega [rad/s]   gen. mass
+   1  mode1                     6.88350       43.25031            1
+   2  mode2                    33.99399      213.59053            1
+   3  mode3                    39.67937      249.31286            1
+   4  mode4                    88.08872      553.47777            1
+   5  mode5                    95.20300      598.17811            1
+   6  mode6                   154.44650      970.41601            1
+   7  mode7                   155.37500      976.24994            1
+   8  mode8                   159.97849     1005.17451            1
+   9  mode9                   293.76671     1845.79066            1
+lifting surfaces (one side; AR of the panel with its mirror image, symmetry symmetric):
+  surface         span [m]  area [m2]     AR  taper  LE/c4/TE sweep [deg]  dihedral  MAC [m] (x_le, y)        incid./twist root/tip [deg]
+  wing               0.762     0.3533   3.29   0.66   46.73/ 45.00/ 39.11      0.00   0.4701 (0.3771, 0.355)  0 / 0 / 0
+[stage 4/6] Aerodynamic matrices
+  0 of 13 reduced frequencies
+  1 of 13 reduced frequencies
+  2 of 13 reduced frequencies
+  3 of 13 reduced frequencies
+  4 of 13 reduced frequencies
+  5 of 13 reduced frequencies
+  6 of 13 reduced frequencies
+  7 of 13 reduced frequencies
+  8 of 13 reduced frequencies
+  9 of 13 reduced frequencies
+  10 of 13 reduced frequencies
+  11 of 13 reduced frequencies
+  12 of 13 reduced frequencies
+  13 of 13 reduced frequencies
+DLM GAF table: 13 k values, 128 boxes, M = 0.678 (3.8 s)
+[stage 5/6] Limit-cycle analysis
+Roger RFA: 4 lags, relative misfit |Q_rfa - Q| / |Q| = 0.0017 over k = 0..1
+  worst element: Q[mode8, mode6] relative misfit 0.0256 (|fit - Q|_k / max(|Q|_k, 1% of the largest))
+  gust column: 4 lags, relative misfit 0.0160; worst mode mode6 0.1075
+plant: modal model + GAF (Roger RFA), 9 structural coordinates, rho = 0.15 kg/m^3
+  element root_pivot: freeplay at CELAS 9001 (grid 9000 - ground, comp 5); K_nom = 1000, outer 1000, gap stiffness 0; modal basis completeness 100.0 %: free-element flexibility +inf % off the FE value (modal completeness 100.0 %); K_nom g_modal = 1.000: the nominal spring nearly saturates the modal flexibility, the free-element flexibility is very sensitive to truncation
+  warning: root_pivot: free-element flexibility +inf % off the FE value (modal completeness 100.0 %)
+  warning: root_pivot: K_nom g_modal = 1.000: the nominal spring nearly saturates the modal flexibility, the free-element flexibility is very sensitive to truncation
+  linear flutter speed with the element stiffness at its gap value (0): V_f = 233.17 m/s, f = 28.81 Hz
+  linear flutter speed with the element stiffness at its nominal value (1000): V_f = 194.64 m/s, f = 34.89 Hz
+  linear flutter speed with the element stiffness at its outer value (1000): V_f = 194.64 m/s, f = 34.89 Hz
+  V_f(stiffness) scan: 13 ratios x 45 speeds, 1.4 s
+describing function over 45 speeds: 1.6 s
+V_f(K_outer) = 194.6 m/s, V_f(K=0) = 233.2 m/s, stable LCO from 190 m/s
+  A stable limit cycle exists from 245 to 275 m/s; amplitude 28.12 -> 1.719 deg, frequency 33.98 -> 31.41 Hz.
+  V = 231.300: time marching decay, A = 0.07464449 deg, f = 28.88326 Hz | DF A = None (0.16 s)
+[stage 6/6] Writing results
+== ok in 9.33 s -> C:\Users\Lee\Desktop\Huni\FLAAP\validation\72_freeplay_3d_root_pivot_wing_vs_zaero\input\validation\72_freeplay_3d_root_pivot_wing_vs_zaero\scratch\t1

@@ -1,0 +1,31 @@
+number          72
+folder          72_freeplay_3d_root_pivot_wing_vs_zaero
+capability      "유격 LCO: 뿌리에 힌지가 있는 3차원 후퇴익"
+analysis        freeplay
+regime          subsonic
+complexity      complex
+level           other code
+reference       Aydin, METU 석사논문 2023, 3.2.2절, Fig. 3.20 (인쇄 p.45): ZAERO 9.3 NLFLT, AGARD 445.6 약화 날개 뿌리 피벗 freeplay, Mach 0.678, 밀도 0.15, 231.3 m/s의 시간 응답 진폭 0.86 / -0.85 deg (읽기 약 0.03), 17.7 Hz. 실험은 없고 다른 코드 하나뿐이다. 같은 그림의 논문 자체 코드는 진폭 0.98 deg로 코드끼리 14 % 다르다. 그림 값은 래스터에서 읽었다.
+config          input/config_agard_rootpivot_p50_time.txt
+deck            72_freeplay_3d_root_pivot_wing_vs_zaero.pptx
+figure          output/figures/case_A_time_history.png
+grade           not comparable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        판정할 수 없다. 논문에 피벗 위치가 없고 (그림에서 뿌리 코드의 약 50 %, 오차 5 %) 읽기 범위 45 ~ 55 % 안에서 LCO가 없거나 (45, 50 %) 생기는 (55 %, 진폭 0.654 deg, 기준 0.855 deg 대비 -23.5 %, 주파수 18.08 대 17.7 Hz +2.2 %) 결과가 뒤바뀐다. 피벗 52 %에서 53 %로 바꾸면 힌지 풀림 플러터 속도가 232.5에서 230.2 m/s가 되어 LCO가 생긴다. 55 % 일치는 읽기 범위의 끝에서 얻은 값이라 검증이 아니다. 부족한 입력은 피벗 좌표, ZAERO의 대칭과 감쇠 입력, ZAERO 선형 플러터 속도이다. 천음속 Case B는 하지 않았다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "LCO 진폭 (피벗 45 %)"  "231.3 m/s, 반간극 0.5 deg, 시작 4 deg. 응답이 감쇠함 (LCO 없음, 값 0)"  deg  0  0.855  -100  "Aydin 2023 Fig. 3.20 ZAERO NLFLT (그림에서 읽음, 다른 코드)"
+  "LCO 진폭 (피벗 50 %)"  "231.3 m/s, 반간극 0.5 deg, 시작 4 deg. 응답이 감쇠함 (LCO 없음, 값 0)"  deg  0  0.855  -100  "Aydin 2023 Fig. 3.20 ZAERO NLFLT (그림에서 읽음, 다른 코드)"
+  "LCO 진폭 (피벗 55 %)"  "231.3 m/s, 읽기 범위의 끝이라 일치로 보지 않음"  deg  0.654  0.855  -23.5  "Aydin 2023 Fig. 3.20 ZAERO NLFLT (그림에서 읽음, 다른 코드)"
+  "LCO 주파수 (피벗 55 %)"  "231.3 m/s, 읽기 범위의 끝이라 일치로 보지 않음"  Hz  18.08  17.7  2.15  "Aydin 2023 Fig. 3.20 ZAERO NLFLT (그림에서 읽음, 다른 코드)"
+end
+
+table causes
+  item  gap  cause  status
+  "LCO 있음과 없음이 뒤바뀜"  "-100 % (45, 50 %) 또는 -23.5 % (55 %)"  "피벗 52 %에서 53 %로 1 % 옮기면 힌지 풀림 V_f가 232.5에서 230.2 m/s로 내려가 LCO가 생긴다. 지상 주파수 오차는 45 ~ 55 %에서 3.2에서 6.3 %로 변해 지상시험으로는 피벗을 정하지 못한다. 논문에 피벗이 없는 입력 누락이다 (README)."  confirmed
+  "V_f 여유가 매우 작음"  "힌지 풀림 V_f 225 ~ 237 m/s 대 시험 속도 231.3 m/s (-3 ~ +3 %)"  "격자 16x32 (55 %)는 V_f 232.8 m/s로 LCO가 사라진다. 이 정도 속도 차이는 DLM 대 ZAERO 공력, 상자 수, 모드 수, 감쇠로도 생긴다 (README)."  confirmed
+  "벽 영상"  "영상을 빼면 LCO 없음"  "영상을 빼면 V_f가 251 ~ 272 m/s로 올라 모든 모델에서 LCO가 없다. ZAERO가 반 모델 영상을 썼는지는 논문에 없어 입력을 모른다 (README)."  confirmed
+  "구조 감쇠"  "55 %: 진폭 +-5 % 이하"  "55 % 모델은 감쇠 0, 0.02에서 진폭 0.644, 0.687 deg. 45 % 모델은 0.02에서 V_f(공칭)가 194.6에서 263.9 m/s로 바뀐다. ZAERO 감쇠는 논문에 없다 (README)."  confirmed
+  "ZAERO 공력과의 차이"  "미확인"  "논문의 ZAERO와 자체 코드도 진폭이 14 % 다르다. FLAAP DLM과 ZAERO 공력의 차이는 시험하지 않았고 FLAAP 결함의 증거는 없다 (README)."  unknown
+end

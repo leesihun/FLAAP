@@ -1,0 +1,79 @@
+% Short period of HA145J (M 0.8): FLAAP body aerodynamics variants against MSC Nastran
+% closed = loop closed (Flutter Summary Point 3, PDF p.618); open = flipper held (text p.611: 1.183 Hz at 500 ft/s, 2.362 Hz at 1000 ft/s)
+% runs: ha145j_ss, ha145j_ss_slender, ha145j_ss_slender_nocarry, ha145j_ss_slender_nocarryload, ha145j_ss_nobody
+
+table short_period_closed
+  run V_ft_s re im f_hz ref_re ref_im ref_f_hz d_re_pct d_f_pct
+  ha145j_ss 500 -7.4587 6.45 1.0265 -5.8876 5.976 0.95111 -26.68 +7.93
+  ha145j_ss 600 -13.623 3.186 0.50707 -9.4644 5.6207 0.89456 -43.94 -43.32
+  ha145j_ss 700 -25.139 19.153 3.0483 -24.356 10.554 1.6798 -3.21 +81.47
+  ha145j_ss 800 -25.118 28.633 4.5572 -24.768 22.07 3.5125 -1.41 +29.74
+  ha145j_ss 900 -24.702 36.385 5.7909 -24.543 29.876 4.7549 -0.65 +21.79
+  ha145j_ss 1000 -24.041 43.378 6.9038 -24.056 36.576 5.8212 +0.06 +18.60
+  ha145j_ss_slender 500 -9.9453 3.8557 0.61366 -5.8876 5.976 0.95111 -68.92 -35.48
+  ha145j_ss_slender 600 -26.516 14.303 2.2764 -9.4644 5.6207 0.89456 -180.17 +154.47
+  ha145j_ss_slender 700 -26.629 26.067 4.1486 -24.356 10.554 1.6798 -9.33 +146.98
+  ha145j_ss_slender 800 -26.294 34.953 5.5629 -24.768 22.07 3.5125 -6.16 +58.37
+  ha145j_ss_slender 900 -25.672 42.831 6.8168 -24.543 29.876 4.7549 -4.60 +43.36
+  ha145j_ss_slender 1000 -24.809 50.166 7.9842 -24.056 36.576 5.8212 -3.13 +37.16
+  ha145j_ss_slender_nocarry 500 -1.6849 2.4112 0.38375 -5.8876 5.976 0.95111 +71.38 -59.65
+  ha145j_ss_slender_nocarry 600 -2.1609 2.6697 0.4249 -9.4644 5.6207 0.89456 +77.17 -52.50
+  ha145j_ss_slender_nocarry 700 -2.6513 2.8629 0.45564 -24.356 10.554 1.6798 +89.11 -72.87
+  ha145j_ss_slender_nocarry 800 -3.1513 2.9943 0.47656 -24.768 22.07 3.5125 +87.28 -86.43
+  ha145j_ss_slender_nocarry 900 -3.6579 3.0657 0.48792 -24.543 29.876 4.7549 +85.10 -89.74
+  ha145j_ss_slender_nocarry 1000 -4.1691 3.0768 0.48968 -24.056 36.576 5.8212 +82.67 -91.59
+  ha145j_ss_slender_nocarryload 500 -5.2453 4.7366 0.75386 -5.8876 5.976 0.95111 +10.91 -20.74
+  ha145j_ss_slender_nocarryload 600 -8.2742 3.8044 0.60549 -9.4644 5.6207 0.89456 +12.58 -32.32
+  ha145j_ss_slender_nocarryload 700 -25.836 4.2698 0.67956 -24.356 10.554 1.6798 -6.08 -59.54
+  ha145j_ss_slender_nocarryload 800 -26.006 18.825 2.996 -24.768 22.07 3.5125 -5.00 -14.70
+  ha145j_ss_slender_nocarryload 900 -25.78 26.921 4.2846 -24.543 29.876 4.7549 -5.04 -9.89
+  ha145j_ss_slender_nocarryload 1000 -25.348 33.692 5.3622 -24.056 36.576 5.8212 -5.37 -7.89
+  ha145j_ss_nobody 500 -1.4238 4.4225 0.70386 -5.8876 5.976 0.95111 +75.82 -26.00
+  ha145j_ss_nobody 600 -1.8071 5.1059 0.81262 -9.4644 5.6207 0.89456 +80.91 -9.16
+  ha145j_ss_nobody 700 -2.1931 5.7419 0.91386 -24.356 10.554 1.6798 +91.00 -45.60
+  ha145j_ss_nobody 800 -2.5783 6.3381 1.0087 -24.768 22.07 3.5125 +89.59 -71.28
+  ha145j_ss_nobody 900 -2.961 6.9 1.0982 -24.543 29.876 4.7549 +87.94 -76.90
+  ha145j_ss_nobody 1000 -3.3401 7.4322 1.1829 -24.056 36.576 5.8212 +86.12 -79.68
+end
+
+table short_period_flipper_held
+  run V_ft_s f_hz g ref_f_hz d_f_pct
+  ha145j_ss 500 1.3621 0.24909 1.183 +15.14
+  ha145j_ss 1000 2.7207 0.24844 2.362 +15.19
+  ha145j_ss_slender 500 1.4 0.26587 1.183 +18.34
+  ha145j_ss_slender 1000 2.7929 0.265 2.362 +18.24
+  ha145j_ss_slender_nocarry 500 0.50922 0.30639 1.183 -56.96
+  ha145j_ss_slender_nocarry 1000 1.0151 0.30692 2.362 -57.02
+  ha145j_ss_slender_nocarryload 500 1.0152 0.24403 1.183 -14.19
+  ha145j_ss_slender_nocarryload 1000 2.0257 0.24375 2.362 -14.24
+  ha145j_ss_nobody 500 0.83156 0.1276 1.183 -29.71
+  ha145j_ss_nobody 1000 1.6631 0.12746 2.362 -29.59
+end
+
+table elastic_modes_real_part
+  run point V_ft_s re ref_re d_re_pct
+  ha145j_ss 5 500 -5.0948 -5.4301 +6.17
+  ha145j_ss 5 1000 -7.0049 -6.8543 -2.20
+  ha145j_ss 6 500 -21.289 -20.534 -3.68
+  ha145j_ss 6 1000 -23.474 -21.95 -6.94
+  ha145j_ss 7 500 -62.851 -66.453 +5.42
+  ha145j_ss 7 1000 -64.111 -63.307 -1.27
+  ha145j_ss_slender 5 500 -5.0438 -5.4301 +7.11
+  ha145j_ss_slender 5 1000 -7.0846 -6.8543 -3.36
+  ha145j_ss_slender 6 500 -21.176 -20.534 -3.13
+  ha145j_ss_slender 6 1000 -23.407 -21.95 -6.64
+  ha145j_ss_slender 7 500 -62.429 -66.453 +6.06
+  ha145j_ss_slender 7 1000 -63.527 -63.307 -0.35
+  ha145j_ss_slender_nocarry 5 500 -4.8148 -5.4301 +11.33
+  ha145j_ss_slender_nocarry 5 1000 -5.3607 -6.8543 +21.79
+  ha145j_ss_slender_nocarry 6 500 -20.589 -20.534 -0.27
+  ha145j_ss_slender_nocarry 6 1000 -21.101 -21.95 +3.87
+  ha145j_ss_slender_nocarry 7 500 -62.459 -66.453 +6.01
+  ha145j_ss_slender_nocarry 7 1000 -63.171 -63.307 +0.22
+  ha145j_ss_slender_nocarryload 5 500 -4.5211 -5.4301 +16.74
+  ha145j_ss_slender_nocarryload 5 1000 -5.7764 -6.8543 +15.73
+  ha145j_ss_slender_nocarryload 6 500 -20.849 -20.534 -1.54
+  ha145j_ss_slender_nocarryload 6 1000 -22.266 -21.95 -1.44
+  ha145j_ss_slender_nocarryload 7 500 -62.328 -66.453 +6.21
+  ha145j_ss_slender_nocarryload 7 1000 -63.054 -63.307 +0.40
+end

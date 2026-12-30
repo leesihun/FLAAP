@@ -1,0 +1,21 @@
+% FLAAP ground-vibration frequencies [Hz] of the tail models vs the paper (Tang & Dowell 2016 p.16 text, Fig. 7d p.15)
+% test / theory curves of Fig. 7d read from the vector drawing (reading uncertainty about 0.1 Hz)
+
+A_measured cantilever (root locked): FLAAP 4.00 25.07 27.75 | measured (4.0, 25.1, 27.75) | paper theory (3.99, 23.1, 30.2) | diff to measured % +0.1 -0.1 -0.0
+A_measured root freq   7.5 Hz: FLAAP 4.00 7.46 25.07 | test 3.75 8.03 24.10 | theory 3.82 7.67 23.13 | diff to test % +6.8 -7.1 +4.0
+A_measured root freq  11.5 Hz: FLAAP 4.00 11.36 25.07 | test 3.81 11.25 24.20 | theory 3.86 11.32 23.26 | diff to test % +5.1 +1.0 +3.6
+A_measured root freq  18.0 Hz: FLAAP 4.00 17.33 25.07 | test 3.81 16.40 24.20 | theory 3.88 16.29 23.69 | diff to test % +5.1 +5.7 +3.6
+A_measured root freq  22.7 Hz: FLAAP 4.00 21.01 25.07 | test 3.83 19.40 25.00 | theory 3.88 18.81 24.36 | diff to test % +4.5 +8.3 +0.3
+
+B_theoryfreq cantilever (root locked): FLAAP 3.71 22.92 30.20 | measured (4.0, 25.1, 27.75) | paper theory (3.99, 23.1, 30.2) | diff to measured % -7.3 -8.7 +8.8
+B_theoryfreq root freq   7.5 Hz: FLAAP 3.66 7.72 23.49 | test 3.75 8.03 24.10 | theory 3.82 7.67 23.13 | diff to test % -2.3 -3.9 -2.5
+B_theoryfreq root freq  11.5 Hz: FLAAP 3.69 11.35 23.54 | test 3.81 11.25 24.20 | theory 3.86 11.32 23.26 | diff to test % -3.1 +0.9 -2.7
+B_theoryfreq root freq  18.0 Hz: FLAAP 3.70 16.29 23.71 | test 3.81 16.40 24.20 | theory 3.88 16.29 23.69 | diff to test % -2.8 -0.7 -2.0
+B_theoryfreq root freq  22.7 Hz: FLAAP 3.70 18.92 23.95 | test 3.83 19.40 25.00 | theory 3.88 18.81 24.36 | diff to test % -3.3 -2.5 -4.2
+
+C_flutterfit cantilever (root locked): FLAAP 3.71 23.24 27.68 | measured (4.0, 25.1, 27.75) | paper theory (3.99, 23.1, 30.2) | diff to measured % -7.2 -7.4 -0.3
+C_flutterfit root freq   7.5 Hz: FLAAP 3.71 7.32 23.26 | test 3.75 8.03 24.10 | theory 3.82 7.67 23.13 | diff to test % -1.0 -8.8 -3.5
+C_flutterfit root freq  11.5 Hz: FLAAP 3.71 10.85 23.26 | test 3.81 11.25 24.20 | theory 3.86 11.32 23.26 | diff to test % -2.5 -3.6 -3.9
+C_flutterfit root freq  18.0 Hz: FLAAP 3.71 15.64 23.27 | test 3.81 16.40 24.20 | theory 3.88 16.29 23.69 | diff to test % -2.5 -4.6 -3.9
+C_flutterfit root freq  22.7 Hz: FLAAP 3.71 18.29 23.27 | test 3.83 19.40 25.00 | theory 3.88 18.81 24.36 | diff to test % -3.0 -5.7 -6.9
+

@@ -1,0 +1,27 @@
+% FlutterWing Goland wing (DLR, Eichelsdoerfer) open loop, FLAAP flutter route.
+% Inputs copied from define/define_Goland_Structure_Aero.m (see ADAPTER.txt).
+model        flutter
+mode         all
+methods      pk, p
+title        FlutterWing Goland open loop
+structure    beam
+beam_span    6.096
+beam_chord   1.8288
+beam_ei      9.77e6
+beam_gj      0.99e6
+beam_mass    35.71
+beam_inertia 8.64
+beam_ea      0.33
+beam_cg      0.43
+nelem        10
+symmetry     symmetric
+nmodes       5
+damping      0.0
+mach         0.0
+nchord       5
+nspan        10
+k_list       0, 0.001, 0.01, 0.02, 0.05, 0.07, 0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 0.9, 1.1
+nlag         6
+density      1.020
+velocities   20, 190, 171
+output_dir   ../output/ol_flutter

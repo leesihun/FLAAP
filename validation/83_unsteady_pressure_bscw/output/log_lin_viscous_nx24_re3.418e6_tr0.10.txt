@@ -1,0 +1,11 @@
+  TSD lifting it  1: |R|/|R0| = 1.215e-01  lam = 1.000  supersonic upper/lower = 0/0  (3.5 s)
+  TSD lifting it  2: |R|/|R0| = 3.284e-03  lam = 1.000  supersonic upper/lower = 0/0  (7.0 s)
+  TSD lifting it  3: |R|/|R0| = 2.596e-06  lam = 1.000  supersonic upper/lower = 0/0  (10.8 s)
+  TSD lifting it  4: |R|/|R0| = 1.917e-12  lam = 1.000  supersonic upper/lower = 0/0  (14.4 s)
+  TSD boundary layer it  1: residual flow 1.36e-02  layer 3.17e-01  lam = 0.182  largest Hbar = 1.47  (4.1 s)
+  TSD boundary layer it  2: residual flow 1.61e-02  layer 1.27e-01  lam = 0.636  largest Hbar = 1.68  (8.2 s)
+  TSD boundary layer it  3: residual flow 1.23e-02  layer 1.20e-02  lam = 1.000  largest Hbar = 1.96  (12.1 s)
+  TSD boundary layer it  4: residual flow 4.79e-05  layer 2.44e-04  lam = 1.000  largest Hbar = 1.94  (16.2 s)
+  TSD boundary layer it  5: residual flow 1.13e-09  layer 2.10e-08  lam = 1.000  largest Hbar = 1.94  (20.0 s)
+  TSD boundary layer it  6: residual flow 1.53e-13  layer 1.14e-15  lam = 1.000  largest Hbar = 1.94  (23.9 s)
+viscous_nx24_re3.418e+06_tr0.1 steady residual 1.5311458155233983e-13 linear residual 1.6756388658047585e-12 CL 0.4404283481815527

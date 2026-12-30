@@ -1,0 +1,122 @@
+====================================================================================================
+TANG & DOWELL 2016 (Aerospace 3(2):12, sect. 3.1): reference level = Duke wind-tunnel experiment (test) + the authors' theory (Duke code)
+====================================================================================================
+
+[T1] in-vacuo coupled frequencies [Hz] (Table 5 p.12)   FLAAP | theory | % | test | %
+  plunge    4.370 |   4.37 |  +0.01 |   4.45 |  -1.79
+  pitch     8.359 |   8.32 |  +0.46 |   8.45 |  -1.08
+  flap     17.590 |  17.64 |  -0.28 |  17.37 |  +1.27
+
+[T2] linear flutter (no freeplay, K_beta): speed [m/s] and frequency [Hz]   FLAAP | theory | % | test | %
+  speed (route)           27.679 |  27.30 |  +1.39 |  26.50 |  +4.45   (API tang_linear.json: 27.679)
+  frequency (API)          6.028 |   6.05 |  -0.36 |   6.25 |  -3.55
+  input sensitivity of the flutter speed (not tuned):
+    mh3625     28.414  (+2.66 % vs main; +4.08 % vs theory 27.3; +7.22 % vs test 26.5)
+    rho1.18    28.106  (+1.54 % vs main; +2.95 % vs theory 27.3; +6.06 % vs test 26.5)
+    rho 1.20 (API) 27.913
+
+[T3] LCO onset speed [m/s]
+  FLAAP lowest speed with an LCO, sweep DOWN from the flap branch (step 0.1): 4.0   (3.9 decays)
+  FLAAP describing-function fold V_fold (step 0.5)                          : 4.00
+  FLAAP first LCO of the sweep UP from a flap start (step 0.1)               : 5.1
+  theory text p.12    4.55 : FLAAP(down) -12.1 %  FLAAP(up) +12.1 %
+  test text p.12      4.67 : FLAAP(down) -14.3 %  FLAAP(up) +9.2 %
+  theory Fig.5 window 3.93 - 4.38 : FLAAP(down) -8.7 % to window ends +1.8 % / -8.7 %
+  test Fig.5 window  4.38 - 4.52 : FLAAP(down) -11.5 % to window ends -8.7 % / -11.5 %
+
+[T4] jump speed plunge-dominated -> flap-dominated branch [m/s] (first speed where the dominant frequency is above 7 Hz)
+  FLAAP plunge start, each speed fresh (API)          : between 14.00 and 14.25
+      mid-point 14.12: +0.2 % vs theory 14.1, +6.5 % vs test 13.26
+  FLAAP flap start 2 delta, each speed fresh (API)    : between 12.00 and 13.00
+      mid-point 12.50: -11.3 % vs theory 14.1, -5.7 % vs test 13.26
+  FLAAP config_tang_bif, sweep UP (continuation of the plunge LCO)   : jump to flap branch between 22.5 and 23.0
+  FLAAP config_tang_bif, sweep DOWN (continuation of the flap LCO)   : drop to the plunge branch below, between 10.5 and 11.0  (hysteresis)
+  paper: theory 14.10 (Fig. 5 window 13.94 - 14.39), test 13.26 (window 13.09 - 14.09)
+
+[T5] flap rms amplitude / (2 delta), delta = 2.12 deg -- config_tang_df time marching (flap start 2 delta), mean removed, last 40 % of 40 s
+   V  | FLAAP abs(alpha+beta) | rel(beta) | theory Fig.5 | %abs | %rel | test Fig.5 | %abs | %rel
+   6.0 |    0.425 |    0.413 |    0.408 |   +4.1 |   +1.0 |    0.375 |  +13.4 |  +10.0
+  10.0 |    0.502 |    0.461 |    0.458 |   +9.7 |   +0.8 |    0.386 |  +30.1 |  +19.6
+  13.0 |    0.498 |    0.510 |    0.498 |   -0.1 |   +2.4 |    0.436 |  +14.2 |  +17.1
+  15.0 |    0.540 |    0.528 |    0.534 |   +1.2 |   -1.0 |    0.562 |   -3.9 |   -6.0
+  20.0 |    0.596 |    0.532 |    0.578 |   +3.2 |   -7.8 |    0.618 |   -3.6 |  -13.8
+  25.0 |    0.604 |    0.495 |    0.585 |   +3.3 |  -15.5 |    0.639 |   -5.5 |  -22.6
+  mean |%diff| abs vs theory (V = 6,10,13,15,20,25): 3.6 %;  rel vs theory 4.8 %;  abs vs test 11.8 %;  rel vs test 14.9 %
+  flap-dominated range only (V >= 15): abs vs theory 2.6 %, rel vs theory 8.1 %; abs vs test 4.3 %, rel vs test 14.2 %
+
+[T6] rms amplitudes of all three DOF (API, same plant), paper normalisation: plunge/(2 delta b), pitch/(2 delta), flap/(2 delta); flap as abs (alpha+beta) and rel
+   start = plunge, each speed fresh.   V | plunge: FLAAP theory test | pitch: FLAAP theory test | flap abs: FLAAP theory test | flap rel
+   6.0 | 0.139 0.126 0.135 | 0.034 0.030 0.012 | 0.421 0.408 0.375 | 0.407   f=4.51 Hz irregular
+   8.0 | 0.229 0.201 0.202 | 0.050 0.046 0.015 | 0.471 0.452 0.377 | 0.445   f=4.59 Hz lco
+  10.0 | 0.312 0.279 0.252 | 0.062 0.058 0.020 | 0.502 0.458 0.386 | 0.462   f=4.68 Hz lco
+  12.0 | 0.394 0.364 0.281 | 0.075 0.072 0.025 | 0.527 0.492 0.415 | 0.473   f=4.78 Hz lco
+  13.0 | 0.431 0.406 0.309 | 0.082 0.080 0.028 | 0.536 0.498 0.436 | 0.477   f=4.83 Hz lco
+  14.0 | 0.443 0.371 0.068 | 0.083 0.086 0.041 | 0.515 0.509 0.540 | 0.453   f=4.89 Hz lco
+  15.0 | 0.025 0.026 0.051 | 0.086 0.085 0.042 | 0.540 0.534 0.562 | 0.528   f=9.24 Hz lco
+  16.0 | 0.029 0.030 0.062 | 0.093 0.091 0.043 | 0.556 0.545 0.574 | 0.533   f=9.27 Hz lco
+  18.0 | 0.040 0.041 0.080 | 0.110 0.107 0.052 | 0.580 0.564 0.606 | 0.536   f=9.30 Hz lco
+  20.0 | 0.056 0.058 0.093 | 0.128 0.127 0.068 | 0.596 0.578 0.618 | 0.532   f=9.29 Hz lco
+  22.0 | 0.076 0.083 0.106 | 0.146 0.148 0.090 | 0.604 0.588 0.627 | 0.521   f=9.21 Hz lco
+  25.0 | 0.120 0.139 0.153 | 0.172 0.186 0.142 | 0.604 0.585 0.639 | 0.495   f=8.99 Hz lco
+  27.0 | 0.164   nan   nan | 0.190   nan   nan | 0.599   nan   nan | 0.471   f=8.74 Hz lco
+  28.0 | 0.195   nan   nan | 0.199   nan   nan | 0.596   nan   nan | 0.458   f=8.56 Hz lco
+
+[T7] dominant LCO frequency [Hz]: config time marching vs Fig. 5 (staircase, +/- 0.1 Hz) and text ranges
+  V  6.0  FLAAP  4.501 | theory  4.460 ( +0.9 %) | test  4.460 ( +0.9 %)
+  V 10.0  FLAAP  4.684 | theory  4.761 ( -1.6 %) | test  4.712 ( -0.6 %)
+  V 13.0  FLAAP  9.119 | theory  4.960 (+83.8 %) | test  4.960 (+83.8 %)
+  V 15.0  FLAAP  9.237 | theory  9.062 ( +1.9 %) | test 10.212 ( -9.6 %)
+  V 20.0  FLAAP  9.285 | theory  9.412 ( -1.3 %) | test 10.460 (-11.2 %)
+  V 25.0  FLAAP  8.990 | theory  8.960 ( +0.3 %) | test 10.310 (-12.8 %)
+  text p.12: plunge branch 4.5 - 5 Hz (both); flap branch theory 9 - 9.5 Hz, test 10 - 10.5 Hz
+
+[T8] above the linear flutter speed (27.68): LCO classification of the API run, plunge start (small start)
+  V  26.0  lco       f  8.88 Hz  flap abs rms/2delta 0.602
+  V  27.0  lco       f  8.74 Hz  flap abs rms/2delta 0.599
+  V  28.0  lco       f  8.56 Hz  flap abs rms/2delta 0.596
+  V  29.0  lco       f  8.35 Hz  flap abs rms/2delta 0.595
+  V  30.0  lco       f  8.05 Hz  flap abs rms/2delta 0.596
+  paper: catastrophic (amplitude grows abruptly) theory 27.4, test 25.6 m/s
+
+====================================================================================================
+WANG, WU & YANG 2021 (Appl. Sci. 11(2):741): reference level = another numerical code (SSI + Henon-RK45), NOT an experiment
+====================================================================================================
+
+[W1] linear flutter speed [m/s] and LCO frequency at 26 m/s [Hz]
+  FLAAP 26.167 | paper 26.0 (+0.64 %)   [paper value is read where the 3-D LCO ends, p.21; no linear value is printed]
+  FLAAP DF LCO frequency at the end of the sweep (26 m/s) 5.245 | paper 5.22 (+0.48 %)
+
+[W2] 3-D LCO onset (describing-function fold, step 0.25) FLAAP 12.50 | paper 12.4 (+0.8 %); amplitude at the fold 3.02 (paper 2.48 - 2.85 at 12.4); frequency 4.59 (paper 4.29 - 4.51)
+
+[W3] 3-D LCO amplitude A/delta (half peak-to-peak / delta) vs speed
+   V  | FLAAP time marching (alpha0 = 5 delta) | FLAAP DF | Fig.24 3-D upper | lower | %TM vs mean(Fig.24) | %DF
+  13.0 |     0.113 2-D(!) |     3.301 |    3.341 |    3.018 |   +nan |   +4.0
+  14.0 |     3.750 lco    |     3.687 |    3.717 |    3.717 |   +0.9 |   -0.8
+  16.0 |     4.552 lco    |     4.487 |    4.548 |    4.451 |   +1.2 |   -0.3
+  18.0 |     5.641 lco    |     5.575 |    5.560 |    5.560 |   +1.5 |   +0.3
+  20.0 |     7.378 lco    |     7.312 |    7.271 |    7.271 |   +1.5 |   +0.6
+  22.0 |    10.735 lco    |    10.670 |   10.476 |   10.476 |   +2.5 |   +1.9
+  24.0 |    20.235 lco    |    20.172 |   19.176 |   19.176 |   +5.5 |   +5.2
+  text p.20 at 20 m/s: 7.22 - 7.27 (FLAAP time marching 7.378: +2.2 % / +1.5 %), frequency FLAAP 4.991 | paper 4.98 (+0.23 %)
+  near the end of the branch (DF, A grows without limit at the flutter speed): FLAAP V_f 26.17, paper about 26.0
+    V 24.5: FLAAP DF    26.10 | Fig.24    24.47 (  +6.7 %) | diagnostic: FLAAP at the same distance below its own V_f (V - 0.17 = 24.33)    23.87 (  -2.4 %)
+    V 25.0: FLAAP DF    37.11 | Fig.24    34.02 (  +9.1 %) | diagnostic: FLAAP at the same distance below its own V_f (V - 0.17 = 24.83)    32.80 (  -3.6 %)
+    V 25.5: FLAAP DF    64.64 | Fig.24    54.52 ( +18.5 %) | diagnostic: FLAAP at the same distance below its own V_f (V - 0.17 = 25.33)    52.96 (  -2.9 %)
+    V 26.0: FLAAP DF   257.28 | Fig.24   123.28 (+108.7 %) | diagnostic: FLAAP at the same distance below its own V_f (V - 0.17 = 25.83)   154.54 ( +25.4 %)
+
+[W4] 2-D LCO amplitude A/delta and frequency (time marching, alpha0 = delta)
+   V  | FLAAP A | kind | Fig.24 2-D | % | FLAAP f [Hz]
+  12.5 |   0.0006 | decay     |   0.0970 |  -99.4 |  6.080
+  13.0 |   0.1132 | lco       |   0.1195 |   -5.3 |  4.497
+  14.0 |   0.1395 | lco       |   0.1371 |   +1.7 |  4.436
+  16.0 |   0.1948 | lco       |   0.1919 |   +1.5 |  4.358
+  18.0 |   0.2567 | lco       |   0.2510 |   +2.3 |  4.299
+  20.0 |   0.3252 | lco       |   0.3215 |   +1.1 |  4.249
+  22.0 |   0.3994 | lco       |   0.3949 |   +1.1 |  4.205
+  23.0 |   0.4924 | irregular |   0.4816 |   +2.2 |  4.200
+  20 m/s (config_wang_time, route LCO detection): A/delta 0.3252, f 4.249 Hz, mean 0.997 delta
+    vs paper TEXT 0.46          :  -29.3 %
+    vs paper Fig. 24 (SSI) 0.3215 :   +1.1 %
+    frequency vs text 4.26 Hz    :   -0.3 %
+  23.0 m/s (end of the branch): A/delta 0.4924 vs text 0.487 (+1.1 %); f 4.200 Hz vs text 3.76 (+11.7 %), kind irregular
+  lowest speed with a 2-D LCO in this run: 13.0 (12.5 decays); paper: 12.2 (amplitude 0.082, f 4.74).  highest: 23 (paper 23.0).

@@ -1,0 +1,34 @@
+number          62
+folder          62_ase_closed_loop_goland_flutterwing
+capability      "ASE 폐루프: 상태공간 제어기의 플러터 억제"
+analysis        ase
+regime          subsonic
+complexity      simple
+level           other code
+reference       "DLR FlutterWing 코드 (DLMpro 공력, MATLAB 상태공간)의 docs/TUTORIAL.md 가 적은 결과: 열린 루프 플러터 속도와 주파수 (p-k, p), 바람 없을 때 고유진동수, 10 Hz 서보의 닫힌 루프 불안정, 32 Hz 서보의 감쇠. 시험이 아니라 다른 해석 코드이며, 두 코드 모두 마하 0 공력을 쓴다. 감쇠 값은 하한 또는 반올림 값으로만 적혀 있다."
+config          input/config_cl_flutter_suppression.txt
+deck            62_ase_closed_loop_goland_flutterwing.pptx
+grade           good
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "열린 루프 플러터 속도 (-0.3 ~ -0.6 %), 주파수 (+0.4 % 이내), 바람 없을 때 고유진동수 (-0.06 % 이내), 10 Hz 서보의 닫힌 루프 불안정 속도 (-0.5 %)가 다른 코드(FlutterWing)와 1 % 이내로 일치하고, 32 Hz 서보에서는 190 m/s까지 불안정이 없다는 결과도 같다. 단, 감쇠는 기준이 하한이나 반올림 값(20 % 이상, 약 2 %)이라 숫자 비교가 아니라 범위 확인이며, 160 m/s의 감쇠 -9.4 %와 중앙 스팬 센서의 +15 %는 기준 문장이 같은 조건의 값을 주지 않아 위 비교 표에 넣지 않았고 (덱의 표와 '차이가 나는 이유'에는 있음) 원인을 모른다. 기준이 다른 코드이므로 두 코드가 같은 선형 모델에서 맞는다는 뜻이며 모델이 옳다는 뜻은 아니다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "바람 없을 때 1차 고유진동수"  "굽힘"  Hz  7.66508  7.67  -0.06  "FlutterWing docs/TUTORIAL.md 줄 139"
+  "바람 없을 때 2차 고유진동수"  "비틀림"  Hz  15.2677  15.27  -0.015  "FlutterWing docs/TUTORIAL.md 줄 139"
+  "열린 루프 플러터 속도"  "p-k"  m/s  164.0234  164.50  -0.29  "FlutterWing docs/TUTORIAL.md 줄 467 ~ 469"
+  "열린 루프 플러터 주파수"  "p-k"  Hz  11.33417  11.344  -0.09  "FlutterWing docs/TUTORIAL.md 줄 467 ~ 469"
+  "열린 루프 플러터 속도"  "p (Roger)"  m/s  163.9514  164.83  -0.53  "FlutterWing docs/TUTORIAL.md 줄 467 ~ 469"
+  "열린 루프 플러터 주파수"  "p (Roger)"  Hz  11.33744  11.296  0.37  "FlutterWing docs/TUTORIAL.md 줄 467 ~ 469"
+  "열린 루프 플러터 속도"  "p-k, UVLM(Murua 외 2010)"  m/s  164.0234  165  -0.59  "FlutterWing docs/TUTORIAL.md 줄 384 가 인용한 Murua 외 (2010) 값"
+  "10 Hz 서보 닫힌 루프 첫 불안정 속도"  "액추에이터 10 Hz"  m/s  164.3552  165.2  -0.51  "FlutterWing docs/TUTORIAL.md 줄 604"
+  "10 Hz 서보 닫힌 루프 불안정 주파수"  "액추에이터 10 Hz"  Hz  12.0976  12.1  -0.02  "FlutterWing docs/TUTORIAL.md 줄 604"
+  "플러터 모드 감쇠비"  "190 m/s, 32 Hz 서보, 센서 힌지 중점"  "%"  20.33  20  1.65  "FlutterWing docs/TUTORIAL.md 줄 587 (160 m/s 위에서 20 % 이상, 하한)"
+end
+
+table causes
+  item  gap  cause  status
+  "플러터 모드 감쇠, 160 m/s"  "-9.4 %"  "기준 문장은 160 m/s 위에서 20 % 이상이라고만 하고 160 m/s 값은 주지 않는다. FLAAP은 166 m/s부터 20 % 이상이라 그 문장을 그 위에서 재현한다. 두 코드의 근사 방법 차이가 이 차이를 만드는지는 시험하지 않았다."  unknown
+  "센서 중앙 스팬, 190 m/s 감쇠"  "+15 %"  "기준 값이 약 2 %로 반올림되어 있어 상대 차이는 의미가 없다. 2.3 %는 반올림 범위 안이다."  unknown
+  "센서 앞쪽 0.3 c, 190 m/s 감쇠"  "18.1 % 대 약 5 %"  "FLAAP의 추적한 플러터 가지는 18.1 %이고, 기준의 플러터 모드와 같은 근인지 확실하지 않아 일치로 보지 않는다. 비교 표의 숫자 행에 넣지 않았다."  unknown
+end

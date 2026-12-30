@@ -1,0 +1,42 @@
+% Reference: Vasconcellos R.M.G., Abdelkefi A., Hajj M.R., Almeida D.P., Marques F.D., "Airfoil control surface discontinuous nonlinearity experimental
+%   assessment and numerical model validation", Journal of Vibration and Control 22(6), 2016, pp. 1633-1644, DOI 10.1177/1077546314543911.
+%   File: validation/research/run_2026-12-16/freeplay_sec/dl_vasc/vasc2016.pdf (open-access copy of the University of Sao Paulo repository),
+%   URL:  https://repositorio.usp.br/bitstreams/d072d3a5-ce83-4312-a0f8-fb7b14f1ca94
+%   SHA-256 06430eb3903e58220f88c25afbc037f3a299488d32b5068ab1827850c6b7e1ba   (download 2026-12-16, read with python -I / PyMuPDF)
+% Page numbers are the journal pagination (1633 ... 1644).  Reference level: EXPERIMENT (wind tunnel, Fig. 8a) and the authors' own numerical model
+% (hyperbolic-tangent freeplay + 5th-order pitch polynomial, Fig. 8b).  The experimental rig has a HARDENING pitch spring (Fig. 5), which FLAAP's section plant does not have.
+% Values read from Fig. 8 (raster plot, p.1640): read from the page image at 400 dpi; uncertainty +/-0.01 in U/U_f and +/-0.05 deg in the RMS amplitude.
+
+% --- Table 1 p.1635 (equal to the FLAAP section defaults of flaap/models/typical_section.py vasconcellos2016) ---
+b_m                                     0.125
+rho_kg_m3                               1.0844
+m_W_kg                                  1.51
+m_T_kg                                  3.67
+omega_h_rad_s                           30.72
+omega_alpha_rad_s                       17.16
+omega_beta_rad_s                        62.58
+% --- flutter speeds, text p.1637-1638 and Table 2 p.1639 ---
+numerical_linear_flutter_speed_m_s      9.2      # p.1637 "the numerical solution ... reveals the instability at Uf = 9.2 m/s"; Table 2 (linear, no pitch polynomial); also flaap/models/typical_section.py docstring
+experimental_flutter_speed_m_s          15.2     # p.1638 "flutter speed has been detected at Uf = 15.2 m/s" (amplitude growth observed in the tunnel; LCO precedes it)
+numerical_flutter_speed_with_polynomial_m_s 15.1 # p.1638 and Table 2 (model with the 5th-order pitch restoring moment fit, Fig. 5)
+% --- LCO, text p.1638 ---
+freeplay_deg                            3.57     # p.1638 "induced freeplay of about 3.57 deg at the control surface hinge" (whether this is the half gap or the full gap is not stated in the text;
+%                                                  Eq. (17)-(18) use a boundary +/-delta; FLAAP uses 3.57 as the half gap, assumption A3)
+lco_onset_over_Uf_experiment_text       0.9      # p.1638 "LCO onset has been verified at airspeeds around U = 0.9 Uf"; persists to the maximum tunnel speed U = 1.2 Uf
+lco_max_speed_over_Uf_experiment        1.2
+% --- Fig. 8a (experiment) p.1640, RMS of the control surface deflection beta [deg] ---
+fig8a_decreasing_lowest_LCO_over_Uf     0.902    # first LCO point of the decreasing-speed path, RMS 2.25 deg (read, +/-0.01 in U/Uf, +/-0.05 deg)
+fig8a_decreasing_lowest_LCO_rms_deg     2.25
+fig8a_increasing_jump_over_Uf           0.99     # last point without LCO of the increasing path; first LCO point at 1.00 with RMS 3.1 deg
+fig8a_increasing_first_LCO_over_Uf      1.00
+fig8a_increasing_first_LCO_rms_deg      3.1
+fig8a_decreasing_rms_at_0p938           2.68     # further points of the decreasing path (same reading): 0.938 / 2.68, 0.967 / 2.85, 0.980 / 2.93
+fig8a_decreasing_rms_at_0p967           2.85
+fig8a_decreasing_rms_at_0p980           2.93
+fig8a_rms_deg_at_1p065_over_Uf          3.4      # both paths end at about 3.4 deg at U/Uf = 1.065
+% --- Fig. 8b (the authors' numerical model) p.1640 ---
+fig8b_decreasing_lowest_LCO_over_Uf     0.935    # RMS 3.03 deg
+fig8b_increasing_first_LCO_over_Uf      1.00     # last point without LCO at 0.98; first LCO RMS 3.25 deg
+% --- not usable ---
+% The measured damping matrix (p.1638: d = [1.3756 0.0185 2.3236; 0.0185 0.0091 0.0259; 2.3236 0.0259 5.5948] kg/s) is a FULL matrix; FLAAP's section plant takes diagonal damping ratios
+% (default CONNER1997_DAMPING = 0.0113, 0.01626, 0.0115).  FLAAP does not model the hardening pitch spring (5th-order polynomial, Fig. 5 p.1639).

@@ -1,0 +1,32 @@
+number          70
+folder          70_freeplay_section_vasconcellos2016
+capability      "유격 LCO: 2차원 단면의 플러터 속도와 LCO"
+analysis        freeplay
+regime          subsonic
+complexity      simple
+level           experiment
+reference       Vasconcellos et al., J. Vib. Control 22(6):1633-1644 (2016), 풍동 시험 (Fig. 8a)과 저자의 수치 모델 (Table 2, Fig. 8b). 시험 장치의 피치 스프링은 경화형이고 FLAAP 단면 모델은 선형이라 선형 플러터 속도를 15.2 m/s에 맞춘 대체 설정으로 비교
+config          input/config_section_df.txt
+deck            70_freeplay_section_vasconcellos2016.pptx
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        유격 없는 선형 플러터 속도 9.232 m/s는 논문 수치 모델 9.2 m/s와 +0.35 %이나 시험 15.2 m/s와는 -39.3 % (경화형 피치 스프링 때문, 논문이 확인). 선형 플러터 속도를 15.2 m/s에 맞춘 설정에서 LCO 시작 (속도 감소 경로)은 시험과 +0.5 %이나 속도 증가 경로 -8.2 %, flap rms는 +7.7 ~ +36.5 %이고 낮은 속도 LCO와 플러터 속도 위 거동은 시험과 다르다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "선형 플러터 속도"  "Table 1 단면, 유격 없음, 논문 수치 모델 (피치 다항식 없음)"  m/s  9.232  9.20  0.35  "Vasconcellos 2016 Table 2, p.1637 (다른 해석)"
+  "선형 플러터 속도"  "Table 1 단면, 유격 없음, 풍동 시험"  m/s  9.232  15.2  -39.3  "Vasconcellos 2016 p.1638 (풍동 시험, 경화형 피치 스프링)"
+  "LCO 시작 속도 / 선형 플러터 속도"  "교정한 설정, 속도 감소 경로 최저"  1  0.906  0.902  0.5  "Vasconcellos 2016 Fig. 8a p.1640 (그림에서 읽음, 풍동 시험)"
+  "LCO 시작 속도 / 선형 플러터 속도"  "교정한 설정, 속도 증가 경로 시작"  1  0.918  1.00  -8.2  "Vasconcellos 2016 Fig. 8a p.1640 (그림에서 읽음, 풍동 시험)"
+  "flap rms 진폭"  "교정한 설정, 0.92 U/U_f"  deg  2.66  2.47  7.7  "Vasconcellos 2016 Fig. 8a (읽은 점 사이 보간, 풍동 시험)"
+  "flap rms 진폭"  "교정한 설정, 0.95 U/U_f"  deg  3.02  2.75  9.8  "Vasconcellos 2016 Fig. 8a (읽은 점 사이 보간, 풍동 시험)"
+  "flap rms 진폭"  "교정한 설정, 0.98 U/U_f"  deg  4.00  2.93  36.5  "Vasconcellos 2016 Fig. 8a (풍동 시험)"
+end
+
+table causes
+  item  gap  cause  status
+  "선형 플러터 속도 (유격 없음, 시험 15.2 m/s)"  "-39.3 %"  "시험 장치의 피치 스프링은 경화형인데 FLAAP 단면 모델은 선형 스프링이다. 논문 자신도 피치 다항식이 없으면 9.2 m/s, 있으면 15.1 m/s로 계산한다 (속도가 약 64 % 올라감). FLAAP 9.232 m/s는 다항식 없는 논문 모델과 +0.35 %이다."  confirmed
+  "낮은 속도 LCO, 플러터 속도 위 LCO"  "존재 여부"  "교정한 FLAAP에는 시험에 없는 낮은 속도 (U/U_f 0.33 ~ 0.79)의 LCO가 있고 U_f 위에서 진폭이 무한히 커진다 (시험은 1.2 U_f까지 유한). 감쇠, 피치 진동수, 유격 폭을 바꿔도 없어지지 않았다. 경화형 스프링이 후보이나 FLAAP 단면 모델에는 넣을 수 없어 확인하지 못했다."  candidate
+  "LCO 시작 속도 (속도 증가 경로)"  "-8.2 %"  "FLAAP는 0.918 U_f, 시험과 논문 수치 모델은 1.00 U_f에서 시작해 이력 폭이 0.012 대 약 0.09 U_f이다. 다른 시작 진폭은 시험하지 않았고 원인은 모른다 (경화형 스프링과 관련될 수 있음)."  unknown
+  "flap rms 진폭 (0.95, 0.98 U/U_f)"  "+9.8 %, +36.5 %"  "FLAAP 진폭은 플러터 속도에 가까울수록 계속 커지고 (3.02 -> 4.00 -> 무한) 시험은 거의 일정하다 (2.75 -> 2.93). 선형 피치 스프링이 후보이고, 감쇠를 반으로 줄이면 +8 ~ +12 % 움직여 감쇠의 영향도 모른다."  candidate
+end

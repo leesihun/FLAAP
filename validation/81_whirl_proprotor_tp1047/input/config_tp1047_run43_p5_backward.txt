@@ -1,0 +1,45 @@
+% FLAAP config - proprotor whirl flutter with flapping blades, NASA TP-1047 Table II run 43 point 5 (e/R 0.05, delta_3 20 deg)
+% test (Table II): V_F / (Omega R) = 1.12 (V_F = 41.89 m/s), omega_F / Omega = 0.24 (f_F = 1.92 Hz), backward whirl, n = 8 Hz
+% rig data: reference_tp1047.txt (Table I); all 76 points: run_tp1047.py.  Inputs of the report's own theories:
+% section lift slope 5.73, no profile drag, no induced flow, lifting blade 0.16 R (0.24 R) .. 0.94 R, twist -23 deg, rho 1.23.
+% Windmilling as in the test: the collective is re-trimmed to zero shaft torque at every speed (rotor_torque 0), the rotor
+% speed is held at n.  Pylon springs: K_i = (w_i/Omega * Omega)^2 * I_i with the zero-coning frequency ratios of Table II
+% (w_p/Omega 0.496, w_y/Omega 0.76) and the total pylon + locked-blade inertia I_i = 0.44414 / 0.34845 kg m^2.
+% Pylon inertias below are about the pitch / yaw axes without the blades (I_cg + m d^2 of Table I); the blades enter from the blade data.
+% Assumed (not in the report): blades flap about a free hinge (no spring, no damping, as the report), hub spin inertia 0.
+model                  whirl
+mode                   forward
+title                  TP-1047 proprotor whirl, run 43 point 5 (backward, e/R 0.05)
+rotor_blades           3
+rotor_radius           0.744
+rotor_chord            0.0902
+rotor_root_cutout      0.16
+rotor_tip_end          0.94
+rotor_lift_slope       5.73
+rotor_cd0              0
+rotor_cl_max           50
+rotor_twist_deg        -23
+rotor_rpm              480
+rotor_polar_inertia    0            # hub spin inertia not given (assumed 0); the blades are added from the blade data
+rotor_mass             0
+rotor_inflow           none
+rotor_torque           0
+rotor_flap             hinged
+rotor_flap_offset      0.05
+rotor_blade_mass       0.533
+rotor_blade_static_moment  0.111
+rotor_blade_inertia    0.0439
+rotor_flap_spring      0
+rotor_flap_damping     0
+rotor_delta3_deg       20
+pivot_distance         0.32       # hub to the pitch axis
+pivot_distance_yaw     0.277       # hub to the yaw axis
+pylon_pitch_stiffness  276.074
+pylon_yaw_stiffness    508.524
+pylon_pitch_inertia    0.201061
+pylon_yaw_inertia      0.146419
+pylon_damping          0.006      # zeta_p = (2 zeta_p) / 2
+pylon_yaw_damping      0.023
+density                1.23
+velocities             7.48, 67.32, 65
+output_dir             ../output/run43_p5_backward

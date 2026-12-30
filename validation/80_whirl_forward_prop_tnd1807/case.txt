@@ -1,0 +1,34 @@
+number          80
+folder          80_whirl_forward_prop_tnd1807
+capability      "whirl 플러터: 프로펠러"
+analysis        whirl
+regime          subsonic
+complexity      simple
+level           experiment
+reference       NASA TN D-1807, Bland and Bennett (1963), Table II 풍동 시험 55점 (스팅 장착 46점 비교)
+config          input/config_tnd1807_d1_beta35.txt
+deck            80_whirl_forward_prop_tnd1807.pptx
+figure          output/tnd1807_vf.png
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        theodorsen_lag + aspect_ratio 옵션은 스팅 장착 46점에서 플러터 속도가 평균 -3.7 % (점별 -21.7 ~ +10.1 %)이고 기본 strip theory는 -29 %이다. 좋은 평균은 직접 강성과 교차 강성이 둘 다 측정보다 낮은 두 오차가 상쇄된 결과이고, 점별 편차의 원인은 찾지 못했다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도 V_f"  "Table II 1번 점 (beta 35도, l0/R 0.346)"  m/s  30.924  36.576  -15.45  "TN D-1807 Table II (input/reference_tnd1807.txt)"
+  "플러터 속도 V_f"  "Table II 2번 점"  m/s  32.835  35.966  -8.71  "TN D-1807 Table II (input/reference_tnd1807.txt)"
+  "플러터 속도 V_f"  "Table II 3번 점"  m/s  39.434  37.186  6.05  "TN D-1807 Table II (input/reference_tnd1807.txt)"
+  "플러터 속도 V_f"  "Table II 4번 점"  m/s  41.29  42.367  -2.54  "TN D-1807 Table II (input/reference_tnd1807.txt)"
+  "플러터 주파수 f_f"  "Table II 1번 점"  Hz  6.873  6.88  -0.1  "TN D-1807 Table II (input/reference_tnd1807.txt)"
+  "플러터 주파수 f_f"  "Table II 2번 점"  Hz  7.495  7.37  1.7  "TN D-1807 Table II (input/reference_tnd1807.txt)"
+  "플러터 주파수 f_f"  "Table II 3번 점"  Hz  7.703  7.63  0.96  "TN D-1807 Table II (input/reference_tnd1807.txt)"
+  "플러터 주파수 f_f"  "Table II 4번 점"  Hz  7.836  7.73  1.37  "TN D-1807 Table II (input/reference_tnd1807.txt)"
+end
+
+table causes
+  item  gap  cause  status
+  "기본 strip theory 플러터 속도 (비교)"  "-29 %"  "교차 강성이 측정의 약 1.9배이다 (C*n_theta 비 1.88). 풍차 계산에서 강성만 측정한 Fig. 11 미분으로 바꾸면 V_f 평균이 -32.1 %에서 +0.4 %로 바뀐다."  confirmed
+  "옵션 적용 후 V_f 평균 (이 예제)"  "-3.7 %"  "좋은 평균의 일부는 오차 상쇄이다. 직접 강성 0.62, 교차 강성 0.79로 둘 다 측정보다 낮다. 같은 옵션이 프로프로터(81번 예제)에서는 평균 -1.7 %이지만 점별 편차(평균 절대 10.9 %)는 줄지 않는다."  confirmed
+  "점별 편차"  "-21.7 ~ +10.1 % (1번 점 -15.5 %)"  "점마다 부호가 달라 평균 절대 오차가 7.2 %이다. 어느 점이 큰지 설명하는 원인은 찾지 못했다."  unknown
+  "회전수 고정 (풍차 회전 아님)"  "f_f +12.7 %"  "시험 로터는 풍차 상태라 속도와 함께 rpm이 오르지만 config는 rpm을 시험점 값으로 고정한다. 스크립트의 풍차 계산(옵션 없음)은 f_f 평균이 +12.7 %로 달라지고 V_f는 -32.1 %이다. config / Studio는 고정 rpm만 재현한다."  confirmed
+end

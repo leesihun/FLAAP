@@ -1,0 +1,29 @@
+% FLAAP config - forward propeller whirl flutter, NASA TN D-1807 Table II point 1 (sting mount, l0/R 0.346, beta 35 deg)
+% test (Table II p. 22): V_f 120 ft/s = 36.58 m/s, f_f 6.88 Hz at n 38.4 rps, rho 0.00211 slug/ft^3
+% rig and conversions: reference_tnd1807.txt (Table I p. 21); all 55 points: run_tnd1807.py (this is its variant A)
+% Collective = zero-lift angle at 0.75 R = beta + 4.7 deg, twist = zero-lift twist (Fig. 4 p. 27, linear fit).
+% Approximations: rpm held at the test value over the sweep (the windmilling test rpm rises with V); one damping
+% ratio for both axes (mean of 2 zeta_theta, 2 zeta_psi over 2); strip theory c_l_alpha 2 pi on the outer 3/4 of R.
+model                  whirl
+mode                   forward
+title                  TN D-1807 propeller whirl, Table II point 1 (l0/R 0.346, beta 35 deg)
+rotor_blades           4
+rotor_radius           0.25719      # 0.8438 ft
+rotor_chord            0.055565     # 0.1823 ft at 0.75 R
+rotor_root_cutout      0.25         # outer 3/4 of the radius, as the report's theory
+rotor_lift_slope       6.2832
+rotor_twist_deg        -45.0        # zero-lift angle, Fig. 4
+collective_deg         39.7         # beta_0.75R 35 + 4.7 (zero-lift line)
+rotor_rpm              2304.0       # 38.4 rps
+rotor_polar_inertia    0.011633     # I_X 0.00858 slug ft^2
+rotor_mass             0.0          # the pylon inertias below are totals
+rotor_inflow           momentum
+pivot_distance         0.088988     # l0 = 0.346 R
+pylon_pitch_stiffness  287.228      # I_Y (2 pi 9.20 Hz)^2
+pylon_yaw_stiffness    282.254      # I_Y (2 pi 9.12 Hz)^2
+pylon_pitch_inertia    0.085959     # I_Y 0.0634 slug ft^2
+pylon_yaw_inertia      0.085959
+pylon_damping          0.00375      # (0.0060 + 0.0090) / 4
+density                1.08745      # 0.00211 slug/ft^3
+velocities             10.9728, 109.728, 136
+output_dir             ../output/a1_beta35

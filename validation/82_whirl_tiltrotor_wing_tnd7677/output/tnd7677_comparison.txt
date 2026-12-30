@@ -1,0 +1,345 @@
+NASA TN D-7677 Bell proprotor on a cantilever wing: FLAAP (whirl route, coupled model) vs full-scale test and Johnson's theory (digitised, digitized_tnd7677.txt)
+config: config_tnd7677_bell_full_458rpm.txt; damping ratio zeta = -Re / |lambda|; frequency |Im lambda| / Omega
+No test point reached a flutter boundary (tunnel limit about 200 kn); the comparison is of the damping and frequency of the stable wing modes.
+====================================================================================================
+Fig. 28 - velocity sweep, full-stiffness wing, 458 rpm (test: open circles; Johnson theory: solid line)
+diff = FLAAP - reference.  damping ratio zeta (absolute), frequency per rev
+  FLAAP baseline sweep:
+    V_kn  V/OmR  coll_deg | q1 f/rev  zeta | q2 f/rev  zeta |  p f/rev  zeta | lag-1 f/rev zeta
+       30  0.084     5.70 |  0.4178 0.0119 |  0.6842 0.0304 |  1.3887 0.0226 |  0.7499 0.0100
+       35  0.098     7.12 |  0.4176 0.0125 |  0.6840 0.0311 |  1.3883 0.0231 |  0.7495 0.0112
+       40  0.112     8.44 |  0.4174 0.0130 |  0.6837 0.0315 |  1.3876 0.0236 |  0.7408 0.0130
+       45  0.126     9.69 |  0.4172 0.0136 |  0.6831 0.0317 |  1.3869 0.0242 |  0.7310 0.0151
+       50  0.140    10.90 |  0.4170 0.0142 |  0.6824 0.0316 |  1.3862 0.0247 |  0.7213 0.0176
+       55  0.154    12.08 |  0.4167 0.0148 |  0.6814 0.0310 |  1.3855 0.0252 |  0.7120 0.0207
+       60  0.168    13.24 |  0.4165 0.0154 |  0.6795 0.0297 |  1.3847 0.0258 |  0.7033 0.0247
+       65  0.183    14.37 |  0.4162 0.0161 |  0.6756 0.0279 |  1.3840 0.0264 |  0.6966 0.0294
+       70  0.197    15.48 |  0.4159 0.0168 |  0.6924 0.0330 |  1.3832 0.0269 |  0.6692 0.0273
+       75  0.211    16.58 |  0.4156 0.0175 |  0.6900 0.0348 |  1.3824 0.0275 |  0.6610 0.0288
+       80  0.225    17.65 |  0.4153 0.0183 |  0.6884 0.0355 |  1.3816 0.0281 |  0.6518 0.0315
+       85  0.239    18.71 |  0.4149 0.0191 |  0.6873 0.0358 |  1.3808 0.0287 |  0.6421 0.0348
+       90  0.253    19.75 |  0.4146 0.0199 |  0.6865 0.0360 |  1.3799 0.0293 |  0.6320 0.0385
+       95  0.267    20.77 |  0.4142 0.0208 |  0.6859 0.0360 |  1.3791 0.0299 |  0.6216 0.0425
+      100  0.281    21.77 |  0.4138 0.0217 |  0.6854 0.0360 |  1.3782 0.0306 |  0.6112 0.0468
+      105  0.295    22.76 |  0.4133 0.0227 |  0.6850 0.0360 |  1.3773 0.0312 |  0.6006 0.0513
+      110  0.309    23.73 |  0.4129 0.0238 |  0.6846 0.0359 |  1.3764 0.0318 |  0.5899 0.0560
+      115  0.323    24.68 |  0.4124 0.0249 |  0.6843 0.0359 |  1.3754 0.0325 |  0.5791 0.0609
+      120  0.337    25.62 |  0.4119 0.0261 |  0.6839 0.0358 |  1.3744 0.0332 |  0.5682 0.0660
+      125  0.351    26.54 |  0.4114 0.0275 |  0.6836 0.0357 |  1.3734 0.0339 |  0.5573 0.0713
+      130  0.365    27.44 |  0.4108 0.0290 |  0.6833 0.0356 |  1.3724 0.0346 |  0.5458 0.0768
+      135  0.379    28.32 |  0.4102 0.0307 |  0.6830 0.0355 |  1.3713 0.0353 |  0.5343 0.0824
+      140  0.393    29.19 |  0.4096 0.0326 |  0.6827 0.0354 |  1.3703 0.0360 |  0.5228 0.0882
+      145  0.407    30.04 |  0.4090 0.0348 |  0.6824 0.0352 |  1.3692 0.0367 |  0.5118 0.0939
+      150  0.421    30.87 |  0.4084 0.0372 |  0.6821 0.0351 |  1.3681 0.0375 |  0.5015 0.0995
+      155  0.435    31.69 |  0.4078 0.0400 |  0.6818 0.0350 |  1.3669 0.0382 |  0.4910 0.1052
+      160  0.449    32.49 |  0.4073 0.0433 |  0.6816 0.0348 |  1.3658 0.0390 |  0.4804 0.1106
+      165  0.463    33.28 |  0.4070 0.0471 |  0.6813 0.0346 |  1.3646 0.0398 |  0.4701 0.1158
+      170  0.477    34.05 |  0.4069 0.0516 |  0.6810 0.0345 |  1.3634 0.0406 |  0.4594 0.1206
+      175  0.491    34.80 |  0.4073 0.0569 |  0.6807 0.0343 |  1.3621 0.0414 |  0.4482 0.1249
+      180  0.505    35.54 |  0.4086 0.0627 |  0.6804 0.0341 |  1.3608 0.0422 |  0.4363 0.1291
+      185  0.519    36.26 |  0.4116 0.0666 |  0.6802 0.0339 |  1.3596 0.0430 |  0.4233 0.1352
+      190  0.533    36.97 |  0.4152 0.0636 |  0.6799 0.0337 |  1.3582 0.0438 |  0.4095 0.1485
+      195  0.548    37.66 |  0.4166 0.0578 |  0.6796 0.0335 |  1.3569 0.0446 |  0.3979 0.1649
+      200  0.562    38.34 |  0.4167 0.0535 |  0.6793 0.0333 |  1.3555 0.0455 |  0.3879 0.1801
+      205  0.576    39.01 |  0.4163 0.0503 |  0.6791 0.0331 |  1.3541 0.0463 |  0.3784 0.1943
+      210  0.590    39.66 |  0.4157 0.0479 |  0.6788 0.0329 |  1.3526 0.0472 |  0.3691 0.2079
+      215  0.604    40.30 |  0.4149 0.0463 |  0.6785 0.0327 |  1.3512 0.0481 |  0.3601 0.2211
+  q1 damping vs test: fig28_test_q1
+    x   80.258   ref  0.0173   FLAAP  0.0183   diff +0.0010
+    x  100.020   ref  0.0150   FLAAP  0.0217   diff +0.0067
+    x  120.050   ref  0.0266   FLAAP  0.0262   diff -0.0005
+    x  130.200   ref  0.0279   FLAAP  0.0291   diff +0.0012
+    x  140.350   ref  0.0375   FLAAP  0.0328   diff -0.0047
+    x  150.230   ref  0.0344   FLAAP  0.0373   diff +0.0030
+    x  151.160   ref  0.0322   FLAAP  0.0379   diff +0.0057
+    x  162.510   ref  0.0416   FLAAP  0.0452   diff +0.0036
+    x  175.870   ref  0.0403   FLAAP  0.0579   diff +0.0176
+    x  200.970   ref  0.0424   FLAAP  0.0528   diff +0.0105
+  q1 damping, FLAAP - test                                   n=10  mean +0.0044  mean|d| 0.0054  max|d| 0.0176
+  q1 damping, Johnson theory - test (for comparison)         n=10  mean +0.0036  mean|d| 0.0046  max|d| 0.0116
+  q1 frequency vs test: fig28a_test_q1
+    x   80.525   ref  0.4109   FLAAP  0.4152   diff +0.0044  (+1.1 %)
+    x  100.820   ref  0.4109   FLAAP  0.4137   diff +0.0028  (+0.7 %)
+    x  121.120   ref  0.4002   FLAAP  0.4118   diff +0.0116  (+2.9 %)
+    x  130.470   ref  0.3841   FLAAP  0.4107   diff +0.0266  (+6.9 %)
+    x  140.880   ref  0.4002   FLAAP  0.4095   diff +0.0093  (+2.3 %)
+    x  150.760   ref  0.3735   FLAAP  0.4083   diff +0.0349  (+9.3 %)
+    x  175.870   ref  0.3788   FLAAP  0.4075   diff +0.0287  (+7.6 %)
+    x  200.700   ref  0.3788   FLAAP  0.4166   diff +0.0378  (+10.0 %)
+  q1 frequency [/rev], FLAAP - test                          n= 8  mean +0.0195  mean|d| 0.0195  max|d| 0.0378
+  q1 damping, FLAAP - Johnson theory (curve)                 n=37  mean +0.0023  mean|d| 0.0033  max|d| 0.0158
+  q1 frequency [/rev], FLAAP - Johnson theory (30-70 kn)     n= 9  mean +0.0078  mean|d| 0.0078  max|d| 0.0092
+  q2 damping vs test: fig28_test_q2
+    x   99.753   ref  0.0444   FLAAP  0.0360   diff -0.0084
+    x  120.050   ref  0.0320   FLAAP  0.0358   diff +0.0038
+  q2 damping, FLAAP - test                                   n= 2  mean -0.0023  mean|d| 0.0061  max|d| 0.0084
+  q2 damping, Johnson theory - test (for comparison)         n= 2  mean +0.0101  mean|d| 0.0101  max|d| 0.0159
+  q2 frequency vs test: fig28a_test_q2
+    x   80.792   ref  0.6836   FLAAP  0.6882   diff +0.0046  (+0.7 %)
+    x  100.550   ref  0.6996   FLAAP  0.6854   diff -0.0143  (-2.0 %)
+    x  120.580   ref  0.7103   FLAAP  0.6839   diff -0.0264  (-3.7 %)
+    x  130.730   ref  0.7531   FLAAP  0.6833   diff -0.0699  (-9.3 %)
+    x  140.880   ref  0.7103   FLAAP  0.6826   diff -0.0277  (-3.9 %)
+  q2 frequency [/rev], FLAAP - test                          n= 5  mean -0.0267  mean|d| 0.0286  max|d| 0.0699
+  q2 damping, FLAAP - Johnson theory (curve)                 n=38  mean -0.0117  mean|d| 0.0117  max|d| 0.0192
+  q2 frequency [/rev], FLAAP - Johnson theory (30-70 kn)     n= 9  mean +0.0140  mean|d| 0.0140  max|d| 0.0235
+  p damping vs test: fig28_test_p
+    x   80.258   ref  0.0246   FLAAP  0.0281   diff +0.0035
+    x  100.550   ref  0.0640   FLAAP  0.0306   diff -0.0334
+    x  120.320   ref  0.0316   FLAAP  0.0332   diff +0.0017
+    x  130.470   ref  0.0406   FLAAP  0.0346   diff -0.0060
+    x  140.610   ref  0.0616   FLAAP  0.0361   diff -0.0255
+    x  149.960   ref  0.0278   FLAAP  0.0375   diff +0.0096
+    x  175.600   ref  0.0297   FLAAP  0.0415   diff +0.0118
+    x  200.440   ref  0.0685   FLAAP  0.0456   diff -0.0230
+  p damping, FLAAP - test                                    n= 8  mean -0.0077  mean|d| 0.0143  max|d| 0.0334
+  p damping, Johnson theory - test (for comparison)          n= 8  mean -0.0090  mean|d| 0.0144  max|d| 0.0345
+  p frequency vs test: fig28a_test_p
+    x   80.525   ref  1.3627   FLAAP  1.3815   diff +0.0188  (+1.4 %)
+    x  100.820   ref  1.3039   FLAAP  1.3780   diff +0.0741  (+5.7 %)
+    x  120.580   ref  1.2237   FLAAP  1.3743   diff +0.1506  (+12.3 %)
+    x  130.730   ref  1.2825   FLAAP  1.3723   diff +0.0898  (+7.0 %)
+    x  140.610   ref  1.2611   FLAAP  1.3701   diff +0.1090  (+8.6 %)
+    x  150.760   ref  1.2665   FLAAP  1.3679   diff +0.1014  (+8.0 %)
+    x  175.870   ref  1.2397   FLAAP  1.3619   diff +0.1222  (+9.9 %)
+    x  200.440   ref  1.2665   FLAAP  1.3554   diff +0.0889  (+7.0 %)
+  p frequency [/rev], FLAAP - test                           n= 8  mean +0.0943  mean|d| 0.0943  max|d| 0.1506
+  p damping, FLAAP - Johnson theory (curve)                  n=38  mean +0.0012  mean|d| 0.0012  max|d| 0.0024
+  p frequency [/rev], FLAAP - Johnson theory (30-70 kn)      n= 9  mean +0.0360  mean|d| 0.0360  max|d| 0.0380
+  variants: q1 / q2 / p damping, mean (FLAAP - test) and mean (FLAAP - theory); q1 peak
+    baseline    q1 +0.0044/+0.0023  q2 -0.0023/-0.0117  p -0.0077/+0.0012   q1 peak 0.0666 at 185 kn
+    nolag       q1 -0.0041/-0.0052  q2 -0.0028/-0.0112  p -0.0106/-0.0015   q1 peak 0.0409 at 215 kn
+    fixedrpm    q1 +0.0108/+0.0083  q2 -0.0021/-0.0112  p -0.0047/+0.0039   q1 peak 0.0802 at 190 kn
+    cla2pi      q1 +0.0071/+0.0048  q2 -0.0023/-0.0117  p -0.0055/+0.0031   q1 peak 0.0716 at 185 kn
+    nowingaero  q1 -0.0045/-0.0059  q2 -0.0023/-0.0117  p -0.0147/-0.0051   q1 peak 0.0497 at 185 kn
+    cut10       q1 +0.0026/+0.0006  q2 -0.0025/-0.0118  p -0.0083/+0.0006   q1 peak 0.0632 at 185 kn
+    frozen      q1 +0.0044/+0.0023  q2 +0.0007/-0.0086  p -0.0077/+0.0012   q1 peak 0.0666 at 185 kn
+    nu_m003     q1 +0.0063/+0.0016  q2 -0.0025/-0.0118  p -0.0076/+0.0013   q1 peak 0.0693 at 170 kn
+====================================================================================================
+Fig. 29 - rpm sweeps, full-stiffness wing, q1 damping
+  V = 185 kn:  rpm 415 425 435 445 455 465 475 485 495 505 515 525 535 545 555 565 575 585 595
+            q1 zeta 0.0589 0.0612 0.0635 0.0655 0.0665 0.0670 0.0677 0.0683 0.0690 0.0699 0.0710 0.0727 0.0747 0.0773 0.0804 0.0834 0.0731 0.0684 0.0642
+  q1 damping vs test: fig29a_test_q1
+    x  425.910   ref  0.0443   FLAAP  0.0614   diff +0.0172
+    x  480.290   ref  0.0286   FLAAP  0.0680   diff +0.0394
+    x  566.790   ref  0.0352   FLAAP  0.0816   diff +0.0463
+  q1 damping 185 kn, Johnson theory - test                   n= 3  mean +0.0074  mean|d| 0.0116  max|d| 0.0185
+  q1 damping 185 kn, FLAAP - Johnson theory                  n=32  mean +0.0268  mean|d| 0.0268  max|d| 0.0543
+  V = 162 kn:  rpm 415 425 435 445 455 465 475 485 495 505 515 525 535 545 555 565 575 585 595
+            q1 zeta 0.0509 0.0493 0.0478 0.0464 0.0451 0.0444 0.0439 0.0434 0.0429 0.0426 0.0422 0.0420 0.0418 0.0417 0.0418 0.0421 0.0425 0.0432 0.0441
+  q1 damping vs test: fig29b_test_q1
+    x  426.130   ref  0.0526   FLAAP  0.0491   diff -0.0035
+    x  457.350   ref  0.0430   FLAAP  0.0450   diff +0.0020
+    x  566.240   ref  0.0262   FLAAP  0.0421   diff +0.0159
+  q1 damping 162 kn, Johnson theory - test                   n= 3  mean +0.0025  mean|d| 0.0065  max|d| 0.0073
+  q1 damping 162 kn, FLAAP - Johnson theory                  n=37  mean -0.0007  mean|d| 0.0070  max|d| 0.0177
+  V = 150 kn:  rpm 415 425 435 445 455 465 475 485 495 505 515 525 535 545 555 565 575 585 595
+            q1 zeta 0.0412 0.0402 0.0392 0.0383 0.0374 0.0369 0.0364 0.0360 0.0356 0.0352 0.0349 0.0347 0.0345 0.0344 0.0344 0.0345 0.0346 0.0349 0.0354
+  q1 damping vs test: fig29c_test_q1
+    x  456.800   ref  0.0349   FLAAP  0.0373   diff +0.0024
+    x  456.800   ref  0.0331   FLAAP  0.0373   diff +0.0043
+    x  567.460   ref  0.0218   FLAAP  0.0345   diff +0.0127
+  q1 damping 150 kn, Johnson theory - test                   n= 3  mean +0.0120  mean|d| 0.0120  max|d| 0.0223
+  q1 damping 150 kn, FLAAP - Johnson theory                  n=37  mean -0.0068  mean|d| 0.0077  max|d| 0.0200
+  Fig. 29 q1 damping, FLAAP - test (all)                     n= 9  mean +0.0152  mean|d| 0.0160  max|d| 0.0463
+  Fig. 29 q1 damping, FLAAP - theory (all)                   n=106  mean +0.0055  mean|d| 0.0132  max|d| 0.0543
+  nu_m003 a: q1 zeta 0.0449 0.0456 0.0463 0.0472 0.0481 0.0478 0.0468 0.0459 0.0450 0.0440 0.0428 0.0416 0.0404 0.0392 0.0380 0.0368 0.0356 0.0344 0.0333
+  nu_m003 b: q1 zeta 0.0632 0.0613 0.0594 0.0576 0.0560 0.0557 0.0559 0.0563 0.0569 0.0579 0.0591 0.0608 0.0633 0.0667 0.0710 0.0573 0.0510 0.0457 0.0411
+  nu_m003 c: q1 zeta 0.0471 0.0459 0.0447 0.0436 0.0426 0.0422 0.0420 0.0419 0.0419 0.0420 0.0422 0.0427 0.0435 0.0447 0.0463 0.0485 0.0516 0.0555 0.0603
+  Fig. 29 q1 damping, FLAAP nu_m003 - test (all)             n= 9  mean +0.0130  mean|d| 0.0130  max|d| 0.0303
+  Fig. 29 q1 damping, FLAAP nu_m003 - theory (all)           n=106  mean +0.0056  mean|d| 0.0084  max|d| 0.0334
+====================================================================================================
+Fig. 30 - velocity sweep, quarter-stiffness wing; 229 rpm to 155 kn, above it V / Omega R = 0.840 (test schedule, p.150); '229 held' keeps the rotor speed
+    V_kn   rpm  V/OmR | q1 f/rev  zeta |  p f/rev  zeta | (229 held) q1 zeta  p zeta
+       40   229  0.225 |  0.4168 0.0165 |  1.5102 0.0264 | 0.0165 0.0264
+       45   229  0.253 |  0.4164 0.0180 |  1.5076 0.0275 | 0.0180 0.0275
+       50   229  0.281 |  0.4159 0.0194 |  1.5047 0.0286 | 0.0194 0.0286
+       55   229  0.309 |  0.4154 0.0210 |  1.5013 0.0298 | 0.0210 0.0298
+       60   229  0.337 |  0.4149 0.0226 |  1.4975 0.0312 | 0.0226 0.0312
+       65   229  0.365 |  0.4143 0.0242 |  1.4927 0.0327 | 0.0242 0.0327
+       70   229  0.393 |  0.4137 0.0260 |  1.4868 0.0344 | 0.0260 0.0344
+       75   229  0.421 |  0.4130 0.0277 |  1.4798 0.0365 | 0.0277 0.0365
+       80   229  0.449 |  0.4123 0.0296 |  1.4711 0.0391 | 0.0296 0.0391
+       85   229  0.477 |  0.4115 0.0314 |  1.4606 0.0425 | 0.0314 0.0425
+       90   229  0.505 |  0.4107 0.0334 |  1.4475 0.0468 | 0.0334 0.0468
+       95   229  0.533 |  0.4099 0.0353 |  1.4319 0.0523 | 0.0353 0.0523
+      100   229  0.562 |  0.4090 0.0374 |  1.4132 0.0591 | 0.0374 0.0591
+      105   229  0.590 |  0.4081 0.0395 |  1.6063 0.0564 | 0.0395 0.0564
+      110   229  0.618 |  0.4071 0.0416 |  1.5895 0.0569 | 0.0416 0.0569
+      115   229  0.646 |  0.4061 0.0438 |  1.5760 0.0572 | 0.0438 0.0572
+      120   229  0.674 |  0.4050 0.0461 |  1.5649 0.0575 | 0.0461 0.0575
+      125   229  0.702 |  0.4038 0.0484 |  1.5556 0.0580 | 0.0484 0.0580
+      130   229  0.730 |  0.4026 0.0508 |  1.5480 0.0587 | 0.0508 0.0587
+      135   229  0.758 |  0.4014 0.0532 |  1.5411 0.0596 | 0.0532 0.0596
+      140   229  0.786 |  0.4001 0.0557 |  1.5349 0.0606 | 0.0557 0.0606
+      145   229  0.814 |  0.3987 0.0583 |  1.5292 0.0617 | 0.0583 0.0617
+      150   229  0.842 |  0.3973 0.0610 |  1.5237 0.0630 | 0.0610 0.0630
+      155   229  0.870 |  0.3958 0.0637 |  1.5185 0.0644 | 0.0637 0.0644
+      160   245  0.840 |  0.3682 0.0637 |  1.4132 0.0616 | 0.0665 0.0658
+      165   253  0.840 |  0.3554 0.0649 |  1.3653 0.0613 | 0.0693 0.0674
+      170   260  0.840 |  0.3433 0.0660 |  1.3204 0.0612 | 0.0722 0.0691
+      175   268  0.840 |  0.3319 0.0670 |  1.2781 0.0611 | 0.0752 0.0708
+      180   276  0.840 |  0.3210 0.0678 |  1.2382 0.0610 | 0.0783 0.0726
+      185   283  0.840 |  0.3107 0.0685 |  1.2005 0.0610 | 0.0814 0.0744
+      190   291  0.840 |  0.3009 0.0690 |  1.1647 0.0610 | 0.0846 0.0763
+      195   299  0.840 |  0.2916 0.0693 |  1.1308 0.0609 | 0.0879 0.0782
+      200   306  0.840 |  0.2828 0.0695 |  1.0986 0.0609 | 0.0912 0.0802
+      205   314  0.840 |  0.2744 0.0696 |  1.0679 0.0608 | 0.0945 0.0822
+      210   322  0.840 |  0.2664 0.0696 |  1.0387 0.0606 | 0.0979 0.0843
+  q1 vs test (each point at its own rotor speed):
+    V   70.1 kn  rpm 229.0  test zeta 0.0217  FLAAP 0.0260  diff +0.0043
+    V   89.9 kn  rpm 229.0  test zeta 0.0286  FLAAP 0.0333  diff +0.0047
+    V  100.0 kn  rpm 229.0  test zeta 0.0314  FLAAP 0.0374  diff +0.0060
+    V  110.0 kn  rpm 229.0  test zeta 0.0381  FLAAP 0.0416  diff +0.0035
+    V  120.0 kn  rpm 229.0  test zeta 0.0400  FLAAP 0.0461  diff +0.0061
+    V  132.0 kn  rpm 229.0  test zeta 0.0456  FLAAP 0.0518  diff +0.0062
+    V  135.1 kn  rpm 229.0  test zeta 0.0456  FLAAP 0.0533  diff +0.0077
+    V  140.4 kn  rpm 229.0  test zeta 0.0411  FLAAP 0.0559  diff +0.0148
+    V  145.2 kn  rpm 229.0  test zeta 0.0378  FLAAP 0.0584  diff +0.0206
+    V  150.2 kn  rpm 229.0  test zeta 0.0445  FLAAP 0.0611  diff +0.0166
+    V  155.2 kn  rpm 229.0  test zeta 0.0506  FLAAP 0.0638  diff +0.0132
+    V  160.2 kn  rpm 245.3  test zeta 0.0520  FLAAP 0.0637  diff +0.0117
+    V  170.2 kn  rpm 260.6  test zeta 0.0462  FLAAP 0.0661  diff +0.0199
+    V  180.0 kn  rpm 278.2  test zeta 0.0525  FLAAP 0.0672  diff +0.0147
+    V  190.3 kn  rpm 294.2  test zeta 0.0450  FLAAP 0.0683  diff +0.0233
+    V  205.4 kn  rpm 309.6  test zeta 0.0623  FLAAP 0.0708  diff +0.0085
+    V   70.1 kn  rpm 229.0  test f 0.3704/rev  FLAAP 0.4136  diff +0.0433
+    V   90.5 kn  rpm 229.0  test f 0.3704/rev  FLAAP 0.4107  diff +0.0403
+    V  100.3 kn  rpm 229.0  test f 0.3759/rev  FLAAP 0.4090  diff +0.0330
+    V  110.3 kn  rpm 229.0  test f 0.3648/rev  FLAAP 0.4070  diff +0.0422
+    V  120.1 kn  rpm 229.0  test f 0.3648/rev  FLAAP 0.4049  diff +0.0401
+    V  135.0 kn  rpm 229.0  test f 0.3593/rev  FLAAP 0.4014  diff +0.0421
+    V  140.0 kn  rpm 229.0  test f 0.3648/rev  FLAAP 0.4001  diff +0.0353
+    V  145.0 kn  rpm 229.0  test f 0.3426/rev  FLAAP 0.3987  diff +0.0561
+    V  154.8 kn  rpm 229.0  test f 0.3593/rev  FLAAP 0.3958  diff +0.0366
+    V  160.1 kn  rpm 245.2  test f 0.3426/rev  FLAAP 0.3678  diff +0.0252
+    V  170.5 kn  rpm 261.0  test f 0.3259/rev  FLAAP 0.3422  diff +0.0162
+    V  180.0 kn  rpm 278.2  test f 0.2926/rev  FLAAP 0.3179  diff +0.0253
+    V  190.1 kn  rpm 293.8  test f 0.2648/rev  FLAAP 0.2979  diff +0.0331
+  q1 damping, FLAAP - test                                   n=16  mean +0.0114  mean|d| 0.0114  max|d| 0.0233
+  q1 damping, Johnson theory (actual rpm) - test             n= 9  mean +0.0063  mean|d| 0.0063  max|d| 0.0181
+  q1 frequency [/rev], FLAAP - test                          n=13  mean +0.0361  mean|d| 0.0361  max|d| 0.0561
+  q1 damping, FLAAP (test schedule) - Johnson theory (actual rpm) n=23  mean +0.0015  mean|d| 0.0015  max|d| 0.0035
+  p vs test (each point at its own rotor speed):
+    V   99.6 kn  rpm 229.0  test zeta 0.0361  FLAAP 0.0586  diff +0.0225
+    V  110.0 kn  rpm 229.0  test zeta 0.0386  FLAAP 0.0569  diff +0.0183
+    V  120.5 kn  rpm 229.0  test zeta 0.0347  FLAAP 0.0576  diff +0.0229
+    V  135.0 kn  rpm 229.0  test zeta 0.0556  FLAAP 0.0596  diff +0.0040
+    V  140.1 kn  rpm 229.0  test zeta 0.0436  FLAAP 0.0606  diff +0.0170
+    V  149.8 kn  rpm 229.0  test zeta 0.0397  FLAAP 0.0630  diff +0.0233
+    V  155.1 kn  rpm 229.0  test zeta 0.0397  FLAAP 0.0644  diff +0.0247
+    V  160.1 kn  rpm 245.1  test zeta 0.0503  FLAAP 0.0616  diff +0.0113
+    V  169.9 kn  rpm 260.1  test zeta 0.0634  FLAAP 0.0612  diff -0.0022
+    V  100.3 kn  rpm 229.0  test f 1.4537/rev  FLAAP 1.4121  diff -0.0416
+    V  110.3 kn  rpm 229.0  test f 1.4537/rev  FLAAP 1.5884  diff +0.1347
+    V  120.4 kn  rpm 229.0  test f 1.4537/rev  FLAAP 1.5641  diff +0.1104
+    V  135.5 kn  rpm 229.0  test f 1.5093/rev  FLAAP 1.5405  diff +0.0312
+    V  140.6 kn  rpm 229.0  test f 1.3870/rev  FLAAP 1.5343  diff +0.1473
+    V  155.1 kn  rpm 229.0  test f 1.4426/rev  FLAAP 1.5184  diff +0.0758
+    V  160.7 kn  rpm 246.0  test f 1.2981/rev  FLAAP 1.4063  diff +0.1082
+    V  170.8 kn  rpm 261.4  test f 1.2537/rev  FLAAP 1.3137  diff +0.0600
+  p damping, FLAAP - test                                    n= 9  mean +0.0158  mean|d| 0.0163  max|d| 0.0247
+  p damping, Johnson theory (actual rpm) - test              n= 9  mean +0.0150  mean|d| 0.0158  max|d| 0.0248
+  p frequency [/rev], FLAAP - test                           n= 8  mean +0.0783  mean|d| 0.0887  max|d| 0.1473
+  p damping, FLAAP (test schedule) - Johnson theory (actual rpm) n=34  mean +0.0023  mean|d| 0.0029  max|d| 0.0058
+====================================================================================================
+Fig. 31 - rpm sweeps, quarter-stiffness wing, q1 and p damping
+  V = 150 kn:  rpm 225 240 255 270 285 300 315 330 345 360 375 390 405 420 435 450 465 480 495 510 525 540 555 570 585 600
+          q1 zeta 0.0616 0.0593 0.0569 0.0545 0.0522 0.0498 0.0476 0.0455 0.0434 0.0414 0.0395 0.0377 0.0360 0.0344 0.0330 0.0317 0.0305 0.0293 0.0283 0.0274 0.0265 0.0257 0.0250 0.0243 0.0237 0.0232
+  q1 damping vs test: fig31_test_q1_150kn
+    x  229.130   ref  0.0453   FLAAP  0.0609   diff +0.0156
+    x  258.260   ref  0.0544   FLAAP  0.0564   diff +0.0020
+    x  301.400   ref  0.0368   FLAAP  0.0496   diff +0.0128
+    x  328.290   ref  0.0499   FLAAP  0.0457   diff -0.0042
+    x  359.100   ref  0.0371   FLAAP  0.0415   diff +0.0044
+    x  387.680   ref  0.0351   FLAAP  0.0379   diff +0.0028
+    x  415.690   ref  0.0360   FLAAP  0.0349   diff -0.0011
+    x  450.980   ref  0.0343   FLAAP  0.0316   diff -0.0027
+    x  496.920   ref  0.0300   FLAAP  0.0282   diff -0.0018
+    x  526.610   ref  0.0280   FLAAP  0.0265   diff -0.0016
+    x  556.300   ref  0.0297   FLAAP  0.0250   diff -0.0048
+    x  589.920   ref  0.0295   FLAAP  0.0235   diff -0.0059
+  q1 damping 150 kn, Johnson theory - test                   n=11  mean -0.0079  mean|d| 0.0092  max|d| 0.0161
+  q1 damping 150 kn, FLAAP - Johnson theory                  n=74  mean +0.0076  mean|d| 0.0076  max|d| 0.0105
+          p zeta 0.0642 0.0602 0.0571 0.0546 0.0525 0.0507 0.0491 0.0477 0.0464 0.0454 0.0446 0.0438 0.0430 0.0423 0.0415 0.0408 0.0400 0.0392 0.0383 0.0374 0.0366 0.0356 0.0347 0.0337 0.0327 0.0317
+  p damping vs test: fig31_test_p_150kn
+    x  227.450   ref  0.0405   FLAAP  0.0636   diff +0.0231
+    x  414.570   ref  0.0334   FLAAP  0.0425   diff +0.0091
+    x  449.860   ref  0.0385   FLAAP  0.0408   diff +0.0023
+    x  495.800   ref  0.0397   FLAAP  0.0383   diff -0.0014
+    x  525.490   ref  0.0357   FLAAP  0.0365   diff +0.0008
+    x  555.740   ref  0.0416   FLAAP  0.0346   diff -0.0070
+    x  588.790   ref  0.0303   FLAAP  0.0325   diff +0.0022
+  p damping 150 kn, Johnson theory - test                    n= 6  mean -0.0033  mean|d| 0.0056  max|d| 0.0121
+  p damping 150 kn, FLAAP - Johnson theory                   n=72  mean +0.0022  mean|d| 0.0026  max|d| 0.0056
+  V = 170 kn:  rpm 225 240 255 270 285 300 315 330 345 360 375 390 405 420 435 450 465 480 495 510 525 540 555 570 585 600
+          q1 zeta 0.0730 0.0701 0.0671 0.0641 0.0610 0.0581 0.0553 0.0526 0.0502 0.0476 0.0451 0.0428 0.0406 0.0387 0.0369 0.0352 0.0337 0.0324 0.0312 0.0300 0.0290 0.0281 0.0272 0.0264 0.0257 0.0250
+  q1 damping vs test: fig31_test_q1_170kn
+    x  256.580   ref  0.0555   FLAAP  0.0668   diff +0.0113
+    x  261.070   ref  0.0473   FLAAP  0.0659   diff +0.0185
+    x  335.570   ref  0.0555   FLAAP  0.0517   diff -0.0038
+    x  391.040   ref  0.0445   FLAAP  0.0426   diff -0.0019
+    x  419.050   ref  0.0325   FLAAP  0.0388   diff +0.0063
+  q1 damping 170 kn, Johnson theory - test                   n= 3  mean -0.0093  mean|d| 0.0093  max|d| 0.0123
+  q1 damping 170 kn, FLAAP - Johnson theory                  n=65  mean +0.0092  mean|d| 0.0092  max|d| 0.0104
+          p zeta 0.0706 0.0657 0.0622 0.0594 0.0570 0.0550 0.0531 0.0515 0.0500 0.0487 0.0476 0.0466 0.0456 0.0446 0.0437 0.0427 0.0418 0.0408 0.0397 0.0387 0.0377 0.0366 0.0355 0.0344 0.0332 0.0321
+  p damping vs test: fig31_test_p_170kn
+    x  256.580   ref  0.0640   FLAAP  0.0619   diff -0.0021
+    x  263.310   ref  0.0640   FLAAP  0.0606   diff -0.0033
+    x  420.730   ref  0.0405   FLAAP  0.0446   diff +0.0041
+  p damping 170 kn, Johnson theory - test                    n= 3  mean -0.0014  mean|d| 0.0024  max|d| 0.0036
+  p damping 170 kn, FLAAP - Johnson theory                   n=75  mean +0.0027  mean|d| 0.0027  max|d| 0.0058
+  Fig. 31 q1 damping, FLAAP - test (all)                     n=17  mean +0.0027  mean|d| 0.0060  max|d| 0.0185
+  Fig. 31 q1 damping, FLAAP - theory (all)                   n=139  mean +0.0084  mean|d| 0.0084  max|d| 0.0105
+  Fig. 31 p damping, FLAAP - test (all)                      n=10  mean +0.0028  mean|d| 0.0055  max|d| 0.0231
+  Fig. 31 p damping, FLAAP - theory (all)                    n=147  mean +0.0025  mean|d| 0.0027  max|d| 0.0058
+====================================================================================================
+Fig. 33 - q1 damping vs V / Omega R: full stiffness (458 rpm), quarter stiffness (229 rpm schedule), full stiffness without cyclic lag; zeta - 1 lag mode frequency
+  full-stiffness q1 vs test: fig33a_full_test_q1
+    x    0.225   ref  0.0180   FLAAP  0.0183   diff +0.0003
+    x    0.282   ref  0.0160   FLAAP  0.0218   diff +0.0058
+    x    0.340   ref  0.0278   FLAAP  0.0264   diff -0.0014
+    x    0.368   ref  0.0288   FLAAP  0.0294   diff +0.0006
+    x    0.385   ref  0.0389   FLAAP  0.0315   diff -0.0074
+    x    0.423   ref  0.0349   FLAAP  0.0375   diff +0.0027
+    x    0.424   ref  0.0336   FLAAP  0.0377   diff +0.0041
+    x    0.459   ref  0.0428   FLAAP  0.0459   diff +0.0031
+    x    0.493   ref  0.0418   FLAAP  0.0575   diff +0.0157
+    x    0.562   ref  0.0438   FLAAP  0.0534   diff +0.0096
+  q1 full, FLAAP - test                                      n=10  mean +0.0033  mean|d| 0.0051  max|d| 0.0157
+  quarter-stiffness q1 vs test: fig33a_quarter_test_q1
+    x    0.394   ref  0.0218   FLAAP  0.0260   diff +0.0042
+    x    0.506   ref  0.0288   FLAAP  0.0334   diff +0.0046
+    x    0.562   ref  0.0318   FLAAP  0.0374   diff +0.0056
+    x    0.621   ref  0.0376   FLAAP  0.0419   diff +0.0043
+    x    0.675   ref  0.0397   FLAAP  0.0462   diff +0.0065
+    x    0.741   ref  0.0460   FLAAP  0.0517   diff +0.0057
+    x    0.762   ref  0.0460   FLAAP  0.0536   diff +0.0076
+    x    0.787   ref  0.0420   FLAAP  0.0558   diff +0.0138
+    x    0.811   ref  0.0379   FLAAP  0.0580   diff +0.0201
+    x    0.843   ref  0.0447   FLAAP  0.0610   diff +0.0163
+    x    0.873   ref  0.0508   FLAAP     nan   diff +nan
+  q1 quarter, FLAAP - test                                   n=10  mean +0.0089  mean|d| 0.0089  max|d| 0.0201
+  q1 full, FLAAP - Johnson theory                            n=24  mean +0.0019  mean|d| 0.0029  max|d| 0.0164
+  q1 without cyclic lag, FLAAP nolag - Johnson theory without zeta_1C, zeta_1S n=18  mean +0.0020  mean|d| 0.0020  max|d| 0.0030
+  zeta - 1 frequency vs Johnson theory: fig33b_theory_lag_regressive
+    x    0.100   ref  0.7677   FLAAP  0.7485   diff -0.0192  (-2.5 %)
+    x    0.150   ref  0.7389   FLAAP  0.7149   diff -0.0239  (-3.2 %)
+    x    0.200   ref  0.6935   FLAAP  0.6672   diff -0.0263  (-3.8 %)
+    x    0.250   ref  0.6461   FLAAP  0.6339   diff -0.0122  (-1.9 %)
+    x    0.300   ref  0.5935   FLAAP  0.5966   diff +0.0031  (+0.5 %)
+    x    0.350   ref  0.5389   FLAAP  0.5581   diff +0.0192  (+3.6 %)
+    x    0.400   ref  0.4904   FLAAP  0.5174   diff +0.0270  (+5.5 %)
+    x    0.450   ref  0.4337   FLAAP  0.4799   diff +0.0462  (+10.6 %)
+    x    0.500   ref  0.4172   FLAAP  0.4409   diff +0.0237  (+5.7 %)
+    x    0.550   ref  0.3719   FLAAP  0.3961   diff +0.0243  (+6.5 %)
+    x    0.600   ref  0.3286   FLAAP  0.3625   diff +0.0339  (+10.3 %)
+    x    0.650   ref  0.2935   FLAAP     nan   diff +nan  (+nan %)
+    x    0.700   ref  0.2605   FLAAP     nan   diff +nan  (+nan %)
+    x    0.750   ref  0.2276   FLAAP     nan   diff +nan  (+nan %)
+    x    0.800   ref  0.1976   FLAAP     nan   diff +nan  (+nan %)
+    x    0.850   ref  0.1698   FLAAP     nan   diff +nan  (+nan %)
+    x    0.900   ref  0.1430   FLAAP     nan   diff +nan  (+nan %)
+    x    0.950   ref  0.1142   FLAAP     nan   diff +nan  (+nan %)
+  zeta - 1 frequency [/rev], FLAAP - Johnson theory          n=11  mean +0.0087  mean|d| 0.0235  max|d| 0.0462
+run time 191 s

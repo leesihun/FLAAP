@@ -1,0 +1,14 @@
+% FLAAP config - Vasconcellos et al. (2016) rig: freeplay bifurcation, sweep up and down in speed (hysteresis), pitch stiffness calibrated to U_f = 15.2 m/s
+% Same plant and assumptions C1 / freeplay 3.57 deg as config_rig_calibrated_df.txt.  Speed step 0.18 m/s = 0.012 U_f
+model           freeplay
+mode            bifurcation
+title           Vasconcellos 2016 rig - freeplay bifurcation sweep up and down, pitch stiffness calibrated to U_f = 15.2 m/s
+structure       section
+nonlinearity    freeplay
+freeplay_deg    3.57
+section_f_alpha 5.3524710
+velocities      7.6, 16.5, 50          # step 0.18 m/s; U/U_f 0.50 - 1.086
+initial_deflection_deg 7.14
+t_end           60.0
+dt              0.002
+output_dir      ../output/rig_bif

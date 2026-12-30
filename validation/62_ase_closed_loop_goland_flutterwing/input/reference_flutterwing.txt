@@ -1,0 +1,29 @@
+% Reference: FlutterWing (DLR, Eichelsdoerfer), Goland wing in a 5x10 DLM aero grid, open loop and closed loop.
+% Level: other independent code (DLR FlutterWing with DLMpro aerodynamics and MATLAB state space).  There is no experiment.
+% Source: benchmark_search_2026-12-13/6X_ase_closed_loop/FlutterWing_DLR/docs/TUTORIAL.md (GPL-3.0 project, see its LICENSE),
+%   SHA-256 5e7960dd4113d947697a4aa1ee546612ddabd9626a444279219caee12b63f821.  Line numbers refer to that file.
+% The controller (controller_goland.npz) and the structure/aero data are those of the same project (see input/ADAPTER.txt).
+%
+% line 139   wind-off modes of the structure: 7.67 Hz (bending), 15.27 Hz (torsion)
+wind_off_mode1_hz 7.67
+wind_off_mode2_hz 15.27
+% lines 467-469 (table)   p-k reference 164.50 m/s, 11.344 Hz;  Roger grid p-method 164.83 m/s, 11.296 Hz
+%   (vector fitting p-method 164.60 m/s, 11.322 Hz; RKFIT 164.60 m/s, 11.321 Hz)
+open_pk_flutter_speed_m_s 164.50
+open_pk_flutter_freq_hz 11.344
+open_p_roger_flutter_speed_m_s 164.83
+open_p_roger_flutter_freq_hz 11.296
+% line 384   Murua et al. (2010), UVLM: 165 m/s (as quoted in the tutorial)
+open_uvlm_murua2010_flutter_speed_m_s 165
+% line 587   closed loop with the supplied controller: "Every sampled model is stable through 190 m/s. Above 160 m/s the former
+%   flutter mode has at least 20 % damping"  (velocities 20..190 m/s, 42 points)
+closed_loop_stable_up_to_m_s 190
+closed_loop_flutter_mode_damping_min_above_160_percent 20
+% line 604   10 Hz servo (same second-order model, omega0 = 2 pi 10): "unstable at 165.2 m/s and 12.1 Hz"
+act10hz_closed_instability_speed_m_s 165.2
+act10hz_closed_instability_freq_hz 12.1
+% line 606   accelerometer 0.3 c toward the leading edge: flutter-mode damping "about 5 %" at 190 m/s;
+%            accelerometer at mid span: "about 2 %"  (rounded numbers, read from the text, no uncertainty given)
+sensor_forward_damping_190_percent 5
+sensor_midspan_damping_190_percent 2
+% Air density 1.02 kg/m3, Mach 0 aerodynamics (define_Goland_Structure_Aero.m, copied into ADAPTER.txt).

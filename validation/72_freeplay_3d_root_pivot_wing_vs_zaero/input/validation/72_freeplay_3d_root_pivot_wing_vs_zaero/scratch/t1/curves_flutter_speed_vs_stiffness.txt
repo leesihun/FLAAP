@@ -1,0 +1,33 @@
+% ==========================================================================
+% FLAAP result file  curves_flutter_speed_vs_stiffness.txt
+% Linear flutter speed vs element stiffness (ratio of the outer stiffness)
+% written 2026-12-16 22:08:50  (format flaap-txt 1: key value lines + 'table ... end' blocks)
+% ==========================================================================
+kind              curves
+title             Linear flutter speed vs element stiffness (ratio of the outer stiffness)
+xlabel            k / k_outer
+ylabel            V_f [m/s]
+logy              false
+meta.K_outer      [1000.0]
+meta.elements     [root_pivot]
+meta.V_f_gap      233.1664
+meta.V_f_nominal  194.6367
+curves            V_f [m/s], f [Hz]
+
+% x = k / k_outer; one column per curve (V_f [m/s])
+table curves
+    x  "V_f [m/s]"  "f [Hz]"
+    0      233.166   28.8099
+  0.1      221.207   29.9381
+  0.2       212.16   30.8318
+  0.3      204.706   31.5932
+  0.4      198.492   32.2592
+  0.5      193.426    32.849
+  0.6      189.558   33.3742
+  0.7      187.063   33.8419
+  0.8      186.305   34.2551
+  0.9      188.064   34.6109
+    1      194.637   34.8868
+  1.1      265.609   20.6755
+  1.2      266.139   20.6937
+end

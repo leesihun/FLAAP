@@ -1,0 +1,32 @@
+number          61
+folder          61_ase_closed_loop_bact
+capability      "ASE 폐루프: 플러터 억제 제어의 안정 여유"
+analysis        ase
+regime          transonic
+complexity      simple
+level           experiment
+reference       "Waszak AIAA 96-3437, Scott 외 NTRS 20040105534, Mukhopadhyay IFASD 1999 (NASA BACT 날개, Langley TDT 풍동 시험, 공기와 R-12 가스). 닫힌 루프는 터널 한계 200 psf까지 안정이었다는 하한만 있고 닫힌 루프 플러터 점은 측정되지 않았다."
+config          input/config_bact_law3_M077_r12.txt
+deck            61_ase_closed_loop_bact.pptx
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "개방 루프 플러터 동압은 M 0.63에서 +0.4 %, M 0.38에서 -5.0 %, M 0.77에서 +12.5 % (측정한 CL_alpha, CM_alpha로 공력을 보정하면 -3.4 %), M 0.80에서 +18.0 %이다. 닫힌 루프는 시험과 같이 200 psf에서 안정이지만 시험은 하한만 주므로 그 위의 값은 예측일 뿐이고, 이득 변화 상한은 x5.4로 시험의 x7 이상보다 낮다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "개방 루프 플러터 동압"  "M 0.38, 공기"  psf  150.156  158  -4.96  "Mukhopadhyay IFASD 1999 p.10 (본문에 반올림해 적힘)"
+  "개방 루프 플러터 동압"  "M 0.63, R-12"  psf  158.672  158  0.43  "Scott NTRS 20040105534 p.9"
+  "개방 루프 플러터 동압"  "M 0.77, R-12"  psf  166.523  148  12.51  "Waszak AIAA 96-3437 p.10 ('약 148 psf', 불확도 없음)"
+  "개방 루프 플러터 동압"  "M 0.77, R-12, 측정한 CL_alpha, CM_alpha로 공력 보정"  psf  143.008  148  -3.37  "Waszak AIAA 96-3437 p.10, 표 2 (보정 목표값은 표 2에서만 만듦)"
+  "개방 루프 플러터 동압"  "M 0.80, R-12"  psf  167.5  142  17.96  "Mukhopadhyay IFASD 1999 p.10"
+  "개방 루프 플러터 주파수"  "M 0.63, R-12"  Hz  4.405  4.3  2.44  "Scott NTRS 20040105534 p.9"
+  "닫힌 루프 이득 변화 안정 범위 상한"  "M 0.77, 200 psf, 제어 법칙 3 (시험은 7배까지 안정을 확인한 하한)"  배  5.37  7  -23.3  "Mukhopadhyay IFASD 1999 p.10 (FLAAP 값은 이득 여유 +14.614 dB)"
+end
+
+table causes
+  item  gap  cause  status
+  "M 0.77 개방 루프 플러터 동압"  "+12.5 %"  "선형 DLM의 공력 중심이 측정보다 뒤에 있다 (CM_alpha가 측정보다 13.6 % 작음). 측정한 CL_alpha, CM_alpha로 공력을 보정하면 143.0 psf로 시험과 -3.4 %. 다른 선형 코드(ISAC 156 ~ 163 psf)도 같은 방향."  confirmed
+  "M 0.80 개방 루프 플러터 동압"  "+18.0 %"  "시험 경계에 천음속 dip이 보고되어 있고 선형 DLM에는 그것이 없다. M 0.8의 CL_alpha, CM_alpha 자료가 없어 공력 보정은 하지 못했다."  candidate
+  "M 0.38 개방 루프 플러터 동압"  "-5.0 %"  "시험값이 본문에 반올림해 적혀 있고, 저마하 압축성, 유한 날개, 분리판 경계층의 영향은 따로 나누지 못했다. FLAAP가 시험보다 낮은 유일한 경우."  unknown
+  "닫힌 루프 이득 변화 상한"  "-23 %"  "제어면 효과(CL_deltaTE)가 측정보다 43 % 크게 계산된다. 측정값에 맞춰 이득 1개만 바꾸면 상한이 x7.7로 시험의 x7 이상과 맞는다."  confirmed
+end

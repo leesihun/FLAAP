@@ -1,0 +1,49 @@
+% Reference: pitch-plunge-flap wind-tunnel model of CSIR / Wits (FAST model), open-loop flutter, flap locked, no feedback.
+% Level: experiment (flutter speed and frequency measured in the wind tunnel) and, in the same source, the author's own
+% analysis (other code: his MATLAB state-space P method and a U-g method).  Closed-loop (LQG) results of the source are
+% not compared here.
+%
+% Source documents (downloaded 2026-12-16, kept in validation/research/run_2026-12-16/dl/, not in the repo):
+%   [T] A.N. Sutherland, "Aeroservoelastic analysis, design and wind tunnel testing of a three degree-of-freedom binary
+%       flutter model" (MSc dissertation, Univ. of the Witwatersrand, Johannesburg, March 2011)
+%       https://wiredspace.wits.ac.za/bitstreams/c2673121-e58f-4e3e-ab4f-86085b9eee7a/download
+%       SHA-256 f41b4834c9b2950654c7d69daaadec194dfb29f25eda7cac6232ec56cbc83de8
+%   [P] A.N. Sutherland, "A demonstration of pitch-plunge flutter suppression using LQG control", ICAS 2010 paper 459  https://icas.org/ICAS_ARCHIVE/ICAS2010/PAPERS/459.PDF
+%       SHA-256 390213701ebd46a5d7962f308fc9c266f38ba025828fb9c9737bef039cdfea6b
+%
+% Table 6.6 of [T] (printed page 135, page 157 of the PDF; same numbers as Table 4.1 of [P]):
+%   "Flutter speed m/s / Flutter frequency Hz.  P Analysis | U-g Analysis | Actual Value"
+%     Baseline   23.51 | 21.70 | 23.01      5.98 | 5.98 | 5.83
+%     Forward    20.18 | 19.58 | 21.40      6.06 | 6.15 | 6.13
+%     Aft        29.75 | 27.87 | 30.00      6.12 | 6.32 | 6.02
+% Page 136 of [T] (PDF 158): "The U-g flutter analysis method assumes zero structural damping while the P method includes
+%   structural damping".  The same page says that after the open-loop tests some parameters (modal dampings, wing inertia,
+%   cg position) were adjusted within +-10 % to the wind-tunnel data; the predictions of Table 6.6 are of the original model.
+% (The column headings of Table 4.1 in [P] are swapped against [T]; [T] is used here.)
+%
+% Air density of the analysis: Appendix C of [T], main program "Input Data" block (PDF page 197):
+%   rho = 1.0062;  % Ambient air density [kg/m^3]
+% Model data: [T] Tables 6.3-6.5 and Appendix C `Aerofoil_Data` (PDF page 199-200): span 0.335 m, b 0.06 m, a -0.2, c 0.5,
+%   m = 1.85/span, I_a = 30e-3/span, I_B = 45e-6/span, f_h 5.6651 Hz, f_a 6.2688 Hz, f_B 100 Hz, c_h 0.025, c_a 0.05 Ns/m.
+%   Forward / aft data as in the config comments (Tables 6.4 / 6.5; the "45e-3" of the forward I_B in Table 6.4 is a misprint
+%   for 45e-6, as Table 6.3 and the code).
+baseline_measured_flutter_speed_m_s 23.01
+baseline_measured_flutter_freq_hz 5.83
+baseline_paper_pmethod_m_s 23.51
+baseline_paper_pmethod_freq_hz 5.98
+baseline_paper_ug_m_s 21.70
+baseline_paper_ug_freq_hz 5.98
+forward_measured_flutter_speed_m_s 21.40
+forward_measured_flutter_freq_hz 6.13
+forward_paper_pmethod_m_s 20.18
+forward_paper_pmethod_freq_hz 6.06
+forward_paper_ug_m_s 19.58
+forward_paper_ug_freq_hz 6.15
+aft_measured_flutter_speed_m_s 30.00
+aft_measured_flutter_freq_hz 6.02
+aft_paper_pmethod_m_s 29.75
+aft_paper_pmethod_freq_hz 6.12
+aft_paper_ug_m_s 27.87
+aft_paper_ug_freq_hz 6.32
+% Aft: the extrapolated onset from the Zimmerman margin is 30.60 m/s, the observed flutter 30.00 m/s ([T] Fig. 6.46, PDF page 157).
+% The experimental values carry no stated uncertainty in [T].

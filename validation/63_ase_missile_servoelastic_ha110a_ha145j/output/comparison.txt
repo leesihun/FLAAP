@@ -1,0 +1,109 @@
+% Comparison of FLAAP with MSC Nastran printed results, case 63
+% FLAAP: model ase, mode statespace (roots of the closed-loop state matrix) and flutter_freq (p-k, tabulated GAFs)
+% Nastran: MSC Nastran Aeroelastic Analysis User's Guide 2023.1, HA110A (PDF p.594-608), HA145J (PDF p.609-622)
+
+table compare
+  quantity condition unit flaap reference diff_pct source
+  "HA110A mode 1 (45 Hz): real part" "no airflow, loop closed" 1/s -3.48538 -3.60068 +3.20 "MSC Aeroelastic Guide 2023.1 PDF p.606, root 7"
+  "HA110A mode 1 (45 Hz): imaginary part" "no airflow, loop closed" rad/s 283.623 283.585 +0.01 "MSC Aeroelastic Guide 2023.1 PDF p.606, root 7"
+  "HA110A mode 2 (126 Hz): real part" "no airflow, loop closed" 1/s -20.2043 -20.1083 -0.48 "MSC Aeroelastic Guide 2023.1 PDF p.606, root 12"
+  "HA110A mode 2 (126 Hz): imaginary part" "no airflow, loop closed" rad/s 792.866 792.446 +0.05 "MSC Aeroelastic Guide 2023.1 PDF p.606, root 12"
+  "HA110A mode 3 (251 Hz): real part" "no airflow, loop closed" 1/s -62.1198 -61.568 -0.90 "MSC Aeroelastic Guide 2023.1 PDF p.606, root 14"
+  "HA110A mode 3 (251 Hz): imaginary part" "no airflow, loop closed" rad/s 1568.08 1566.63 +0.09 "MSC Aeroelastic Guide 2023.1 PDF p.606, root 14"
+  "HA110A rate gyro: real part" "no airflow, loop closed" 1/s -266.646 -266.61 -0.01 "MSC Aeroelastic Guide 2023.1 PDF p.606, root 9"
+  "HA110A rate gyro: imaginary part" "no airflow, loop closed" rad/s 269.519 269.21 +0.11 "MSC Aeroelastic Guide 2023.1 PDF p.606, root 9"
+  "HA110A servo real root: real part" "no airflow, loop closed" 1/s -56.2226 -56.3239 +0.18 "MSC Aeroelastic Guide 2023.1 PDF p.606, root 5"
+  "HA110A servo real root (actuator): real part" "no airflow, loop closed" 1/s -440.514 -440.291 -0.05 "MSC Aeroelastic Guide 2023.1 PDF p.606, root 10"
+  "HA110A modal frequency 1" "locked flipper (FLAAP) / free flipper (Nastran)" Hz 45.1353 45.1723 -0.08 "PDF p.604 real eigenvalue table"
+  "HA110A modal frequency 2" "locked flipper (FLAAP) / free flipper (Nastran)" Hz 126.331 126.742 -0.32 "PDF p.604 real eigenvalue table"
+  "HA110A modal frequency 3" "locked flipper (FLAAP) / free flipper (Nastran)" Hz 249.437 251.037 -0.64 "PDF p.604 real eigenvalue table"
+  "HA145J short period: real part" "V = 500 ft/s" 1/s -7.45866 -5.88757 -26.68 "PDF p.618 Flutter Summary Point 3"
+  "HA145J short period: frequency" "V = 500 ft/s" Hz 1.02655 0.951108 +7.93 "PDF p.618 Flutter Summary Point 3"
+  "HA145J short period: real part" "V = 800 ft/s" 1/s -25.1178 -24.7684 -1.41 "PDF p.618 Flutter Summary Point 3"
+  "HA145J short period: frequency" "V = 800 ft/s" Hz 4.55716 3.51251 +29.74 "PDF p.618 Flutter Summary Point 3"
+  "HA145J short period: real part" "V = 900 ft/s" 1/s -24.7016 -24.5429 -0.65 "PDF p.618 Flutter Summary Point 3"
+  "HA145J short period: frequency" "V = 900 ft/s" Hz 5.79088 4.75494 +21.79 "PDF p.618 Flutter Summary Point 3"
+  "HA145J short period: real part" "V = 1000 ft/s" 1/s -24.041 -24.0561 +0.06 "PDF p.618 Flutter Summary Point 3"
+  "HA145J short period: frequency" "V = 1000 ft/s" Hz 6.90382 5.82122 +18.60 "PDF p.618 Flutter Summary Point 3"
+  "HA145J mode 1: real part" "V = 500 ft/s" 1/s -5.09482 -5.43006 +6.17 "PDF p.618 Flutter Summary Point 5"
+  "HA145J mode 1: real part" "V = 1000 ft/s" 1/s -7.00495 -6.85429 -2.20 "PDF p.618 Flutter Summary Point 5"
+  "HA145J mode 2: real part" "V = 500 ft/s" 1/s -21.2886 -20.5338 -3.68 "PDF p.619 Flutter Summary Point 6"
+  "HA145J mode 2: real part" "V = 1000 ft/s" 1/s -23.474 -21.9498 -6.94 "PDF p.619 Flutter Summary Point 6"
+  "HA145J mode 3: real part" "V = 500 ft/s" 1/s -62.8506 -66.4526 +5.42 "PDF p.619 Flutter Summary Point 7"
+  "HA145J mode 3: real part" "V = 1000 ft/s" 1/s -64.1114 -63.3075 -1.27 "PDF p.619 Flutter Summary Point 7"
+  "HA145J rate gyro mode: real part" "V = 500 ft/s" 1/s -266.058 -266.002 -0.02 "PDF p.618 Point 4"
+  "HA145J rate gyro mode: real part" "V = 1000 ft/s" 1/s -265.572 -265.785 +0.08 "PDF p.618 Point 4"
+  "HA145J servo real root" "V = 500 ft/s" 1/s -44.757 -46.9989 +4.77 "PDF p.617 less critical real roots"
+  "HA145J locked-flipper short period frequency" "V = 500 ft/s" Hz 1.36205 1.183 +15.14 "PDF p.611 text"
+  "HA145J locked-flipper short period frequency" "V = 1000 ft/s" Hz 2.72068 2.362 +15.19 "PDF p.611 text"
+  "HA145J locked-flipper short period g = 2 zeta" "V = 500 ft/s" - 0.249092 0.2708 -8.02 "PDF p.611 text"
+end
+
+% HA145J roots at all six speeds, FLAAP nearest root (state space) against Nastran PK
+table roots_hf
+  point V_ft_s V_m_s flaap_re flaap_im ref_re ref_im d_re_pct d_im_pct
+  3 500 152.40 -7.4587 6.45 -5.8876 5.976 -26.68 +7.93
+  3 600 182.88 -13.623 3.186 -9.4644 5.6207 -43.94 -43.32
+  3 700 213.36 -25.139 19.153 -24.356 10.554 -3.21 +81.47
+  3 800 243.84 -25.118 28.633 -24.768 22.07 -1.41 +29.74
+  3 900 274.32 -24.702 36.385 -24.543 29.876 -0.65 +21.79
+  3 1000 304.80 -24.041 43.378 -24.056 36.576 +0.06 +18.60
+  4 500 152.40 -266.06 268.17 -266 269.35 -0.02 -0.44
+  4 600 182.88 -265.71 267.94 -265.66 269.68 -0.02 -0.65
+  4 700 213.36 -265.45 267.97 -265.5 269.99 +0.02 -0.75
+  4 800 243.84 -265.34 268.16 -265.49 270.29 +0.06 -0.79
+  4 900 274.32 -265.38 268.45 -265.6 270.61 +0.08 -0.80
+  4 1000 304.80 -265.57 268.83 -265.79 270.96 +0.08 -0.78
+  5 500 152.40 -5.0948 282.24 -5.4301 282.3 +6.17 -0.02
+  5 600 182.88 -5.439 281.91 -5.7081 281.92 +4.72 -0.00
+  5 700 213.36 -5.7953 281.59 -5.9741 281.59 +2.99 +0.00
+  5 800 243.84 -6.1716 281.28 -6.2472 281.29 +1.21 -0.00
+  5 900 274.32 -6.5735 280.99 -6.5388 281.01 -0.53 -0.01
+  5 1000 304.80 -7.0049 280.71 -6.8543 280.74 -2.20 -0.01
+  6 500 152.40 -21.289 792.68 -20.534 793.75 -3.68 -0.14
+  6 600 182.88 -21.731 792.74 -20.494 793.39 -6.03 -0.08
+  6 700 213.36 -22.193 792.69 -20.67 793.03 -7.37 -0.04
+  6 800 243.84 -22.643 792.57 -20.996 792.68 -7.84 -0.01
+  6 900 274.32 -23.071 792.39 -21.432 792.35 -7.65 +0.01
+  6 1000 304.80 -23.474 792.17 -21.95 792.04 -6.94 +0.02
+  7 500 152.40 -62.851 1566 -66.453 1569.2 +5.42 -0.20
+  7 600 182.88 -62.745 1566.3 -65.431 1569.1 +4.10 -0.18
+  7 700 213.36 -62.855 1566.6 -64.607 1568.9 +2.71 -0.15
+  7 800 243.84 -63.151 1566.9 -63.997 1568.6 +1.32 -0.11
+  7 900 274.32 -63.586 1567.2 -63.575 1568.2 -0.02 -0.07
+  7 1000 304.80 -64.111 1567.3 -63.307 1567.8 -1.27 -0.03
+end
+
+% short period with the flipper held (open loop, no gyro loop) and without body aerodynamics
+table short_period
+  V_ft_s open_re open_im open_f_hz open_g body_free_open_f_hz closed_nobody_re closed_nobody_im
+  500 -1.0659 8.558 1.3621 -0.24909 0.83156 -1.4238 4.4225
+  600 -1.2783 10.268 1.6342 -0.249 0.99787 -1.8071 5.1059
+  700 -1.4904 11.976 1.9061 -0.24888 1.1642 -2.1931 5.7419
+  800 -1.702 13.684 2.1779 -0.24875 1.3305 -2.5783 6.3381
+  900 -1.913 15.39 2.4494 -0.2486 1.4968 -2.961 6.9
+  1000 -2.1235 17.095 2.7207 -0.24844 1.6631 -3.3401 7.4322
+end
+
+% p-k on tabulated GAFs (flutter_freq closed), elastic modes: g and f against Nastran PK Points 5 to 7
+table pk_elastic
+  point V_ft_s flaap_g ref_g d_g_pct flaap_f_hz ref_f_hz d_f_pct
+  5 500 -0.036203 -0.03847 +5.89 44.918 44.93 -0.03
+  5 600 -0.038969 -0.040495 +3.77 44.863 44.869 -0.01
+  5 700 -0.041761 -0.042431 +1.58 44.812 44.816 -0.01
+  5 800 -0.044591 -0.044418 -0.39 44.765 44.769 -0.01
+  5 900 -0.047532 -0.046538 -2.14 44.72 44.724 -0.01
+  5 1000 -0.050648 -0.048831 -3.72 44.679 44.68 -0.00
+  6 500 -0.05278 -0.051738 -2.01 126.23 126.33 -0.08
+  6 600 -0.053761 -0.051662 -4.06 126.22 126.27 -0.04
+  6 700 -0.054876 -0.052129 -5.27 126.2 126.22 -0.01
+  6 800 -0.056053 -0.052976 -5.81 126.17 126.16 +0.01
+  6 900 -0.057253 -0.054098 -5.83 126.14 126.11 +0.02
+  6 1000 -0.058453 -0.055426 -5.46 126.1 126.06 +0.03
+  7 500 -0.080278 -0.084696 +5.22 249.3 249.75 -0.18
+  7 600 -0.079726 -0.083398 +4.40 249.5 249.73 -0.09
+  7 700 -0.079632 -0.082359 +3.31 249.62 249.7 -0.03
+  7 800 -0.079819 -0.081598 +2.18 249.68 249.65 +0.01
+  7 900 -0.080189 -0.081078 +1.10 249.7 249.59 +0.04
+  7 1000 -0.080679 -0.080758 +0.10 249.7 249.53 +0.07
+end

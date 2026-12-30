@@ -1,0 +1,39 @@
+% Edwards (1977, NASA CR-148019, Stanford SUDAAR 504) three-DOF typical section, LQR flutter suppression
+% Section: Table III-3 (PDF p.70, printed 50), flap hinge c = 0.5 for the LQR example (text PDF p.154, printed 134);
+% design point M = 0, U / (b w_alpha) = 3.25, weights A = 0 (no state weight), B = 1 (Table V-7, PDF p.154).
+% Scale (free in the source, which is non-dimensional): b = 1 m, rho = 1.225 kg/m^3 -> m = mu pi rho b^2 = 153.938 kg/m
+% (mu = 40), U = 3.25 b w_alpha = 325 m/s.  Frequencies: w_h 50, w_alpha 100, w_beta 300 rad/s.
+% FLAAP's route moves the flap with an actuator (beta'' + 2 z wa beta' + wa^2 beta = wa^2 beta_c); the source makes the
+% flap a structural DOF with the spring k_beta (beta - beta_c) and its aerodynamic hinge moment (Appendix A, PDF p.172).
+% SENSITIVITY VARIANT (not the result): the actuator is the source's open-loop flap root -14.59 +- i339.9 rad/s of
+% Table V-7 (|s| = 340.21 rad/s = 54.147 Hz, zeta = 0.04289) instead of the bare flap spring (300 rad/s, zeta 0) of
+% config_edwards_route_lqr.txt, whose undamped actuator poles the zero-state-weight LQR cannot move.
+% The source's own formulation is computed with the FLAAP library in edwards_check.py (README).
+model               ase
+mode                synthesis
+title               Edwards 1977 section - LQR, actuator = source open-loop flap root (sensitivity)
+structure           section
+section_b           1.0
+section_a           -0.4
+section_c           0.5
+section_mass        153.938
+section_x_alpha     0.2
+section_x_beta      0.0125
+section_r_alpha2    0.25
+section_r_beta2     0.00625
+section_f_h         7.957747
+section_f_alpha     15.915494
+section_f_beta      47.746483
+section_zeta        0, 0, 0
+density             1.225
+actuator_frequency  54.1467
+actuator_damping    0.042885
+sensors             plunge, pitch
+synthesis_method    lqr
+% no state (sensor) weight: A = 0; control weight B = 1 on the flap command [rad]
+synthesis_q         0
+synthesis_r         1
+velocity            325.0
+% U / (b w_alpha) = 2.0 ... 4.0
+velocities          200.0, 400.0, 201
+output_dir          ../output/route_lqr_flapact

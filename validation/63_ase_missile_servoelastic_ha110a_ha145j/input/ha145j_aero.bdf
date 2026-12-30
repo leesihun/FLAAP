@@ -1,0 +1,40 @@
+$ Aero cards of MSC Nastran example HA145J, transcribed from the MSC Nastran Aeroelastic Analysis User's Guide
+$ 2023.1, Listing 8-43 (PDF p.612-614, printed p.598-600), validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1.pdf.
+$ Units: in, lbf s^2 / in^4.  MKAERO1 / FLUTTER / FLFACT / PARAM VREF of the listing are in the FLAAP config
+$ (mach 0.8, k list, density, velocities).  Comment lines of the listing removed.
+$
+$ ADDED (not in the source deck): AESURF FLIP + AELIST 1.  In the source the flipper angle is the scalar point
+$ SPOINT 49 of the structure (MPC on the R2 of GRIDs 24 and 12) and the boxes see it through SPLINE2 1 on the flipper
+$ grids.  FLAAP has no scalar points: the flipper rotation is an aero control surface that turns all 150 boxes
+$ about the hinge line x = 75 in (the y axis of CORD2R 1, the hinge frame of the source).  TE down positive.
+$
+$       ACSID   VELOCITY REFC   RHOREF  SYMXZ   SYMXY
+AERO                    30.0    1.1468-71
+$       EID     PID     CP      NSPAN   NCHORD  LSPAN   LCHORD  IGID
+CAERO1  101     1               10      15                      1       +CA1
+$       X1      Y1      Z1      X12     X4      Y4      Z4      X14
++CA1    60.0    10.0    0.0     30.0    60.0    30.0    0.0     30.0
+PAERO1  1       1500
+$       EID     PID     CP      NSB     NINT    LSB     LINT    IGID
+CAERO2  1500    1520                            1505    1506    1       +CA2
++CA2    -60.0   0.0     0.0     150.0
+AEFACT  1505    0.0     0.1     0.2     0.4     0.6     0.8     1.0
+AEFACT  1506    .6      .8      1.
+$       PID     ORIENT  WIDTH   AR      LRSB    LRIB    LTH1    LTH2
+PAERO2  1520    Z       10.0    1.0     1515            1518            +PA2
++PA2    1       2
+AEFACT  1515    0.0     10.0    10.0    10.0    10.0    10.0    10.0
+AEFACT  1518    45.     135.    225.    315.
+$       EID     CAERO   ID1     ID2     SETG    DZ      DTOR    CID
+SPLINE2 1       101     101     250     1       0.0     1.0     1       +SP1
++SP1    -1.0    -1.0
+SET1    1       21      22      23      27      28      29
+CORD2R  1               75.0                    75.0            30.     +CR1
++CR1    100.
+SPLINE2 2       1500    1500    1505    2       0.0     1.0             +SP2
++SP2    -1.
+SET1    2       1       THRU    10
+$ ---- added for FLAAP (see header) ----
+$       ID      LABEL   CID1    ALID1
+AESURF  1       FLIP    1       1
+AELIST  1       101     THRU    250

@@ -1,0 +1,27 @@
+% BSCW rectangular supercritical wing, NASA AePW-2 Case 1 forced pitch (Tab 863): TSD periodic response.
+% M 0.70, mean alpha 3 deg, pitch 1 deg peak, 10 Hz, axis 0.30 c, gamma 1.113 (R-134a, assumed); the tunnel wall is
+% a symmetry plane (half model, semispan 2 c). Sections at 0.5, 19.2, 30 in span from the model geometry.
+% Reference: reference_bscw_tab863.txt (experiment). Compare with: python ../compare_bscw.py ../output/<run>
+model tsd
+mode steady
+title BSCW forced pitch 10 Hz, TSD periodic (nlr coefficients)
+surface1 wing, 0, 0, 0, .4064, 0, .8128, 0, .4064, 10, 12
+mach .70
+symmetry symmetric
+alpha 3
+tsd_gamma 1.113
+tsd_sections 0.0 sections/bscw_y0.5.dat 0.015625 sections/bscw_y0.5.dat 0.6 sections/bscw_y19.2.dat 0.9375 sections/bscw_y30.0.dat 1.0 sections/bscw_y30.0.dat
+tsd_nx 24
+tsd_ny 10
+tsd_nz 22
+tsd_flux_scheme eo
+tsd_conservative_thickness false
+tsd_coefficients nlr
+tsd_pitch_k 0.10814469769568202
+tsd_pitch_deg 1
+tsd_pitch_axis_x 0.12192
+tsd_pitch_order 2
+tsd_pitch_reuse_lu true
+plots false
+verbose false
+output_dir ../output/bscw_nlr
