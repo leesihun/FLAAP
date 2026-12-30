@@ -1,0 +1,75 @@
+{
+ "slug": "goland/freeplay_flap",
+ "title": "프리플레이 LCO: Goland 날개 + 플랩",
+ "intro": "Goland 날개에 50-83 % 스팬 플랩 힌지 프리플레이를 둔 LCO. 내장 plant `goland_flap`.",
+ "summary": "**기준값**: 자기일관성 (타 코드 기준 없음).\n\n**results.txt (앞부분)**\n```\n% ==========================================================================\n% FLAAP result file  results.txt\n% Goland flap - freeplay LCO\n% written 2026-11-28 23:38:54  (format flaap-txt 1: key value lines + 'table ... end' blocks)\n% ==========================================================================\nkind          results\ntitle         Goland flap - freeplay LCO\nmodel         freeplay\nmode          describing_function\nstatus        ok\nerror         none\nelapsed_s     15.28\ncreated       2026-11-28 23:38:54\nconfig        C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\studio_runs\\goland_freeplay_flap\\config_goland_freeplay_flap.txt\noutput_dir    C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_goland_freeplay_flap\n\n% --------------------------------------------------------------------------\n% summary: key results of the run (nested keys as summary.<name>.<field>)\n% --------------------------------------------------------------------------\nsummary.plant           Goland wing + 50-83 % span flap\nsummary.rho             1.225\nsummary.nonlinearity    \"Freeplay(K=9340.27, delta0=0.00872665, offset=0)\"\nsummary.delta0_deg      0.5\nsummary.K_h             9340.271782666954\nsummary.frequencies_hz  7.66382, 15.2352, 38.8576, 55.3869\nsummary.n_boxes         96\nsummary.V_f_linear      155.954\nsummary.V_f0            142.4966\nsummary.V_fold          142.5\n\ntable summary.time_marching records\n    V   A_tm_deg  A1_tm_deg  kind   f_tm_hz   A_df_deg   f_df_hz   t_s\n  145  0.5330698  0.5246207   lco  12.17276  0.5310539  12.17395  0.45\nend\n\n% --------------------------------------------------------------------------\n% artifacts: files written by the run\n% --------------------------------------------------------------------------\n\ntable artifacts records\n```",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "Studio 시작 화면",
+   "text": "FLAAP Studio를 열고 **+ New case**로 빈 케이스를 만든다. 이 문서는 검증 케이스 `config_goland_flap_df.txt`를 파일 편집이 아니라 GUI만으로 다시 만드는 과정이다. Config: validation/goland/input/config_goland_flap_df.txt - 모델 `freeplay` / 모드 `describing_function`"
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job: freeplay / describing_function",
+   "text": "Job 단계에서 무엇을 계산할지(task 카드 **flutter**)를 고르고, 어떻게 계산할지(method)를 `freeplay / describing_function`로 맞춘다. 선택한 job에 필요 없는 단계(예: 구조만 보는 modal은 공력 단계, plant 기반 freeplay/ASE는 공력 형상 단계들)는 탭에서 사라지고 나머지 단계 번호가 다시 매겨진다. 제목도 여기서 쓴다."
+  },
+  {
+   "n": 3,
+   "file": "03_structure.png",
+   "title": "2. Plant: 내장 plant `goland_flap`",
+   "text": "freeplay / ASE job은 모달 모델 대신 내장 plant를 쓴다. Plant 선택기에서 고르면 공력 형상 / DLM / 보간 단계는 자동으로 건너뛴다."
+  },
+  {
+   "n": 4,
+   "file": "04_analysis.png",
+   "title": "3. Flight conditions: 해석 조건과 옵션",
+   "text": "고른 method에 필요한 조건을 입력한다. 꼭 필요한 키는 **Main settings**에 펼쳐져 있고, 이 mode가 읽지 않는 키는 화면에 나오지 않는다. 속도 범위는 `velocities` = 시작, 끝, 개수."
+  },
+  {
+   "n": 5,
+   "file": "05_config.png",
+   "title": "4. Run: 생성된 config",
+   "text": "GUI 입력은 아래의 plain-text config로 변환된다. 이 텍스트는 `python FLAAP_main.py --config`에도 그대로 쓸 수 있는 같은 형식이다."
+  },
+  {
+   "n": 6,
+   "file": "06_diag.png",
+   "title": "4. Run: 실행 전 점검 (Validate)",
+   "text": "실행 전에 Validate 결과가 진단 창에 나온다. 오류가 없으면 실행할 수 있다.\n\n```\nConfig is valid — 0 warning(s), 5 notice(s). Ready to run.\nSEVERITY\tCODE\tMESSAGE / HINT\tKEY\tWHERE\nnotice\tCFG-DEFAULT-001\t\nplots not given; default True is used.\n\tplots\t\nnotice\tCFG-DEFAULT-001\t\nverbose not given; default True is used.\n\tverbose\t\nnotice\tCFG-DEFAULT-001\t\nnonlinearity not given; default 'freeplay' is used.\n\tnonlinearity\t\nnotice\tCFG-DEFAULT-001\t\nanimation not given; default True is used.\n\tanimation\t\nnotice\tCFG-DEFAULT-001\t\noutput_dir not given; using output\\config_studio_check.\n\toutput_dir\n```"
+  },
+  {
+   "n": 7,
+   "file": "07_run_done.png",
+   "title": "4. Run: 실행 결과",
+   "text": "실행이 끝났다: `goland_freeplay_flap: done (16s)`. 로그는 Run log 탭에서 볼 수 있다."
+  },
+  {
+   "n": 8,
+   "file": "08_results.png",
+   "title": "5. Results: 결과 첫 화면",
+   "text": "결과 화면. 상단 탭에서 볼 그래프를 고른다: Summary, Modes 3D, Time, Curves, Figures, Files."
+  },
+  {
+   "n": 9,
+   "file": "09_view_modes_3d.png",
+   "title": "5. Results: Modes 3D",
+   "text": "`Modes 3D` 결과 화면."
+  },
+  {
+   "n": 10,
+   "file": "10_view_time.png",
+   "title": "5. Results: Time",
+   "text": "`Time` 결과 화면."
+  },
+  {
+   "n": 11,
+   "file": "11_view_curves.png",
+   "title": "5. Results: Curves",
+   "text": "`Curves` 결과 화면."
+  }
+ ],
+ "errors": []
+}

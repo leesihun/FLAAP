@@ -1,0 +1,117 @@
+{
+ "slug": "nasa_tp1685/flutter_sweep0",
+ "title": "플러터: NASA TP-1685 무후퇴 평판",
+ "intro": "판 FE + DLM PK 플러터.",
+ "summary": "**기준값**: TDT 풍동 실험 (NASA TP-1685) (REPORT 10).\n\n**results.txt (앞부분)**\n```\n% ==========================================================================\n% FLAAP result file  results.txt\n% New wing\n% written 2026-11-28 23:42:54  (format flaap-txt 1: key value lines + 'table ... end' blocks)\n% ==========================================================================\nkind          results\ntitle         New wing\nmodel         flutter\nmode          pk\nstatus        ok\nerror         none\nelapsed_s     14.74\ncreated       2026-11-28 23:42:54\nconfig        C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\studio_runs\\nasa_tp1685_flutter_sweep0\\config_nasa_tp1685_flutter_sweep0.txt\noutput_dir    C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_nasa_tp1685_flutter_sweep0\n\n% --------------------------------------------------------------------------\n% summary: key results of the run (nested keys as summary.<name>.<field>)\n% --------------------------------------------------------------------------\nsummary.frequencies_hz            7.5868, 32.2152, 47.6441, 105.85, 136.101, 206.788\nsummary.n_boxes                   128\nsummary.density                   1.225\nsummary.flutter_pk_converged      true\nsummary.flutter_pk.kind           flutter\nsummary.flutter_pk.velocity       85.01019\nsummary.flutter_pk.freq_hz        20.68731\nsummary.flutter_pk.mode           2\nsummary.V_divergence              111.1382\nsummary.divergence_mode.\"mode 1\"  1.0\nsummary.divergence_mode.\"mode 2\"  -0.05005446\nsummary.divergence_mode.\"mode 3\"  0.01904108\nsummary.divergence_mode.\"mode 4\"  0.001204123\nsummary.divergence_mode.\"mode 5\"  0.0004324111\nsummary.divergence_mode.\"mode 6\"  -3.789113e-05\n\n% --------------------------------------------------------------------------\n% artifacts: files written by the run\n% --------------------------------------------------------------------------\n\ntable artifacts records\n```",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "Studio 시작 화면",
+   "text": "FLAAP Studio를 열고 **+ New case**로 빈 케이스를 만든다. 이 문서는 검증 케이스 `config_A4_sweep0_flutter_8x16.txt`를 파일 편집이 아니라 GUI만으로 다시 만드는 과정이다. Config: validation/nasa_tp1685/input/config_A4_sweep0_flutter_8x16.txt - 모델 `flutter` / 모드 `pk`"
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job: flutter / pk",
+   "text": "Job 단계에서 무엇을 계산할지(task 카드 **flutter**)를 고르고, 어떻게 계산할지(method)를 `flutter / pk`로 맞춘다. 선택한 job에 필요 없는 단계(예: 구조만 보는 modal은 공력 단계, plant 기반 freeplay/ASE는 공력 형상 단계들)는 탭에서 사라지고 나머지 단계 번호가 다시 매겨진다. 제목도 여기서 쓴다."
+  },
+  {
+   "n": 3,
+   "file": "03_plate0.png",
+   "title": "2. Structure: Draw plate 선택",
+   "text": "**Draw plate**를 누르면 매개변수 평판(parametric plate)이 기본값으로 나타난다. 판은 MITC4 쉘 FE로 모달 해석된다."
+  },
+  {
+   "n": 4,
+   "file": "04_plate_draw.png",
+   "title": "2. Structure: 평판 윤곽을 캔버스에 그린다",
+   "text": "Draw plate 도구로 루트 앞전에서 팁 뒷전 방향으로 끌어 대략적인 형상을 그린다. 정확한 값은 바로 다음에 숫자로 입력한다."
+  },
+  {
+   "n": 5,
+   "file": "05_plate_fields.png",
+   "title": "2. Structure: 정확한 치수 입력",
+   "text": "오른쪽 Inspector에 루트 앞전 0,0,0, 루트 코드 0.254 m, 팁 앞전 0.0,0.508,0, 팁 코드 0.254 m를 입력한다."
+  },
+  {
+   "n": 6,
+   "file": "06_plate_props.png",
+   "title": "2. Structure: 두께, 재료, 모드 수",
+   "text": "판 두께, 재료, 계산할 모드 수를 입력한다. 이 값들이 `thickness`, `material`, `nmodes` 키가 된다."
+  },
+  {
+   "n": 7,
+   "file": "07_surface1_added.png",
+   "title": "3. Aero geometry: surface1 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 8,
+   "file": "08_surface1_typed.png",
+   "title": "3. Aero geometry: surface1 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `plate, 0,0,0,0.254, 0.0,0.508,0,0.254, 8, 16`."
+  },
+  {
+   "n": 9,
+   "file": "09_dlm.png",
+   "title": "4. DLM panels",
+   "text": "패널 수, 마하수, 공력 방법과 환산 진동수 격자를 입력한다. 아래의 검사 항목(패널 종횡비, 코드/파장 등)이 그 자리에서 경고를 준다."
+  },
+  {
+   "n": 10,
+   "file": "10_spline.png",
+   "title": "5. Interpolation",
+   "text": "구조 노드를 공력 패널로 옮기는 보간(spline) 단계. 모드 진폭 검사가 구조와 패널의 변위가 일치하는지 보여 준다."
+  },
+  {
+   "n": 11,
+   "file": "11_analysis.png",
+   "title": "6. Flight conditions: 해석 조건과 옵션",
+   "text": "고른 method에 필요한 조건을 입력한다. 꼭 필요한 키는 **Main settings**에 펼쳐져 있고, 이 mode가 읽지 않는 키는 화면에 나오지 않는다. 속도 범위는 `velocities` = 시작, 끝, 개수."
+  },
+  {
+   "n": 12,
+   "file": "12_config.png",
+   "title": "7. Run: 생성된 config",
+   "text": "GUI 입력은 아래의 plain-text config로 변환된다. 이 텍스트는 `python FLAAP_main.py --config`에도 그대로 쓸 수 있는 같은 형식이다."
+  },
+  {
+   "n": 13,
+   "file": "13_diag.png",
+   "title": "7. Run: 실행 전 점검 (Validate)",
+   "text": "실행 전에 Validate 결과가 진단 창에 나온다. 오류가 없으면 실행할 수 있다.\n\n```\nConfig is valid — 0 warning(s), 12 notice(s). Ready to run.\nSEVERITY\tCODE\tMESSAGE / HINT\tKEY\tWHERE\nnotice\tCFG-DEFAULT-001\t\nplots not given; default True is used.\n\tplots\t\nnotice\tCFG-DEFAULT-001\t\nverbose not given; default True is used.\n\tverbose\t\nnotice\tCFG-DEFAULT-001\t\ndamping not given; default 0.0 is used.\n\tdamping\t\nnotice\tCFG-DEFAULT-001\t\nspline not given; default 'auto' is used.\n\tspline\t\nnotice\tCFG-DEFAULT-001\t\naero_method not given; default 'auto' is used.\n\taero_method\t\nnotice\tCFG-DEFAULT-001\t\nnlag not given; default 4 is used.\n\tnlag\t\nnotice\tCFG-DEFAULT-001\t\nlength_scale not given; default\n```"
+  },
+  {
+   "n": 14,
+   "file": "14_run_done.png",
+   "title": "7. Run: 실행 결과",
+   "text": "실행이 끝났다: `nasa_tp1685_flutter_sweep0: done (15.5s)`. 로그는 Run log 탭에서 볼 수 있다."
+  },
+  {
+   "n": 15,
+   "file": "15_results.png",
+   "title": "8. Results: 결과 첫 화면",
+   "text": "결과 화면. 상단 탭에서 볼 그래프를 고른다: Summary, Modes 3D, ΔCp, Flutter, Figures, Files."
+  },
+  {
+   "n": 16,
+   "file": "16_view_modes_3d.png",
+   "title": "8. Results: Modes 3D",
+   "text": "`Modes 3D` 결과 화면."
+  },
+  {
+   "n": 17,
+   "file": "17_view_cp.png",
+   "title": "8. Results: ΔCp",
+   "text": "`ΔCp` 결과 화면."
+  },
+  {
+   "n": 18,
+   "file": "18_view_flutter.png",
+   "title": "8. Results: Flutter",
+   "text": "`Flutter` 결과 화면."
+  }
+ ],
+ "errors": []
+}

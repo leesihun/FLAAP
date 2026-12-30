@@ -1,0 +1,69 @@
+{
+ "slug": "propeller_whirl/upward",
+ "title": "로터 whirl (whirl upward): 축이 위를 향한 로터",
+ "intro": "whirl 경로의 upward mode. 로터 축이 수직이고 전진 비행 속도가 축에 수직인 경우.",
+ "summary": "**기준값**: 실험·타 해석 기준 없음 (자기일관성).\n\n**results.txt (앞부분)**\n```\n% ==========================================================================\n% FLAAP result file  results.txt\n% Whirl flutter - rotor shaft upward (edgewise flight)\n% written 2026-11-30 07:39:08  (format flaap-txt 1: key value lines + 'table ... end' blocks)\n% ==========================================================================\nkind          results\ntitle         Whirl flutter - rotor shaft upward (edgewise flight)\nmodel         whirl\nmode          upward\nstatus        ok\nerror         none\nelapsed_s     4.97\ncreated       2026-11-30 07:39:08\nconfig        C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\studio_runs\\propeller_whirl_upward\\config_propeller_whirl_upward.txt\noutput_dir    C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_propeller_whirl_upward\n\n% --------------------------------------------------------------------------\n% summary: key results of the run (nested keys as summary.<name>.<field>)\n% --------------------------------------------------------------------------\nsummary.flutter_whirl.kind           flutter\nsummary.flutter_whirl.velocity       99.62212\nsummary.flutter_whirl.freq_hz        1.197519\nsummary.flutter_whirl.mode           1\nsummary.whirl_direction              backward\nsummary.rotor.velocity               99.62212\nsummary.rotor.tip_speed              225.425\nsummary.rotor.solidity               0.08922702\nsummary.rotor.advance_ratio          0.4419303\nsummary.rotor.thrust                 29000.0\nsummary.rotor.collective_deg         5.231502\nsummary.rotor.induced_velocity       2.604521\nsummary.rotor.shaft_power_kw         137.4043\nsummary.rotor.static_tilt_deg.pitch  0.087743\nsummary.rotor.static_tilt_deg.roll   3.0001\nsummary.rotor.uncoupled_hz.pitch     2.250791\nsummary.rotor.uncoupled_hz.roll      2.663172\nsummary.whirl_derivatives.velocity   99.62212\nsummary.whirl_derivatives.names      pitch, roll\n\ntable summary.whirl_derivatives.K_aero matrix\n```",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "Studio 시작 화면",
+   "text": "FLAAP Studio를 열고 **+ New case**로 빈 케이스를 만든다. 이 문서는 검증 케이스 `config_whirl_upward.txt`를 파일 편집이 아니라 GUI만으로 다시 만드는 과정이다. Config: validation/propeller_whirl/input/config_whirl_upward.txt - 모델 `whirl` / 모드 `upward`"
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job: whirl / upward",
+   "text": "Job 단계에서 무엇을 계산할지(task 카드 **whirl**)를 고르고, 어떻게 계산할지(method)를 `whirl / upward`로 맞춘다. 선택한 job에 필요 없는 단계(예: 구조만 보는 modal은 공력 단계, plant 기반 freeplay/ASE는 공력 형상 단계들)는 탭에서 사라지고 나머지 단계 번호가 다시 매겨진다. 제목도 여기서 쓴다."
+  },
+  {
+   "n": 3,
+   "file": "03_analysis.png",
+   "title": "2. Rotor, nacelle and flight: 해석 조건과 옵션",
+   "text": "고른 method에 필요한 조건을 입력한다. 꼭 필요한 키는 **Main settings**에 펼쳐져 있고, 이 mode가 읽지 않는 키는 화면에 나오지 않는다. 속도 범위는 `velocities` = 시작, 끝, 개수."
+  },
+  {
+   "n": 4,
+   "file": "04_config.png",
+   "title": "3. Run: 생성된 config",
+   "text": "GUI 입력은 아래의 plain-text config로 변환된다. 이 텍스트는 `python FLAAP_main.py --config`에도 그대로 쓸 수 있는 같은 형식이다."
+  },
+  {
+   "n": 5,
+   "file": "05_diag.png",
+   "title": "3. Run: 실행 전 점검 (Validate)",
+   "text": "실행 전에 Validate 결과가 진단 창에 나온다. 오류가 없으면 실행할 수 있다.\n\n```\nConfig is valid — 0 warning(s), 12 notice(s). Ready to run.\nSEVERITY\tCODE\tMESSAGE / HINT\tKEY\tWHERE\nnotice\tCFG-DEFAULT-001\t\nplots not given; default True is used.\n\tplots\t\nnotice\tCFG-DEFAULT-001\t\nverbose not given; default True is used.\n\tverbose\t\nnotice\tCFG-DEFAULT-001\t\nanimation not given; default False is used.\n\tanimation\t\nnotice\tCFG-DEFAULT-001\t\nrotor_lift_slope not given; default 6.2832 is used.\n\trotor_lift_slope\t\nnotice\tCFG-DEFAULT-001\t\nrotor_cd0 not given; default 0.01 is used.\n\trotor_cd0\t\nnotice\tCFG-DEFAULT-001\t\nrotor_cl_max not given; default 1.6 is used.\n\trotor_cl_max\t\nnotice\tCFG-DEFAUL\n```"
+  },
+  {
+   "n": 6,
+   "file": "06_run_done.png",
+   "title": "3. Run: 실행 결과",
+   "text": "실행이 끝났다: `propeller_whirl_upward: done (5.8s)`. 로그는 Run log 탭에서 볼 수 있다."
+  },
+  {
+   "n": 7,
+   "file": "07_results.png",
+   "title": "4. Results: 결과 첫 화면",
+   "text": "결과 화면. 상단 탭에서 볼 그래프를 고른다: Summary, Flutter, Curves, Figures, Files."
+  },
+  {
+   "n": 8,
+   "file": "08_view_flutter.png",
+   "title": "4. Results: Flutter",
+   "text": "`Flutter` 결과 화면."
+  },
+  {
+   "n": 9,
+   "file": "09_view_curves.png",
+   "title": "4. Results: Curves",
+   "text": "`Curves` 결과 화면."
+  },
+  {
+   "n": 10,
+   "file": "10_view_figures.png",
+   "title": "4. Results: Figures",
+   "text": "`Figures` 결과 화면."
+  }
+ ],
+ "errors": []
+}

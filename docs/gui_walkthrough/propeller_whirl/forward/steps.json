@@ -1,0 +1,69 @@
+{
+ "slug": "propeller_whirl/forward",
+ "title": "프로펠러 whirl flutter (whirl forward)",
+ "intro": "whirl 경로의 forward mode. 강체 로터 + 피치/요 스프링 파일런, 준정상 날개요소 허브 하중, 속도 sweep.",
+ "summary": "**기준값**: NASA TN D-1807 풍동 실험 (REPORT 14, 케이스 스크립트로 비교). 이 예제 자체는 예시 케이스.\n\n**results.txt (앞부분)**\n```\n% ==========================================================================\n% FLAAP result file  results.txt\n% Whirl flutter - propeller shaft forward\n% written 2026-12-05 10:51:19  (format flaap-txt 1: key value lines + 'table ... end' blocks)\n% ==========================================================================\nkind          results\ntitle         Whirl flutter - propeller shaft forward\nmodel         whirl\nmode          forward\nstatus        ok\nerror         none\nelapsed_s     12.34\ncreated       2026-12-05 10:51:19\nconfig        C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\studio_runs\\propeller_whirl_forward\\run_propeller_whirl_forward.txt\noutput_dir    C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_propeller_whirl_forward\n\n% --------------------------------------------------------------------------\n% summary: key results of the run (nested keys as summary.<name>.<field>)\n% --------------------------------------------------------------------------\nsummary.flutter_whirl.kind           flutter\nsummary.flutter_whirl.velocity       83.42146\nsummary.flutter_whirl.freq_hz        1.818401\nsummary.flutter_whirl.mode           1\nsummary.whirl_direction              backward\nsummary.rotor.velocity               83.42146\nsummary.rotor.tip_speed              225.425\nsummary.rotor.solidity               0.08922702\nsummary.rotor.advance_ratio          0.3700631\nsummary.rotor.thrust                 4.375771e-08\nsummary.rotor.collective_deg         28.13482\nsummary.rotor.induced_velocity       4.694562e-12\nsummary.rotor.shaft_power_kw         103.2624\nsummary.rotor.static_tilt_deg.pitch  -1.0122e-16\nsummary.rotor.static_tilt_deg.yaw    8.2092e-17\nsummary.rotor.uncoupled_hz.pitch     3.002929\nsummary.rotor.uncoupled_hz.yaw       3.48691\nsummary.whirl_derivatives.velocity   83.42146\nsummary.whirl_derivatives.names      pitch, yaw\n\ntable summary.whirl_derivatives.K_aero matrix\n```",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "Studio 시작 화면",
+   "text": "FLAAP Studio를 열고 **+ New case**로 빈 케이스를 만든다. 이 문서는 검증 케이스 `config_whirl_forward.txt`를 파일 편집이 아니라 GUI만으로 다시 만드는 과정이다. Config: validation/propeller_whirl/input/config_whirl_forward.txt - 모델 `whirl` / 모드 `forward`"
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job: whirl / forward",
+   "text": "Job 단계에서 무엇을 계산할지(task 카드 **whirl**)를 고르고, 어떻게 계산할지(method)를 `whirl / forward`로 맞춘다. 선택한 job에 필요 없는 단계(예: 구조만 보는 modal은 공력 단계, plant 기반 freeplay/ASE는 공력 형상 단계들)는 탭에서 사라지고 나머지 단계 번호가 다시 매겨진다. 제목은 Run 단계에서 쓴다."
+  },
+  {
+   "n": 3,
+   "file": "03_analysis.png",
+   "title": "2. Rotor, nacelle and flight: 해석 조건과 옵션",
+   "text": "고른 method에 필요한 조건을 입력한다. 꼭 필요한 키는 **Main settings**에 펼쳐져 있고, 이 mode가 읽지 않는 키는 화면에 나오지 않는다. 속도 범위는 `velocities` = 시작, 끝, 개수."
+  },
+  {
+   "n": 4,
+   "file": "04_config.png",
+   "title": "3. Run: 생성된 config",
+   "text": "GUI 입력은 아래의 plain-text config로 변환된다. 이 텍스트는 `python FLAAP_main.py --config`에도 그대로 쓸 수 있는 같은 형식이다."
+  },
+  {
+   "n": 5,
+   "file": "05_diag.png",
+   "title": "3. Run: 실행 전 점검 (Validate)",
+   "text": "실행 전에 Validate 결과가 진단 창에 나온다. 오류가 없으면 실행할 수 있다.\n\n```\nConfig is valid: 0 warning(s), 0 note(s).\nshow 12 defaults applied\n```"
+  },
+  {
+   "n": 6,
+   "file": "06_run_done.png",
+   "title": "3. Run: 실행 결과",
+   "text": "실행이 끝났다: `propeller_whirl_forward: done (15.2s)`. 로그는 Run log 탭에서 볼 수 있다."
+  },
+  {
+   "n": 7,
+   "file": "07_results.png",
+   "title": "4. Results: 결과 첫 화면",
+   "text": "결과 화면. 상단 탭에서 볼 그래프를 고른다: Summary, Flutter, Curves, Tables, Figures, Files."
+  },
+  {
+   "n": 8,
+   "file": "08_view_flutter.png",
+   "title": "4. Results: Flutter",
+   "text": "`Flutter` 결과 화면."
+  },
+  {
+   "n": 9,
+   "file": "09_view_curves.png",
+   "title": "4. Results: Curves",
+   "text": "`Curves` 결과 화면."
+  },
+  {
+   "n": 10,
+   "file": "10_view_tables.png",
+   "title": "4. Results: Tables",
+   "text": "`Tables` 결과 화면."
+  }
+ ],
+ "errors": []
+}

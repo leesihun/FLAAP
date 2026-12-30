@@ -1,0 +1,93 @@
+{
+ "slug": "vlm_uvlm/impulsive",
+ "title": "UVLM 충격 시동: Wagner 함수",
+ "intro": "충격 시동 후 양력 CL(t)의 Wagner형 상승.",
+ "summary": "**기준값**: Wagner 함수 해석해 (REPORT 6.3).\n\n**results.txt (앞부분)**\n```\n% ==========================================================================\n% FLAAP result file  results.txt\n% Rectangular wing A = 8 - impulsive start at alpha 5 deg\n% written 2026-11-30 06:59:18  (format flaap-txt 1: key value lines + 'table ... end' blocks)\n% ==========================================================================\nkind          results\ntitle         Rectangular wing A = 8 - impulsive start at alpha 5 deg\nmodel         uvlm\nmode          impulsive\nstatus        ok\nerror         none\nelapsed_s     32.95\ncreated       2026-11-30 06:59:18\nconfig        C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\studio_runs\\vlm_uvlm_impulsive\\config_vlm_uvlm_impulsive.txt\noutput_dir    C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_vlm_uvlm_impulsive\n\n% --------------------------------------------------------------------------\n% summary: key results of the run (nested keys as summary.<name>.<field>)\n% --------------------------------------------------------------------------\nsummary.n_boxes               96\nsummary.s_ref                 4.0\nsummary.c_ref                 1.0\nsummary.x_ref                 0.25\nsummary.n_panels              96\nsummary.velocity              10.0\nsummary.density               1.225\nsummary.dt                    0.01666667\nsummary.nsteps                120\nsummary.CL_final              0.406274\nsummary.CD_final              0.006642348\nsummary.Cm_final              0.00292336\nsummary.CL_steady_vlm         0.4077126\nsummary.CDi_steady_vlm        0.006842363\nsummary.CL_final_over_steady  0.9964714\n\n% --------------------------------------------------------------------------\n% artifacts: files written by the run\n% --------------------------------------------------------------------------\n\ntable artifacts records\n```",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "Studio 시작 화면",
+   "text": "FLAAP Studio를 열고 **+ New case**로 빈 케이스를 만든다. 이 문서는 검증 케이스 `config_rect_wing_impulsive.txt`를 파일 편집이 아니라 GUI만으로 다시 만드는 과정이다. Config: validation/vlm_uvlm/input/config_rect_wing_impulsive.txt - 모델 `uvlm` / 모드 `impulsive`"
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job: uvlm / impulsive",
+   "text": "Job 단계에서 무엇을 계산할지(task 카드 **unsteady**)를 고르고, 어떻게 계산할지(method)를 `uvlm / impulsive`로 맞춘다. 선택한 job에 필요 없는 단계(예: 구조만 보는 modal은 공력 단계, plant 기반 freeplay/ASE는 공력 형상 단계들)는 탭에서 사라지고 나머지 단계 번호가 다시 매겨진다. 제목도 여기서 쓴다."
+  },
+  {
+   "n": 3,
+   "file": "03_structure.png",
+   "title": "2. Structure: 이 해석은 구조 모델이 필요 없음",
+   "text": "이 job은 공력만 계산하므로 구조를 정하지 않는다 (설정 파일에도 `structure` 키가 없다)."
+  },
+  {
+   "n": 4,
+   "file": "04_surface1_added.png",
+   "title": "3. Aero geometry: surface1 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 5,
+   "file": "05_surface1_typed.png",
+   "title": "3. Aero geometry: surface1 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `wing, 0.0, 0.0, 0.0, 1.0, 0.0, 4.0, 0.0, 1.0, 6, 16`."
+  },
+  {
+   "n": 6,
+   "file": "06_dlm.png",
+   "title": "4. UVLM panels",
+   "text": "패널 수, 마하수, 공력 방법과 환산 진동수 격자를 입력한다. 아래의 검사 항목(패널 종횡비, 코드/파장 등)이 그 자리에서 경고를 준다."
+  },
+  {
+   "n": 7,
+   "file": "07_analysis.png",
+   "title": "5. Motion and conditions: 해석 조건과 옵션",
+   "text": "고른 method에 필요한 조건을 입력한다. 꼭 필요한 키는 **Main settings**에 펼쳐져 있고, 이 mode가 읽지 않는 키는 화면에 나오지 않는다. 속도 범위는 `velocities` = 시작, 끝, 개수."
+  },
+  {
+   "n": 8,
+   "file": "08_config.png",
+   "title": "6. Run: 생성된 config",
+   "text": "GUI 입력은 아래의 plain-text config로 변환된다. 이 텍스트는 `python FLAAP_main.py --config`에도 그대로 쓸 수 있는 같은 형식이다."
+  },
+  {
+   "n": 9,
+   "file": "09_diag.png",
+   "title": "6. Run: 실행 전 점검 (Validate)",
+   "text": "실행 전에 Validate 결과가 진단 창에 나온다. 오류가 없으면 실행할 수 있다.\n\n```\nConfig is valid — 0 warning(s), 29 notice(s). Ready to run.\nSEVERITY\tCODE\tMESSAGE / HINT\tKEY\tWHERE\nnotice\tCFG-DEFAULT-001\t\nplots not given; default True is used.\n\tplots\t\nnotice\tCFG-DEFAULT-001\t\nverbose not given; default True is used.\n\tverbose\t\nnotice\tCFG-DEFAULT-001\t\nstructure not given; default 'goland' is used.\n\tstructure\t\nnotice\tCFG-DEFAULT-001\t\ndamping not given; default 0.0 is used.\n\tdamping\t\nnotice\tCFG-DEFAULT-001\t\nmach not given; default 0.0 is used.\n\tmach\t\nnotice\tCFG-DEFAULT-001\t\nkmax not given; default 2.0 is used.\n\tkmax\t\nnotice\tCFG-DEFAULT-001\t\nnk not given; default 20 is used.\n\tnk\t\n```"
+  },
+  {
+   "n": 10,
+   "file": "10_run_done.png",
+   "title": "6. Run: 실행 결과",
+   "text": "실행이 끝났다: `vlm_uvlm_impulsive: done (33.7s)`. 로그는 Run log 탭에서 볼 수 있다."
+  },
+  {
+   "n": 11,
+   "file": "11_results.png",
+   "title": "7. Results: 결과 첫 화면",
+   "text": "결과 화면. 상단 탭에서 볼 그래프를 고른다: Summary, Time, Curves, Figures, Files."
+  },
+  {
+   "n": 12,
+   "file": "12_view_time.png",
+   "title": "7. Results: Time",
+   "text": "`Time` 결과 화면."
+  },
+  {
+   "n": 13,
+   "file": "13_view_curves.png",
+   "title": "7. Results: Curves",
+   "text": "`Curves` 결과 화면."
+  },
+  {
+   "n": 14,
+   "file": "14_view_figures.png",
+   "title": "7. Results: Figures",
+   "text": "`Figures` 결과 화면."
+  }
+ ],
+ "errors": []
+}

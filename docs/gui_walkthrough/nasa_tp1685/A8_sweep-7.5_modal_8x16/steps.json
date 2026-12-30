@@ -1,0 +1,93 @@
+{
+ "slug": "nasa_tp1685/A8_sweep-7.5_modal_8x16",
+ "title": "고유진동: NASA TP-1685 A=8, 후퇴각 -7.5°, 격자 8x16",
+ "intro": "종횡비 8 평판, 후퇴각 -7.5°, 패널 8x16.",
+ "summary": "**기준값**: TDT 풍동 실험 (NASA TP-1685) (REPORT 10).\n\n**results.txt (앞부분)**\n```\n% ==========================================================================\n% FLAAP result file  results.txt\n% New wing\n% written 2026-11-29 00:13:36  (format flaap-txt 1: key value lines + 'table ... end' blocks)\n% ==========================================================================\nkind          results\ntitle         New wing\nmodel         modal\nmode          analysis\nstatus        ok\nerror         none\nelapsed_s     1.17\ncreated       2026-11-29 00:13:36\nconfig        C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\studio_runs\\nasa_tp1685_a8_sweep_7_5_modal_8x16\\config_nasa_tp1685_a8_sweep_7_5_modal_8x16.txt\noutput_dir    C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_nasa_tp1685_a8_sweep_7_5_modal_8x16\n\n% --------------------------------------------------------------------------\n% summary: key results of the run (nested keys as summary.<name>.<field>)\n% --------------------------------------------------------------------------\nsummary.frequencies_hz  7.39002, 46.4786, 59.9084, 132.877, 186.005, 268.331\nsummary.n_boxes         96\nsummary.nmodes          6\n\n% --------------------------------------------------------------------------\n% artifacts: files written by the run\n% --------------------------------------------------------------------------\n\ntable artifacts records\n                  file       kind                                                       title\n   config_resolved.txt     config                                           \"Resolved config\"\n             modes.txt      modes                               \"Mode shapes and frequencies\"\n         aero_mesh.txt  aero_mesh                                         \"Aerodynamic boxes\"\n  figures/geometry.png     figure  \"Geometry: aero boxes, control surfaces, structural nodes\"\n     figures/modes.png     figure                                               \"Mode shapes\"\nend\n```",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "Studio 시작 화면",
+   "text": "FLAAP Studio를 열고 **+ New case**로 빈 케이스를 만든다. 이 문서는 검증 케이스 `config_A8_sweep-7.5_modal_8x16.txt`를 파일 편집이 아니라 GUI만으로 다시 만드는 과정이다. Config: validation/nasa_tp1685/input/config_A8_sweep-7.5_modal_8x16.txt - 모델 `modal` / 모드 `analysis`"
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job: modal / analysis",
+   "text": "Job 단계에서 무엇을 계산할지(task 카드 **modal**)를 고르고, 어떻게 계산할지(method)를 `modal / analysis`로 맞춘다. 선택한 job에 필요 없는 단계(예: 구조만 보는 modal은 공력 단계, plant 기반 freeplay/ASE는 공력 형상 단계들)는 탭에서 사라지고 나머지 단계 번호가 다시 매겨진다. 제목도 여기서 쓴다."
+  },
+  {
+   "n": 3,
+   "file": "03_plate0.png",
+   "title": "2. Structure: Draw plate 선택",
+   "text": "**Draw plate**를 누르면 매개변수 평판(parametric plate)이 기본값으로 나타난다. 판은 MITC4 쉘 FE로 모달 해석된다."
+  },
+  {
+   "n": 4,
+   "file": "04_plate_draw.png",
+   "title": "2. Structure: 평판 윤곽을 캔버스에 그린다",
+   "text": "Draw plate 도구로 루트 앞전에서 팁 뒷전 방향으로 끌어 대략적인 형상을 그린다. 정확한 값은 바로 다음에 숫자로 입력한다."
+  },
+  {
+   "n": 5,
+   "file": "05_plate_fields.png",
+   "title": "2. Structure: 정확한 치수 입력",
+   "text": "오른쪽 Inspector에 루트 앞전 0,0,0, 루트 코드 0.127 m, 팁 앞전 -0.06687946877439709,0.508,0, 팁 코드 0.127 m를 입력한다."
+  },
+  {
+   "n": 6,
+   "file": "06_plate_props.png",
+   "title": "2. Structure: 두께, 재료, 모드 수",
+   "text": "판 두께, 재료, 계산할 모드 수를 입력한다. 이 값들이 `thickness`, `material`, `nmodes` 키가 된다."
+  },
+  {
+   "n": 7,
+   "file": "07_analysis.png",
+   "title": "3. Modal settings: 해석 조건과 옵션",
+   "text": "고른 method에 필요한 조건을 입력한다. 꼭 필요한 키는 **Main settings**에 펼쳐져 있고, 이 mode가 읽지 않는 키는 화면에 나오지 않는다. 속도 범위는 `velocities` = 시작, 끝, 개수."
+  },
+  {
+   "n": 8,
+   "file": "08_config.png",
+   "title": "4. Run: 생성된 config",
+   "text": "GUI 입력은 아래의 plain-text config로 변환된다. 이 텍스트는 `python FLAAP_main.py --config`에도 그대로 쓸 수 있는 같은 형식이다. (폼 컨트롤이 없는 키는 직접 추가: symmetry, mach, density)"
+  },
+  {
+   "n": 9,
+   "file": "09_diag.png",
+   "title": "4. Run: 실행 전 점검 (Validate)",
+   "text": "실행 전에 Validate 결과가 진단 창에 나온다. 오류가 없으면 실행할 수 있다.\n\n```\nConfig is valid — 1 warning(s), 11 notice(s). Ready to run.\nSEVERITY\tCODE\tMESSAGE / HINT\tKEY\tWHERE\nwarning\tCFG-KEY-001\t\nUnknown key 'density' for model modal; it is ignored.\n→ Did you mean 'material_density'?\n\tdensity\tline 22\nnotice\tCFG-DEFAULT-001\t\nplots not given; default True is used.\n\tplots\t\nnotice\tCFG-DEFAULT-001\t\nverbose not given; default True is used.\n\tverbose\t\nnotice\tCFG-DEFAULT-001\t\ndamping not given; default 0.0 is used.\n\tdamping\t\nnotice\tCFG-DEFAULT-001\t\nkmax not given; default 2.0 is used.\n\tkmax\t\nnotice\tCFG-DEFAULT-001\t\nnk not given; default 20 is used.\n\tnk\t\nnotice\tCFG-DEFAULT-001\t\n```"
+  },
+  {
+   "n": 10,
+   "file": "10_run_done.png",
+   "title": "4. Run: 실행 결과",
+   "text": "실행이 끝났다: `nasa_tp1685_a8_sweep_7_5_modal_8x16: done (1.9s)`. 로그는 Run log 탭에서 볼 수 있다."
+  },
+  {
+   "n": 11,
+   "file": "11_results.png",
+   "title": "5. Results: 결과 첫 화면",
+   "text": "결과 화면. 상단 탭에서 볼 그래프를 고른다: Summary, Modes 3D, Figures, Files."
+  },
+  {
+   "n": 12,
+   "file": "12_view_modes_3d.png",
+   "title": "5. Results: Modes 3D",
+   "text": "`Modes 3D` 결과 화면."
+  },
+  {
+   "n": 13,
+   "file": "13_view_figures.png",
+   "title": "5. Results: Figures",
+   "text": "`Figures` 결과 화면."
+  },
+  {
+   "n": 14,
+   "file": "14_view_files.png",
+   "title": "5. Results: Files",
+   "text": "`Files` 결과 화면."
+  }
+ ],
+ "errors": []
+}

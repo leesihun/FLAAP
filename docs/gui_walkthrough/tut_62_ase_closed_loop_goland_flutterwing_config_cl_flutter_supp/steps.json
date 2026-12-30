@@ -1,0 +1,123 @@
+{
+ "slug": "tut_62_ase_closed_loop_goland_flutterwing_config_cl_flutter_supp",
+ "title": "62_ase_closed_loop_goland_flutterwing",
+ "intro": "",
+ "summary": "\n\n**results.txt (앞부분)**\n```\n% ==========================================================================\n% FLAAP result file  results.txt\n% FlutterWing Goland + DLR controller, closed loop\n% written 2026-12-16 22:53:17  (format flaap-txt 1: key value lines + 'table ... end' blocks)\n% ==========================================================================\nkind          results\ntitle         \"FlutterWing Goland + DLR controller, closed loop\"\nmodel         ase\nmode          flutter_suppression\nstatus        ok\nerror         none\nelapsed_s     6.25\ncreated       2026-12-16 22:53:17\nconfig        C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\studio_runs\\tut_62_ase_closed_loop_goland_flutterwin\\run_tut_62_ase_closed_loop_goland_flutterwin.txt\noutput_dir    C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_tut_62_ase_closed_loop_goland_flutterwin\n\n% --------------------------------------------------------------------------\n% summary: key results of the run (nested keys as summary.<name>.<field>)\n% --------------------------------------------------------------------------\nsummary.frequencies_hz                    7.66508, 15.2677, 39.0975, 55.6136, 72.3778\nsummary.n_modes_total                     5\nsummary.n_rigid_modes                     0\nsummary.n_boxes                           50\nsummary.geometry.beam.span                6.096\nsummary.geometry.beam.area                11.14836\nsummary.geometry.beam.aspect_ratio        6.666667\nsummary.geometry.beam.aspect_ratio_basis  panel and mirror image\nsummary.geometry.beam.taper               1.0\nsummary.geometry.beam.sweep_le_deg        0.0\nsummary.geometry.beam.sweep_c4_deg        0.0\nsummary.geometry.beam.sweep_te_deg        0.0\nsummary.geometry.beam.dihedral_deg        0.0\nsummary.geometry.beam.mac                 1.8288\nsummary.geometry.beam.x_mac_le            0.0\nsummary.geometry.beam.y_mac               3.048\nsummary.geometry.beam.incidence_deg       0.0\nsummary.geometry.beam.twist_root_deg      0.0\nsummary.geometry.beam.twist_tip_deg       0.0\nsummary.rfa_fit_error                     0.001443823\nsummary.rfa_fit_error_element             0.007201987\n```",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "Studio 시작 화면",
+   "text": "FLAAP Studio를 열고 **+ New case**로 빈 케이스를 만든다. 이 문서는 검증 케이스 `config_cl_flutter_suppression.txt`를 파일 편집이 아니라 GUI만으로 다시 만드는 과정이다. Config: validation/62_ase_closed_loop_goland_flutterwing/input/config_cl_flutter_suppression.txt - 모델 `ase` / 모드 `flutter_suppression`"
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job: ase / flutter_suppression",
+   "text": "Job 단계에서 무엇을 계산할지(task 카드 **ase**)를 고르고, 어떻게 계산할지(method)를 `ase / flutter_suppression`로 맞춘다. 선택한 job에 필요 없는 단계(예: 구조만 보는 modal은 공력 단계, plant 기반 freeplay/ASE는 공력 형상 단계들)는 탭에서 사라지고 나머지 단계 번호가 다시 매겨진다. 제목은 Run 단계에서 쓴다."
+  },
+  {
+   "n": 3,
+   "file": "03_structure.png",
+   "title": "2. Structure: 내장 구조 `beam`",
+   "text": "**Use preset**에서 `beam`를 고른다. 구조 모델과 공력 평면형이 미리 정의되어 있으며 모드 수 `nmodes`와 감쇠만 입력한다."
+  },
+  {
+   "n": 4,
+   "file": "04_aero_preset.png",
+   "title": "3. Aero geometry: 내장 구조의 평면형",
+   "text": "내장 구조는 자신의 평면형과 조종면을 가지고 있다 (희미한 윤곽선). 직접 고치려면 **Make it editable**로 surface로 바꾼다."
+  },
+  {
+   "n": 5,
+   "file": "05_dlm.png",
+   "title": "4. Aero panels",
+   "text": "패널 수, 마하수, 공력 방법과 환산 진동수 격자를 입력한다. 아래의 검사 항목(패널 종횡비, 코드/파장 등)이 그 자리에서 경고를 준다."
+  },
+  {
+   "n": 6,
+   "file": "06_spline.png",
+   "title": "5. Interpolation",
+   "text": "구조 노드를 공력 패널로 옮기는 보간(spline) 단계. 모드 진폭 검사가 구조와 패널의 변위가 일치하는지 보여 준다."
+  },
+  {
+   "n": 7,
+   "file": "07_analysis.png",
+   "title": "6. Control loop: 해석 조건과 옵션",
+   "text": "고른 method에 필요한 조건을 입력한다. 꼭 필요한 키는 **Main settings**에 펼쳐져 있고, 이 mode가 읽지 않는 키는 화면에 나오지 않는다. 속도 범위는 `velocities` = 시작, 끝, 개수."
+  },
+  {
+   "n": 8,
+   "file": "08_config.png",
+   "title": "7. Run: 생성된 config",
+   "text": "GUI 입력은 아래의 plain-text config로 변환된다. 이 텍스트는 `python FLAAP_main.py --config`에도 그대로 쓸 수 있는 같은 형식이다. (폼 컨트롤이 없는 키는 직접 추가: control1, beam_span, beam_chord, beam_ei, beam_gj, beam_mass, beam_inertia, beam_ea, beam_cg, actuator1, sensor1, element1)"
+  },
+  {
+   "n": 9,
+   "file": "09_analysis_after.png",
+   "title": "6. Control loop: 조건 (config 적용 후)",
+   "text": ""
+  },
+  {
+   "n": 10,
+   "file": "10_loop_rows.png",
+   "title": "6. Control loop: 센서 · 제어 법칙 · 액추에이터 행",
+   "text": ""
+  },
+  {
+   "n": 11,
+   "file": "11_loop_elements.png",
+   "title": "6. Control loop: Control law",
+   "text": ""
+  },
+  {
+   "n": 12,
+   "file": "12_loop_actuator.png",
+   "title": "6. Control loop: Actuators",
+   "text": ""
+  },
+  {
+   "n": 13,
+   "file": "13_diag.png",
+   "title": "7. Run: 실행 전 점검 (Validate)",
+   "text": "실행 전에 Validate 결과가 진단 창에 나온다. 오류가 없으면 실행할 수 있다.\n\n```\nNo errors: 0 warnings, 1 note.\nSEVERITY\tMESSAGE\tWHERE\nnotice\t\ndensity 1.02 kg/m^3 is the ISA density at 1.9 km.\n\tControl loop →\nshow 5 defaults applied\n```"
+  },
+  {
+   "n": 14,
+   "file": "14_run_done.png",
+   "title": "7. Run: 실행 결과",
+   "text": "실행이 끝났다: `Last run tut_62_ase_closed_loop_goland_flutterwin: finished, 10 s`. 로그는 Run log 탭에서 볼 수 있다."
+  },
+  {
+   "n": 15,
+   "file": "15_results.png",
+   "title": "8. Results: 결과 첫 화면",
+   "text": "결과 화면. 상단 탭에서 볼 그래프를 고른다: Summary, Modes 3D, Flutter, Tables, Figures, Files."
+  },
+  {
+   "n": 16,
+   "file": "16_view_summary.png",
+   "title": "8. Results: Summary",
+   "text": "`Summary` 결과 화면."
+  },
+  {
+   "n": 17,
+   "file": "17_view_flutter.png",
+   "title": "8. Results: Flutter",
+   "text": "`Flutter` 결과 화면."
+  },
+  {
+   "n": 18,
+   "file": "18_view_tables.png",
+   "title": "8. Results: Tables",
+   "text": "`Tables` 결과 화면."
+  },
+  {
+   "n": 19,
+   "file": "19_view_files.png",
+   "title": "8. Results: Files",
+   "text": "`Files` 결과 화면."
+  }
+ ],
+ "errors": []
+}

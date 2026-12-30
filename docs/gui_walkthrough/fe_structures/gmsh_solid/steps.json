@@ -1,0 +1,87 @@
+{
+ "slug": "fe_structures/gmsh_solid",
+ "title": "gmsh .geo 고체 막대 모드 (tet10)",
+ "intro": "사면체 2차 요소 모드 해석.",
+ "summary": "**기준값**: Timoshenko 보 이론 (tet10 0.9 %) (REPORT 1.3).\n\n**results.txt (앞부분)**\n```\n% ==========================================================================\n% FLAAP result file  results.txt\n% gmsh solid bar - tet10 modes\n% written 2026-11-28 23:59:49  (format flaap-txt 1: key value lines + 'table ... end' blocks)\n% ==========================================================================\nkind          results\ntitle         gmsh solid bar - tet10 modes\nmodel         modal\nmode          analysis\nstatus        ok\nerror         none\nelapsed_s     2.46\ncreated       2026-11-28 23:59:49\nconfig        C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\studio_runs\\fe_structures_gmsh_solid\\config_fe_structures_gmsh_solid.txt\noutput_dir    C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_fe_structures_gmsh_solid\n\n% --------------------------------------------------------------------------\n% summary: key results of the run (nested keys as summary.<name>.<field>)\n% --------------------------------------------------------------------------\nsummary.frequencies_hz  16.4541, 81.2152, 102.943, 287.747\nsummary.nmodes          4\n\n% --------------------------------------------------------------------------\n% artifacts: files written by the run\n% --------------------------------------------------------------------------\n\ntable artifacts records\n                 file    kind                          title\n  config_resolved.txt  config              \"Resolved config\"\n            modes.txt   modes  \"Mode shapes and frequencies\"\n    figures/modes.png  figure                  \"Mode shapes\"\nend\n```",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "Studio 시작 화면",
+   "text": "FLAAP Studio를 열고 **+ New case**로 빈 케이스를 만든다. 이 문서는 검증 케이스 `config_gmsh_solid.txt`를 파일 편집이 아니라 GUI만으로 다시 만드는 과정이다. Config: validation/fe_structures/input/config_gmsh_solid.txt - 모델 `modal` / 모드 `analysis`"
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job: modal / analysis",
+   "text": "Job 단계에서 무엇을 계산할지(task 카드 **modal**)를 고르고, 어떻게 계산할지(method)를 `modal / analysis`로 맞춘다. 선택한 job에 필요 없는 단계(예: 구조만 보는 modal은 공력 단계, plant 기반 freeplay/ASE는 공력 형상 단계들)는 탭에서 사라지고 나머지 단계 번호가 다시 매겨진다. 제목도 여기서 쓴다."
+  },
+  {
+   "n": 3,
+   "file": "03_structure_type.png",
+   "title": "2. Structure: Import file → `gmsh`",
+   "text": "**Import file** 아래에서 모델 종류 `gmsh`를 고른다. 3D 영역에 파일을 놓으라는 안내가 뜬다."
+  },
+  {
+   "n": 4,
+   "file": "04_structure_loaded.png",
+   "title": "2. Structure: 파일을 올린 뒤",
+   "text": "파일을 올리면 서버가 모델을 읽어 노드와 모드를 미리보기로 만든다. 파일 경로는 서버에 올라간 사본의 `structure_file`로 기록된다."
+  },
+  {
+   "n": 5,
+   "file": "05_structure_keys.png",
+   "title": "2. Structure: 불러오기 설정",
+   "text": "모드 수, 길이/질량 단위 환산 등 불러오기 키를 입력한다."
+  },
+  {
+   "n": 6,
+   "file": "06_analysis.png",
+   "title": "3. Modal settings: 해석 조건과 옵션",
+   "text": "고른 method에 필요한 조건을 입력한다. 꼭 필요한 키는 **Main settings**에 펼쳐져 있고, 이 mode가 읽지 않는 키는 화면에 나오지 않는다. 속도 범위는 `velocities` = 시작, 끝, 개수."
+  },
+  {
+   "n": 7,
+   "file": "07_config.png",
+   "title": "4. Run: 생성된 config",
+   "text": "GUI 입력은 아래의 plain-text config로 변환된다. 이 텍스트는 `python FLAAP_main.py --config`에도 그대로 쓸 수 있는 같은 형식이다."
+  },
+  {
+   "n": 8,
+   "file": "08_diag.png",
+   "title": "4. Run: 실행 전 점검 (Validate)",
+   "text": "실행 전에 Validate 결과가 진단 창에 나온다. 오류가 없으면 실행할 수 있다.\n\n```\nConfig is valid — 0 warning(s), 17 notice(s). Ready to run.\nSEVERITY\tCODE\tMESSAGE / HINT\tKEY\tWHERE\nnotice\tCFG-DEFAULT-001\t\nplots not given; default True is used.\n\tplots\t\nnotice\tCFG-DEFAULT-001\t\nverbose not given; default True is used.\n\tverbose\t\nnotice\tCFG-DEFAULT-001\t\ndamping not given; default 0.0 is used.\n\tdamping\t\nnotice\tCFG-DEFAULT-001\t\nmach not given; default 0.0 is used.\n\tmach\t\nnotice\tCFG-DEFAULT-001\t\nsymmetry not given; default 'none' is used.\n\tsymmetry\t\nnotice\tCFG-DEFAULT-001\t\nkmax not given; default 2.0 is used.\n\tkmax\t\nnotice\tCFG-DEFAULT-001\t\nnk not given; default 20 is used.\n\tnk\t\nnot\n```"
+  },
+  {
+   "n": 9,
+   "file": "09_run_done.png",
+   "title": "4. Run: 실행 결과",
+   "text": "실행이 끝났다: `fe_structures_gmsh_solid: done (3.3s)`. 로그는 Run log 탭에서 볼 수 있다."
+  },
+  {
+   "n": 10,
+   "file": "10_results.png",
+   "title": "5. Results: 결과 첫 화면",
+   "text": "결과 화면. 상단 탭에서 볼 그래프를 고른다: Summary, Modes 3D, Figures, Files."
+  },
+  {
+   "n": 11,
+   "file": "11_view_modes_3d.png",
+   "title": "5. Results: Modes 3D",
+   "text": "`Modes 3D` 결과 화면."
+  },
+  {
+   "n": 12,
+   "file": "12_view_figures.png",
+   "title": "5. Results: Figures",
+   "text": "`Figures` 결과 화면."
+  },
+  {
+   "n": 13,
+   "file": "13_view_files.png",
+   "title": "5. Results: Files",
+   "text": "`Files` 결과 화면."
+  }
+ ],
+ "errors": []
+}

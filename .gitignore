@@ -73,3 +73,13 @@ docs/FLAAP_*_2026-12-0*.pptx
 validation/02_modal_pazy_gvt/input/sources/*.pdf
 validation/25_gust_matched_filter_section_kanda_dowell/input/sources/*.pdf
 validation/47_steady_pressure_tsd_wing_tm4227/input/onera_m6/*.pdf
+# GUI walkthrough leftovers: debug / probe runs and pre-renumbering copies (local only)
+docs/gui_walkthrough/dbg*/
+docs/gui_walkthrough/tmp_*/
+docs/gui_walkthrough/probe_*/
+docs/gui_walkthrough/re[0-9]*/
+docs/gui_walkthrough/zz_*/
+docs/gui_walkthrough/zfre_check/
+docs/gui_walkthrough/tut_[a-z]*/
+docs/gui_walkthrough/tut_*_c_users_*/
+!docs/gui_walkthrough/tut_agard445_M0499_v3/

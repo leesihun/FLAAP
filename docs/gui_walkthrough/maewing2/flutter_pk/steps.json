@@ -1,0 +1,267 @@
+{
+ "slug": "maewing2/flutter_pk",
+ "title": "전기체 자유비행 PK 플러터: UMN mAEWing2 (Nastran 모드 + DLM)",
+ "intro": "공개 mAEWing2 모델(UMN, MIT 라이선스)의 자유-자유 모달 기저(.f06)와 격자 데크(.bdf)를 올리고, 강체 모드를 포함한 채 14개 양력면(날개, 중앙동체, 꼬리 등)을 표면별 스플라인으로 연결해 PK 플러터를 푼다. 사설 MUAV 데이터는 사용하지 않았다.",
+ "summary": "**기준값**: 다른 해석 코드: MSC Nastran SOL 145 PK. FLAAP 플러터 속도는 Nastran 대비 -6.2 % (320 박스), 진동수 0.4 % 이내 (REPORT 11). 시험 기준값은 없음 (공개 자료에 비행시험 플러터 속도 없음).\n\n**results.txt (앞부분)**\n```\n% ==========================================================================\n% FLAAP result file  results.txt\n% mAEWing2 full-aircraft PK flutter (coarse DLM mesh)\n% written 2026-11-28 23:37:59  (format flaap-txt 1: key value lines + 'table ... end' blocks)\n% ==========================================================================\nkind          results\ntitle         mAEWing2 full-aircraft PK flutter (coarse DLM mesh)\nmodel         flutter\nmode          pk\nstatus        ok\nerror         none\nelapsed_s     54.95\ncreated       2026-11-28 23:37:59\nconfig        C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\studio_runs\\maewing2_flutter_pk\\config_maewing2_flutter_pk.txt\noutput_dir    C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_maewing2_flutter_pk\n\n% --------------------------------------------------------------------------\n% summary: key results of the run (nested keys as summary.<name>.<field>)\n% --------------------------------------------------------------------------\nsummary.frequencies_hz        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.53847, 8.10579, 14.1702, 17.5214, 19.4646, 21.0863, 25.0799, 26.9615, 32.6353, 32.8778, 42.4981, 54.7365, 57.294, 61.2299, 62.4248, 70.607, 73.442, 82.1472, 83.526, 83.5506, 85.1309, 86.1287, 89.8957, 95.7093, 97.2559, 97.264, 98.7536, 100.642, 105.412, 109.602, 111.13, 111.59, 113.101, 124.066, 124.707, 125.106, 125.444\nsummary.n_boxes               320\nsummary.density               1.225\nsummary.flutter_pk_converged  false\nsummary.flutter_pk.kind       flutter\nsummary.flutter_pk.velocity   37.85994\nsummary.flutter_pk.freq_hz    3.638251\nsummary.flutter_pk.mode       7\n\n% --------------------------------------------------------------------------\n% artifacts: files written by the run\n% --------------------------------------------------------------------------\n\ntable artifacts records\n                              file       kind                                                                title\n               config_resolved.txt     config                                                    \"Resolved config\"\n                         modes.txt      modes                                        \"Mode shapes and frequencies\"\n                     aero_mesh.txt  aero_mesh                                                  \"Aerodynamic boxes\"\n                     gaf_table.npz        gaf                                                  \"GAF table (numpy)\"\n                            cp.txt         cp                                              \"Unsteady pressure dCp\"\n                    flutter_pk.txt    flutter                                               \"pk-method: V-g / V-f\"\n```",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "Studio 시작 화면",
+   "text": "FLAAP Studio를 열고 **+ New case**로 빈 케이스를 만든다. 이 문서는 검증 케이스 `config_maewing2_coarse.txt`를 파일 편집이 아니라 GUI만으로 다시 만드는 과정이다. Config: validation/maewing2/input/config_maewing2_coarse.txt - 모델 `flutter` / 모드 `pk`"
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job: flutter / pk",
+   "text": "Job 단계에서 무엇을 계산할지(task 카드 **flutter**)를 고르고, 어떻게 계산할지(method)를 `flutter / pk`로 맞춘다. 선택한 job에 필요 없는 단계(예: 구조만 보는 modal은 공력 단계, plant 기반 freeplay/ASE는 공력 형상 단계들)는 탭에서 사라지고 나머지 단계 번호가 다시 매겨진다. 제목도 여기서 쓴다."
+  },
+  {
+   "n": 3,
+   "file": "03_structure_type.png",
+   "title": "2. Structure: Import file → `nastran`",
+   "text": "**Import file** 아래에서 모델 종류 `nastran`를 고른다. 3D 영역에 파일을 놓으라는 안내가 뜬다."
+  },
+  {
+   "n": 4,
+   "file": "04_structure_loaded.png",
+   "title": "2. Structure: 파일을 올린 뒤",
+   "text": "파일을 올리면 서버가 모델을 읽어 노드와 모드를 미리보기로 만든다. 파일 경로는 서버에 올라간 사본의 `structure_file`로 기록된다."
+  },
+  {
+   "n": 5,
+   "file": "05_structure_keys.png",
+   "title": "2. Structure: 불러오기 설정",
+   "text": "모드 수, 길이/질량 단위 환산 등 불러오기 키를 입력한다."
+  },
+  {
+   "n": 6,
+   "file": "06_surface1_added.png",
+   "title": "3. Aero geometry: surface1 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 7,
+   "file": "07_surface1_typed.png",
+   "title": "3. Aero geometry: surface1 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `caero1001, 2.48590, -2.13284, 1.31994, 0.30480, 1.88112, -0.63500, 1.31994, 0.30455, 6, 16`."
+  },
+  {
+   "n": 8,
+   "file": "08_surface2_added.png",
+   "title": "3. Aero geometry: surface2 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 9,
+   "file": "09_surface2_typed.png",
+   "title": "3. Aero geometry: surface2 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `caero11001, 1.88112, 0.63500, 1.31994, 0.30455, 2.48590, 2.13284, 1.31994, 0.30480, 6, 16`."
+  },
+  {
+   "n": 10,
+   "file": "10_surface3_added.png",
+   "title": "3. Aero geometry: surface3 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 11,
+   "file": "11_surface3_typed.png",
+   "title": "3. Aero geometry: surface3 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `caero2001, 1.88112, -0.63500, 1.31994, 0.23244, 1.68097, -0.24130, 1.30277, 0.59166, 5, 5`."
+  },
+  {
+   "n": 12,
+   "file": "12_surface4_added.png",
+   "title": "3. Aero geometry: surface4 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 13,
+   "file": "13_surface4_typed.png",
+   "title": "3. Aero geometry: surface4 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `caero12001, 1.68097, 0.24130, 1.30277, 0.59166, 1.88112, 0.63500, 1.31994, 0.23244, 5, 5`."
+  },
+  {
+   "n": 14,
+   "file": "14_surface5_added.png",
+   "title": "3. Aero geometry: surface5 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 15,
+   "file": "15_surface5_typed.png",
+   "title": "3. Aero geometry: surface5 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `caero3001, 2.11357, -0.63500, 1.31994, 0.07210, 2.27263, -0.24130, 1.30277, 0.07204, 2, 5`."
+  },
+  {
+   "n": 16,
+   "file": "16_surface6_added.png",
+   "title": "3. Aero geometry: surface6 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 17,
+   "file": "17_surface6_typed.png",
+   "title": "3. Aero geometry: surface6 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `caero13001, 2.27263, 0.24130, 1.30277, 0.07204, 2.11357, 0.63500, 1.31994, 0.07210, 2, 5`."
+  },
+  {
+   "n": 18,
+   "file": "18_surface7_added.png",
+   "title": "3. Aero geometry: surface7 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 19,
+   "file": "19_surface7_typed.png",
+   "title": "3. Aero geometry: surface7 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `caero4001, 1.68097, -0.24130, 1.30277, 0.66370, 1.29235, 0.00000, 1.28275, 1.14986, 5, 3`."
+  },
+  {
+   "n": 20,
+   "file": "20_surface8_added.png",
+   "title": "3. Aero geometry: surface8 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 21,
+   "file": "21_surface8_typed.png",
+   "title": "3. Aero geometry: surface8 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `caero14001, 1.29235, 0.00000, 1.28275, 1.14986, 1.68097, 0.24130, 1.30277, 0.66370, 5, 3`."
+  },
+  {
+   "n": 22,
+   "file": "22_surface9_added.png",
+   "title": "3. Aero geometry: surface9 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 23,
+   "file": "23_surface9_typed.png",
+   "title": "3. Aero geometry: surface9 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `caero32000, 2.64846, -2.13698, 1.27767, 0.07468, 2.48590, -2.13698, 1.31994, 0.37313, 2, 2`."
+  },
+  {
+   "n": 24,
+   "file": "24_surface10_added.png",
+   "title": "3. Aero geometry: surface10 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 25,
+   "file": "25_surface10_typed.png",
+   "title": "3. Aero geometry: surface10 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `caero33000, 2.48590, -2.13698, 1.31994, 0.37313, 2.68326, -2.13698, 1.42992, 0.24536, 2, 2`."
+  },
+  {
+   "n": 26,
+   "file": "26_surface11_added.png",
+   "title": "3. Aero geometry: surface11 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 27,
+   "file": "27_surface11_typed.png",
+   "title": "3. Aero geometry: surface11 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `caero34000, 2.68326, -2.13698, 1.42992, 0.24536, 2.89077, -2.13698, 1.63998, 0.17043, 2, 3`."
+  },
+  {
+   "n": 28,
+   "file": "28_surface12_added.png",
+   "title": "3. Aero geometry: surface12 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 29,
+   "file": "29_surface12_typed.png",
+   "title": "3. Aero geometry: surface12 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `caero42000, 2.64846, 2.13698, 1.27767, 0.07468, 2.48590, 2.13698, 1.31994, 0.37313, 2, 2`."
+  },
+  {
+   "n": 30,
+   "file": "30_surface13_added.png",
+   "title": "3. Aero geometry: surface13 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 31,
+   "file": "31_surface13_typed.png",
+   "title": "3. Aero geometry: surface13 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `caero43000, 2.48590, 2.13698, 1.31994, 0.37313, 2.68326, 2.13698, 1.42992, 0.24536, 2, 2`."
+  },
+  {
+   "n": 32,
+   "file": "32_surface14_added.png",
+   "title": "3. Aero geometry: surface14 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 33,
+   "file": "33_surface14_typed.png",
+   "title": "3. Aero geometry: surface14 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `caero44000, 2.68326, 2.13698, 1.42992, 0.24536, 2.89077, 2.13698, 1.63998, 0.17043, 2, 3`."
+  },
+  {
+   "n": 34,
+   "file": "34_dlm.png",
+   "title": "4. DLM panels",
+   "text": "패널 수, 마하수, 공력 방법과 환산 진동수 격자를 입력한다. 아래의 검사 항목(패널 종횡비, 코드/파장 등)이 그 자리에서 경고를 준다."
+  },
+  {
+   "n": 35,
+   "file": "35_spline.png",
+   "title": "5. Interpolation",
+   "text": "구조 노드를 공력 패널로 옮기는 보간(spline) 단계. 모드 진폭 검사가 구조와 패널의 변위가 일치하는지 보여 준다."
+  },
+  {
+   "n": 36,
+   "file": "36_analysis.png",
+   "title": "6. Flight conditions: 해석 조건과 옵션",
+   "text": "고른 method에 필요한 조건을 입력한다. 꼭 필요한 키는 **Main settings**에 펼쳐져 있고, 이 mode가 읽지 않는 키는 화면에 나오지 않는다. 속도 범위는 `velocities` = 시작, 끝, 개수."
+  },
+  {
+   "n": 37,
+   "file": "37_config.png",
+   "title": "7. Run: 생성된 config",
+   "text": "GUI 입력은 아래의 plain-text config로 변환된다. 이 텍스트는 `python FLAAP_main.py --config`에도 그대로 쓸 수 있는 같은 형식이다."
+  },
+  {
+   "n": 38,
+   "file": "38_diag.png",
+   "title": "7. Run: 실행 전 점검 (Validate)",
+   "text": "실행 전에 Validate 결과가 진단 창에 나온다. 오류가 없으면 실행할 수 있다.\n\n```\nConfig is valid — 0 warning(s), 15 notice(s). Ready to run.\nSEVERITY\tCODE\tMESSAGE / HINT\tKEY\tWHERE\nnotice\tCFG-DEFAULT-001\t\nplots not given; default True is used.\n\tplots\t\nnotice\tCFG-DEFAULT-001\t\nverbose not given; default True is used.\n\tverbose\t\nnotice\tCFG-DEFAULT-001\t\ndamping not given; default 0.0 is used.\n\tdamping\t\nnotice\tCFG-DEFAULT-001\t\nspline not given; default 'auto' is used.\n\tspline\t\nnotice\tCFG-DEFAULT-001\t\naero_method not given; default 'auto' is used.\n\taero_method\t\nnotice\tCFG-DEFAULT-001\t\nnlag not given; default 4 is used.\n\tnlag\t\nnotice\tCFG-DEFAULT-001\t\nmaterial not given; default 'al\n```"
+  },
+  {
+   "n": 39,
+   "file": "39_run_done.png",
+   "title": "7. Run: 실행 결과",
+   "text": "실행이 끝났다: `maewing2_flutter_pk: done (55.7s)`. 로그는 Run log 탭에서 볼 수 있다."
+  },
+  {
+   "n": 40,
+   "file": "40_results.png",
+   "title": "8. Results: 결과 첫 화면",
+   "text": "결과 화면. 상단 탭에서 볼 그래프를 고른다: Summary, Modes 3D, ΔCp, Flutter, Figures, Files."
+  },
+  {
+   "n": 41,
+   "file": "41_view_modes_3d.png",
+   "title": "8. Results: Modes 3D",
+   "text": "`Modes 3D` 결과 화면."
+  },
+  {
+   "n": 42,
+   "file": "42_view_cp.png",
+   "title": "8. Results: ΔCp",
+   "text": "`ΔCp` 결과 화면."
+  },
+  {
+   "n": 43,
+   "file": "43_view_flutter.png",
+   "title": "8. Results: Flutter",
+   "text": "`Flutter` 결과 화면."
+  }
+ ],
+ "errors": []
+}

@@ -1,0 +1,81 @@
+{
+ "slug": "tut_64_ase_control_synthesis_edwards1977_config_edwards_route_lq",
+ "title": "64_ase_control_synthesis_edwards1977",
+ "intro": "",
+ "summary": "\n\n**results.txt (앞부분)**\n```\n% ==========================================================================\n% FLAAP result file  results.txt\n% Edwards 1977 section - LQR, actuator = source open-loop flap root (sensitivity)\n% written 2026-12-23 04:02:35  (format flaap-txt 1: key value lines + 'table ... end' blocks)\n% ==========================================================================\nkind          results\ntitle         \"Edwards 1977 section - LQR, actuator = source open-loop flap root (sensitivity)\"\nmodel         ase\nmode          synthesis\nstatus        ok\nerror         none\nelapsed_s     1.74\ncreated       2026-12-23 04:02:35\nconfig        C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\studio_runs\\tut_64_ase_control_synthesis_edwards1977\\run_tut_64_ase_control_synthesis_edwards1977.txt\noutput_dir    C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_tut_64_ase_control_synthesis_edwards1977\n\n% --------------------------------------------------------------------------\n% summary: key results of the run (nested keys as summary.<name>.<field>)\n% --------------------------------------------------------------------------\nsummary.plant                     Vasconcellos/Conner typical section\nsummary.rho                       1.225\nsummary.sensors                   pitch, plunge\nsummary.actuators                 [beta]\nsummary.control_law               no given control law: the controller is designed by mode synthesis\nsummary.synthesis_method          lqr\nsummary.design_velocity           325.0\nsummary.plant_states              12\nsummary.synthesis_q               0.0, 0.0\nsummary.synthesis_r               [1.0]\nsummary.gain_max_abs              56960.55\nsummary.open_max_re               6.62159\nsummary.closed_max_re             -6.62159\nsummary.closed_stable_at_design   true\nsummary.closed_min_damping        0.042885\nsummary.V_f_open                  300.3419\nsummary.V_f_closed                200.0\nsummary.V_f_closed_note           unstable already at the first speed of the sweep\nsummary.V_f_increase_pct          -33.40922\nsummary.closed_unstable_speeds    128\nsummary.closed_stable_band        304.0, 376.0\n```",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "Studio 시작 화면",
+   "text": "FLAAP Studio를 열고 **+ New case**로 빈 케이스를 만든다. 이 문서는 검증 케이스 `config_edwards_route_lqr_flapact.txt`를 파일 편집이 아니라 GUI만으로 다시 만드는 과정이다. Config: validation/64_ase_control_synthesis_edwards1977/input/config_edwards_route_lqr_flapact.txt - 모델 `ase` / 모드 `synthesis`"
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job: ase / synthesis",
+   "text": "Job 단계에서 무엇을 계산할지(task 카드 **ase**)를 고르고, 어떻게 계산할지(method)를 `ase / synthesis`로 맞춘다. 선택한 job에 필요 없는 단계(예: 구조만 보는 modal은 공력 단계, plant 기반 freeplay/ASE는 공력 형상 단계들)는 탭에서 사라지고 나머지 단계 번호가 다시 매겨진다. 제목은 Run 단계에서 쓴다."
+  },
+  {
+   "n": 3,
+   "file": "03_structure.png",
+   "title": "2. Structure: 내장 plant `section`",
+   "text": "freeplay / ASE job은 모달 모델 대신 내장 plant를 쓴다. Plant 선택기에서 고르면 공력 형상 / DLM / 보간 단계는 자동으로 건너뛴다."
+  },
+  {
+   "n": 4,
+   "file": "04_section.png",
+   "title": "2. Structure: 단면 파라미터 입력",
+   "text": "Plant `section`은 기본값(Vasconcellos 2016 풍동 단면)으로 시작한다. 다른 모델을 풀려면 Structure 단계의 **Section parameters**에 반코드 b, 탄성축 a, 힌지 c, 질량, 무게중심 x_alpha, 관성비, 고유진동수, 감쇠비를 직접 입력한다 (`section_*` 키)."
+  },
+  {
+   "n": 5,
+   "file": "05_analysis.png",
+   "title": "3. Controller design: 해석 조건과 옵션",
+   "text": "고른 method에 필요한 조건을 입력한다. 꼭 필요한 키는 **Main settings**에 펼쳐져 있고, 이 mode가 읽지 않는 키는 화면에 나오지 않는다. 속도 범위는 `velocities` = 시작, 끝, 개수."
+  },
+  {
+   "n": 6,
+   "file": "06_config.png",
+   "title": "4. Run: 생성된 config",
+   "text": "GUI 입력은 아래의 plain-text config로 변환된다. 이 텍스트는 `python FLAAP_main.py --config`에도 그대로 쓸 수 있는 같은 형식이다."
+  },
+  {
+   "n": 7,
+   "file": "07_diag.png",
+   "title": "4. Run: 실행 전 점검 (Validate)",
+   "text": "실행 전에 Validate 결과가 진단 창에 나온다. 오류가 없으면 실행할 수 있다.\n\n```\nNo errors: 0 warnings, 1 note.\nSEVERITY\tMESSAGE\tWHERE\nnotice\t\ndensity 1.225 kg/m^3 is the ISA density at 0.0 km.\n\tController design →\nshow 7 defaults applied\n```"
+  },
+  {
+   "n": 8,
+   "file": "08_run_done.png",
+   "title": "4. Run: 실행 결과",
+   "text": "실행이 끝났다: `Last run tut_64_ase_control_synthesis_edwards1977: finished, 3 s`. 로그는 Run log 탭에서 볼 수 있다."
+  },
+  {
+   "n": 9,
+   "file": "09_results.png",
+   "title": "5. Results: 결과 첫 화면",
+   "text": "결과 화면. 상단 탭에서 볼 그래프를 고른다: Summary, Curves, Tables, Figures, Files."
+  },
+  {
+   "n": 10,
+   "file": "10_view_summary.png",
+   "title": "5. Results: Summary",
+   "text": "`Summary` 결과 화면."
+  },
+  {
+   "n": 11,
+   "file": "11_view_tables.png",
+   "title": "5. Results: Tables",
+   "text": "`Tables` 결과 화면."
+  },
+  {
+   "n": 12,
+   "file": "12_view_files.png",
+   "title": "5. Results: Files",
+   "text": "`Files` 결과 화면."
+  }
+ ],
+ "errors": []
+}
