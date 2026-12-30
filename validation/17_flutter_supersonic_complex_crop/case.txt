@@ -1,0 +1,57 @@
+number          17
+folder          17_flutter_supersonic_complex_crop
+capability      "ZONA6, ZONA7 플러터: 날개와 동체 (마하 0.7 ~ 1.2)"
+analysis        flutter
+regime          supersonic
+complexity      complex
+level           other code
+reference       ZAERO 예제 출력 (crop.out FIXHATM 100 V-g-f 표 줄 951-976, 플러터점 줄 984-994). ZAERO는 이 저장소에서 실행하지 않았고 보관된 출력의 값만 썼다 (g 4자리, f 3자리). 실험 기준은 없다
+config          input/config_crop_zona6_M0p95.txt
+deck            17_flutter_supersonic_complex_crop.pptx
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "ZAERO 격자(날개 5x5)에서 맞춤 마하수는 0.937로 ZAERO 0.920보다 +1.9 %, 진동수는 마하 0.7 ~ 1.2에서 대부분 5 % 이내이고 감쇠 부호는 35점 모두 같지만 (35 / 35), 모드 1, 2의 감쇠 g는 절대 0.002 ~ 0.115, 상대 -133 ~ +73 % 어긋나고 마하 0.95 모드 2 진동수는 -7.7 %다. 날개를 조밀하게 하면 맞춤 마하수가 +5.9 ~ +8.0 %로 올라가며 ZAERO도 자기 격자가 수렴하지 않았다고 경고한다. 마하 0.9 ~ 1.2는 선형 이론이다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "맞춤 마하수 (ZAERO 격자)"  "날개 5x5, 동체 10x8, 밀도 1.2245 kg/m3"  -  0.9371  0.9200  1.85  "ZAERO crop.out 플러터점 줄 984-994"
+  "맞춤 마하수 (조밀 격자)"  "날개 20x30, 동체 20x16 (외삽)"  -  0.9937  0.9200  8.01  "ZAERO crop.out 플러터점 줄 984-994"
+  "플러터 진동수"  "마하 0.92, 날개 5x5, 동체 10x8"  Hz  7.908  7.771  1.76  "ZAERO crop.out 플러터점 줄 984-994"
+  "감쇠 g 모드 1"  "마하 0.7, V = M a"  -  -0.1674  -0.1656  -1.09  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "감쇠 g 모드 2"  "마하 0.7, V = M a"  -  -0.0745  -0.0839  11.20  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "감쇠 g 모드 1"  "마하 0.8, V = M a"  -  -0.1922  -0.1851  -3.84  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "감쇠 g 모드 2"  "마하 0.8, V = M a"  -  -0.1231  -0.1469  16.20  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "감쇠 g 모드 1"  "마하 0.9, V = M a"  -  -0.1076  -0.0462  -132.90  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "감쇠 g 모드 2"  "마하 0.9, V = M a"  -  -0.2943  -0.4097  28.17  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "감쇠 g 모드 1"  "마하 0.95, V = M a"  -  +0.0242  +0.0692  -65.03  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "감쇠 g 모드 2"  "마하 0.95, V = M a"  -  -0.3705  -0.3597  -3.00  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "감쇠 g 모드 1"  "마하 1.05, V = M a"  -  +0.1134  +0.0804  41.04  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "감쇠 g 모드 2"  "마하 1.05, V = M a"  -  -0.4089  -0.3478  -17.57  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "감쇠 g 모드 1"  "마하 1.1, V = M a"  -  +0.1713  +0.1110  54.32  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "감쇠 g 모드 2"  "마하 1.1, V = M a"  -  -0.4397  -0.3640  -20.80  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "감쇠 g 모드 1"  "마하 1.2, V = M a"  -  +0.1962  +0.1137  72.56  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "감쇠 g 모드 2"  "마하 1.2, V = M a"  -  -0.4116  -0.3430  -20.00  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "진동수 모드 1"  "마하 0.7, V = M a"  Hz  5.769  5.807  -0.66  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "진동수 모드 2"  "마하 0.7, V = M a"  Hz  10.688  10.674  0.13  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "진동수 모드 1"  "마하 0.8, V = M a"  Hz  6.387  6.479  -1.42  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "진동수 모드 2"  "마하 0.8, V = M a"  Hz  10.199  10.166  0.32  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "진동수 모드 1"  "마하 0.9, V = M a"  Hz  7.589  7.689  -1.3  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "진동수 모드 2"  "마하 0.9, V = M a"  Hz  9.450  9.705  -2.63  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "진동수 모드 1"  "마하 0.95, V = M a"  Hz  7.848  7.894  -0.58  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "진동수 모드 2"  "마하 0.95, V = M a"  Hz  9.734  10.542  -7.66  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "진동수 모드 1"  "마하 1.05, V = M a"  Hz  8.107  8.265  -1.92  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "진동수 모드 2"  "마하 1.05, V = M a"  Hz  10.219  10.693  -4.43  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "진동수 모드 1"  "마하 1.1, V = M a"  Hz  8.590  8.749  -1.81  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "진동수 모드 2"  "마하 1.1, V = M a"  Hz  9.948  10.371  -4.08  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "진동수 모드 1"  "마하 1.2, V = M a"  Hz  9.401  9.514  -1.18  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+  "진동수 모드 2"  "마하 1.2, V = M a"  Hz  10.006  10.316  -3.01  "ZAERO crop.out FIXHATM 100 V-g-f 표 줄 951-976"
+end
+
+table causes
+  item  gap  cause  status
+  "맞춤 마하수, 날개 상자 수"  "+1.9 % (5x5) ~ +8.0 % (20x30)"  "날개 스팬 방향 상자를 늘리면 FLAAP의 플러터 속도가 1/(상자 수)로 올라 5x5에서 +1.9 %, 20x30에서 +8.0 %가 된다 (스팬 5 -> 10에서 +3.9 %가 가장 크다). 날개 시위 방향 상자와 동체 패널 수의 영향은 1 % 이내다. 어느 값이 맞는지는 ZAERO도 조밀하게 돌려 봐야 안다."  confirmed
+  "ZAERO 쪽 격자 수렴"  "모름"  "ZAERO 출력이 마하 0.9, k 0.7에서 상자 시위 20 in가 너무 길다고 경고한다 (crop.out 줄 245-256, 기준 8.77 in 이하). ZAERO를 조밀 격자로 돌린 값이 없어 ZAERO의 수렴값은 모른다."  unknown
+  "마하 0.9 ~ 0.95 모드 1, 2의 g와 f"  "g 절대 0.01 ~ 0.12, f2 -7.7 %"  "두 모드의 진동수가 가까워지는 영역이라 작은 공력 강성 차이가 크게 나타난다. 동체 안 상자 연결을 고친 뒤 차이가 줄었지만 남는 차이의 원인은 모른다. 후보: 동체 doublet 없음, spline 구현 차이."  unknown
+  "마하 1.05 ~ 1.2 모드 1, 2의 g"  "g 절대 0.03 ~ 0.08"  "날개 5x5 격자의 영향이 가장 크다. 10x10으로 하면 평균 g 차이가 0.029에서 0.0067로 줄어 ZAERO 값에 가까워진다. 남는 차이의 원인은 모른다."  confirmed
+  "동체 처리 (마하 > 1)"  "진동수 평균 4.39 -> 1.33 %"  "고정 원통 벽이 없으면 진동수 평균 오차가 4.39 %, 있으면 1.33 %다. 원통 패널 수를 바꾸면 g 차이가 한 방향으로 줄지 않아 격자 쌍에 민감하다."  confirmed
+end

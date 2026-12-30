@@ -1,0 +1,11 @@
+run,weight,station_in,mach,V_true_fps,rho_slug_ft3,fb1_hz,fb2_hz,ft_hz,ff_hz,status
+87,7a,48,0.2790,320,0.002135,2.41/3.0,29.6/30,not clear,21.4,flutter (second bending mode)
+88,7a,46,0.3194,368,0.002099,3.16,31.75,17.6,21.8,flutter (second bending mode)
+89,7a,47,0.2939,339.2,0.002109,3.06,30.0,not clear,21.6,flutter (second bending mode; possibly two modes visible)
+90,7a,45,0.3314,382.8,0.002077,2.12,31.4,18.0,,no flutter; divergence (speed = the recorded tunnel speed)
+91,7a,8,0.2794,323.3,0.002102,6.2,36.0,27.0,19.1,flutter (first bending mode)
+92,7a,11,0.2794,323.5,0.002097,6.1/6.3,33.6/34.5,22.5/23.1,17.4,flutter (first bending mode)
+93,7a,14,0.2956,342.3,0.002093,6.05,not clear,20.6,16.3,flutter (first bending mode)
+94,7a,17,0.3294,381.8,0.002062,5.9,not clear,19.7,16.0 (TN1594 Table II; 16.3 and 26.8 in TN1848 p.15 footnote a),flutter debatable; looked closer to divergence (excluded from the flutter comparison; compared as divergence since 2026-12-23)
+95,7a,16,0.3239,375.7,0.002068,5.85/6.0,not clear/30.6,20.0/18.5,15.5,flutter (first bending mode)
+96,none,,0.2878,333.8,0.002090,6.25,35.8,44.6,22.1,flutter (first bending mode)

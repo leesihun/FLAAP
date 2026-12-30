@@ -1,0 +1,23 @@
+% FLAAP config - check against MSC Nastran example HA145D without the aileron: the HA145C strip-theory wing (ha145c.bdf,
+% CAERO4 / PAERO4 strips) with the Jones approximation of the Theodorsen function C(k), PK method, Mach 0, sea level.
+% HA145D itself (Listing 8-11 / 8-12, PDF p.471-) adds an aileron with hinge-flap strip terms (PAERO4 CAOC / GAPOC):
+% FLAAP's strip theory has no hinge-flap terms, so this run is NOT the HA145D model. The guide notes that HA145D
+% differs from HA145C by the circulation function (Jones) and the aileron; this run keeps only the first difference.
+% Reference: HA145D flutter 1133 ft/s (reference_msc_nastran_ha145.txt) -- a different model, shown as a check only.
+% Deck ha145c_jones.bdf = ha145c.bdf with PAERO4 CIRC 2 / LCIRC 2 and AEFACT 2 (Jones constants of the HA145D listing, PDF p.475).
+model              flutter
+mode               pk
+title              BAH wing, strip theory, Jones C(k), PK flutter, Mach 0 (HA145D without aileron)
+structure          nastran
+structure_file     ha145c_jones.bdf
+units              in_lbf_s
+aero_deck          ha145c_jones.bdf
+aero_method        strip
+nmodes             10
+mach               0.0
+density            1.22557
+k_list             0.0001, 0.02, 0.04, 0.06, 0.08, 0.10, 0.12, 0.20, 0.50, 1.0, 1.5
+velocities         121.92, 640.08, 171
+damping            0.0
+plots              true
+output_dir         ../output/ha145c_strip_pk_jones

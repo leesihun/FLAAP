@@ -1,0 +1,22 @@
+% SENSITIVITY: HTP flexible (GJ = EI = 1e8, as the SHARPy example) instead of rigid
+title          IFASD 2013 T-tail floor_off_htp_kh10
+model          flutter
+mode           pk
+damping        0.0
+aero_method    dlm
+k_list         0.001, 0.02, 0.04, 0.05, 0.06, 0.07, 0.08, 0.10, 0.15, 0.2, 0.3, 0.5, 1.0, 2.0
+velocities     100, 300, 401
+structure      nastran
+structure_file decks/ttail_std_kh10.bdf
+units          si
+nmodes         8
+symmetry       none
+surface1       fin, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 6.0, 2.0, 8, 24
+surface2       htp, 0.0, -4.0, 6.0, 2.0, 0.0, 4.0, 6.0, 2.0, 8, 32
+spline_scope   surface
+spline_tol     0.1
+bref           1.0
+mach           0.0
+density        1.225
+plots          false
+output_dir     ../output/floor_off_htp_kh10

@@ -1,0 +1,15 @@
+% still-air modes, weight at 14 in
+title        TN1594 wing modal_w14
+model        modal
+mode         analysis
+structure      nastran
+structure_file decks/wing_w14.bdf
+units          si
+nmodes       8
+symmetry     symmetric
+surface1     wing, 0.0, 0.0, 0.0, 0.203200, 0.0, 1.219200, 0.0, 0.203200, 8, 24
+bref         0.101600
+mach         0.2878
+density      1.077142
+output_dir   ../output/modal_w14
+plots        false

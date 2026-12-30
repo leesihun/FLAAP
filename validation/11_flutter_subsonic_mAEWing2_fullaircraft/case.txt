@@ -1,0 +1,19 @@
+number          11
+folder          11_flutter_subsonic_mAEWing2_fullaircraft
+capability      "선형 DLM 플러터: 자유 비행 전기체 (강체 모드 포함)"
+analysis        flutter
+regime          subsonic
+complexity      complex
+level           other code
+reference       MSC Nastran SOL 145 (METHOD = PK)의 같은 모델 실행 결과 sol145_femv2p0.f06, FLUTTER SUMMARY POINT 7 (UMN mAEWing2 공개 저장소, MIT 라이선스)
+config          input/config_maewing2_flutter_pk.txt
+deck            11_flutter_subsonic_mAEWing2_fullaircraft.pptx
+grade           good
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        UMN mAEWing2 전기체 (자유-자유, 강체 모드 6 + 탄성 14, Mach 0, DLM 패널 2046개)의 PK 플러터 속도 40.54 m/s와 진동수 3.604 Hz는 MSC Nastran SOL 145의 40.35 m/s, 3.632 Hz보다 각각 +0.5 %, −0.8 %이다. 비교 대상은 실험이 아니라 다른 해석 프로그램이고 (공개된 비행 플러터 시험이 없음), 입력은 공개된 Nastran 파일 그대로다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도"  "Mach 0, 밀도 1.225 kg/m³, 7번 모드 가지"  m/s  40.54363  40.353  0.47  "sol145_femv2p0.f06, FLUTTER SUMMARY POINT 7, g = 0 보간 (f06 5036 ~ 5037행: 76.674 ~ 80.018 knot x VREF 20.254 x 0.0254)"
+  "플러터 진동수"  "같은 조건"  Hz  3.603818  3.632  -0.78  "sol145_femv2p0.f06, FLUTTER SUMMARY POINT 7, g = 0 보간 (3.6854 ~ 3.5841 Hz)"
+end

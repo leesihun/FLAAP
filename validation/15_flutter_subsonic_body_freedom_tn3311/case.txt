@@ -1,0 +1,37 @@
+number          15
+folder          15_flutter_subsonic_body_freedom_tn3311
+capability      "선형 DLM 플러터: 자유 비행 전기체의 몸체 자유도 플러터"
+analysis        flutter
+regime          subsonic
+complexity      simple
+level           experiment
+reference       NACA TN 3311 (Cunningham, Lundstrom), 로켓 추진 자유 비행체 E, D의 비행시험 (플러터 속도 580 / 670 ft/s, 주파수 약 8.5 / 9.0 cps)
+config          input/config_E_free_dlm.txt
+deck            15_flutter_subsonic_body_freedom_tn3311.pptx
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        플러터 속도는 FLAAP이 시험보다 비행체 E +11.2 %, D +8.1 % 높고 (비보수적), 주파수는 E -18.8 %, D -21.1 % 낮다 (EI를 측정 1차 굽힘에 맞춘 DLM 구성). 보고서 스트립 이론은 속도 -25.0 / -22.4 %. 원인은 확정하지 못했고 (입력, 격자, 모드 수, Mach 변경은 속도를 +-2.5 % 이내로만 움직임), DLM 낮은 k 정확도와 비행 중 비정상 조건이 후보다. 같은 시험을 맞춘 다른 코드의 결과는 찾지 못했다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도"  "비행체 E, DLM 자유 비행 (EI 보정)"  ft/s  645.0  580  11.21  "TN 3311 본문 p.6 (input/reference_tn3311.txt)"
+  "플러터 속도"  "비행체 D, DLM 자유 비행 (EI 보정)"  ft/s  724.4  670  8.12  "TN 3311 본문 p.6 (input/reference_tn3311.txt)"
+  "플러터 주파수"  "비행체 E, DLM 자유 비행 (EI 보정)"  Hz  6.90  8.5  -18.82  "TN 3311 본문 p.6, 약 8.5 cps"
+  "플러터 주파수"  "비행체 D, DLM 자유 비행 (EI 보정)"  Hz  7.10  9.0  -21.11  "TN 3311 본문 p.6, 약 9.0 cps"
+  "플러터 속도"  "비행체 E, zona6 몸체 추가"  ft/s  623.8  580  7.55  "TN 3311 본문 p.6"
+  "플러터 속도"  "비행체 D, zona6 몸체 추가"  ft/s  696.6  670  3.97  "TN 3311 본문 p.6"
+  "플러터 주파수"  "비행체 E, zona6 몸체 추가"  Hz  6.37  8.5  -25.06  "TN 3311 본문 p.6"
+  "플러터 주파수"  "비행체 D, zona6 몸체 추가"  Hz  6.49  9.0  -27.89  "TN 3311 본문 p.6"
+  "플러터 속도"  "비행체 E, 보고서 표 EI"  ft/s  683.8  580  17.90  "TN 3311 본문 p.6"
+  "플러터 속도"  "비행체 D, 보고서 표 EI"  ft/s  782.0  670  16.72  "TN 3311 본문 p.6"
+  "플러터 주파수"  "비행체 E, 보고서 표 EI"  Hz  7.42  8.5  -12.71  "TN 3311 본문 p.6"
+  "플러터 주파수"  "비행체 D, 보고서 표 EI"  Hz  7.78  9.0  -13.56  "TN 3311 본문 p.6"
+end
+
+table causes
+  item  gap  cause  status
+  "플러터 속도, 원인 미확정"  "+8 ~ +11 %"  "한 번에 하나씩 바꾼 시험 (c.g., 관성, 질량, 탄성축, 격자 6x24 -> 10x40 +0.7 %, 모드 수 3 -> 4, Mach)은 속도를 +-2.5 % 이내로만 움직이며 어느 변경도 격차를 닫지 못했다. Mach 0이나 EI 보정 없음은 +6 ~ +10 % 올린다. FLAAP 결함으로 확인된 것은 없다."  unknown
+  "플러터 주파수, 원인 미확정"  "-19 ~ -21 %"  "몸체와 통과 양력 처리 (6.9 -> 5.6 ~ 6.4 Hz)와 보고서 표 EI (7.4 Hz)만 주파수를 크게 바꾸며 서로 반대 방향이다. 시험 8.5 ~ 9.0 cps에 접근한 시험이 없다."  unknown
+  "DLM 낮은 k 정확도, 유한 날개 효과 (후보 1)"  "+8 ~ +11 %"  "플러터 k는 약 0.028이다. 보고서 스트립 이론 (유한 날개 보정 없음)은 FLAAP보다 낮은 값 (E -25 %)이고 시험은 그 사이에 있다. 시험하지 않았다."  candidate
+  "비행 중 비정상 조건 (후보 2)"  "+8 ~ +11 %"  "속도, Mach, 밀도가 추력 중 계속 변하고 시험의 플러터 판정이 PK의 g = 0 교차와 다를 수 있다. D에는 발사 시점 질량을 썼다. 시험하지 않았다. 부분 후보: 실제 구조 감쇠는 속도를 올려 격차를 키운다 (측정값은 확인하지 않음)."  candidate
+end

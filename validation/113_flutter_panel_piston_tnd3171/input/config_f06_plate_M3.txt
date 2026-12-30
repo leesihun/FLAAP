@@ -1,0 +1,21 @@
+% 113 (second Nastran reference, f06 of a public example): SS Al plate 300 x 300 x 1.5 mm, M 3 piston theory, order 3 van_dyke
+% lifting surface (both faces): density here = half the one-sided panel density
+model        flutter
+mode         pk
+title        f06 plate 300 x 300 x 1.5 mm M 3 piston PK
+structure      nastran
+structure_file f06_plate_20x20.bdf
+units          si
+nmodes       15
+damping      0.0
+symmetry     none
+surface1     plate, 0.0, 0.0, 0.0, 0.3, 0.0, 0.3, 0.0, 0.3, 20, 20
+bref         0.15
+mach         3.0
+aero_method  piston
+piston_order 3
+piston_coefficients van_dyke
+k_list       0, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.6, 1.0, 1.5, 2.5
+density      0.6125
+velocities   900, 1100, 401
+output_dir   ../output/f06_plate_M3

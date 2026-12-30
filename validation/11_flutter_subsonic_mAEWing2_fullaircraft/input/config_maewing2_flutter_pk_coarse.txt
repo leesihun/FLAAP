@@ -1,0 +1,36 @@
+% FLAAP config - created in FLAAP Studio
+model           flutter
+mode            pk
+title           mAEWing2 full-aircraft PK flutter (coarse DLM mesh)
+structure       nastran
+mach            0.0
+density         1.225
+velocities      3.4, 69.5, 100
+bulk_file       C:/Users/Lee/Desktop/Huni/FLAAP/studio_runs/uploads/sol145_FEMv2p0.bdf
+structure_file  C:/Users/Lee/Desktop/Huni/FLAAP/studio_runs/uploads/pseudo145.f06
+nmodes          43
+length_scale    0.0254
+mass_scale      175.127
+rigid_modes     true
+symmetry        none
+bref            0.20282
+kmax            1.0
+nk              14
+spline_bulk     C:/Users/Lee/Desktop/Huni/FLAAP/studio_runs/uploads/sol145_FEMv2p0.bdf
+spline_scope    surface
+surface1        caero1001, 2.4859, -2.13284, 1.31994, 0.3048, 1.88112, -0.635, 1.31994, 0.30455, 6, 16
+surface2        caero11001, 1.88112, 0.635, 1.31994, 0.30455, 2.4859, 2.13284, 1.31994, 0.3048, 6, 16
+surface3        caero2001, 1.88112, -0.635, 1.31994, 0.23244, 1.68097, -0.2413, 1.30277, 0.59166, 5, 5
+surface4        caero12001, 1.68097, 0.2413, 1.30277, 0.59166, 1.88112, 0.635, 1.31994, 0.23244, 5, 5
+surface5        caero3001, 2.11357, -0.635, 1.31994, 0.0721, 2.27263, -0.2413, 1.30277, 0.07204, 2, 5
+surface6        caero13001, 2.27263, 0.2413, 1.30277, 0.07204, 2.11357, 0.635, 1.31994, 0.0721, 2, 5
+surface7        caero4001, 1.68097, -0.2413, 1.30277, 0.6637, 1.29235, 0, 1.28275, 1.14986, 5, 3
+surface8        caero14001, 1.29235, 0, 1.28275, 1.14986, 1.68097, 0.2413, 1.30277, 0.6637, 5, 3
+surface9        caero32000, 2.64846, -2.13698, 1.27767, 0.07468, 2.4859, -2.13698, 1.31994, 0.37313, 2, 2
+surface10       caero33000, 2.4859, -2.13698, 1.31994, 0.37313, 2.68326, -2.13698, 1.42992, 0.24536, 2, 2
+surface11       caero34000, 2.68326, -2.13698, 1.42992, 0.24536, 2.89077, -2.13698, 1.63998, 0.17043, 2, 3
+surface12       caero42000, 2.64846, 2.13698, 1.27767, 0.07468, 2.4859, 2.13698, 1.31994, 0.37313, 2, 2
+surface13       caero43000, 2.4859, 2.13698, 1.31994, 0.37313, 2.68326, 2.13698, 1.42992, 0.24536, 2, 2
+surface14       caero44000, 2.68326, 2.13698, 1.42992, 0.24536, 2.89077, 2.13698, 1.63998, 0.17043, 2, 3
+
+output_dir     ../output/coarse

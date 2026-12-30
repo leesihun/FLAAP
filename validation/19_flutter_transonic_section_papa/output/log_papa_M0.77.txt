@@ -1,0 +1,84 @@
+Preflight: PASSED (0 errors, 0 warnings, 7 notices)
+NOTICES: 7 (use --show-defaults or --explain-config to expand)
+  modal_txt: papa_modes.txt: 45 nodes, 2 of 2 modes, 6 DOF per node
+  structure bounding box 0.4064 x 0.8128 x 0 m (x, y, z; units not given, length_scale 1, mass_scale 1)
+status                                    ok
+elapsed_s                                 114.55
+summary.frequencies_hz                    3.36, 5.2
+summary.n_modes_total                     2
+summary.n_rigid_modes                     0
+summary.n_boxes                           120
+summary.geometry.wing.span                0.8128
+summary.geometry.wing.area                0.3303219
+summary.geometry.wing.aspect_ratio        4.0
+summary.geometry.wing.aspect_ratio_basis  panel and mirror image
+summary.geometry.wing.taper               1.0
+summary.geometry.wing.sweep_le_deg        0.0
+summary.geometry.wing.sweep_c4_deg        0.0
+summary.geometry.wing.sweep_te_deg        0.0
+summary.geometry.wing.dihedral_deg        0.0
+summary.geometry.wing.mac                 0.4064
+summary.geometry.wing.x_mac_le            0.0
+summary.geometry.wing.y_mac               0.4064
+summary.geometry.wing.incidence_deg       0.0
+summary.geometry.wing.twist_root_deg      0.0
+summary.geometry.wing.twist_tip_deg       0.0
+summary.tsd_spline_nodes                  45
+summary.tsd_edge_quadrature               true
+summary.tsd_coefficients                  classic
+summary.tsd_flux_scheme                   eo
+summary.tsd_conservative_thickness        true
+summary.tsd_thickness_source_integral     -2.7755575615628914e-17
+summary.tsd_mean_converged                true
+summary.tsd_mean_iterations               6
+summary.tsd_mean_residual                 1.250816e-14
+summary.tsd_sonic_switches_held           0
+summary.tsd_grid                          51, 20, 22
+summary.tsd_wing_grid                     24, 10
+summary.tsd_gust_column                   true
+summary.tsd_max_linear_residual           5.081237e-13
+summary.tsd_panel_loads_available         false
+summary.density                           0.332182375708
+summary.sweep                             pairs
+summary.modes_in_use                      1, 2
+
+table summary.flutter_pk_crossings records
+  velocity   freq_hz     kind  type  mode   name
+   257.495  4.117227  flutter  hard     2  pitch
+end
+summary.flutter_pk_converged                 true
+summary.flutter_pk.kind                      flutter
+summary.flutter_pk.velocity                  257.495
+summary.flutter_pk.freq_hz                   4.117227
+summary.flutter_pk.mode                      2
+summary.flutter_pk.name                      pitch
+summary.flutter_pk.eas                       109.2329
+summary.flutter_pk.q                         7308.314
+summary.flutter_pk.altitude                  14210.6
+summary.flutter_pk.mach                      0.77
+summary.flutter_pk.pair                      plunge+pitch
+summary.flutter_pk.flight_mach               0.77003
+summary.flutter_pk.aero_mach                 0.77
+summary.flutter_pk.speed_of_sound            334.4
+summary.flutter_pk.speed_of_sound_source     specified sound speed
+summary.flutter_pk.mach_matched              true
+summary.flutter_pk.mach_difference           5.69e-05
+summary.flutter_pk_boundary.kind             flutter
+summary.flutter_pk_boundary.V_tas            257.495
+summary.flutter_pk_boundary.V_eas            109.239
+summary.flutter_pk_boundary.q                7309.058
+summary.flutter_pk_boundary.f_hz             4.117103
+summary.flutter_pk_boundary.k                0.02041392
+summary.flutter_pk_boundary.density          0.2204721
+summary.flutter_pk_boundary.altitude         14209.95
+summary.flutter_pk_boundary.mach             0.77
+summary.flutter_pk_boundary.mach_flight      0.7700301
+summary.flutter_pk_boundary.converged        true
+summary.flutter_pk_boundary.iterations       3
+summary.flutter_pk_boundary.residual         3.97e-17
+summary.flutter_pk_boundary.source           "Newton solution of the flutter equation of the method, seeded by the sweep crossing"
+summary.flutter_pk_participation.modes       plunge, pitch
+summary.flutter_pk_participation.factor      0.90413, 0.095869
+summary.flutter_pk_participation.amplitude   0.63127, 1.0
+% 50 more result lines are in results.txt
+% full results: C:\Users\Lee\Desktop\Huni\FLAAP\validation\19_flutter_transonic_section_papa\output\papa_M0.77_classic\results.txt

@@ -1,0 +1,64 @@
+% Reference numbers for validation case 117: MSC Nastran Aeroelastic Analysis User's Guide 2023.1 (MSC Software), example HA145A
+% file: validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1.pdf; PDF page = index of the PDF (printed page = PDF page - 14).
+% Reference kind: another analysis code (MSC Nastran SOL 145, strip theory CAERO4, W. P. Jones approximation of C(k)); the guide says the
+% results differ only slightly from the transient solution of Rodden and Bellinger (1982b).  Values copied from the printed text and the Flutter Summaries.
+
+pk_dynamic_divergence_speed_fts   232.0   # PDF p.427 (printed p.413): from Figure 8-2 and the PK Flutter Summary Point 2
+pk_dynamic_divergence_freq_hz     1.177   # PDF p.427
+pk_flutter_speed_fts              283.1   # PDF p.427: from Figure 8-2 and the PK Flutter Summary Point 3
+pk_flutter_freq_hz                2.692   # PDF p.427
+k_dynamic_divergence_speed_fts    231.9   # PDF p.428: linear interpolation of the K-method second mode between Points 6 and 7
+k_dynamic_divergence_freq_hz      1.196   # PDF p.428
+k_flutter_speed_fts               301.2   # PDF p.428: third mode between Points 2 and 3 (wide k spacing)
+k_flutter_freq_hz                 2.658   # PDF p.428
+freq_elastic_1_hz                 2.247019   # PDF p.437 real eigenvalue table: mode 2 (mode 1 is the rigid plunge, 1.2e-8 Hz)
+freq_elastic_2_hz                 4.014564   # PDF p.437: mode 3
+
+table pk_point2   # PDF p.440 (Listing 8-3), PK Flutter Summary, Point 2 = branch 2; V in ft/s
+  v_fts   g   f_hz
+  20.0  -0.052890  2.22094
+  40.0  -0.064871  2.22117
+  60.0  -0.080392  2.22026
+  80.0  -0.101057  2.21689
+  100.0  -0.129272  2.20952
+  120.0  -0.167893  2.19531
+  140.0  -0.229414  2.17079
+  160.0  -0.342247  2.12170
+  170.0  -0.435950  2.06391
+  180.0  -0.552979  1.94027
+  190.0  -0.621165  1.75293
+  200.0  -0.609052  1.52848
+  210.0  -0.440933  1.32275
+  220.0  -0.218677  1.23229
+  230.0  -0.031820  1.18367
+  240.0  0.128388  1.14658
+  260.0  0.401875  1.08161
+  280.0  0.643893  1.02474
+  290.0  0.760241  0.99644
+  300.0  0.876116  0.96780
+end
+
+table pk_point3   # PDF p.440 (Listing 8-3), PK Flutter Summary, Point 3 = branch 3; V in ft/s
+  v_fts   g   f_hz
+  20.0  -0.062588  3.92405
+  40.0  -0.095472  3.90311
+  60.0  -0.130174  3.86037
+  80.0  -0.167543  3.79730
+  100.0  -0.208016  3.70950
+  120.0  -0.251135  3.59137
+  140.0  -0.296492  3.43380
+  160.0  -0.326936  3.23259
+  170.0  -0.325827  3.11924
+  180.0  -0.309079  2.99970
+  190.0  -0.269601  2.89538
+  200.0  -0.219184  2.83135
+  210.0  -0.174160  2.79615
+  220.0  -0.137447  2.77361
+  230.0  -0.106917  2.75669
+  240.0  -0.081844  2.74429
+  260.0  -0.038696  2.71979
+  280.0  -0.004905  2.69659
+  290.0  0.008668  2.68408
+  300.0  0.019939  2.67097
+end
+

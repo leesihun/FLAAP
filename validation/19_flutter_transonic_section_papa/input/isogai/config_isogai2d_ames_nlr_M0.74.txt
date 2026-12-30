@@ -1,0 +1,35 @@
+% Isogai Case A, flutter speed index with a TRUE 2-D TSD section (NASA TM-87708 p.6): a -2, x_alpha 1.8, r_alpha 1.865,
+% mu 60, omega_h = omega_alpha = 100 rad/s; chord 1 m, density 1 kg/m^3, b = 0.5; NACA 64A010A section thickness as measured at Ames (TM-81221; thickness only, the measured camber is not used) and NLR coefficients,
+% mean incidence 1 deg (Fig. 5a).  tsd_section2d: a strip closed by symmetry walls at both span ends (no tip, no aspect ratio).
+% Reference: reference_tm87708_table1.txt (another code, 2-D).  Compare with: python ../../compare_isogai.py ../../output/isogai_ames_nlr
+% Vf = U / 387.298 (b omega_alpha sqrt(mu)); the hard crossing of mode 1 in flutter_pk.txt.
+model          tsd
+mode           flutter
+title          isogai2d_ames_nlr_M0.74
+structure      modal_txt
+structure_file modes_2D.txt
+nmodes         2
+surface1       wing, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 10, 4
+symmetry       symmetric
+bref           0.5
+mach           0.74
+k_list         0.001, 0.02, 0.04, 0.06, 0.08, 0.1, 0.13, 0.16, 0.2, 0.25, 0.3, 0.4, 0.55, 0.7, 0.9, 1.2, 1.6
+density        1.0
+velocities     150, 900, 301
+damping        0.0
+plots          false
+tsd_thickness  sections/naca64a010A_ames_measured_tm81221.dat
+tsd_alpha      1.0
+tsd_section2d  true
+tsd_ny         2
+tsd_nx         60
+tsd_nz         30
+tsd_z_top      40
+tsd_x_up       12
+tsd_x_down     20
+tsd_n_up       30
+tsd_n_down     30
+tsd_conservative_thickness true
+tsd_flux_scheme eo
+tsd_coefficients nlr
+output_dir     ../../output/isogai_ames_nlr/M0.74

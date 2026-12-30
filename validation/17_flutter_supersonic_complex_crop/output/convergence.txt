@@ -1,0 +1,37 @@
+% CROP grid study (zona6, wing nc x ns boxes, body na axial x nb circumferential panels, body_carry auto)
+% V_f: lowest flutter speed [m/s] (mode 1 for the wing-body grids, mode 2 for nb_ = exposed wing alone) at the density of the ZAERO example (1.2245 kg/m3), PK, undamped; a = 340.27872 m/s
+% M_match: Mach where V_f(M) = M a (linear interpolation; 'extrap' = no crossing inside the computed Mach list)
+% ZAERO crop.out: matched M 0.9200 (7.771 Hz); V at M 0.92 = 313.07 m/s
+table convergence
+grid Vf_0.90 Vf_0.92 Vf_0.95 Vf_0.97 Vf_0.98 Vf_0.99 M_match M_match_vs_zaero_pct Vf092_vs_zaero_pct crossing
+nb_w20x10 - - 365.76 367.98 - - - - - exposed_wing_only
+nb_w20x20 - - 372.75 375.15 - - - - - exposed_wing_only
+nb_w20x30 - - 375.35 377.82 - - - - - exposed_wing_only
+nb_w20x5 - - 353.16 355.13 - - - - - exposed_wing_only
+nb_w20x60 - - 377.99 380.52 - - - - - exposed_wing_only
+v_w20x10_b20x16 - 326.75 324.36 325.00 - 329.18 0.9535 +3.65 +4.37 inside
+v_w20x15_b20x16 - 331.00 328.63 329.24 - 333.13 0.9673 +5.14 +5.73 inside
+v_w20x20_b10x8 - 333.67 331.16 331.59 - 335.43 0.9802 +6.55 +6.58 inside
+v_w20x20_b20x16 - 333.25 330.87 331.47 - - 0.9745 +5.93 +6.45 extrap
+v_w20x20_b20x32 - 332.81 330.39 330.96 - 334.22 0.9750 +5.98 +6.31 inside
+v_w20x20_b30x24 - 332.89 330.43 330.92 - 334.67 0.9755 +6.04 +6.33 inside
+v_w20x20_b40x16 - 333.35 331.05 331.78 - 335.97 0.9831 +6.85 +6.48 inside
+v_w20x30_b20x16 - 335.58 333.20 333.77 - 337.45 0.9937 +8.01 +7.19 extrap
+w10x10_b10x8 329.59 327.89 325.84 - 328.13 - 0.9598 +4.32 +4.74 inside
+w10x5_b10x8 317.62 315.84 313.68 - 316.17 - 0.9267 +0.73 +0.88 inside
+w10x5_b20x16 317.96 316.27 314.45 - 317.73 - 0.9280 +0.87 +1.02 inside
+w20x10_b10x8 328.77 326.85 324.30 - 325.87 - 0.9536 +3.65 +4.40 inside
+w30x10_b10x8 328.57 326.58 323.92 - 325.54 - 0.9523 +3.51 +4.32 inside
+w5x5_b10x8 320.12 319.04 318.73 - 323.60 - 0.9371 +1.85 +1.91 inside
+w5x5_b20x16 318.80 317.51 316.42 - 320.00 - 0.9318 +1.28 +1.42 inside
+end
+
+% spanwise convergence V_f(ns) at nc = 20: V = V_inf - c / ns fitted to the two finest ns of each series
+table spanwise_extrapolation
+series mach ns_a Vf_a ns_b Vf_b V_inf V_inf_over_a
+"wing+body (body 20x16)" 0.92 20 333.25 30 335.58 340.25 0.9999
+"wing+body (body 20x16)" 0.95 20 330.87 30 333.20 337.85 0.9929
+"wing+body (body 20x16)" 0.97 20 331.47 30 333.77 338.38 0.9944
+"exposed wing alone, DLM" 0.95 20 372.75 30 375.35 380.55 1.1183
+"exposed wing alone, DLM" 0.97 20 375.15 30 377.82 383.16 1.1260
+end

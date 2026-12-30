@@ -1,0 +1,30 @@
+% CROP wing-body, subsonic ZONA6-type wing-body panels on the ZAERO grid (wing 5 x 5; body 10 axial x 4 half panels; carry-through boxes inside the body = ZAERO ATTCHR)
+model flutter
+mode pk
+structure nastran
+structure_file zaero/crop.f06
+units in_lbf_s
+struct_mirror x
+struct_rotate z, -90
+symmetry symmetric
+nmodes 5
+damping 0
+mach 0.7
+surface1 wing_101, 0.0, 0.762, 0.0, 2.54, 1.27, 2.54, 0.0, 1.27, 5, 5
+spline_bulk spline.bdf
+spline_scope surface
+bref 1.27
+speed_of_sound 340.27872
+k_list 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0
+density 1.2245400724849185
+velocities 219.1395, 257.2507, 17
+plots false
+animation false
+aero_method zona6
+body1 body_201, -2.54, 0, 0, 5.08, 0.762, ellipsoid, 20000
+body_sections1 profile, 0, 0, 0.508, 0.4318, 1.016, 0.635, 1.524, 0.7112, 2.032, 0.7493, 2.54, 0.762, 3.048, 0.762, 3.556, 0.762, 4.064, 0.762, 4.572, 0.762, 5.08, 0.762
+body_n_axial 10
+body_n_circ 8
+body_caps no
+body_carry auto
+output_dir ../output/crop_M0p7

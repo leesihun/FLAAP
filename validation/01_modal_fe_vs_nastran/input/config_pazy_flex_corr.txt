@@ -1,0 +1,13 @@
+% pazy_flex: MAC between FLAAP FE shapes and the eigenvectors printed in the Nastran f06 (test modes made by make_test_modes_from_f06.py)
+model modal
+mode correlation
+title pazy_flex_corr: shapes, FLAAP FE vs MSC Nastran
+structure nastran
+structure_file pazy_flex/sol103.dat
+units si
+nmodes 10
+unsupported_cards error
+test_modes_file test_modes/pazy_flex_nastran_modes.txt
+min_mac 0.9
+output_dir ../output/pazy_flex_corr
+plots false

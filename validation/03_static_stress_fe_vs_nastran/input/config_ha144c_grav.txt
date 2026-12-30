@@ -1,0 +1,11 @@
+% Case 03: FLAAP static solution + element stresses of a Nastran deck, compared with MSC Nastran SOL 101 (see ../README.md)
+% HA144C plate (28 CQUAD4) under 1 g (GRAV 10 through LOAD 30)
+model              modal
+mode               static
+title              HA144C plate (28 CQUAD4) under 1 g (GRAV 10 through LOAD 30)
+structure          nastran
+structure_file     ha144c_plate/ha144c_static.bdf
+units              in_lbf_s
+subcase            2
+unsupported_cards  error
+output_dir         ../output/ha144c_grav

@@ -1,0 +1,11 @@
+% Case 03, analytic sub-item (lowest reference level): the cantilever spar deck of configs/modal/ex18 (read from there,
+% not copied), SUBCASE 1. SUBCASE 1 = 500 N tip load + 1 g (LOAD 10), SUBCASE 2 = tip load only. See ../README.md.
+model              modal
+mode               static
+title              Cantilever spar of configs/modal/ex18, SUBCASE 1 (beam theory check)
+structure          nastran
+structure_file     ../../../configs/modal/ex18/spar_static.bdf
+units              si
+subcase            1
+unsupported_cards  error
+output_dir         ../output/spar_ex18_sc1

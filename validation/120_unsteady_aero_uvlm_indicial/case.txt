@@ -1,0 +1,46 @@
+number          120
+folder          120_unsteady_aero_uvlm_indicial
+capability      "UVLM 비정상 공력 (급출발 양력 증가, 유한 날개)"
+analysis        unsteady_aero
+regime          subsonic
+complexity      complex
+level           analytic
+reference       "해석 이론의 근사식 (실험도 다른 코드도 아님): Jones, NACA TR-681 (1940) 식 (29), (45) PDF p.9, p.11 (타원 A = 3, 6); Drischler, NACA TN 3748 (1956) 식 (29), (30) PDF p.12 (직사각 A = 4, 6 돌풍). 직사각 날개의 급출발 기준은 구하지 못함"
+config          input/config_ell6_impulsive.txt
+deck            120_unsteady_aero_uvlm_indicial.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "해석 이론 수준의 기준과 비교: 타원 날개 급출발 CL(s)/CL(정상)은 s = 2~20에서 2 % 안 (A = 3, s = 2: 0.919 대 0.904, A = 6, s = 5: 0.936 대 0.946), 돌풍 통과는 s = 5 이상에서 네 날개 모두 -1.1 ~ +2.4 % 안이다. 정상 양력 기울기는 타원 A = 3에서 -13.0 %, A = 6에서 -4.5 %이고, 돌풍 s = 2에서는 +14~+16 % (격자를 세밀하게 할수록 작아짐), 급출발 s <= 1은 격자와 시간 간격에 민감하다. 직사각 날개 급출발은 기준이 없어 비교하지 못했다."
+figure          output/compare_uvlm_indicial.png
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "급출발 CL/CL(정상)"  "타원 A = 3, s = 1"  -  0.8706  0.8351  4.25  "Jones 1940 식 (29), PDF p.9"
+  "급출발 CL/CL(정상)"  "타원 A = 3, s = 2"  -  0.9187  0.9039  1.64  "Jones 1940 식 (29), PDF p.9"
+  "급출발 CL/CL(정상)"  "타원 A = 3, s = 5"  -  0.9752  0.9810  -0.58  "Jones 1940 식 (29), PDF p.9"
+  "급출발 CL/CL(정상)"  "타원 A = 6, s = 1"  -  0.7741  0.7534  2.75  "Jones 1940 식 (29), PDF p.9"
+  "급출발 CL/CL(정상)"  "타원 A = 6, s = 2"  -  0.8406  0.8315  1.09  "Jones 1940 식 (29), PDF p.9"
+  "급출발 CL/CL(정상)"  "타원 A = 6, s = 5"  -  0.9361  0.9463  -1.08  "Jones 1940 식 (29), PDF p.9"
+  "정상 양력 기울기 CLalpha"  "타원 A = 3 (격자의 A = 3.009)"  1/rad  3.2784  3.7699  -13.04  "Jones 1940 식 (29) 앞의 1.200 pi, PDF p.9"
+  "정상 양력 기울기 CLalpha"  "타원 A = 6 (격자의 A = 6.017)"  1/rad  4.4406  4.6496  -4.49  "Jones 1940 식 (29) 앞의 1.48 pi, PDF p.9"
+  "돌풍 CL/CL(정상)"  "직사각 A = 4, s = 3"  -  0.8621  0.8292  3.96  "Drischler 1956 식 (29), PDF p.12"
+  "돌풍 CL/CL(정상)"  "직사각 A = 4, s = 5"  -  0.9252  0.9058  2.15  "Drischler 1956 식 (29), PDF p.12"
+  "돌풍 CL/CL(정상)"  "직사각 A = 4, s = 2"  -  0.8772  0.7559  16.05  "Drischler 1956 식 (29), PDF p.12"
+  "돌풍 CL/CL(정상)"  "직사각 A = 6, s = 3"  -  0.8140  0.7807  4.26  "Drischler 1956 식 (30), PDF p.12"
+  "돌풍 CL/CL(정상)"  "직사각 A = 6, s = 5"  -  0.8904  0.8800  1.18  "Drischler 1956 식 (30), PDF p.12"
+  "돌풍 CL/CL(정상)"  "직사각 A = 6, s = 2"  -  0.8116  0.6973  16.39  "Drischler 1956 식 (30), PDF p.12"
+  "돌풍 CL/CL(정상)"  "타원 A = 3, s = 3"  -  0.9110  0.8727  4.39  "Jones 1940 식 (45), PDF p.11"
+  "돌풍 CL/CL(정상)"  "타원 A = 3, s = 5"  -  0.9609  0.9583  0.27  "Jones 1940 식 (45), PDF p.11"
+  "돌풍 CL/CL(정상)"  "타원 A = 3, s = 2"  -  0.8981  0.7772  15.55  "Jones 1940 식 (45), PDF p.11"
+  "돌풍 CL/CL(정상)"  "타원 A = 6, s = 3"  -  0.8280  0.7814  5.97  "Jones 1940 식 (45), PDF p.11"
+  "돌풍 CL/CL(정상)"  "타원 A = 6, s = 5"  -  0.9088  0.8877  2.39  "Jones 1940 식 (45), PDF p.11"
+  "돌풍 CL/CL(정상)"  "타원 A = 6, s = 2"  -  0.7841  0.6849  14.48  "Jones 1940 식 (45), PDF p.11"
+end
+
+table causes
+  item  gap  cause  status
+  "정상 양력 기울기, 타원 A = 3"  "-13.0 %"  "기준의 1.2 pi는 양력선(Prandtl) 이론의 정상 값이고 FLAAP은 양력면 (와류 격자)이다. 격자를 두 배로 해도 0.8 % 안이라 격자 탓은 아니다. A = 6은 -4.5 %로 줄어든다. 같은 날개의 양력면 이론 값이 자료에 없어 가르지 못했다"  candidate
+  "급출발 s <= 1, 타원"  "+4 ~ +8 %"  "FLAAP 값 자체가 이 구간에서 시간 간격과 격자에 크게 달라진다 (직사각 A = 4, s = 1: 0.725 ~ 0.906). 간격을 줄이면 값이 올라 차이는 줄지 않는다. 기준 식도 시작 부근은 그림으로 고친 근사다. 어느 쪽이 원인인지는 가르지 못했다. s >= 2는 2 % 안"  candidate
+  "돌풍 s = 2, 네 날개"  "+14 ~ +16 %"  "돌풍 앞면이 뒷전을 지나는 한 시간 간격에 생기는 뾰족한 값. 시위 방향 격자와 시간 간격을 줄이면 작아진다 (직사각 A = 4, 격자 4, 8, 16에서 +27, +16, +9 %). 극한에서 기준과 일치하는지는 계산하지 못했다"  confirmed
+  "돌풍 s = 0.5와 s = 3"  "최대 +12 %, +4 ~ +6 %"  "격자와 시간 간격의 영향으로 보인다 (s = 3 값이 격자 4, 8, 16에서 0.888, 0.862, 0.849로 기준 0.829에 다가감). 기준 근사식에 비순환 반작용이 빠졌을 가능성은 확인하지 못했다"  candidate
+end

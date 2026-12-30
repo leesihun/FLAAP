@@ -1,0 +1,11 @@
+% Pazy wing, rigid tip rod, 16 modes: diagnostic run for the MAC of the Nastran modes 6-10 against more FLAAP modes
+model modal
+mode analysis
+title pazy_rigid_16: the same deck, 16 modes (check that the Nastran mode at 215.7 Hz has no FLAAP counterpart)
+structure nastran
+structure_file pazy_rigid/sol103.dat
+units si
+nmodes 16
+unsupported_cards error
+output_dir ../output/pazy_rigid_16
+plots false

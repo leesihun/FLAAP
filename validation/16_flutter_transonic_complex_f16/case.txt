@@ -1,0 +1,51 @@
+number          16
+folder          16_flutter_transonic_complex_f16
+capability      "ZONA6 플러터: 외장물을 단 전투기 전기체 (마하 0.9)"
+analysis        flutter
+regime          transonic
+complexity      complex
+level           other code
+reference       ZAERO 예제 출력 (f16ma41.out V-g-f 표 줄 594-653와 플러터점 줄 666-676, gafa.out 주파수 영역 표 줄 1418-1650와 상태공간 표 줄 952-1208). ZAERO는 이 저장소에서 실행하지 않았고 보관된 출력의 값만 썼다 (3 ~ 4자리). 실험 기준은 없다
+config          input/config_f16_ma41_anti_M09_deck.txt
+deck            16_flutter_transonic_complex_f16.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "F-16 플러터 교차점은 ZAERO와 고도 -0.41 %, 속도 +0.07 %, 진동수 +0.25 %로 맞고 12개 모드 168점의 감쇠 부호가 모두 같지만 (진동수 차이 rms 0.71 %), 감쇠값 g는 절대 0.001 ~ 0.05, 상대 -22 ~ +54 % 어긋난다. GAFA는 플러터 시작 밀도 -2.1 ~ -4.6 %, 진동수 -0.1 ~ -0.2 %로 맞지만 hump 최대 감쇠가 ZAERO의 3.6 ~ 5.5배다. 마하 0.9는 선형 이론이다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 교차 고도"  "F-16 MA41 반대칭, M 0.9, 12 모드"  ft  27715  27830  -0.41  "ZAERO f16ma41.out 플러터점 줄 666-676"
+  "플러터 속도"  "F-16 MA41 반대칭, M 0.9, 12 모드"  m/s  275.59  275.4  0.07  "ZAERO f16ma41.out 플러터점 줄 666-676"
+  "플러터 진동수"  "F-16 MA41 반대칭, M 0.9, 12 모드"  Hz  5.4563  5.4425  0.25  "ZAERO f16ma41.out 플러터점 줄 666-676"
+  "진동수 모드 1"  "F-16, 고도 50,000 ft"  Hz  5.464  5.460  0.07  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "진동수 모드 2"  "F-16, 고도 50,000 ft"  Hz  5.658  5.658  0.00  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "진동수 모드 12"  "F-16, 고도 50,000 ft"  Hz  18.393  18.457  -0.35  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "감쇠 g 모드 1"  "F-16, 고도 -15,000 ft"  -  0.0425  0.0447  -4.92  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "감쇠 g 모드 2"  "F-16, 고도 -15,000 ft"  -  -0.3484  -0.3813  8.63  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "감쇠 g 모드 3"  "F-16, 고도 -15,000 ft"  -  -0.0349  -0.0340  -2.65  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "감쇠 g 모드 4"  "F-16, 고도 -15,000 ft"  -  -0.0093  -0.0103  9.71  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "감쇠 g 모드 5"  "F-16, 고도 -15,000 ft"  -  -0.0189  -0.0250  24.40  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "감쇠 g 모드 6"  "F-16, 고도 -15,000 ft"  -  -0.0566  -0.0649  12.79  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "감쇠 g 모드 7"  "F-16, 고도 -15,000 ft"  -  -0.0193  -0.0417  53.72  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "감쇠 g 모드 8"  "F-16, 고도 -15,000 ft"  -  -0.0382  -0.0430  11.16  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "감쇠 g 모드 9"  "F-16, 고도 -15,000 ft"  -  -0.0785  -0.0643  -22.08  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "감쇠 g 모드 10"  "F-16, 고도 -15,000 ft"  -  -0.4215  -0.3888  -8.41  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "감쇠 g 모드 11"  "F-16, 고도 -15,000 ft"  -  -0.0163  -0.0200  18.50  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "감쇠 g 모드 12"  "F-16, 고도 -15,000 ft"  -  -0.5450  -0.4955  -9.99  "ZAERO f16ma41.out V-g-f 표 줄 594-653"
+  "플러터 시작 밀도"  "GAFA, M 0.9, V 306.25 m/s, 비교: ZAERO 주파수 영역"  kg/m3  1.584  1.661  -4.64  "ZAERO gafa.out 주파수 영역 표 줄 1418-1650"
+  "플러터 시작 밀도"  "GAFA, M 0.9, V 306.25 m/s, 비교: ZAERO 상태공간"  kg/m3  1.584  1.617  -2.04  "ZAERO gafa.out 상태공간 표 줄 952-1208"
+  "플러터 진동수"  "GAFA, 비교: ZAERO 주파수 영역"  Hz  5.829  5.8336  -0.08  "ZAERO gafa.out 줄 1663-1676"
+  "플러터 진동수"  "GAFA, 비교: ZAERO 상태공간"  Hz  5.829  5.8406  -0.20  "ZAERO gafa.out 줄 1219-1230"
+  "hump 최대 감쇠 g"  "GAFA, 비교: ZAERO 주파수 영역"  -  0.0259  0.0047  451.06  "ZAERO gafa.out 주파수 영역 표 줄 1418-1650"
+  "hump 최대 감쇠 g"  "GAFA, 비교: ZAERO 상태공간"  -  0.0259  0.0072  259.72  "ZAERO gafa.out 상태공간 표 줄 952-1208"
+  "hump 끝 밀도 (ZAERO는 표에서 읽은 근사값)"  "GAFA, 비교: ZAERO 주파수 영역"  kg/m3  3.73  2.4  55.42  "ZAERO gafa.out 주파수 영역 표 줄 1418-1650"
+end
+
+table causes
+  item  gap  cause  status
+  "F-16 모드별 g (-15,000 ft)"  "-22 ~ +54 %"  "g가 0에 가까운 모드에서 상대 차이가 크다 (절대 0.001 ~ 0.050, 전체 rms 0.0104). 교차점과 진동수는 1 % 안에서 맞는다. 남은 원인은 모른다."  unknown
+  "상자 분할, 동체 패널 수"  "균일 분할: 교차 고도 -10,096 ft"  "균일 분할이면 교차 고도가 -10,096 ft로 바뀌고 모드 2가 발산한다. ZAERO와 같은 분할이 필요하다. 동체 패널을 2배로 하면 g 차이 rms는 26 % 줄지만 교차 고도 차이는 -0.41 %에서 +1.84 %로 커진다."  confirmed
+  "GAFA 해법 (PK / g법)"  "hump 최대 0.0259 그대로"  "g법으로 풀어도 FLAAP의 hump 최대는 같다 (최대 |dg| 0.0004). ZAERO의 두 해법끼리도 hump 최대가 +53 % 다르다 (0.0047 대 0.0072)."  confirmed
+  "GAFA hump의 높이"  "+0.021 (ZAERO의 3.6 ~ 5.5배)"  "공력 허수부(GAF Im Q)를 15 ~ 20 % 키우면 ZAERO 값이 되지만, 어느 모델링 차이가 그만큼을 만드는지는 모른다. 확인하지 못한 후보: 동체 doublet 없음, 핀-동체 간섭, 동체 보간 방식."  unknown
+  "GAFA 높은 모드의 진동수 (모드 14, 18, 22, 25 ~ 28)"  "13 ~ 100 %"  "근의 가지 이름이 코드마다 뒤바뀌어 다른 근끼리 비교했을 수 있다. 같은 밀도에서 가장 가까운 진동수끼리 다시 맞추면 진동수 차이 중앙값은 0.15 %다 (234개 근)."  candidate
+end

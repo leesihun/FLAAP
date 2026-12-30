@@ -1,0 +1,27 @@
+% validation 119 sensitivity 'dlm_c8_s12': config_goland_dlm_pk.txt with nchord 8, nspan 12 (one change; not the case result)
+% FLAAP validation 119 - same Goland model with the doublet-lattice method + PK (second FLAAP method, consistency)
+% structure, density and lattice as config_goland_uvlm_flutter.txt; Mach 0 (incompressible, like the UVLM)
+model        flutter
+mode         pk
+title        Goland wing - DLM + PK (validation 119, same model as the UVLM run)
+structure    beam
+beam_span    6.096
+beam_chord   1.8288
+beam_ei      9.77221e6
+beam_gj      0.987581e6
+beam_mass    35.71
+beam_inertia 8.64
+beam_ea      0.33
+beam_cg      0.43
+nelem        20
+symmetry     symmetric
+nmodes       4
+damping      0.0
+mach         0.0
+nchord       8
+nspan        12
+kmax         1.0
+nk           14
+density      1.02
+velocities   120, 220, 101
+output_dir   ../../output/sens_dlm_c8_s12

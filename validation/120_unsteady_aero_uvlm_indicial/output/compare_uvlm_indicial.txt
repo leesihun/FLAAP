@@ -1,0 +1,112 @@
+% validation 120 - FLAAP UVLM lift build-up of finite wings vs published indicial functions (written by compare_uvlm_indicial.py)
+title  UVLM indicial lift of finite wings: FLAAP vs NACA TR-681 and TN 3748 (analytic level)
+s = 2 U t / c_root (half root chords); k = CL / CL_steady of the same FLAAP mesh
+% diff_pct = 100 (FLAAP - reference) / |reference|
+table compare
+  motion  wing  s  flaap  reference  diff_pct  reference_id
+  gust  "rectangular A = 4"  0.5  0.4388  0.3924  +11.81  drischler_k2_a4
+  gust  "rectangular A = 4"  1  0.6070  0.5876  +3.29  drischler_k2_a4
+  gust  "rectangular A = 4"  2  0.8772  0.7559  +16.05  drischler_k2_a4
+  gust  "rectangular A = 4"  3  0.8621  0.8292  +3.96  drischler_k2_a4
+  gust  "rectangular A = 4"  5  0.9252  0.9058  +2.15  drischler_k2_a4
+  gust  "rectangular A = 4"  8  0.9666  0.9600  +0.69  drischler_k2_a4
+  gust  "rectangular A = 4"  12  0.9858  0.9872  -0.14  drischler_k2_a4
+  gust  "rectangular A = 4"  20  0.9957  0.9987  -0.30  drischler_k2_a4
+  gust  "rectangular A = 6"  0.5  0.3976  0.3682  +7.99  drischler_k2_a6
+  gust  "rectangular A = 6"  1  0.5561  0.5403  +2.92  drischler_k2_a6
+  gust  "rectangular A = 6"  2  0.8116  0.6973  +16.39  drischler_k2_a6
+  gust  "rectangular A = 6"  3  0.8140  0.7807  +4.26  drischler_k2_a6
+  gust  "rectangular A = 6"  5  0.8904  0.8800  +1.18  drischler_k2_a6
+  gust  "rectangular A = 6"  8  0.9454  0.9511  -0.59  drischler_k2_a6
+  gust  "rectangular A = 6"  12  0.9746  0.9852  -1.08  drischler_k2_a6
+  gust  "rectangular A = 6"  20  0.9918  0.9986  -0.68  drischler_k2_a6
+  impulsive  "elliptic A = 3"  0.5  0.8445  0.7840  +7.72  jones_k1_a3
+  impulsive  "elliptic A = 3"  1  0.8706  0.8351  +4.25  jones_k1_a3
+  impulsive  "elliptic A = 3"  2  0.9187  0.9039  +1.64  jones_k1_a3
+  impulsive  "elliptic A = 3"  3  0.9473  0.9440  +0.35  jones_k1_a3
+  impulsive  "elliptic A = 3"  5  0.9752  0.9810  -0.58  jones_k1_a3
+  impulsive  "elliptic A = 3"  8  0.9900  0.9962  -0.63  jones_k1_a3
+  impulsive  "elliptic A = 3"  12  0.9959  0.9996  -0.37  jones_k1_a3
+  impulsive  "elliptic A = 3"  20  0.9987  1.0000  -0.13  jones_k1_a3
+  gust  "elliptic A = 3"  0.5  0.4630  0.4405  +5.11  jones_k2_a3
+  gust  "elliptic A = 3"  1  0.6363  0.6021  +5.67  jones_k2_a3
+  gust  "elliptic A = 3"  2  0.8981  0.7772  +15.55  jones_k2_a3
+  gust  "elliptic A = 3"  3  0.9110  0.8727  +4.39  jones_k2_a3
+  gust  "elliptic A = 3"  5  0.9609  0.9583  +0.27  jones_k2_a3
+  gust  "elliptic A = 3"  8  0.9857  0.9922  -0.65  jones_k2_a3
+  gust  "elliptic A = 3"  12  0.9946  0.9992  -0.45  jones_k2_a3
+  gust  "elliptic A = 3"  20  0.9984  1.0000  -0.16  jones_k2_a3
+  impulsive  "elliptic A = 6"  0.5  0.7381  0.7016  +5.20  jones_k1_a6
+  impulsive  "elliptic A = 6"  1  0.7741  0.7534  +2.75  jones_k1_a6
+  impulsive  "elliptic A = 6"  2  0.8406  0.8315  +1.09  jones_k1_a6
+  impulsive  "elliptic A = 6"  3  0.8852  0.8849  +0.03  jones_k1_a6
+  impulsive  "elliptic A = 6"  5  0.9361  0.9463  -1.08  jones_k1_a6
+  impulsive  "elliptic A = 6"  8  0.9695  0.9829  -1.36  jones_k1_a6
+  impulsive  "elliptic A = 6"  12  0.9862  0.9963  -1.01  jones_k1_a6
+  impulsive  "elliptic A = 6"  20  0.9956  0.9998  -0.43  jones_k1_a6
+  gust  "elliptic A = 6"  0.5  0.3800  0.3801  -0.04  jones_k2_a6
+  gust  "elliptic A = 6"  1  0.5404  0.5234  +3.24  jones_k2_a6
+  gust  "elliptic A = 6"  2  0.7841  0.6849  +14.48  jones_k2_a6
+  gust  "elliptic A = 6"  3  0.8280  0.7814  +5.97  jones_k2_a6
+  gust  "elliptic A = 6"  5  0.9088  0.8877  +2.39  jones_k2_a6
+  gust  "elliptic A = 6"  8  0.9592  0.9551  +0.42  jones_k2_a6
+  gust  "elliptic A = 6"  12  0.9827  0.9862  -0.35  jones_k2_a6
+  gust  "elliptic A = 6"  20  0.9949  0.9986  -0.38  jones_k2_a6
+end
+
+% largest and RMS difference of k over 1 <= s <= 20, absolute (k units; 0.01 = 1 % of steady lift)
+table difference
+  motion  wing  max_abs  rms  mean
+  gust  "rectangular A = 4"  0.1213  0.0213  +0.0090
+  gust  "rectangular A = 6"  0.1143  0.0211  +0.0019
+  impulsive  "elliptic A = 3"  0.0355  0.0078  -0.0013
+  gust  "elliptic A = 3"  0.1209  0.0254  +0.0063
+  impulsive  "elliptic A = 6"  0.0207  0.0098  -0.0068
+  gust  "elliptic A = 6"  0.0992  0.0240  +0.0096
+end
+
+% steady lift slope CL_alpha per rad, FLAAP steady VLM vs the steady value of the reference
+table slope
+  wing  A_flaap  flaap  reference  diff_pct  reference_id
+  "elliptic A = 3"  3.009  3.2784  3.7699  -13.04  jones_cla_a3
+  "elliptic A = 6"  6.017  4.4406  4.6496  -4.49  jones_cla_a6
+end
+
+% consistency: FLAAP against FLAAP (not validation)
+table slope_grid
+  wing  coarse  fine  diff_pct   % coarse = mesh of the runs, fine = nchord 16, nspan x2
+  "rectangular A = 4"  3.6909  3.6520  +1.06
+  "rectangular A = 6"  4.2712  4.2433  +0.66
+  "elliptic A = 3"  3.2784  3.2535  +0.77
+  "elliptic A = 6"  4.4406  4.4184  +0.50
+end
+
+table sensitivity
+  wing  variant  k_s1  k_s3  k_s8  k_s20  k_end
+  rect4  "base: nchord 8, step 0.25, wake full"  0.8351  0.9099  0.9757  0.9963  0.9975
+  rect4  "step 0.125"  0.8685  0.9260  0.9792  0.9965  0.9976
+  rect4  "step 0.5"  0.7254  0.8616  0.9640  0.9954  0.9970
+  rect4  "nchord 4"  0.9064  0.9349  0.9807  0.9966  0.9977
+  rect4  "nchord 12"  0.7821  0.8900  0.9715  0.9960  0.9973
+  rect4  "wake truncated at 5 chords"  0.8351  0.9099  0.9757  0.9898  0.9899
+  rect4  "nspan 24"  0.8359  0.9104  0.9759  0.9963  0.9975
+  rect4  "nspan 8"  0.8327  0.9084  0.9751  0.9962  0.9974
+  ell3  "base: nchord 8, step 0.25, wake full"  0.8706  0.9473  0.9900  0.9987  0.9992
+  ell3  "step 0.5"  0.7368  0.8974  0.9827  0.9984  0.9990
+  ell3  "nchord 4"  0.9455  0.9661  0.9921  0.9988  0.9992
+  ell3  "wake truncated at 5 chords"  0.8706  0.9473  0.9900  0.9935  0.9935
+  ell3  "nspan 1 per segment"  0.8660  0.9455  0.9897  0.9987  0.9992
+end
+
+table sensitivity_gust
+  rect4_variant  k_s1  k_s1.75  k_s2  k_s2.5  k_s3  k_s5  k_s8  k_s12
+  "base: nchord 8, step 0.25"  0.6070  0.7818  0.8772  0.8432  0.8621  0.9252  0.9666  0.9858
+  "nchord 4, step 0.5"  0.6164  0.8577  0.9567  0.8851  0.8882  0.9327  0.9683  0.9859
+  "nchord 16, step 0.125"  0.6021  0.7529  0.8260  0.8214  0.8487  0.9213  0.9656  0.9856
+end
+
+% first time step (s = 0.25): CL / CL_steady (contains the non-circulatory start impulse; not compared)
+% rect4 impulsive: s 0.250 k 3.587; s 0.500 k 0.833
+% rect6 impulsive: s 0.250 k 3.237; s 0.500 k 0.771
+% ell3 impulsive: s 0.250 k 3.339; s 0.500 k 0.844
+% ell6 impulsive: s 0.250 k 2.750; s 0.500 k 0.738

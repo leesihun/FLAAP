@@ -1,0 +1,15 @@
+% FLAAP config - case 120: rect4 sharp-edged gust
+% s = 2 U t / c0 (half root chords). Reference: see ../README.md
+model        uvlm
+mode         gust
+title        rect4 sharp-edged gust
+symmetry     symmetric
+surface1     wing, 0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 1.0, 8, 16
+velocity     10.0
+density      1.225
+gust_shape   sharp
+gust_velocity 0.1
+alpha        0.0
+dt           0.0125
+t_end        1.2
+output_dir   ../output/rect4_gust

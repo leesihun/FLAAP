@@ -1,0 +1,24 @@
+% NASA TN D-7544 wing C (1/17 model, 50.5 deg cropped delta, two nacelles), Freon, M 0.907
+% Aero: planform only (the report's own DLM has no nacelle aerodynamics); box edges = Fig. 10 of the report
+% Experiment: Table III (V, f at the density below).  Structure: measured modes of Table II (9 modes)
+model flutter
+mode pk
+title TN D-7544 wing C M 0.907 flutter (DLM, 16 x 10 boxes of the report)
+structure modal_txt
+structure_file modes_wingC.txt
+nmodes 9
+symmetry symmetric
+aero_method dlm
+mach 0.907
+speed_of_sound 160.2205
+density 0.526
+damping 0.0
+bref 0.596
+surface1 wing, 0, 0, 0, 1.763, 1.539, 1.27, 0, 0.224, 10, 16
+span_spacing1 wing, 0, 0.1, 0.2, 0.3, 0.38, 0.46, 0.54, 0.604, 0.668, 0.728, 0.766, 0.804, 0.846, 0.886, 0.926, 0.966, 1
+chord_spacing1 wing, 0, 0.09, 0.18, 0.27, 0.354, 0.472, 0.591, 0.709, 0.791, 0.906, 1
+k_list 0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.7, 1.0, 1.5, 2.0
+velocities 58.13, 319.70, 91
+plots false
+animation false
+output_dir ../output/wingC_M0p907

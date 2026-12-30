@@ -1,0 +1,13 @@
+% Delft-Pazy wing without skin: the same deck with the skin shell (PSHELL 10011, 0.012 mm) at 0.1 % thickness as a stand-in for removing it (FLAAP cannot delete cards from a config)
+model modal
+mode analysis
+title delft_pazy_noskin: modes of the Delft-Pazy FE deck (skin removed), against the GVT without skin
+structure nastran
+structure_file delft_pazy/FEM_model.dat
+fe_factors T:10011, 0.001
+length_scale 0.001
+mass_scale 1.0
+nmodes 12
+unsupported_cards error
+output_dir ../output/delft_pazy_noskin
+plots false

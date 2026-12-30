@@ -1,0 +1,12 @@
+% Delft-Pazy wing with Oralight skin: the FEM_model.dat of the 4TU dataset (SOL 101 deck; FLAAP solves its modes). Units mm, kg (the deck's MN-MM system as FLAAP reads it)
+model modal
+mode analysis
+title delft_pazy_skin: modes of the Delft-Pazy FE deck (with skin), against the GVT
+structure nastran
+structure_file delft_pazy/FEM_model.dat
+length_scale 0.001
+mass_scale 1.0
+nmodes 12
+unsupported_cards error
+output_dir ../output/delft_pazy_skin
+plots false

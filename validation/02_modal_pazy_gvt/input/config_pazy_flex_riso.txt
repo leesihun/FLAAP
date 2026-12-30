@@ -1,0 +1,11 @@
+% Original Pazy wing FE deck (Avin et al. 2022 model, flexible tip rod, from the Riso Nastran-Examples repository), modes against the GVT frequencies of the lecture slide
+model modal
+mode analysis
+title pazy_flex_riso: modes of the original Pazy FE deck, against the GVT
+structure nastran
+structure_file pazy_flex_riso/sol103.dat
+units si
+nmodes 10
+unsupported_cards error
+output_dir ../output/pazy_flex_riso
+plots false

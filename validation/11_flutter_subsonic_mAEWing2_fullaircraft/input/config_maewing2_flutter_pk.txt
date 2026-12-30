@@ -1,0 +1,28 @@
+% FLAAP config - mAEWing2 full-aircraft PK flutter from the UMN Nastran files as they are (MIT licence, input/nastran/,
+% copied from the public repo jradium1/mAEWing2, src/FEM/FEM v2.0/mAEWing2_FEM_v2p0_Free_model/; not shipped)
+%   modes : sol103_maewing2_fullmodel_free_model_femv2p0.f06  (MSC Nastran SOL 103 output, free-free: 6 rigid + 14 elastic
+%           modes with eigenvectors printed)
+%   GRIDs, aero panels, splines : sol145_FEMv2p0.bdf (the SOL 145 run deck and its INCLUDE files: CAERO1 / AEFACT
+%           2046 boxes, SPLINE4 on AELIST boxes with SET1 grids, AERO REFC). MKAERO1 / FLUTTER / FLFACT are not read:
+%           Mach, density and velocities are the keys below (FLFACT: Mach 0, density ratio 1).
+% Units: the deck is in inches and lbf-s^2/in (PARAM WTMASS .002591): length 0.0254 m, mass 175.127 kg.
+% Reference: the FLUTTER SUMMARY of the same model's SOL 145 run (reference_msc_nastran_sol145.txt).
+model           flutter
+mode            pk
+title           mAEWing2 full-aircraft PK flutter (Nastran SOL 103 modes + SOL 145 aero deck)
+structure       nastran
+structure_file  nastran/sol103_maewing2_fullmodel_free_model_femv2p0.f06
+bulk_file       nastran/sol145_FEMv2p0.bdf
+aero_deck       nastran/sol145_FEMv2p0.bdf
+mach            0.0
+density         1.225
+velocities      3.4, 69.5, 100
+nmodes          14
+length_scale    0.0254
+mass_scale      175.127
+rigid_modes     true
+bref            0.20282
+kmax            1.0
+nk              14
+
+output_dir      ../output/nastran

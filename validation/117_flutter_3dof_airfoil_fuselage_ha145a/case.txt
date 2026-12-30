@@ -1,0 +1,37 @@
+number          117
+folder          117_flutter_3dof_airfoil_fuselage_ha145a
+capability      "2차원 날개 단면과 동체 상하 운동의 PK 플러터 (강체 모드 포함)"
+analysis        flutter
+regime          subsonic
+complexity      simple
+level           other code
+reference       MSC Nastran 2023.1 Aeroelastic Analysis User's Guide 예제 HA145A (SOL 145, 스트립 이론 CAERO4와 Jones 근사 C(k), PK법)의 인쇄된 결과 (다른 해석 코드, 실험값 아님). 가이드는 Rodden과 Bellinger (1982)의 시간 영역 해석과 조금만 다르다고 적고 있다.
+config          input/config_ha145a_strip_pk.txt
+deck            117_flutter_3dof_airfoil_fuselage_ha145a.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "날개 단면 (2자유도) + 자유 상하 운동 동체 (강체 모드 1개)를 기준과 같은 덱의 공력 (CAERO4 스트립, Jones C(k))과 점성 감쇠기 CDAMP2로 계산했다. 탄성 진동수 2.24702, 4.01456 Hz가 MSC Nastran과 같고, 20 ~ 100 ft/s의 V-g는 0.0002 안에서 같다. PK 동적 발산 232.05 ft/s는 기준 232.0 ft/s보다 +0.02 %, 주파수 1.1907 Hz는 +1.17 %, 플러터 296.67 ft/s는 283.1 ft/s보다 +4.79 %, 주파수 2.6614 Hz는 -1.14 %이다. 플러터 교차가 약하고 (300 ft/s까지 g 0.0024) k 표를 촘촘히 하면 +3.97 %가 된다. 굽힘 가지 주파수가 190 ~ 300 ft/s에서 최대 11 % 달라 등급은 usable로 둔다. 두 번째 모델 DLM 날개 (종횡비 100, 덱 감쇠기)는 -0.35 %, +1.45 %이다."
+
+figure          output/ha145a_compare.png
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "동적 발산 속도 (굽힘 모드 불안정)"  "스트립 이론 (덱 CAERO4, Jones C(k)), 덱 감쇠기, PK, 마하 0"  ft/s  232.05  232.0  0.02  "MSC Nastran 가이드 HA145A, PDF p.427 (PK Flutter Summary Point 2)"
+  "동적 발산 주파수"  "같은 조건"  Hz  1.1907  1.177  1.17  "같은 곳, PDF p.427"
+  "플러터 속도 (비틀림 모드)"  "같은 조건"  ft/s  296.67  283.1  4.79  "같은 곳, PDF p.427 (Point 3)"
+  "플러터 주파수"  "같은 조건"  Hz  2.6614  2.692  -1.14  "같은 곳, PDF p.427"
+  "탄성 고유 진동수 1"  "강체 모드를 뺀 탄성 모드"  Hz  2.24702  2.247019  0.00  "HA145A 실수 고유값 표, PDF p.437"
+  "탄성 고유 진동수 2"  "같은 조건"  Hz  4.01456  4.014564  0.00  "같은 표"
+  "동적 발산 속도 (굽힘 모드 불안정)"  "두 번째 모델: DLM 날개 종횡비 100, 덱 감쇠기, PK"  ft/s  231.19  232.0  -0.35  "PDF p.427 (Point 2)"
+  "플러터 속도 (비틀림 모드)"  "두 번째 모델: DLM 날개 종횡비 100, 덱 감쇠기, PK"  ft/s  287.22  283.1  1.45  "PDF p.427 (Point 3)"
+  "동적 발산 속도"  "K법, DLM 종횡비 100, 감쇠 없음 (FLAAP)"  ft/s  230.12  231.9  -0.77  "HA145A K법 두 번째 모드, PDF p.428 (Point 6과 7 사이 선형 보간)"
+end
+
+table causes
+  item  gap  cause  status
+  "플러터 속도, 스트립 (주 계산)"  "+4.79 %"  "같은 덱, 같은 감쇠기라 입력 차이는 아니다 (20 ~ 100 ft/s의 g 차이 0.0002). 280 ~ 300 ft/s에서 비틀림 가지 g가 0.010 ~ 0.018 낮다. k 표를 27개로 촘촘히 하면 +3.97 %로 줄어 GAF 보간이 일부를 차지한다. 나머지는 두 PK 해법의 차이일 수 있으나 확인하지 못했다."  unknown
+  "굽힘 가지 V-g, V-f 곡선, 스트립 (190 ~ 300 ft/s)"  "g 최대 0.10, 주파수 최대 11.4 %"  "주파수가 급히 떨어지는 190 ~ 210 ft/s (200 ft/s에서 1.355 대 1.529 Hz)와 동적 발산 뒤 (300 ft/s에서 1.061 대 0.968 Hz)에 생긴다. 낮은 속도에서는 0.0001 안에서 같다. 원인은 모른다."  unknown
+  "낮은 속도 V-g, 비틀림 가지 (DLM 모델, 20 ~ 100 ft/s)"  "FLAAP g가 0.009 ~ 0.024 높음"  "덱 감쇠기 전체 (비대각 포함)를 넣은 DLM에도 남고 (0.023), 같은 감쇠기의 스트립 계산에서는 0.0002로 없어진다. 감쇠기가 아니라 공력 모델 (3차원 DLM 날개 대 2차원 스트립) 차이다."  confirmed
+  "낮은 속도 V-g, 굽힘 가지 (모드 감쇠 0.015 민감도)"  "FLAAP g가 0.013 ~ 0.015 높음"  "감쇠기 대각 값은 모드 2에 0.0211인데 모드 감쇠 0.015를 줬다. 덱 감쇠기를 넣으면 DLM에서 0.003, 스트립에서 0.0001로 줄어든다."  confirmed
+  "K법 플러터 속도 (기준 301.2 ft/s)"  "비교하지 않음"  "기준의 K법 값은 덱의 감쇠가 들어 있고 k 간격이 넓으며, FLAAP의 K법은 감쇠를 쓰지 않아 같은 조건이 아니다."  confirmed
+end

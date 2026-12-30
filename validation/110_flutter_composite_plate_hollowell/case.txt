@@ -1,0 +1,73 @@
+number          110
+folder          110_flutter_composite_plate_hollowell
+capability      "복합재 적층 평판 날개의 플러터와 발산 (굽힘-비틀림 결합), 같은 시편의 셸 FE 고유진동수"
+analysis        flutter
+regime          subsonic
+complexity      simple
+level           experiment
+reference       "Hollowell, MIT S.M. 학위논문 (1981), 풍동 시험: 고유진동수 Table 2 (PDF p.71), 발산 Table 5 (p.95), 플러터 Table 6 (p.103)"
+config          input/config_p45_turner_flutter.txt
+deck            110_flutter_composite_plate_hollowell.pptx
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+figure          output/comparison_hollowell.png
+headline        "두 물성 세트를 모두 보고한다 (논문 p.87이 둘 다로 비교하고 하나를 고르지 않는다). 공기 밀도는 풍동 값이 없어 1.225 kg/m3로 가정했다. Turner 물성: 플러터 속도 -13 ~ -4 %, 발산 속도 +7 ~ +14 %, 고유진동수 -9 ~ +3 %. TELAC 물성: 플러터 속도 -9 ~ +11 %, 발산 속도 +23 ~ +25 %, 고유진동수 -4 ~ +14 %. 양각 적층은 플러터, 음각 적층은 발산이 먼저라는 구분은 두 세트 모두 시험과 같다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도"  "[0_2/90]s, Turner 물성"  m/s  22.513  25.9  -13.08  "Hollowell 1981 Table 6a (PDF p.103)"
+  "플러터 속도"  "[0_2/90]s, TELAC 물성"  m/s  23.595  25.9  -8.90  "Hollowell 1981 Table 6a (PDF p.103)"
+  "플러터 속도"  "[+45_2/0]s, Turner 물성"  m/s  26.5  27.7  -4.33  "Hollowell 1981 Table 6a (PDF p.103)"
+  "플러터 속도"  "[+45_2/0]s, TELAC 물성"  m/s  30.705  27.7  10.85  "Hollowell 1981 Table 6a (PDF p.103)"
+  "플러터 속도"  "[+30_2/0]s, Turner 물성"  m/s  25.594  27.1  -5.56  "Hollowell 1981 Table 6a (PDF p.103)"
+  "플러터 속도"  "[+30_2/0]s, TELAC 물성"  m/s  29.163  27.1  7.61  "Hollowell 1981 Table 6a (PDF p.103)"
+  "발산 속도"  "[-45_2/0]s, Turner 물성"  m/s  13.427  12.5  7.42  "Hollowell 1981 Table 5 (PDF p.95)"
+  "발산 속도"  "[-45_2/0]s, TELAC 물성"  m/s  15.358  12.5  22.87  "Hollowell 1981 Table 5 (PDF p.95)"
+  "발산 속도"  "[-30_2/0]s, Turner 물성"  m/s  13.316  11.7  13.81  "Hollowell 1981 Table 5 (PDF p.95)"
+  "발산 속도"  "[-30_2/0]s, TELAC 물성"  m/s  14.57  11.7  24.53  "Hollowell 1981 Table 5 (PDF p.95)"
+  "환산 플러터 속도 V/(b ω1T)"  "[0_2/90]s, Turner 물성"  -  2.4453  2.56  -4.48  "Hollowell 1981 Table 6b (PDF p.103)"
+  "환산 플러터 속도 V/(b ω1T)"  "[0_2/90]s, TELAC 물성"  -  2.4248  2.56  -5.28  "Hollowell 1981 Table 6b (PDF p.103)"
+  "환산 플러터 속도 V/(b ω1T)"  "[+45_2/0]s, Turner 물성"  -  2.2594  2.24  0.87  "Hollowell 1981 Table 6b (PDF p.103)"
+  "환산 플러터 속도 V/(b ω1T)"  "[+45_2/0]s, TELAC 물성"  -  2.3318  2.24  4.10  "Hollowell 1981 Table 6b (PDF p.103)"
+  "환산 플러터 속도 V/(b ω1T)"  "[+30_2/0]s, Turner 물성"  -  1.9419  1.94  0.10  "Hollowell 1981 Table 6b (PDF p.103)"
+  "환산 플러터 속도 V/(b ω1T)"  "[+30_2/0]s, TELAC 물성"  -  1.9382  1.94  -0.09  "Hollowell 1981 Table 6b (PDF p.103)"
+  "플러터 진동수"  "[0_2/90]s, Turner 물성"  Hz  25.983  30  -13.39  "Hollowell 1981 본문 p.74 (약 30 Hz로 적힘)"
+  "플러터 진동수"  "[0_2/90]s, TELAC 물성"  Hz  27.898  30  -7.01  "Hollowell 1981 본문 p.74 (약 30 Hz로 적힘)"
+  "플러터 진동수"  "[+30_2/0]s, Turner 물성"  Hz  26.295  28  -6.09  "Hollowell 1981 본문 p.74 (약 28 Hz로 적힘)"
+  "플러터 진동수"  "[+30_2/0]s, TELAC 물성"  Hz  29.371  28  4.90  "Hollowell 1981 본문 p.74 (약 28 Hz로 적힘)"
+  "플러터 진동수"  "[+45_2/0]s, Turner 물성"  Hz  22.927  24  -4.47  "Hollowell 1981 본문 p.74 (약 24 Hz로 적힘)"
+  "플러터 진동수"  "[+45_2/0]s, TELAC 물성"  Hz  25.872  24  7.80  "Hollowell 1981 본문 p.74 (약 24 Hz로 적힘)"
+  "고유진동수 1차 굽힘"  "[0_2/90]s, Turner 물성"  Hz  10.856  11.1  -2.20  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 굽힘"  "[0_2/90]s, TELAC 물성"  Hz  12.503  11.1  12.64  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 2차 굽힘"  "[0_2/90]s, Turner 물성"  Hz  68.008  69  -1.44  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 2차 굽힘"  "[0_2/90]s, TELAC 물성"  Hz  78.323  69  13.51  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 비틀림"  "[0_2/90]s, Turner 물성"  Hz  38.423  42.2  -8.95  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 비틀림"  "[0_2/90]s, TELAC 물성"  Hz  40.611  42.2  -3.77  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 굽힘"  "[±45/0]s, Turner 물성"  Hz  5.921  6.07  -2.45  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 굽힘"  "[±45/0]s, TELAC 물성"  Hz  6.5126  6.07  7.29  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 2차 굽힘"  "[±45/0]s, Turner 물성"  Hz  36.787  38.5  -4.45  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 2차 굽힘"  "[±45/0]s, TELAC 물성"  Hz  40.415  38.5  4.97  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 비틀림"  "[±45/0]s, Turner 물성"  Hz  70.606  77.4  -8.78  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 비틀림"  "[±45/0]s, TELAC 물성"  Hz  80.996  77.4  4.65  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 굽힘"  "[±45_2/0]s, Turner 물성"  Hz  4.8946  4.83  1.34  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 굽힘"  "[±45_2/0]s, TELAC 물성"  Hz  5.4197  4.83  12.21  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 2차 굽힘"  "[±45_2/0]s, Turner 물성"  Hz  30.16  30.1  0.20  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 2차 굽힘"  "[±45_2/0]s, TELAC 물성"  Hz  33.492  30.1  11.27  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 비틀림"  "[±45_2/0]s, Turner 물성"  Hz  48.962  51.1  -4.18  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 비틀림"  "[±45_2/0]s, TELAC 물성"  Hz  54.971  51.1  7.57  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 굽힘"  "[±30_2/0]s, Turner 물성"  Hz  6.1381  5.97  2.82  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 굽힘"  "[±30_2/0]s, TELAC 물성"  Hz  6.746  5.97  13.00  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 2차 굽힘"  "[±30_2/0]s, Turner 물성"  Hz  36.303  36.1  0.56  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 2차 굽힘"  "[±30_2/0]s, TELAC 물성"  Hz  40.064  36.1  10.98  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 비틀림"  "[±30_2/0]s, Turner 물성"  Hz  55.027  58.4  -5.78  "Hollowell 1981 Table 2 (PDF p.71)"
+  "고유진동수 1차 비틀림"  "[±30_2/0]s, TELAC 물성"  Hz  62.82  58.4  7.57  "Hollowell 1981 Table 2 (PDF p.71)"
+end
+
+table causes
+  item  gap  cause  status
+  "[0_2/90]s 플러터 속도, Turner"  "-13.1 %"  "FLAAP의 1차 비틀림 고유진동수가 시험보다 8.9 % 낮다 (Turner). 속도를 FLAAP 자신의 1차 비틀림 진동수로 무차원화한 값 V/(b ω1T)는 시험과 -4.5 %로 줄어든다. 논문도 자신의 플러터 계산 오차가 비틀림 진동수 오차와 관련된다고 쓴다 (p.104). 풍동 공기 밀도가 1.225보다 낮았다면 플러터 속도는 높아진다 (밀도 1.10에서 23.7 m/s, -8.6 %). 비틀림 진동수만 바꾼 계산은 하지 않았다."  candidate
+  "발산 속도, [-45_2/0]s와 [-30_2/0]s"  "Turner +7.4 ~ +13.8 %, TELAC +22.9 ~ +24.5 %"  "수치 설정은 원인이 아니다: 셸 메시 16 x 64, 공력 16 x 48, 벽 거울상 없음, 횡전단 가정을 바꿔도 발산 속도는 +0.0 ~ +2.7 % 변한다. 밀도로도 설명되지 않는다 (시험 발산 속도에 맞추려면 Turner 기준 밀도가 1.4 ~ 1.6 kg/m3로 높아야 하는데 풍동은 가열되었다). 시험의 발산은 '처짐이 영으로 돌아오지 않는 속도' (p.67)로 판정했고, 이 판정과 큰 처짐의 비선형이 후보이나 확인하지 못했다."  candidate
+  "TELAC 물성 굽힘 고유진동수"  "+5.0 ~ +13.5 %"  "논문 자신의 정적 처짐 시험에서도 TELAC 물성 판은 순수 굽힘에서 너무 뻣뻣하다 (p.88), 모든 시편에서 TELAC 1차 굽힘이 시험보다 높다 (p.93). 논문의 레일리-리츠 계산도 같은 방향으로 높다 (1차 굽힘 12.7 대 11.1 Hz, Table 4 p.92). 같은 입력에서 독립 계산 둘이 같은 결과를 준다."  confirmed
+  "1차 비틀림 고유진동수, Turner"  "-8.9 ~ -4.2 %"  "원인을 확인하지 못했다. 논문의 레일리-리츠 계산은 [±45_2/0]s에서 시험 51.1 Hz보다 크게 높은 70.7 Hz를 주어 (Table 4 p.92) 비틀림이 어려운 양이라는 점은 같다."  unknown
+  "[+45_2/0]s, [+30_2/0]s 플러터 속도, TELAC"  "+10.8 %, +7.6 %"  "TELAC 물성의 비틀림 진동수가 +7.6 %, +7.6 % 높다. V/(b ω1T)는 시험과 +4.1 %, -0.1 %로 맞는다. 비틀림 진동수 오차가 플러터 속도로 그대로 넘어가는 것으로 보이나 독립 변수로 확인하지 못했다."  candidate
+end

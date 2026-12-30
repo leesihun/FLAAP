@@ -1,0 +1,70 @@
+% NACA TN 1594 uniform cantilever wing with a concentrated weight: FLAAP DLM pk (8 x 24 boxes, wall image) against the wind-tunnel tests
+% V = true air speed [ft/s] (FLAAP m/s / 0.3048), each test with its own density and Mach number; f in Hz; diff = 100 (FLAAP / reference - 1)
+% reference: TN 1594 Table II p.13; second reference TN 1848 p.15 (calculated)
+
+table flutter
+  run  weight_station_in  V_exp  f_exp  V_flaap  f_flaap  dV_pct  df_pct  critical_flaap  V_critical  V_div_pk  all_crossings_(V_fps,f_Hz,kind)
+  87  48  320  21.4  342.4  24.27  +7.0  +13.4  flutter  342.5  418.2  "342,24.3,flutter; 418,0.0,divergence"
+  88  46  368  21.8  397.1  25.28  +7.9  +16.0  flutter  397.1  419.6  "397,25.3,flutter; 420,0.0,divergence"
+  89  47  339.2  21.6  369.1  24.76  +8.8  +14.6  flutter  369.1  420.0  "369,24.8,flutter; 420,0.0,divergence"
+  90  45  382.8  -  430.3  25.85  +12.4  -  divergence  421.2  421.1  "421,0.0,divergence; 430,25.8,flutter"
+  91  8  323.3  19.1  347.5  20.94  +7.5  +9.6  flutter  347.5  421.5  "348,20.9,flutter; 421,0.0,divergence"
+  92  11  323.5  17.4  348.0  18.85  +7.6  +8.3  flutter  348.0  422.1  "348,18.8,flutter; 422,0.0,divergence; 560,33.3,flutter"
+  93  14  342.3  16.3  383.5  16.89  +12.0  +3.6  flutter  383.5  421.7  "384,16.9,flutter; 422,0.0,divergence; 517,32.0,flutter"
+  94  17  381.8  -  495.5  30.75  +29.8  -  divergence  422.9  422.9  "423,0.0,divergence; 496,30.8,flutter; 545,14.6,flutter"
+  95  16  375.7  15.5  456.2  15.53  +21.4  +0.2  divergence  422.6  422.6  "423,0.0,divergence; 456,15.5,flutter; 502,31.1,flutter"
+  96  -  333.8  22.1  373.3  24.14  +11.8  +9.2  flutter  373.3  422.2  "373,24.1,flutter; 422,0.0,divergence"
+end
+
+table divergence  % static divergence, trim route, density and Mach of the test (independent of the weight)
+  run  V_flaap_fps  V_exp_fps  diff_pct  note
+  96  422.2  -  -  "no weight: Report 1390 Table IV footnote c, calculated divergence about 279 mph = 409 ft/s"
+  90  421.2  382.8  +10.0  "experiment: no flutter, divergence; speed = recorded tunnel speed, not an exact divergence speed"
+  94  422.9  381.8  +10.8  "PK static divergence of run94 (critical of the run); experiment: 'Flutter debatable; looked closer to divergence', speed = recorded tunnel speed"
+  90pk  421.1  382.8  +10.0  "PK static divergence of run90 (same model as div90)"
+end
+
+table tn1848  % FLAAP against the calculated values of TN 1848 p.15
+  station_in  V_tn1848  f_tn1848  V_flaap  f_flaap  dV_pct  df_pct
+  0  333  25.27  373.3  24.14  +12.1  -4.5
+  11  331  19.23  348.0  18.85  +5.1  -2.0
+  46  368  24.87  397.1  25.28  +7.9  +1.7
+  48  300  23.60  342.4  24.27  +14.1  +2.8
+end
+
+table still_air  % natural frequencies without airflow [Hz] (model from the static EI, GJ of TN 1594 p.4)
+  case  mode  f_exp  f_flaap  diff_pct
+  "test 96 (no weight)"  1B  6.25  6.648  +6.4
+  "test 96 (no weight)"  2B  35.80  41.611  +16.2
+  "test 96 (no weight)"  1T  44.60  48.607  +9.0
+  "test 88 (weight 46 in)"  1B  3.16  3.177  +0.5
+  "test 88 (weight 46 in)"  1T  17.60  18.320  +4.1
+  "test 88 (weight 46 in)"  2B  31.75  35.243  +11.0
+end
+
+table scaled_sensitivity  % LABELLED SENSITIVITY: EI and GJ scaled to the measured still-air fb1, ft of test 96 (not the result)
+  run  V_flaap_fps  f_flaap  V_exp  dV_pct  critical  V_div_pk  all_crossings
+  96  341.9  22.25  333.8  +2.4  flutter  387.3  "342,22.3,flutter; 387,0.0,divergence"
+  92  319.0  17.42  323.5  -1.4  flutter  387.3  "319,17.4,flutter; 387,0.0,divergence; 513,31.1,flutter"
+  88  376.3  23.49  368.0  +2.3  flutter  385.0  "376,23.5,flutter; 385,0.0,divergence"
+  87  325.3  22.53  320.0  +1.6  flutter  383.7  "325,22.5,flutter; 384,0.0,divergence"
+  90  407.3  24.02  382.8  +6.4  divergence  386.4  "386,0.0,divergence; 407,24.0,flutter"
+  91  318.5  19.33  323.3  -1.5  flutter  386.7  "318,19.3,flutter; 387,0.0,divergence"
+  93  351.7  15.62  342.3  +2.8  flutter  386.9  "352,15.6,flutter; 387,0.0,divergence; 476,29.8,flutter"
+  95  418.6  14.37  375.7  +11.4  divergence  387.7  "388,0.0,divergence; 419,14.4,flutter; 463,29.0,flutter"
+  89  350.2  23.00  339.2  +3.2  flutter  385.4  "350,23.0,flutter; 385,0.0,divergence"
+  94  456.9  28.67  381.8  +19.7  divergence  388.0  "388,0.0,divergence; 457,28.7,flutter; 501,13.5,flutter"
+% still-air frequencies of the scaled unweighted wing: 6.25, 39.11, 44.61 Hz (measured 6.25, 35.8, 44.6)
+end
+
+table no_wall_and_mesh  % sensitivities of the unscaled model
+  run  V_flaap_fps  dV_pct_vs_exp
+  run96_nowall  371.2  +11.2
+  run92_nowall  341.1  +5.5
+  run88_nowall  402.3  +9.3
+  run87_nowall  346.0  +8.1
+  run96_mesh4x12  366.6  +9.8
+  run96_mesh6x16  370.5  +11.0
+  run96_mesh10x24  373.7  +11.9
+  run96_mesh8x36  374.9  +12.3
+end

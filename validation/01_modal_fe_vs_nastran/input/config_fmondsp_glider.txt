@@ -1,0 +1,12 @@
+% MSC fmondsp glider: free-free, 51 CBEAM (PBEAML TUBE / BOX), 32 RBAR, CONM2; SOL 146 f06. DMIG / EPOINT (gust trick) are not modelled and are ignored on purpose.
+model modal
+mode analysis
+title fmondsp_glider: modes of a Nastran bulk deck, FLAAP FE vs MSC Nastran
+structure nastran
+structure_file fmondsp_glider/fmondsp.dat
+units si
+nmodes 12
+rigid_modes true
+unsupported_cards ignore
+output_dir ../output/fmondsp_glider
+plots false

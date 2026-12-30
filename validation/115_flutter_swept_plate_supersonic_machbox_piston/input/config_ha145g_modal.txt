@@ -1,0 +1,9 @@
+% 115: modal analysis of the HA145G magnesium plate model (FLAAP's own shell FE)
+model          modal
+mode           analysis
+title          HA145G magnesium plate model - FE modes
+structure      nastran
+structure_file ha145g_structure.bdf
+units          in_lbf_s
+nmodes         5
+output_dir     ../output/modal_ha145g

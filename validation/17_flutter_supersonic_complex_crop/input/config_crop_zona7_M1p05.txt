@@ -1,0 +1,25 @@
+% CROP wing-body, supersonic ZONA7-type wing + fixed cylindrical afterbody (x 0 ... 2.54 m, r 0.762 m; 5 axial x 4 half panels = the ZAERO body boxes beside the wing); FLAAP-specific, see README
+model flutter
+mode pk
+structure nastran
+structure_file zaero/crop.f06
+units in_lbf_s
+struct_mirror x
+struct_rotate z, -90
+symmetry symmetric
+nmodes 5
+damping 0
+mach 1.05
+surface1 wing_101, 0.0, 0.762, 0.0, 2.54, 1.27, 2.54, 0.0, 1.27, 5, 5
+spline_bulk spline.bdf
+spline_scope surface
+bref 1.27
+speed_of_sound 340.27872
+k_list 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0
+density 1.2245400724849185
+velocities 328.7092, 385.8761, 17
+plots false
+animation false
+aero_method zona7
+zona7_fixed_cylinder 0.0, 0, 0.762, 2.54, 5, 8
+output_dir ../output/crop_M1p05

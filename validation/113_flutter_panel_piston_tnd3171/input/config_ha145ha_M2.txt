@@ -1,0 +1,24 @@
+% 113: simply supported square panel (10 in x 10 in x 0.041 in aluminium), supersonic flutter, piston theory + PK
+% MSC Nastran HA145HA (guide Listing 8-29 .. 8-32): 10 x 10 CQUAD4, flow on ONE face = lifting surface (both faces) at half the sea-level density
+% density 0.5 x 1.1468e-7 lbf s^2/in^4 = 0.6127 kg/m^3; Mach 2.0; 15 modes
+% piston_order 3 + piston_coefficients van_dyke = Van Dyke point-pressure coefficients without sweep correction = CAERO5 NTHRY 1 (HA145HA)
+% thickness integrals of HA145HA are all zero: flat panel (no thickness_section)
+model          flutter
+mode           pk
+title          HA145HA panel M 2.0 - piston theory PK
+structure      nastran
+structure_file ha145ha_panel.bdf
+units          in_lbf_s
+nmodes         15
+damping        0.0
+symmetry       none
+mach           2.0
+aero_method    piston
+piston_order   3
+piston_coefficients van_dyke
+surface1       panel, 0.0, 0.0, 0.0, 0.254, 0.0, 0.254, 0.0, 0.254, 10, 10
+bref           0.127
+k_list         0, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.6, 1.0, 1.5, 2.5
+density        0.612787
+velocities     450, 750, 301
+output_dir     ../output/ha145ha_M2

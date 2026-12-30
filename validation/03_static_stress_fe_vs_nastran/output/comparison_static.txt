@@ -1,0 +1,287 @@
+Case 03: FLAAP static solution and element stresses (model modal, mode static) vs MSC Nastran
+relative difference = largest |FLAAP - Nastran| / largest |Nastran| over the compared set, unless said otherwise
+
+== CoFE 003 (5 CBAR), SUBCASE 1, tip FORCE (deck units, units si = no conversion)
+  displacements 6 grids x 6: tip T3 FLAAP -0.01157407 / Nastran -0.01157407; R2 0.003472222 / 0.003472222; largest |diff| / largest |ref| = 0.00e+00  (static.f06 l.429-434)
+  stresses, 5 elements: max fibre over both ends e1 FLAAP 211666.7 / Nastran 211666.7, rel 0.00e+00; min fibre e1 -208333.3 / -208333.3, rel 0.00e+00; axial 1666.667 / 1666.667, rel 0.00e+00  (static.f06 l.479-488)
+  end stresses SA-MAX SA-MIN SB-MAX SB-MIN, 5 elements x 4: e1 FLAAP [211666.7, -208333.3, 169666.7, -166333.3] / Nastran [211666.7, -208333.3, 169666.7, -166333.3]; rel 0.00e+00  (static.f06 l.479-488)
+  recovery points C D E F, both ends, 5 elements x 8 (SA1-SA4, SB1-SB4 (bending part = FLAAP sa_k - axial_stress)): e1 end A FLAAP [190000.03300000002, 210000.03300000002, -189999.96699999998, -209999.96699999998] / Nastran [190000.0, 210000.0, -190000.0, -210000.0]; rel 1.57e-07
+  end forces: shears V1 V2, axial force, torque rel 0.00e+00; end moments M1A M2A M1B M2B as printed: FLAAP e1 [250000000.0, -500000000.0, 200000000.0, -400000000.0] / Nastran [250000000.0, -500000000.0, 200000000.0, -400000000.0], rel 1.53e-14  (static.f06 l.450-454)
+  external work FLAAP 593243.6 / Nastran 593243.63 (-5.1e-06 %)  (static.f06 l.388)
+
+== CoFE 002 (5 CBEAM), SUBCASE 1, tip FORCE (deck units, units si = no conversion)
+  displacements 6 grids x 6: tip T3 FLAAP -0.01157407 / Nastran -0.01157407; R2 0.003472222 / 0.003472222; largest |diff| / largest |ref| = 0.00e+00  (static.f06 l.472-477)
+  stresses, 5 elements: max fibre over both ends e1 FLAAP 211666.7 / Nastran 211666.7, rel 0.00e+00; min fibre e1 -208333.3 / -208333.3, rel 0.00e+00; axial 1666.667 / 1666.667, rel 2.00e-07  (static.f06 l.537-551)
+  end stresses SA-MAX SA-MIN SB-MAX SB-MIN, 5 elements x 4: e1 FLAAP [211666.7, -208333.3, 169666.7, -166333.3] / Nastran [211666.7, -208333.3, 169666.7, -166333.3]; rel 0.00e+00  (static.f06 l.537-551)
+  recovery points C D E F, both ends, 5 elements x 8 (SXC-SXF at end A and B (= FLAAP sa1-sa4, sb1-sb4)): e1 end A FLAAP [191666.7, 211666.7, -188333.3, -208333.3] / Nastran [191666.7, 211666.7, -188333.3, -208333.3]; rel 0.00e+00
+  end forces: shears V1 V2, axial force, torque rel 0.00e+00; end moments M1A M2A M1B M2B as printed: FLAAP e1 [250000000.0, -500000000.0, 200000000.0, -400000000.0] / Nastran [250000000.0, -500000000.0, 200000000.0, -400000000.0], rel 1.91e-15  (static.f06 l.493-507)
+  external work FLAAP 593243.6 / Nastran 593243.63 (-5.1e-06 %)  (static.f06 l.431)
+
+== CoFE 001 (10 CROD), SUBCASE 1 (deck units)
+  displacements 6 grids x 3: largest |T| Nastran 3.04119e-05, rel 1.48e-07  (static.h5 NASTRAN/RESULT/NODAL/DISPLACEMENT)
+  rod axial stress 10 rods: largest Nastran -0.158003 (element 3), FLAAP -0.158003; rel 2.80e-07; axial force rel 2.77e-07  (static.h5 ELEMENTAL/STRESS/ROD, ELEMENT_FORCE/ROD)
+  external work FLAAP 1.520595e-05 / Nastran 1.5205948e-05 (+1.3e-05 %)  (static.f06 l.400)
+
+== CoFE 001 (10 CROD), SUBCASE 2 (deck units)
+  displacements 6 grids x 3: largest |T| Nastran 2.268318e-05, rel 1.82e-07  (static.h5 NASTRAN/RESULT/NODAL/DISPLACEMENT)
+  rod axial stress 10 rods: largest Nastran -0.1470075 (element 3), FLAAP -0.1470075; rel 1.67e-07; axial force rel 2.30e-07  (static.h5 ELEMENTAL/STRESS/ROD, ELEMENT_FORCE/ROD)
+  external work FLAAP 1.088108e-05 / Nastran 1.0881084e-05 (-3.7e-05 %)  (static.f06 l.401)
+
+== CoFE 004 (72 CROD), SUBCASE 1 (deck units)
+  displacements 20 grids x 3: largest |T| Nastran 0.3849385, rel 1.16e-07  (static.h5 NASTRAN/RESULT/NODAL/DISPLACEMENT)
+  rod axial stress 72 rods: largest Nastran -13937.88 (element 57), FLAAP -13937.88; rel 1.97e-07; axial force rel 7.13e-08  (static.h5 ELEMENTAL/STRESS/ROD, ELEMENT_FORCE/ROD)
+  external work FLAAP 1792.434 / Nastran 1792.4343 (-1.7e-05 %)  (static.f06 l.381)
+
+== CoFE 004 (72 CROD), SUBCASE 2 (deck units)
+  displacements 20 grids x 3: largest |T| Nastran 0.2166447, rel 1.14e-07  (static.h5 NASTRAN/RESULT/NODAL/DISPLACEMENT)
+  rod axial stress 72 rods: largest Nastran -9147.552 (element 37), FLAAP -9147.552; rel 5.18e-08; axial force rel 4.62e-08  (static.h5 ELEMENTAL/STRESS/ROD, ELEMENT_FORCE/ROD)
+  external work FLAAP 2166.447 / Nastran 2166.4468 (+9.2e-06 %)  (static.f06 l.382)
+
+== HA144C plate (28 CQUAD4, 2 RBAR, lb-in-s), TRIMF elastic loads of trim case 1 (SOL 144 SUBCASE 1, q 2.0 psi)
+   reference: MSC Aeroelastic User's Guide 2023.1, Listing 7-12, PDF p.289 (displacements), p.290 (QUAD4 stresses);
+   loads: Listing 7-13 set 3, PDF p.291-292; the guide (PDF p.279) says SOL 101 with these loads gives the same output.
+   FLAAP shell table is written in the MSC element axes (x = bisector of the diagonals) and sign (M = -integral sigma z dz);
+   stresses, N, M, Q are compared as written, no rotation and no sign change
+-- FLAAP (corner thickness mean = default)
+  T3 grid 40 (tip, trailing edge) FLAAP 2.91418 in / MSC 2.837328 in (+2.71 %)
+  T3 grid 8 (tip, leading edge) FLAAP 2.84945 / MSC 2.779271 (+2.52 %)
+  T3, 40 grids: rel 2.71e-02; R1 rel 6.12e-02; R2 rel 1.38e-01
+  von Mises (fibre 1; fibre 2 is the same with sign-reversed components): element 15 (largest) FLAAP 71635 psi / MSC 69819 psi (+2.60 %)
+  von Mises per element, interior elements 8-21 (constant T 0.041): -15.0 to +8.8 %
+  von Mises per element, bevelled LE / TE elements 1-7, 22-28: -71.6 to +68.6 %
+  von Mises over all 28 elements: largest |diff| / largest MSC value 6.94 %
+  normal-x (as written), 28 elements: largest |diff| / largest |MSC normal-x| = 6.31 %; element 15 FLAAP -78510 / MSC -76420
+  normal-y (as written), 28 elements: largest |diff| / largest |MSC normal-y| = 11.13 %; element 15 FLAAP -19930 / MSC -19114
+  shear-xy (as written), 28 elements: largest |diff| / largest |MSC shear-xy| = 24.61 %; element 15 FLAAP 6716 / MSC 6581
+  element  vm_FLAAP  vm_MSC  diff%   sx_FLAAP  sx_MSC   sy_FLAAP  sy_MSC   txy_FLAAP  txy_MSC   (fibre 1, psi)
+       1     22180     17613  +25.93    -22752    -17933     -1839      -768      2065       774
+       2     31280     33382   -6.30    -33737    -35039     -5744     -3617      -587      -316
+       3     18962     15519  +22.18    -17291    -13642      -320       294      4690      4109
+       4     11003     11858   -7.21     -9508    -11330      -337      -462      3354      2399
+       5      6262      5147  +21.66     -4811     -2904      -946        67      2564      2440
+       6      2039      1902   +7.20      -399     -1449      -176      -235      1160       775
+       7      1083      1219  -11.15      -244       608      -339        70       600       620
+       8     60638     58963   +2.84    -67709    -65698    -18406    -17377       -22      -129
+       9     50191     48315   +3.88    -52678    -50420     -5616     -4700     -1682     -1529
+      10     34839     33775   +3.15    -33950    -32966      1024       850      2907      2900
+      11     20391     19462   +4.77    -19398    -18514       835       808      2745      2609
+      12     10139      9838   +3.06     -8845     -8568       718       691      2429      2379
+      13      3958      3790   +4.41     -2628     -2473       448       391      1568      1542
+      14      1126      1034   +8.83       -69       -82       220       256       632       571
+      15     71635     69819   +2.60    -78510    -76420    -19930    -19114      6716      6581
+      16     45985     44060   +4.37    -47262    -45059     -2767     -2128      1160       892
+      17     31053     30054   +3.32    -30958    -29964       144       136      -681      -678
+      18     17338     16468   +5.29    -17123    -16268       413       370       245       345
+      19      8367      8190   +2.16     -8089     -7972       440       303       519       579
+      20      2912      2681   +8.60     -2651     -2396       295       320       440       439
+      21       915      1076  -15.00      -483      -643       278       212       361       434
+      22     35619     30775  +15.74    -33102    -28732      2179      2339      5658      4039
+      23     25656     26746   -4.08    -26653    -27703     -3833     -3599      3430      3398
+      24     13931     11570  +20.40    -13202    -10472      1324      1817      -424      -793
+      25      8100      9484  -14.59     -8267     -9905      -409     -1153       400       799
+      26      3567      2116  +68.61     -3352     -1451       397       943        22      -193
+      27      1375      2915  -52.82     -1391     -3117       -46      -608        77       319
+      28       487      1713  -71.58       194      1874       348       391       220       -39
+  bending moments MX MY MXY, 28 elements, as written: largest |diff| / largest |MSC| = 11.89 / 5.39 / 13.40 %; interior elements 8-21 2.96 / 5.39 / 4.07 %; element 15 MX FLAAP -21.996 / MSC -21.410 lbf in/in  (Guide PDF p.289)
+  transverse shear QX, 28 elements: largest |diff| / largest |MSC QX| = 75.5 %; interior elements 8-21 0.6 to 34.0 %; element 8 FLAAP -10.866 / MSC -10.005, element 15 -11.980 / -9.630 lbf/in  (Guide PDF p.289-290)
+  transverse shear QY, 28 elements: largest |diff| / largest |MSC QY| = 228.1 %; interior elements 8-21 4.5 to 228.1 %; element 8 FLAAP +6.756 / MSC +2.059, element 15 -2.248 / +0.661 lbf/in  (Guide PDF p.289-290)
+  element  QX_FLAAP  QX_MSC   QY_FLAAP  QY_MSC   MX_FLAAP  MX_MSC   MY_FLAAP  MY_MSC   MXY_FLAAP MXY_MSC
+       1    +2.884    -0.410    +1.038    +1.523    -1.594    -2.512    -0.129    -0.108    +0.145    +0.108
+       2    -2.147    -0.481    +2.617    +1.804    -2.363    -4.908    -0.402    -0.507    -0.041    -0.044
+       3    -5.534    -0.303    +0.426    +0.816    -1.211    -1.911    -0.022    +0.041    +0.329    +0.576
+       4    -1.972    -0.215    +0.187    +0.539    -0.666    -1.587    -0.024    -0.065    +0.235    +0.336
+       5    -3.051    -0.159    +0.795    +0.428    -0.337    -0.407    -0.066    +0.009    +0.180    +0.342
+       6    -0.619    -0.110    +0.220    +0.391    -0.028    -0.203    -0.012    -0.033    +0.081    +0.109
+       7    -0.432    -0.044    +0.284    +0.189    -0.017    +0.085    -0.024    +0.010    +0.042    +0.087
+       8   -10.866   -10.005    +6.756    +2.059   -18.970   -18.406    -5.157    -4.868    -0.006    -0.036
+       9    -9.328    -7.313    +3.644    +1.644   -14.759   -14.126    -1.574    -1.317    -0.471    -0.428
+      10    -6.743    -6.253    -1.856    +0.727    -9.512    -9.236    +0.287    +0.238    +0.814    +0.812
+      11    -6.045    -4.550    +0.437    +0.344    -5.435    -5.187    +0.234    +0.226    +0.769    +0.731
+      12    -3.140    -3.028    -0.255    +0.185    -2.478    -2.400    +0.201    +0.194    +0.680    +0.666
+      13    -2.281    -1.613    +0.272    +0.114    -0.736    -0.693    +0.126    +0.110    +0.439    +0.432
+      14    -0.220    -0.324    +0.234    +0.036    -0.019    -0.023    +0.062    +0.072    +0.177    +0.160
+      15   -11.980    -9.630    -2.248    +0.661   -21.996   -21.410    -5.584    -5.355    +1.882    +1.844
+      16    -2.917    -6.322    -2.534    -0.410   -13.241   -12.624    -0.775    -0.596    +0.325    +0.250
+      17    -3.572    -5.476    +0.852    -0.278    -8.673    -8.395    +0.040    +0.038    -0.191    -0.190
+      18    -1.571    -3.946    -0.417    -0.269    -4.797    -4.558    +0.116    +0.104    +0.069    +0.097
+      19    -1.565    -2.634    +0.254    -0.185    -2.266    -2.233    +0.123    +0.085    +0.145    +0.162
+      20    -0.359    -1.365    +0.015    -0.155    -0.743    -0.671    +0.083    +0.090    +0.123    +0.123
+      21    -0.202    -0.266    +0.156    -0.184    -0.135    -0.180    +0.078    +0.059    +0.101    +0.121
+      22    +7.429    -0.127    +0.398    +0.306    -2.319    -4.025    +0.153    +0.328    +0.396    +0.566
+      23    -2.318    -0.005    -1.037    -0.653    -1.867    -3.881    -0.268    -0.504    +0.240    +0.476
+      24    +0.353    -0.066    +0.262    -0.119    -0.925    -1.467    +0.093    +0.255    -0.030    -0.111
+      25    -1.035    -0.074    -0.047    -0.021    -0.579    -1.388    -0.029    -0.162    +0.028    +0.112
+      26    +0.087    -0.050    +0.062    +0.049    -0.235    -0.203    +0.028    +0.132    +0.002    -0.027
+      27    -0.392    -0.028    +0.017    +0.013    -0.097    -0.437    -0.003    -0.085    +0.005    +0.045
+      28    +0.160    -0.023    +0.153    +0.107    +0.014    +0.263    +0.024    +0.055    +0.015    -0.006
+
+-- SENSITIVITY nastran_corner_thickness interp (not the result)
+  T3 grid 40 (tip, trailing edge) FLAAP 2.80163 in / MSC 2.837328 in (-1.26 %)
+  T3 grid 8 (tip, leading edge) FLAAP 2.74072 / MSC 2.779271 (-1.39 %)
+  T3, 40 grids: rel 1.36e-02; R1 rel 6.77e-02; R2 rel 7.81e-02
+  von Mises (fibre 1; fibre 2 is the same with sign-reversed components): element 15 (largest) FLAAP 68961 psi / MSC 69819 psi (-1.23 %)
+  von Mises per element, interior elements 8-21 (constant T 0.041): -16.8 to +9.5 %
+  von Mises per element, bevelled LE / TE elements 1-7, 22-28: -78.2 to +61.3 %
+  von Mises over all 28 elements: largest |diff| / largest MSC value 7.11 %
+  normal-x (as written), 28 elements: largest |diff| / largest |MSC normal-x| = 6.15 %; element 15 FLAAP -75663 / MSC -76420
+  normal-y (as written), 28 elements: largest |diff| / largest |MSC normal-y| = 6.86 %; element 15 FLAAP -19514 / MSC -19114
+  shear-xy (as written), 28 elements: largest |diff| / largest |MSC shear-xy| = 28.20 %; element 15 FLAAP 6489 / MSC 6581
+  element  vm_FLAAP  vm_MSC  diff%   sx_FLAAP  sx_MSC   sy_FLAAP  sy_MSC   txy_FLAAP  txy_MSC   (fibre 1, psi)
+       1     22579     17613  +28.19    -22632    -17933      -387      -768      1440       774
+       2     29567     33382  -11.43    -31127    -35039     -3418     -3617        30      -316
+       3     18021     15519  +16.12    -16579    -13642      -284       294      4263      4109
+       4     10660     11858  -10.10     -9164    -11330       -21      -462      3155      2399
+       5      5958      5147  +15.76     -4423     -2904      -433        67      2427      2440
+       6      2050      1902   +7.77      -406     -1449        82      -235      1154       775
+       7       994      1219  -18.43      -116       608      -162        70       568       620
+       8     58639     58963   -0.55    -65489    -65698    -17853    -17377       182      -129
+       9     47973     48315   -0.71    -50441    -50420     -5569     -4700     -1526     -1529
+      10     33371     33775   -1.20    -32652    -32966       765       850      2703      2900
+      11     19588     19462   +0.65    -18617    -18514       871       808      2591      2609
+      12      9812      9838   -0.26     -8522     -8568       787       691      2332      2379
+      13      3821      3790   +0.81     -2504     -2473       532       391      1496      1542
+      14      1133      1034   +9.48       -92       -82       298       256       621       571
+      15     68961     69819   -1.23    -75663    -76420    -19514    -19114      6489      6581
+      16     44130     44060   +0.16    -45539    -45059     -3079     -2128      1206       892
+      17     29824     30054   -0.77    -29804    -29964         8       136      -559      -678
+      18     16685     16468   +1.32    -16483    -16268       384       370       264       345
+      19      8078      8190   -1.37     -7799     -7972       449       303       491       579
+      20      2833      2681   +5.67     -2561     -2396       320       320       425       439
+      21       895      1076  -16.79      -471      -643       286       212       348       434
+      22     34997     30775  +13.72    -32475    -28732      1916      2339      5894      4039
+      23     24264     26746   -9.28    -24792    -27703     -2287     -3599      2920      3398
+      24     13413     11570  +15.93    -12920    -10472       930      1817      -189      -793
+      25      7823      9484  -17.51     -7901     -9905      -203     -1153       336       799
+      26      3412      2116  +61.28     -3241     -1451       318       943        40      -193
+      27      1355      2915  -53.51     -1364     -3117       -31      -608        75       319
+      28       374      1713  -78.15       156      1874       233       391       181       -39
+  bending moments MX MY MXY, 28 elements, as written: largest |diff| / largest |MSC| = 12.74 / 6.42 / 15.02 %; interior elements 8-21 0.99 / 4.98 / 4.78 %; element 15 MX FLAAP -21.198 / MSC -21.410 lbf in/in  (Guide PDF p.289)
+  transverse shear QX, 28 elements: largest |diff| / largest |MSC QX| = 181.5 %; interior elements 8-21 0.0 to 44.9 %; element 8 FLAAP -10.010 / MSC -10.005, element 15 -14.124 / -9.630 lbf/in  (Guide PDF p.289-290)
+  transverse shear QY, 28 elements: largest |diff| / largest |MSC QY| = 224.0 %; interior elements 8-21 8.3 to 224.0 %; element 8 FLAAP +6.672 / MSC +2.059, element 15 -2.063 / +0.661 lbf/in  (Guide PDF p.289-290)
+  element  QX_FLAAP  QX_MSC   QY_FLAAP  QY_MSC   MX_FLAAP  MX_MSC   MY_FLAAP  MY_MSC   MXY_FLAAP MXY_MSC
+       1    +0.342    -0.410    +1.662    +1.523    -1.585    -2.512    -0.027    -0.108    +0.101    +0.108
+       2    -1.197    -0.481    +1.935    +1.804    -2.180    -4.908    -0.239    -0.507    +0.002    -0.044
+       3   -11.590    -0.303    +1.391    +0.816    -1.161    -1.911    -0.020    +0.041    +0.299    +0.576
+       4    -3.749    -0.215    -0.123    +0.539    -0.642    -1.587    -0.001    -0.065    +0.221    +0.336
+       5    -6.602    -0.159    +1.161    +0.428    -0.310    -0.407    -0.030    +0.009    +0.170    +0.342
+       6    -1.163    -0.110    +0.061    +0.391    -0.028    -0.203    +0.006    -0.033    +0.081    +0.109
+       7    -1.194    -0.044    +0.309    +0.189    -0.008    +0.085    -0.011    +0.010    +0.040    +0.087
+       8   -10.010   -10.005    +6.672    +2.059   -18.348   -18.406    -5.002    -4.868    +0.051    -0.036
+       9    -8.576    -7.313    +3.691    +1.644   -14.132   -14.126    -1.560    -1.317    -0.428    -0.428
+      10    -5.321    -6.253    -1.735    +0.727    -9.148    -9.236    +0.214    +0.238    +0.757    +0.812
+      11    -5.138    -4.550    +0.621    +0.344    -5.216    -5.187    +0.244    +0.226    +0.726    +0.731
+      12    -2.371    -3.028    -0.190    +0.185    -2.388    -2.400    +0.220    +0.194    +0.653    +0.666
+      13    -1.942    -1.613    +0.318    +0.114    -0.702    -0.693    +0.149    +0.110    +0.419    +0.432
+      14    -0.079    -0.324    +0.262    +0.036    -0.026    -0.023    +0.083    +0.072    +0.174    +0.160
+      15   -14.124    -9.630    -2.063    +0.661   -21.198   -21.410    -5.467    -5.355    +1.818    +1.844
+      16    -3.607    -6.322    -2.571    -0.410   -12.759   -12.624    -0.863    -0.596    +0.338    +0.250
+      17    -4.126    -5.476    +0.848    -0.278    -8.350    -8.395    +0.002    +0.038    -0.157    -0.190
+      18    -1.769    -3.946    -0.464    -0.269    -4.618    -4.558    +0.108    +0.104    +0.074    +0.097
+      19    -1.839    -2.634    +0.284    -0.185    -2.185    -2.233    +0.126    +0.085    +0.138    +0.162
+      20    -0.411    -1.365    +0.017    -0.155    -0.718    -0.671    +0.090    +0.090    +0.119    +0.123
+      21    -0.291    -0.266    +0.170    -0.184    -0.132    -0.180    +0.080    +0.059    +0.097    +0.121
+      22   +18.027    -0.127    -0.392    +0.306    -2.275    -4.025    +0.134    +0.328    +0.413    +0.566
+      23    -0.038    -0.005    -1.663    -0.653    -1.736    -3.881    -0.160    -0.504    +0.205    +0.476
+      24    +1.765    -0.066    -0.100    -0.119    -0.905    -1.467    +0.065    +0.255    -0.013    -0.111
+      25    -0.952    -0.074    -0.032    -0.021    -0.553    -1.388    -0.014    -0.162    +0.024    +0.112
+      26    +0.752    -0.050    -0.106    +0.049    -0.227    -0.203    +0.022    +0.132    +0.003    -0.027
+      27    -0.482    -0.028    +0.041    +0.013    -0.096    -0.437    -0.002    -0.085    +0.005    +0.045
+      28    +0.447    -0.023    +0.093    +0.107    +0.011    +0.263    +0.016    +0.055    +0.013    -0.006
+
+== HA144C plate, 1 g gravity (GRAV 10 through LOAD 30, PARAM WTMASS, PARAM COUPMASS 1)
+  weight Fz: FLAAP static.txt load_resultant -0.041041 lbf (all 40 grids).  MSC: RIGID-APPLIED CZ x q x S = -0.001671736 x 2.0 x 11.44 = -0.038249 lbf (Guide PDF p.286), which leaves out the loads on the root grids 9, 17, 25 (held by the support; Listing 7-13 set 1: -2.7916e-03 lbf, PDF p.291) -> MSC total -0.041041 lbf, FLAAP -0.001 %
+  nodal gravity forces at the 22 grids without aerodynamic load (TRIMF set 1 = pure gravity there), FLAAP load vector of LOAD 30 vs Listing 7-13 set 1 (4 printed digits, PDF p.291):
+    FLAAP default (corner thickness mean): -0.029 to +0.029 %;  sensitivity interp: -0.029 to +0.029 %
+    grid   1  FLAAP -6.97981e-05  MSC -6.9800e-05  (  +0.003 %)   interp -6.97981e-05 (+0.003 %)
+    grid   3  FLAAP -1.39596e-04  MSC -1.3960e-04  (  +0.003 %)   interp -1.39596e-04 (+0.003 %)
+    grid   5  FLAAP -1.39595e-04  MSC -1.3960e-04  (  +0.004 %)   interp -1.39595e-04 (+0.004 %)
+    grid   7  FLAAP -1.39597e-04  MSC -1.3960e-04  (  +0.002 %)   interp -1.39597e-04 (+0.002 %)
+    grid   9  FLAAP -7.67782e-04  MSC -7.6780e-04  (  +0.002 %)   interp -7.67782e-04 (+0.002 %)
+    grid  10  FLAAP -1.53556e-03  MSC -1.5360e-03  (  +0.028 %)   interp -1.53556e-03 (+0.028 %)
+    grid  12  FLAAP -1.53556e-03  MSC -1.5360e-03  (  +0.029 %)   interp -1.53556e-03 (+0.029 %)
+    grid  14  FLAAP -1.53555e-03  MSC -1.5360e-03  (  +0.029 %)   interp -1.53555e-03 (+0.029 %)
+    grid  16  FLAAP -7.67780e-04  MSC -7.6780e-04  (  +0.003 %)   interp -7.67780e-04 (+0.003 %)
+    grid  17  FLAAP -1.25636e-03  MSC -1.2560e-03  (  -0.029 %)   interp -1.25636e-03 (-0.029 %)
+    grid  19  FLAAP -2.51273e-03  MSC -2.5130e-03  (  +0.011 %)   interp -2.51273e-03 (+0.011 %)
+    grid  21  FLAAP -2.51274e-03  MSC -2.5130e-03  (  +0.010 %)   interp -2.51274e-03 (+0.010 %)
+    grid  23  FLAAP -2.51273e-03  MSC -2.5130e-03  (  +0.011 %)   interp -2.51273e-03 (+0.011 %)
+    grid  25  FLAAP -7.67774e-04  MSC -7.6780e-04  (  +0.003 %)   interp -7.67774e-04 (+0.003 %)
+    grid  26  FLAAP -1.53555e-03  MSC -1.5360e-03  (  +0.029 %)   interp -1.53555e-03 (+0.029 %)
+    grid  28  FLAAP -1.53555e-03  MSC -1.5360e-03  (  +0.029 %)   interp -1.53555e-03 (+0.029 %)
+    grid  30  FLAAP -1.53556e-03  MSC -1.5360e-03  (  +0.028 %)   interp -1.53556e-03 (+0.028 %)
+    grid  32  FLAAP -7.67777e-04  MSC -7.6780e-04  (  +0.003 %)   interp -7.67777e-04 (+0.003 %)
+    grid  33  FLAAP -6.97984e-05  MSC -6.9800e-05  (  +0.002 %)   interp -6.97984e-05 (+0.002 %)
+    grid  35  FLAAP -1.39596e-04  MSC -1.3960e-04  (  +0.003 %)   interp -1.39596e-04 (+0.003 %)
+    grid  37  FLAAP -1.39596e-04  MSC -1.3960e-04  (  +0.003 %)   interp -1.39596e-04 (+0.003 %)
+    grid  39  FLAAP -1.39597e-04  MSC -1.3960e-04  (  +0.002 %)   interp -1.39597e-04 (+0.002 %)
+
+== HA144C plate, equilibrium of the chordwise cuts: -sum over 4 elements of (Q . y) x cut length, lbf
+   vs the TRIMF load (FORCE set 3) on the grids outboard of the cut (cut at the strip's mean y)
+  strip 1: y 0.395 in, load outboard +15.5464;  FLAAP +15.5464 (+0.0 %), MSC +15.6388 (+0.6 %)
+  strip 2: y 1.184 in, load outboard +10.7556;  FLAAP +10.7556 (+0.0 %), MSC +10.8112 (+0.5 %)
+  strip 3: y 1.973 in, load outboard +9.1719;  FLAAP +9.1719 (-0.0 %), MSC +9.2039 (+0.3 %)
+  strip 4: y 2.763 in, load outboard +6.6241;  FLAAP +6.6241 (+0.0 %), MSC +6.6465 (+0.3 %)
+  strip 5: y 3.552 in, load outboard +4.4164;  FLAAP +4.4164 (+0.0 %), MSC +4.4366 (+0.5 %)
+  strip 6: y 4.341 in, load outboard +2.3293;  FLAAP +2.3293 (-0.0 %), MSC +2.3463 (+0.7 %)
+  strip 7: y 5.130 in, load outboard +0.4617;  FLAAP +0.4617 (+0.0 %), MSC +0.4734 (+2.5 %)
+  FLAAP strips 1-7: +0.0 / +0.0 / -0.0 / +0.0 / +0.0 / -0.0 / +0.0 %;  MSC: +0.6 / +0.5 / +0.3 / +0.3 / +0.5 / +0.7 / +2.5 %
+
+== Analytic beam theory (Euler-Bernoulli cantilever), NOT another code: configs/modal/ex18/spar_static.bdf
+   (10 CBAR, L 2 m, E 70e9 Pa, I2 1.125e-7 m^4, c 0.015 m, rho 2700, A 1.5e-3; SUBCASE 2 = 500 N tip load,
+   SUBCASE 1 = LOAD 10 = 500 N + GRAV 9.81 m/s^2 with PARAM COUPMASS 1). Lowest reference level (analytic).
+  SUBCASE 2: tip deflection FLAAP 0.1693122 m / beam theory 0.1693122 m (+0.0000 %); tip slope 0.1269841 / 0.1269841 rad (-0.0000 %); root fibre stress 133.333 / 133.333 MPa (-0.0000 %)
+  SUBCASE 1: tip deflection FLAAP 0.1794025 m / beam theory 0.1794025 m (+0.0000 %); tip slope 0.133711 / 0.133711 rad (+0.0000 %); root fibre stress 143.911 / 143.928 MPa (-0.0123 %)
+  The root stress of SUBCASE 1 is the end value of element 1 from its stiffness times the nodal displacements; the
+  gravity enters the FE model as nodal loads, beam theory as a continuous load (0.012 %, not analysed further).
+
+== Summary: largest relative difference per deck and quantity
+  deck                         quantity                                                    rel. diff  source
+  CoFE 003 (5 CBAR)            displacements (36 values)                                    0.00e+00  static.f06 l.429-434
+  CoFE 003 (5 CBAR)            axial stress                                                 0.00e+00  static.f06 l.479-488
+  CoFE 003 (5 CBAR)            end stresses SA/SB max and min (5 x 4)                       0.00e+00  static.f06 l.479-488
+  CoFE 003 (5 CBAR)            stresses at C D E F, both ends (5 x 8)                       1.57e-07  static.f06 l.479-488
+  CoFE 003 (5 CBAR)            shear, axial force, torque at the ends                       0.00e+00  static.f06 l.450-454
+  CoFE 003 (5 CBAR)            end bending moments M1A M2A M1B M2B                          1.53e-14  static.f06 l.450-454
+  CoFE 003 (5 CBAR)            external work                                                5.06e-08  static.f06 l.388
+  CoFE 002 (5 CBEAM)           displacements (36 values)                                    0.00e+00  static.f06 l.472-477
+  CoFE 002 (5 CBEAM)           axial stress (= f06 AXIAL FORCE / A)                         2.00e-07  static.f06 l.493-507
+  CoFE 002 (5 CBEAM)           end stresses SA/SB max and min (5 x 4)                       0.00e+00  static.f06 l.537-551
+  CoFE 002 (5 CBEAM)           stresses at C D E F, both ends (5 x 8)                       0.00e+00  static.f06 l.537-551
+  CoFE 002 (5 CBEAM)           shear, axial force, torque at the ends                       0.00e+00  static.f06 l.493-507
+  CoFE 002 (5 CBEAM)           end bending moments M1A M2A M1B M2B                          1.91e-15  static.f06 l.493-507
+  CoFE 002 (5 CBEAM)           external work                                                5.06e-08  static.f06 l.431
+  CoFE 001 (10 CROD) SC 1      displacements (6 grids)                                      1.48e-07  static.h5 NODAL/DISPLACEMENT
+  CoFE 001 (10 CROD) SC 1      rod axial stress and force (10 rods)                         2.80e-07  static.h5 ELEMENTAL/STRESS/ROD, ELEMENT_FORCE/ROD
+  CoFE 001 (10 CROD) SC 1      external work                                                1.32e-07  static.f06 l.400
+  CoFE 001 (10 CROD) SC 2      displacements (6 grids)                                      1.82e-07  static.h5 NODAL/DISPLACEMENT
+  CoFE 001 (10 CROD) SC 2      rod axial stress and force (10 rods)                         2.30e-07  static.h5 ELEMENTAL/STRESS/ROD, ELEMENT_FORCE/ROD
+  CoFE 001 (10 CROD) SC 2      external work                                                3.68e-07  static.f06 l.401
+  CoFE 004 (72 CROD) SC 1      displacements (20 grids)                                     1.16e-07  static.h5 NODAL/DISPLACEMENT
+  CoFE 004 (72 CROD) SC 1      rod axial stress and force (72 rods)                         1.97e-07  static.h5 ELEMENTAL/STRESS/ROD, ELEMENT_FORCE/ROD
+  CoFE 004 (72 CROD) SC 1      external work                                                1.67e-07  static.f06 l.381
+  CoFE 004 (72 CROD) SC 2      displacements (20 grids)                                     1.14e-07  static.h5 NODAL/DISPLACEMENT
+  CoFE 004 (72 CROD) SC 2      rod axial stress and force (72 rods)                         5.18e-08  static.h5 ELEMENTAL/STRESS/ROD, ELEMENT_FORCE/ROD
+  CoFE 004 (72 CROD) SC 2      external work                                                9.23e-08  static.f06 l.382
+  HA144C plate (CQUAD4)        T3 at grid 40 (tip)                                          2.71e-02  Guide PDF p.289
+  HA144C plate (CQUAD4)        T3, 40 grids                                                 2.71e-02  Guide PDF p.289
+  HA144C plate (CQUAD4)        von Mises element 15 (largest)                               2.60e-02  Guide PDF p.290
+  HA144C plate (CQUAD4)        von Mises, 28 elements                                       6.94e-02  Guide PDF p.290
+  HA144C plate (CQUAD4)        normal-x / normal-y / shear-xy, 28 elements                  2.46e-01  Guide PDF p.290
+  HA144C plate (CQUAD4)        bending moment MX, 28 elements                               1.19e-01  Guide PDF p.289-290
+  HA144C plate (CQUAD4)        bending moment MY, 28 elements                               5.39e-02  Guide PDF p.289-290
+  HA144C plate (CQUAD4)        bending moment MXY, 28 elements                              1.34e-01  Guide PDF p.289-290
+  HA144C plate (CQUAD4)        transverse shear QX, 28 elements                             7.55e-01  Guide PDF p.289-290
+  HA144C plate (CQUAD4)        transverse shear QY, 28 elements                             2.28e+00  Guide PDF p.289-290
+  HA144C plate, 1 g            weight Fz (GRAV + LOAD), all grids                           7.64e-06  Guide PDF p.286, p.291
+  HA144C plate, 1 g            nodal gravity forces (22 grids), default                     2.94e-04  Guide PDF p.291
+  HA144C plate, 1 g            nodal gravity forces (22 grids), interp                      2.94e-04  Guide PDF p.291
+  ex18 spar SC 2 (analytic)    tip deflection / slope / root stress                         2.50e-07  beam theory
+  ex18 spar SC 1 (analytic)    tip deflection / slope / root stress                         1.23e-04  beam theory
+
+Notes
+ - FLAAP bars table (code of 2026-12-23): moment_1a ... moment_2b follow the Nastran sign and are compared as printed;
+   per-end sa_max ... sb_min and sa1 ... sb4 (C D E F) are compared with SA-MAX ... SB-MIN, SA1 ... SB4 / SXC ... SXF.
+ - HA144C shells (code of 2026-12-23): Nx Ny Nxy, Mx My Mxy, Qx Qy and the fibre stresses are written in the MSC element axes
+   (x = bisector of the diagonals) with the MSC sign of M; they are compared as written.  Q of FLAAP is the element's own
+   consistent shear (S gamma), MSC's recovery is not documented, so only the cut sums above are an independent check.
+ - CoFE grids all have CD = 0, so the .f06 / .h5 displacements are in the basic axes as FLAAP's static.txt.

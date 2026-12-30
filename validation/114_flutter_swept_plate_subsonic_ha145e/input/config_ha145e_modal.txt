@@ -1,0 +1,9 @@
+% 114 step 1: modal analysis of the HA145E plate model (FLAAP's own Nastran shell FE)
+model          modal
+mode           analysis
+title          HA145E plate model - FE modes
+structure      nastran
+structure_file ha145e_deck.bdf
+units          in_lbf_s
+nmodes         4
+output_dir     ../output/modal_ha145e

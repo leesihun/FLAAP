@@ -1,0 +1,16 @@
+% Reference: NASA TM-107581 (Rivera, Dansberry et al., "NACA 0012 benchmark model experimental flutter results with unsteady
+% pressure distributions"), Table 3 "Experimental results for the conventional flutter boundary" (report page 7, PDF page 9).
+% https://ntrs.nasa.gov/api/citations/19920013264/downloads/19920013264.pdf  (SHA-256 92142f6074aabda53f0d2a67ad2019e96fec94f979b8275a6b1e159c3269c962)
+% Values read from the scanned page image (digits checked against the page, not OCR text). Level: experiment (TDT, air, slotted walls,
+% semispan 32 in x chord 16 in NACA 0012, grit at 6 % chord, splitter plate, alpha = 0).
+% Table 1: plunge 3.36 Hz, pitch 5.20 Hz, structural damping g = 0.0024 both; Table 2: modal displacement plunge 0.4094 ft,
+% pitch +-0.4047 ft for 1.0 slug / 1.0 slug-ft^2 generalised mass (moving mass 5.966 slug, nomenclature page).
+% Measurement uncertainty is not given in the report; scatter described as "relatively small".
+table flutter_boundary
+  mach  q_psf  a_ft_s  V_ft_s  rho_slug_ft3  Rn_million  flutter_hz
+  0.71  146.9  1106.6  785.7   0.000476      1.316       4.25
+  0.77  144.2  1097.1  844.8   0.000404      1.251       4.13
+  0.80  147.2  1109.1  887.3   0.000374      1.196       4.09
+  0.82  159.9  1111.6  911.5   0.000385      1.259       4.07
+end
+% other rows of Table 3 (not used): M 0.30 131.7, 0.39 137.2, 0.45 137.7, 0.51 141.9, 0.61 144.6, 0.67 146.5 psf

@@ -1,0 +1,9 @@
+% FLAAP config - case 120: rect6 steady VLM, nchord 16, nspan x2
+model        uvlm
+mode         steady
+title        rect6 steady VLM, nchord 16, nspan x2
+symmetry     symmetric
+surface1     wing, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 1.0, 16, 48
+mach         0.0
+alphas       0, 2, 3
+output_dir   ../output/sens_rect6_steady_fine

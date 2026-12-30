@@ -1,0 +1,46 @@
+% Reference values for validation case 15 (body-freedom flutter of free-flying rocket vehicles, experiment).
+% Source: NACA TN 3311, Cunningham and Lundstrom, "Flutter experiments on rocket-propelled free-flying vehicles ... elastic wings
+%   coupled with body pitch and plunge" (vehicles D and E, subsonic).
+%   Local copy (not in the repository): validation/research/run_2026-12-16/dl/tn3311/tn3311.pdf
+%   SHA-256 ce424d3456084cfc7d23cbc762ef81b6f62375e9a83fb03234472ab9d15daa64
+% Page numbers are printed page numbers of the report; the scan was rendered with PyMuPDF and read from the PNG.
+% Values marked "read from figure" carry a reading uncertainty (+-5 % of the value unless stated).
+
+kind reference
+source "NACA TN 3311"
+
+% ---- experiment (text p.6, flutter of the free-flying vehicles) ----
+table experiment
+vehicle  flutter_speed_fps  flutter_frequency_cps  mach_at_flutter  density_slug_ft3_at_flutter
+E        580                8.5                    0.52 (Fig. 5 p.23)  0.00226 (Fig. 5 p.23, read from figure)
+D        670                9.0                    0.60 (Fig. 5 p.23)  0.002272 (Table II p.18, launch value)
+end
+% the printed frequencies are "about 9.0 cps" (D) and "about 8.5 cps" (E); flutter = start of the divergent oscillation after the
+% lightly damped pitching oscillation (text p.6); the vehicle was flying under rocket thrust, so speed, Mach and density vary in time.
+
+% ---- the report's own strip-theory analysis (text p.10-11, Table II p.18, Fig. 4 p.22) ----
+table report_analysis
+vehicle  flutter_speed_fps  flutter_frequency_cps  note
+E        435                4.3                    strip theory, incompressible, body freedom (Fig. 4 read from figure: about 447 ft/s at t=5.2 s)
+D        520                6.0                    strip theory, Table II type (a) (rigid body + wing); type (b) wing only: about 1170 ft/s
+end
+
+% ---- Table I (p.17): wing properties, left / right wing values (vehicle E | vehicle D) ----
+table table_I_wing
+quantity               E_left   E_right  D_left   D_right
+elastic_axis_pct_chord 36.75    37.5     33.5     35.2
+cg_pct_chord           40.0     40.94    38.8     37.6
+mass_ratio_inv_kappa   31.11    31.08    24.6     25.1
+r_alpha_squared        0.183    0.1837   0.2255   0.2105
+f_h1_cps               16.0     16.5     19.5     20.0
+f_t_cps                118.5    119.0    134.0    138.5
+GJ_lb_in2              2.552e5  2.555e5  3.36e5   3.61e5
+EI_lb_in2              2.31e5   2.34e5   2.76e5   2.93e5
+end
+% half-chord b = 0.417 ft (E), 0.419 ft (D); exposed span 30 in (E), 29.875 in (D)  (Table I)
+% f_h2 (second bending): E 99 / 106 cps, D 115.25 cps (mean)
+
+% ---- Table II (p.18) and Figs. 1, 2 (pp.19-20) ----
+% vehicle D at launch: W = 236 lb, Iyy = 14.8 slug ft2, c.g. 17 in ahead of the wing leading edge, rho = 0.002272 slug/ft3
+% vehicle E at t = 5.2 s: W = 211 lb, Iyy = 13.25 slug ft2, c.g. at Sta 58.2 (read from Fig. 2, +-0.5 in); wing leading edge Sta 76.0
+% body diameter 10.625 in, wing chord 10 in, exposed span 30 in, fins vertical only (Fig. 1)

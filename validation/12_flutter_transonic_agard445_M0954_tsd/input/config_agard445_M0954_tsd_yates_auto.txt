@@ -1,0 +1,24 @@
+% FLAAP config - AGARD 445.6 weakened model 3, M = 0.954 (transonic), TSD + PK
+% structure : agard445_yates1987_modes.txt = Yates (1987) NASA TM-100492 Table 2 + Table 4 FE modes (same file as
+%             the M 0.499 case; 4 modes, 9.5992 / 38.1650 / 48.3482 / 91.5448 Hz, inch units)
+% aero      : no surface rows - the wing planform is built from the structural joints (auto aero geometry)
+%             TSD mean flow over the NACA 65A004 section, time-linearised TSD GAFs
+% density   : test-medium density of the experiment, 0.06339 kg/m^3 (Yates 1987 Table II)
+% isa_delta_temp: speed of sound of the test V/M = 307.36/0.954 = 322.2 m/s at the ISA altitude of that density
+% reference : experiment, Yates 1987 NASA TM-100492 Table II (see reference_yates1987.txt)
+model          tsd
+mode           flutter
+title          AGARD 445.6 - M 0.954 - TSD PK (Yates FE modes)
+structure      modal_txt
+structure_file agard445_yates1987_modes.txt
+nmodes         4
+symmetry       symmetric
+mach           0.954
+tsd_thickness  naca65a004
+spline         ips
+bref           0.2793385
+k_list         0.0001, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.9
+density        0.06339
+isa_delta_temp 39.6
+velocities     150, 450, 121
+output_dir     ../output/yates_tsd_M0954

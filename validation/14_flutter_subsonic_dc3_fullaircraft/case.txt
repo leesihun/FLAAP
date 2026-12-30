@@ -1,0 +1,33 @@
+number          14
+folder          14_flutter_subsonic_dc3_fullaircraft
+capability      "선형 DLM 플러터: 프로펠러 수송기 전기체"
+analysis        flutter
+regime          subsonic
+complexity      complex
+level           other code
+reference       DLR LoadsKernel 2026.1.1 (PanelAero 2025.8)을 이 컴퓨터에서 공개 DC-3 모델 (BSD-3)의 공개 작업 (마하 0.5 DLM, 감쇠 2 %, 탄성 모드 21개; 속도 목록만 20개에서 57개로 촘촘히 함)으로 계산한 결과. 문헌값: Carvalho, Voss, Mariani, CEAS/AIDAA 2025 sec. 4.4 (pp. 17-18, Fig. 14-15)의 LoadsKernel 195 m/s와 MSC Nastran SOL 145 203 m/s, LoadsKernel doc/tutorials/flutter.ipynb의 약 205 m/s. 다른 해석 코드와의 비교이며 공개된 비행 시험값은 없다.
+config          input/config_dc3_flutter_pk.txt
+deck            14_flutter_subsonic_dc3_fullaircraft.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        가장 낮은 플러터는 209.43 m/s, 9.153 Hz로 LoadsKernel (이 컴퓨터에서 계산, 204.27 m/s, 9.254 Hz)과 속도 +2.5 %, 주파수 -1.1 %이다. 둘째 플러터 (258.80 m/s, 21.59 Hz)는 LoadsKernel (249.98 m/s, 22.54 Hz)과 +3.5 %, -4.2 %이다. 문헌값과는 Nastran SOL 145 (203 m/s) +3.2 %, LoadsKernel 노트북 (약 205 m/s) +2.2 %, LoadsKernel 논문 (195 m/s) +7.4 %이다.
+figure          output/figures/compare_vg_loadskernel.png
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "첫째 플러터 속도"  "마하 0.5 DLM, 모달 감쇠 2 %, 기준 LoadsKernel (이 컴퓨터에서 계산)"  m/s  209.4281  204.27  2.52  "input/ref_flutter_loadskernel_pk57.csv (감쇠 0 교차, 선형 보간)"
+  "첫째 플러터 주파수"  "기준 LoadsKernel (이 컴퓨터에서 계산)"  Hz  9.153326  9.254  -1.09  "input/ref_flutter_loadskernel_pk57.csv"
+  "둘째 플러터 속도"  "기준 LoadsKernel (이 컴퓨터에서 계산)"  m/s  258.7992  249.98  3.53  "input/ref_flutter_loadskernel_pk57.csv"
+  "둘째 플러터 주파수"  "기준 LoadsKernel (이 컴퓨터에서 계산)"  Hz  21.58635  22.54  -4.23  "input/ref_flutter_loadskernel_pk57.csv"
+  "첫째 플러터 속도"  "기준 MSC Nastran SOL 145 (논문)"  m/s  209.4281  203  3.17  "Carvalho et al. 2025, sec. 4.4, pp. 17-18, Fig. 14-15"
+  "첫째 플러터 속도"  "기준 LoadsKernel (노트북, 그림에서 읽음)"  m/s  209.4281  205  2.16  "LoadsKernel flutter.ipynb cell 4 (commit f7d90f14)"
+  "첫째 플러터 속도"  "기준 LoadsKernel (논문)"  m/s  209.4281  195  7.40  "Carvalho et al. 2025, sec. 4.4, pp. 17-18, Fig. 14-15"
+end
+
+table causes
+  item  gap  cause  status
+  "플러터 속도, 둘째 주파수"  "속도 +2.5 / +3.5 %, 둘째 주파수 -4.2 %"  "구조-공력 연결 방식이 다르다. FLAAP은 패널마다 면 스플라인을, LoadsKernel은 가장 가까운 점을 쓴다. 연결 방식을 바꿔 시험하지는 않았다."  candidate
+  "LoadsKernel 논문의 195 m/s"  "+7.4 %"  "논문의 값은 현재 공개 작업으로 계산한 값 (204 m/s)보다 4.5 % 낮고 논문의 설정은 자세히 공개되어 있지 않다. 기준 두 코드 사이에도 4 %의 차이가 있다 (195 대 203 m/s)."  unknown
+  "노트북 그림의 9.88 Hz"  "해당 없음"  "그림에서 읽은 9.88 Hz는 플러터 주파수가 아니라 저속에서의 모드 고유진동수이다 (LoadsKernel도 20 m/s에서 9.86 Hz). 플러터점에서 LoadsKernel은 9.254 Hz이고 FLAAP과 -1.1 %이다."  confirmed
+  "둘째 가지의 낮은 속도 구간"  "FLAAP은 180 m/s 아래 없음"  "속도-감쇠 곡선에서 FLAAP의 둘째 가지는 180 m/s 아래에서 그려지지 않는다. 플러터 속도 258.8 m/s는 공력 표를 k = 16까지 늘리거나 90 m/s부터 풀어도 같지만 그 구간이 비는 이유는 확인하지 못했다."  unknown
+end

@@ -1,0 +1,72 @@
+ID MSC, HA145A
+$ ------------------------------------------------------------------------------------------------------------
+$ MSC Nastran Example HA145A: three degree of freedom airfoil and fuselage (Rodden and Bellinger 1982), strip theory,
+$   W. P. Jones approximation of the Theodorsen function, PK and K flutter methods, Mach 0, sea level, lb-ft-sec.
+$ Source: MSC Nastran 2023.1 Aeroelastic Analysis User's Guide (validation/gui_2026-12-10/sources/
+$   msc_aeroelastic_2023_1.pdf), "Three Degree of Freedom Airfoil and Fuselage (Example HA145A)":
+$   executive + case control = Listing 8-1 (PDF p.430), bulk data = Listing 8-2 "Bulk Data Entries" (PDF p.436, 41
+$   card images + ENDDATA, "TOTAL COUNT= 42"), card for card, same field columns.  Options of Listing 8-1 as run in the
+$   guide: 37 percent chord c.g. (CONM1 M53 = 0.24205), approximate circulation function (PAERO4 1000 CIRC 2 / AEFACT 13).
+$ The CAERO4 / PAERO4 / AEFACT 13 strip-theory cards are kept as printed. Since 2026-12-22 FLAAP reads them with
+$   aero_method strip + aero_deck (config_ha145a_strip_pk.txt, the main run); the DLM configs use surface1 instead.
+$ Transcribed 2026-12-22.
+$ ------------------------------------------------------------------------------------------------------------
+TIME  5 $ TIME IN CPU MINUTES
+SOL  145 $ FLUTTER ANALYSIS
+CEND
+TITLE = EXAMPLE HA145A: THREE DEGREE OF FREEDOM AEROELASTIC MO HA145A
+SUBTI = 2-D AERO, W.P. JONES C(K) WITH PK- AND K- FLUTTER METHODS
+LABEL = ONE RIGID BODY AND TWO FLEXIBLE MODES, C.G. AT 0.37 CHORD
+  ECHO    = BOTH
+  METHOD  = 1    $ MODIFIED GIVENS EIGENVALUE METHOD
+  SVEC    = ALL  $ PRINT THE VIBRATION MODES
+  DISP    = ALL  $ PRINT THE FLUTTER MODES
+SUBCASE 1
+  FMETHOD = 3    $ PK FLUTTER METHOD
+SUBCASE 2
+  FMETHOD = 4    $ K FLUTTER METHOD
+  CMETHOD = 20
+BEGIN BULK
+$ ---- Listing 8-2, bulk data entries (card counts 1- to 41-) ----
+AEFACT  13      0.      1.      -.165   .041    -.335   .32
+AERO            100.    6.      .002378 0       0
+CAERO4  1000    1000            1                                       +
++       -2.4    0.      0.      6.      -2.4    1.      0.      6.
+CDAMP2  123     .40341  100     3       102     3
+CDAMP2  125     2.2692  100     5
+CELAS2  103     134.47  100     3       102     3
+CELAS2  105     1891.   100     5
+CMASS2  111     1.3447  102     3
+CONM1   110     100                                                     +
++       1.3447                                                  .24205  +
++               3.0256
+EIGC    20      HESS    MAX                                             +
++                                                       6
+EIGR    1       MGIV    0.      25.             3                       +
++       MAX
+FLFACT  1       1.
+FLFACT  2       0.
+FLFACT  3       20.     40.     60.     80.     100.    120.    140.    +
++       160.    170.    180.    190.    200.    210.    220.    -230.   +
++       -240.   260.    -280.   -290.   300.
+FLFACT  4       .2      .18     .16     .14     .12     .1      .08     +
++       .06
+FLUTTER 3       PK      1       2       3       L       3
+FLUTTER 4       K       1       2       4       L       3
+GRID    100             0.      .5      0.              1246
+GRID    101             0.      1.      0.
+GRID    102             0.      .5      0.              12456
+MDLPRM  HDF5    1
+MKAERO1 0.                                                              +
++       .001    .1      .2      .3      .4      .5      .6      .7
+MKAERO1 0.                                                              +
++       .8      .9      1.      1.1     1.3     1.5     2.      5.
+PAERO4  1000    0       0       2       13      0.      0.      0.
+PARAM   OGEOM   NO
+PARAM   OPPHIPA 1
+PARAM   POST    -1
+RBAR    101     100     101     123456
+SET1    1100    100     101
+SPLINE2 1201    1000    1000    1000    1100    0.      1.      0       +
++       0.      0.
+ENDDATA

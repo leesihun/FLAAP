@@ -1,0 +1,13 @@
+% CoFE 002 cantilever: MAC between FLAAP FE shapes and the eigenvectors printed in the Nastran f06
+model modal
+mode correlation
+title cofe_beam_corr: shapes, FLAAP FE vs MSC Nastran SOL 103
+structure nastran
+structure_file cofe_beam/modes.dat
+units si
+nmodes 10
+unsupported_cards error
+test_modes_file test_modes/cofe_beam_nastran_modes.txt
+min_mac 0.9
+output_dir ../output/cofe_beam_corr
+plots false

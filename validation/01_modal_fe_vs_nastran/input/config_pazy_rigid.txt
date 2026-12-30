@@ -1,0 +1,11 @@
+% Pazy wing, rigid tip rod (AePW3 variant): as pazy_flex with tip RBE2; SOL 103 f06
+model modal
+mode analysis
+title pazy_rigid: modes of a Nastran bulk deck, FLAAP FE vs MSC Nastran SOL 103
+structure nastran
+structure_file pazy_rigid/sol103.dat
+units si
+nmodes 10
+unsupported_cards error
+output_dir ../output/pazy_rigid
+plots false

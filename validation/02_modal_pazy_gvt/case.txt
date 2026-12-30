@@ -1,0 +1,39 @@
+number          02
+folder          02_modal_pazy_gvt
+capability      "셸과 보 FE 모델의 고유진동수를 지상 진동 시험 (GVT) 과 비교"
+analysis        modal
+regime          -
+complexity      complex
+level           experiment
+reference       "지상 진동 시험 (GVT) 진동수: Mertens 외, AIAA 2022-1344, Table 2, 인쇄 6쪽 (Delft-Pazy 날개, 표피 있음 / 없음; 표피 있는 쪽은 AIAA J. 61(7) 2023, Table 1, 3065쪽에도 같은 값). 원래 Pazy 날개는 Riso 강의 슬라이드 17쪽 (논문보다 약한 출처, 원논문 Avin 외 AIAA J. 2022 는 저장소에 없음). 시험 모드 형상은 저장소에 없어 FLAAP 이 계산한 MAC 비교는 없음"
+config          input/config_delft_pazy_skin.txt
+deck            02_modal_pazy_gvt.pptx
+figure          output/comparison_gvt.png
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "Delft-Pazy 날개 (셸 6768 + 보 937)의 FLAAP 고유진동수는 표피 있을 때 시험의 5개 모드에서 -2.6 ~ +3.6 %, 표피 없을 때 -3.7 ~ -0.6 %인데 첫 비틀림만 +10.3 % (27.58 대 25.0 Hz, 원인 모름)이다. 원래 Pazy 날개는 4개 모드 -2.4 ~ +1.2 %이나 시험 값이 강의 슬라이드 값이다. 시험 모드 형상이 없어서 MAC 은 비교하지 않았고, 시험 진동수의 소수 한 자리 반올림이 최대 1.7 % 들어 있다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "굽힘 1 진동수"  "Delft-Pazy, 표피 있음, 뿌리 고정"  Hz  3.2944  3.2  2.950  "Delft2022.pdf Table 2 (인쇄 6쪽); Delft.pdf Table 1 (인쇄 3065쪽), 시험 진동수"
+  "굽힘 2 진동수"  "Delft-Pazy, 표피 있음, 뿌리 고정"  Hz  22.063  22.5  -1.940  "Delft2022.pdf Table 2 (인쇄 6쪽); Delft.pdf Table 1 (인쇄 3065쪽), 시험 진동수"
+  "비틀림 1 진동수"  "Delft-Pazy, 표피 있음, 뿌리 고정"  Hz  30.567  29.5  3.620  "Delft2022.pdf Table 2 (인쇄 6쪽); Delft.pdf Table 1 (인쇄 3065쪽), 시험 진동수"
+  "굽힘 3 진동수"  "Delft-Pazy, 표피 있음, 뿌리 고정"  Hz  63.419  65  -2.430  "Delft2022.pdf Table 2 (인쇄 6쪽); Delft.pdf Table 1 (인쇄 3065쪽), 시험 진동수"
+  "비틀림 2 진동수"  "Delft-Pazy, 표피 있음, 뿌리 고정"  Hz  116.58  119.7  -2.610  "Delft2022.pdf Table 2 (인쇄 6쪽); Delft.pdf Table 1 (인쇄 3065쪽), 시험 진동수"
+  "굽힘 1 진동수"  "Delft-Pazy, 표피 없음 (표피 두께 0.1 %), 뿌리 고정"  Hz  2.8344  2.9  -2.260  "Delft2022.pdf Table 2 (인쇄 6쪽), 시험 진동수"
+  "굽힘 2 진동수"  "Delft-Pazy, 표피 없음 (표피 두께 0.1 %), 뿌리 고정"  Hz  19.048  19.7  -3.310  "Delft2022.pdf Table 2 (인쇄 6쪽), 시험 진동수"
+  "비틀림 1 진동수"  "Delft-Pazy, 표피 없음 (표피 두께 0.1 %), 뿌리 고정"  Hz  27.581  25  10.320  "Delft2022.pdf Table 2 (인쇄 6쪽), 시험 진동수"
+  "굽힘 3 진동수"  "Delft-Pazy, 표피 없음 (표피 두께 0.1 %), 뿌리 고정"  Hz  55.065  57.2  -3.730  "Delft2022.pdf Table 2 (인쇄 6쪽), 시험 진동수"
+  "비틀림 2 진동수"  "Delft-Pazy, 표피 없음 (표피 두께 0.1 %), 뿌리 고정"  Hz  102.86  103.5  -0.620  "Delft2022.pdf Table 2 (인쇄 6쪽), 시험 진동수"
+  "굽힘 1 진동수"  "원래 Pazy, 유연 팁 막대, 뿌리 고정 (시험 값은 강의 슬라이드)"  Hz  4.195  4.26  -1.530  "Riso_AE6200_slides_Modal_Flutter.pdf 17쪽, 시험 진동수 (강의 슬라이드: 논문보다 약한 출처)"
+  "굽힘 2 진동수"  "원래 Pazy, 유연 팁 막대, 뿌리 고정 (시험 값은 강의 슬라이드)"  Hz  28.491  28.5  -0.030  "Riso_AE6200_slides_Modal_Flutter.pdf 17쪽, 시험 진동수 (강의 슬라이드: 논문보다 약한 출처)"
+  "비틀림 1 진동수"  "원래 Pazy, 유연 팁 막대, 뿌리 고정 (시험 값은 강의 슬라이드)"  Hz  40.974  42  -2.440  "Riso_AE6200_slides_Modal_Flutter.pdf 17쪽, 시험 진동수 (강의 슬라이드: 논문보다 약한 출처)"
+  "굽힘 3 진동수"  "원래 Pazy, 유연 팁 막대, 뿌리 고정 (시험 값은 강의 슬라이드)"  Hz  82.495  81.5  1.220  "Riso_AE6200_slides_Modal_Flutter.pdf 17쪽, 시험 진동수 (강의 슬라이드: 논문보다 약한 출처)"
+end
+
+table causes
+  item  gap  cause  status
+  "표피 없는 Delft-Pazy, 첫 비틀림 (시험 25.0 Hz, FLAAP 27.58 Hz)"  "+10.3 %"  "논문의 FE는 같은 모드가 24.9 Hz (-0.4 %)이고 FLAAP은 표피 있는 경우에도 논문 FE보다 비틀림 1이 8.8 % 높다. 같은 종류의 원래 Pazy 덱의 비틀림은 Nastran과 0.57 % 안으로 맞아서 셸 + 보 비틀림 일반의 문제는 아니다. 보 단면 위치 (중립축, PBEAM N1 / N2)와 전단 중심 처리를 의심했지만 이전 시험에서 이 모드는 2.2 %만 움직였고 원인은 찾지 못했다."  unknown
+  "표피 없는 모델의 정의"  "참고"  "표피 셸 (PSHELL 10011)을 지우지 않고 두께를 0.1 %로 줄여 흉내 냈다. 논문의 표피 없는 FE 모델과 같은지 확인하지 못했다."  unknown
+  "표피 있는 Delft-Pazy, 첫 비틀림 (시험 29.5 Hz)"  "+3.6 %"  "5 % 안이지만 논문 FE (-4.75 %)와 부호가 반대이다. 위 차이와 같은 원인의 일부인지 확인하지 못했다."  unknown
+end

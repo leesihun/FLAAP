@@ -1,0 +1,40 @@
+% FLAAP config - MSC Nastran example HA145A (Aeroelastic Analysis User's Guide 2023.1, Listings 8-1 / 8-2):
+% three degree of freedom airfoil and fuselage (Rodden and Bellinger 1982): a 6 ft chord strip with plunge and pitch springs
+% at the 40 % chord elastic axis, c.g. at 37 % chord, connected to a free plunging fuselage mass; PK flutter at Mach 0, sea level.
+% Reference: reference_msc_nastran_ha145a.txt (printed PK Flutter Summary: dynamic divergence 232.0 ft/s, flutter 283.1 ft/s).
+% Deck -> keys (deck units lb-ft-sec):
+%   GRID 100 / 101 / 102, CELAS2 103 / 105, CMASS2 111, CONM1 110, RBAR 101   structure nastran ha145a.bdf, units ft_slug_s,
+%                                      rigid_modes true (the fuselage is free: one rigid plunge mode + 2 elastic modes, as the guide)
+%   AERO 100. 6. .002378                density 0.002378 slug/ft3 = 1.22560 kg/m3, bref = REFC / 2 = 3 ft = 0.9144 m
+%   CAERO4 (strip theory, unit width)   there is no strip-theory key: the aero model is a doublet-lattice wing of the same chord
+%                                      (surface1: 6 ft chord, leading edge 2.4 ft ahead of the elastic axis) and a large span
+%                                      (semi-span 60 ft = 10 chords, aspect ratio 20, mirror image: symmetry symmetric);
+%                                      the mode shapes are constant along the span (the two grids are the elastic axis points)
+%   unit width -> span                  the deck is per unit width: its masses / stiffnesses are multiplied by the semi-span in ft
+%                                      (mass_scale 14.5939029 x 60) so that structure and half-wing aerodynamics keep the ratio of the deck;
+%                                      frequencies, mode shapes and the flutter speed are not changed by this factor
+%   MKAERO1 0. / .001 ... 5.            k_list = the 16 k of the deck
+%   FLFACT 3 (20 ... 300 ft/s)          velocities 6.096 ... 91.44 m/s (1 ft/s steps)
+%   CDAMP2 123 / 125 (g = 0.03)         viscous dampers of the deck: not modelled; damping 0.015 = g / 2 on every mode (the dampers give
+%                                      0.0211 (mode 2) and 0.0152 (mode 3) on the diagonal of the coupled modes; FLAAP takes one value)
+model              flutter
+mode               pk
+title              MSC Nastran HA145A - 3-DOF airfoil and fuselage, DLM strip (AR 20), PK, Mach 0
+structure          nastran
+structure_file     ha145a.bdf
+units              ft_slug_s
+mass_scale         875.63417           # 14.5939029 x 60 (semi-span in ft)
+unsupported_cards  ignore
+rigid_modes        true
+nmodes             2
+surface1           wing, -0.73152, 0.0, 0.0, 1.8288, -0.73152, 18.288, 0.0, 1.8288, 6, 18
+symmetry           symmetric
+bref               0.9144
+mach               0.0
+density            1.2256
+k_list             0.001, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.3, 1.5, 2.0, 5.0
+velocities         6.096, 91.44, 281
+nastran_dampers    ignore               # the CDAMP2 dampers are replaced by the modal damping below (config_ha145a_dlm_pk_ar100_dampers.txt uses them)
+damping            0.015
+plots              true
+output_dir         ../output/ha145a_pk_ar20

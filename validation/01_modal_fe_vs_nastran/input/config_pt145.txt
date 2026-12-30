@@ -1,0 +1,15 @@
+% pyNastran models/aero/pt145 (AERO DEMO 3, 15-degree swept wing, model D of NASA TN D-1824): 10 CBAR on a swept axis
+% (CORD2R 1), CMASS2 on the torsion DOF (5 of CID 1), SPC1 345 at the root, GRID PS 126; f06 of MSC Nastran (5/1/20),
+% REAL EIGENVALUES before augmentation, PAGE 13 (input/pt145/pt145.f06 lines 164-178). Units in, lbf-s^2/in, s.
+% The old CBAR flag in field 9 ("1") is read since the 2026-12-22 code (before: CBAR 1: OFFT 1 not understood).
+% The aero cards (CAERO1, SPLINE, FLUTTER ...) are not used by the modal route.
+model modal
+mode analysis
+title pt145: modes of a Nastran bulk deck (swept CBAR wing + CMASS2), FLAAP FE vs MSC Nastran
+structure nastran
+structure_file pt145/pt145.bdf
+units in_lbf_s
+nmodes 6
+unsupported_cards error
+output_dir ../output/pt145
+plots false

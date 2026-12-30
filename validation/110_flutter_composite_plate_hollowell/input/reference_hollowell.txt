@@ -1,0 +1,72 @@
+% Reference (level: experiment) - Hollowell, "Flutter and divergence of cantilevered graphite/epoxy plates" (MIT S.M. thesis, 1981),
+% MIT wind tunnel tests of six Hercules AS/3501-6 graphite/epoxy plates (305 mm x 76 mm, six plies, no airfoil fairing).
+% Source file in the repo: validation/research/benchmark_search_R3/A5/Hollowell.pdf (138 pages; PDF page = printed page number).
+% Every number below was read from the page image of the PDF page named in the column "source" (not from the text layer).
+%
+% The thesis compares its experiments with theory that uses BOTH property sets of Table A-1 (p.87, first paragraph of chapter IV:
+% "experimental results will be compared to theoretical results using both TELAC and Turner material properties"). It does not
+% say which set to use for an analysis. Therefore this case reports both and does not pick one.
+%
+% Not in the thesis: the air density (and temperature, pressure) of the wind tunnel runs. p.67: the tunnel was a continuous-flow
+% type, temperature increases of up to 100 F during a run, speeds corrected with the average of the start and finish
+% temperature (Appendix E, p.126: U_true = U_indicated / sqrt(rho / rho_SL)). FLAAP uses ISA sea level 1.225 kg/m3.
+case_id        110_flutter_composite_plate_hollowell
+
+table properties
+  set     E_L_GPa  E_T_GPa  nu_LT  G_LT_GPa  source
+  TELAC   130      10.5     0.28   6.00      "Table A-1 p.110 (in-plane loads)"
+  Turner  98       7.9      0.28   5.6       "Table A-1 p.110 (out-of-plane loads)"
+end
+% Table A-1 prints the ply thickness as 1.34e-6 m and the density as 1.52 kg/m3; both are wrong by 10^3 against p.52 (0.134 mm) and
+% p.53 (1.52e3 kg/m3), so the measured values of Table D-2 are used.
+
+table specimens
+  layup_outer_to_midplane  L_mm   width_mm  thickness_mm  density_kg_m3  source
+  "[0_2/90]s"              304.8   76.27     0.795         1540           "Table D-2 p.124"
+  "[+-45/0]s"              305.3   76.15     0.828         1500           "Table D-2 p.124"
+  "[+45_2/0]s / [-45_2/0]s"  304.3 76.25     0.808         1530           "Table D-2 p.124 (+theta and -theta are the same plate turned 180 deg, p.51)"
+  "[+30_2/0]s / [-30_2/0]s"  305.3 76.24     0.798         1560           "Table D-2 p.124"
+end
+
+table frequencies_hz
+  layup         f_1B   f_2B   f_1T   source
+  "[0_2/90]s"   11.1   69.0   42.2   "Table 2 p.71 (averages of shaker and wind tunnel tests)"
+  "[+-45/0]s"   6.07   38.5   77.4   "Table 2 p.71"
+  "[+-45_2/0]s" 4.83   30.1   51.1   "Table 2 p.71"
+  "[+-30_2/0]s" 5.97   36.1   58.4   "Table 2 p.71"
+end
+
+table flutter_velocity_m_s
+  layup         V_exp   status                         source
+  "[0_2/90]s"   25.9    observed                       "Table 6a p.103"
+  "[+-45/0]s"   32.0    "no flutter up to the tunnel limit"  "Table 6a p.103 (>105 ft/s), p.104 text"
+  "[+45_2/0]s"  27.7    observed                       "Table 6a p.103"
+  "[-45_2/0]s"  -       "diverged first"               "Table 6a p.103"
+  "[+30_2/0]s"  27.1    observed                       "Table 6a p.103"
+  "[-30_2/0]s"  -       "diverged first"               "Table 6a p.103 (printed [-30_3/0]s, a typing error)"
+end
+
+table divergence_velocity_m_s
+  layup         V_exp   status                  source
+  "[0_2/90]s"   27      "none up to 27 (bound)" "Table 5 p.95"
+  "[+-45/0]s"   32      "none up to 32 (bound)" "Table 5 p.95"
+  "[+45_2/0]s"  28      "none up to 28 (bound)" "Table 5 p.95"
+  "[-45_2/0]s"  12.5    observed                "Table 5 p.95"
+  "[+30_2/0]s"  28      "none up to 28 (bound)" "Table 5 p.95"
+  "[-30_2/0]s"  11.7    observed                "Table 5 p.95"
+end
+
+table reduced_flutter_velocity
+  layup         value   source
+  "[0_2/90]s"   2.56    "Table 6b p.103  (= V / (b w_1T), w_1T from the measured 1T of Table 2)"
+  "[+45_2/0]s"  2.24    "Table 6b p.103"
+  "[+30_2/0]s"  1.94    "Table 6b p.103"
+end
+
+table flutter_frequency_hz
+  layup         f_exp   source
+  "[0_2/90]s"   30      "text p.74: bending-torsion flutter, 'approximately 30 Hz' for angles of attack below 2 deg"
+  "[+30_2/0]s"  28      "text p.74: 'flutter at 28 Hz'"
+  "[+45_2/0]s"  24      "text p.74: 'flutter at 24 Hz'"
+end
+% The flutter frequencies are 'approximately' values of the text, not table entries; no uncertainty is given.

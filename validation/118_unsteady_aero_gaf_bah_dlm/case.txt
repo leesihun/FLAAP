@@ -1,0 +1,38 @@
+number          118
+folder          118_unsteady_aero_gaf_bah_dlm
+capability      "DLM 일반화 공력 행렬 Q(k) (비정상 공력)"
+analysis        unsteady_aero
+regime          subsonic
+complexity      simple
+level           other code
+reference       MSC Nastran SOL 145가 OUTPUT4로 쓴 일반화 공력 행렬 QHH (pyNastran 공개 시험 입력 bah_plane_qhh의 op4, f06). 날개 + 꼬리 2면, 마하 0과 0.2, k = 0.001 ~ 10. 다른 해석 코드이며 실험값이 아니다. QHH는 10 x 10이고 9, 10번은 잔여 벡터 모드라 비교하지 않았다 (8 x 8 블록).
+config          input/config_bah_gaf_M00.txt
+deck            118_unsteady_aero_gaf_bah_dlm.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "탄성 고유 진동수 6개와 강체 모드 2개가 MSC Nastran과 같다 (0, 0, 2.45402, 3.754, 8.7026, 9.0022, 14.5067, 22.1591 Hz). 8 x 8 일반화 공력 행렬 Q(k)의 상대 차이(프로베니우스 노름)는 플러터에 쓰이는 k = 0.001 ~ 1.5에서 마하 0 기준 0.06 ~ 2.06 %, 마하 0.2 기준 0.06 ~ 1.65 %이다. 가장 큰 항 8개는 k = 0.1, 0.5에서 크기 0.3 % 이내, 위상 0.15도 이내로 일치한다. k = 2부터 차이가 커져 k = 5에서 15 %, k = 10에서 27 %이고 큰 항의 크기 차이는 최대 66 %, 위상 차이는 최대 120도이다. 이 영역은 플러터 해석에 쓰이지 않으나 원인은 확인하지 못했다. 모드 부호만 Nastran 쪽에 맞췄고 다른 조정은 없다."
+
+figure          output/gaf_compare.png
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "탄성 고유 진동수 1"  "구속된 BAH 모델"  Hz  2.45402  2.454016  0.00  "MSC Nastran f06 실수 고유값 표 (bah_plane_qhh.f06)"
+  "탄성 고유 진동수 2"  "같은 모델"  Hz  3.75400  3.753996  0.00  "같은 표"
+  "탄성 고유 진동수 6"  "같은 모델"  Hz  22.15914  22.15914  0.00  "같은 표"
+  "Q(7,7) 크기"  "마하 0, k = 0.1"  "-"  0.028747  0.028743  0.015  "bah_plane_qhh.op4, QHH k 카드 (q 단위 정규화)"
+  "Q(7,7) 크기"  "마하 0, k = 0.5"  "-"  0.030062  0.029984  0.26  "같은 op4"
+  "Q(7,7) 크기"  "마하 0, k = 1.5"  "-"  0.046960  0.046726  0.50  "같은 op4"
+  "Q(7,7) 크기"  "마하 0, k = 5.0"  "-"  0.16116  0.17163  -6.10  "같은 op4"
+  "Q(3,7) 크기"  "마하 0, k = 1.5"  "-"  0.050077  0.050481  -0.80  "같은 op4"
+  "Q(3,7) 크기"  "마하 0, k = 5.0"  "-"  0.12097  0.13179  -8.21  "같은 op4"
+  "Q(1,1) 크기 (강체 모드)"  "마하 0, k = 0.1"  "-"  0.0026924  0.0026874  0.19  "같은 op4"
+  "Q(1,1) 크기 (강체 모드)"  "마하 0, k = 1.5"  "-"  0.029064  0.030265  -3.97  "같은 op4"
+  "Q(1,1) 크기 (강체 모드)"  "마하 0, k = 5.0"  "-"  0.13205  0.17072  -22.65  "같은 op4"
+end
+
+table causes
+  item  gap  cause  status
+  "k = 2 이상의 Q(k) 전체 (노름 차이)"  "k = 2에서 3.8 %, 5에서 15 %, 10에서 27 %"  "공력 박스가 파장에 비해 길어지는 영역이다. FLAAP 점검은 박스 chord 대비 파장 비 0.135 (k = 2, 한계 0.08)를 낸다. 두 DLM 구현이 이 영역에서 서로 다르게 동작할 수 있으나 확인하지 못했다. 플러터 해석에 쓰는 k 1.5 이하에는 해당하지 않는다."  candidate
+  "강체 모드 항 Q(1,1)"  "k = 1.5에서 -4.0 %, k = 5에서 -22.7 %"  "다른 탄성 모드 항보다 차이가 빨리 커진다. 원인은 모른다."  unknown
+  "9, 10번 모드 (잔여 벡터 모드, 41.2와 56.6 Hz)"  "비교하지 않음"  "Nastran QHH 10 x 10 중 9, 10번은 형상을 알 수 없어 FLAAP에서 같은 모드를 만들지 못한다. 8 x 8 블록만 비교했다."  confirmed
+end

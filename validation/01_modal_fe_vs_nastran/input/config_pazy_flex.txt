@@ -1,0 +1,11 @@
+% Pazy wing, flexible tip rod: 6794 CQUAD4 + 168 CTRIA3 skin and ribs, 987 CBEAM spars, RBE2, CONM2; SOL 103 f06 of MSC Nastran
+model modal
+mode analysis
+title pazy_flex: modes of a Nastran bulk deck, FLAAP FE vs MSC Nastran SOL 103
+structure nastran
+structure_file pazy_flex/sol103.dat
+units si
+nmodes 10
+unsupported_cards error
+output_dir ../output/pazy_flex
+plots false

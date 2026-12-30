@@ -1,0 +1,21 @@
+% Hollowell (MIT 1981) cantilever graphite/epoxy plate [0_2/90]s, turner properties, flutter
+% shell 10x40, DLM 8x24, air density 1.28625 kg/m3 (ISA sea level, assumed: the thesis gives no tunnel density)
+model           flutter
+mode            pk
+damping         0.0
+kmax            1.5
+nk              16
+velocities      5, 45, 81
+title           Hollowell [0_2/90]s turner flutter
+structure       nastran
+structure_file  decks/c0_turner_10x40.bdf
+units           si
+nmodes          8
+symmetry        symmetric
+surface1        plate, 0.0, 0.0, 0.0, 0.07627, 0.0, 0.3048, 0.0, 0.07627, 8, 24
+bref            0.038135
+mach            0.0
+density         1.28625
+output_dir      ../output/c0_turner_flutter_rho1.28625
+plots           false
+animation       false

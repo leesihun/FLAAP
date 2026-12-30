@@ -1,0 +1,22 @@
+% Reference (other code): MSC Nastran SOL 145 PK flutter of the UMN mAEWing2 FEM v2.0 free model (public MIT-licensed repo, jradium1/mAEWing2).
+% Nastran output on disk (outside the repo, local clone):
+%   C:\tmp\maewing2_repo\src\FEM\FEM v2.0\mAEWing2_FEM_v2p0_Free_model\sol145_femv2p0.f06   (FLUTTER SUMMARY blocks from line 4745, METHOD = PK)
+% The g = 0 crossing numbers below were extracted by the (now missing) script validation/maewing2/maewing2_full_aircraft.py and are copied verbatim
+% from its log C:\tmp\maewing2_run_log.txt lines 67-73 (coarse mesh) and C:\tmp\maewing2_fine_run.log lines 67-73 (fine mesh).
+% Re-read from the f06 on 2026-12-13: FLUTTER SUMMARY POINT = 7, f06 lines 5009-5052; g changes sign between
+%   VELOCITY 7.6673743E+01 (g -3.8246288E-02, f 3.6854012 Hz) and 8.0018268E+01 (g +3.4253346E-02, f 3.5841136 Hz);
+%   linear interpolation: 78.438 -> 40.353 m/s, 3.632 Hz.  The printed VELOCITY is in knots: PARAM VREF 20.254
+%   (in/s per knot, sol145_FEMv2p0.bdf line 27), so V [m/s] = 78.438 x 20.254 x 0.0254.  POINTs 1 and 2 cross g = 0
+%   at 0 Hz (rigid-body branches), not flutter.
+nastran_flutter_speed_m_s    40.353
+nastran_flutter_freq_hz      3.632
+nastran_flutter_branch       7
+% FLAAP results (no experiment exists: the public data hold only a ground vibration test, not a flutter test):
+%   2026-12-13, config_maewing2_flutter_pk.txt (the Nastran files as they are: SOL 103 .f06 modes + the SOL 145 deck's
+%     CAERO1 2046 boxes and SPLINE4): V 40.544 m/s, f 3.604 Hz, dV +0.47 %, df -0.78 % (results.txt flutter_speed /
+%     flutter_freq_hz; Studio run gives the same)
+%   superseded (modes from a pseudo145.f06 of unknown provenance, the old logs above):
+%     coarse (320 boxes): V 37.860 m/s, f 3.638 Hz, dV -6.18 %, df +0.17 %
+%     fine  (2046 boxes in README): V 38.730 m/s, f 3.645 Hz, dV -4.02 %, df +0.37 %
+% GVT first elastic modes (Hz): 5.81 8.23 12.46 15.43 19.01 24.32 26.43 33.92 ; SOL 145 in vacuo (Hz): 5.538 8.106 14.170 17.521 19.465 21.086 25.080 26.961
+% Mach 0.0, rho 1.225 kg/m^3 (as in the config).  level: other code.

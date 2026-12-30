@@ -1,0 +1,32 @@
+% 113: the same undamped-limit case as config_tnd_limit_10x10_M3.txt, with the plate preset instead of the bulk deck:
+% plate_supports all simple = SPC component 3 on the four edges of ha145ha_panel.bdf (rotations free).
+% SI values of the deck: 10 in square, t 0.041 in, E 1.03e7 psi, G 3.9e6 psi (nu = E / 2G - 1), RHO 0.1 x WTMASS 0.0025907.
+% The plate element has transverse shear (MID3 blank in the deck: none), so its modes are 0.014 % (mode 1) to 0.10 % (mode 15) lower.
+model          flutter
+mode           pk
+title          HA145HA panel, plate preset (simply supported edges), 15 modes, M 3, undamped limit
+structure          plate
+plate_root_le      0.0, 0.0, 0.0
+plate_tip_le       0.0, 0.254, 0.0
+plate_root_chord   0.254
+plate_tip_chord    0.254
+plate_nchord       10
+plate_nspan        10
+thickness          0.0010414
+young              71016000119.634
+poisson            0.32051282051282
+material_density   2768.65393382
+plate_supports     all simple
+nmodes         15
+damping        0.0
+symmetry       none
+mach           3.0
+aero_method    piston
+piston_order   3
+piston_coefficients van_dyke
+surface1       panel, 0.0, 0.0, 0.0, 0.254, 0.0, 0.254, 0.0, 0.254, 10, 10
+bref           0.127
+k_list         0, 0.00001, 0.00002, 0.00005, 0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.004, 0.01, 0.03
+density        3.3e-05
+velocities     96000, 108000, 1201
+output_dir     ../output/tnd_limit_plate_10x10_M3

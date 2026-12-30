@@ -1,0 +1,20 @@
+% FLAAP validation 119 - the Studio walk of config_goland_uvlm_flutter.txt
+% Same case with FLAAP's built-in Goland wing (structure goland) instead of structure beam: the walk tool cannot
+% fill Studio's "Beam" card.  The built-in wing has GJ 0.987e6 and EI 9.77e6 N m^2 (SHARPy: 0.987581e6, 9.77221e6;
+% differences 0.06 % and 0.02 %); every other input is the same as config_goland_uvlm_flutter.txt.
+model        uvlm
+mode         flutter
+title        Goland wing - linearised UVLM flutter (validation 119, Studio)
+structure    goland
+nelem        20
+symmetry     symmetric
+nmodes       4
+damping      0.0
+nchord       16
+nspan        16
+kmax         1.0
+nk           14
+density      1.02
+velocities   120, 220, 21
+wake_chords  10
+output_dir   ../output/uvlm_rho102_preset

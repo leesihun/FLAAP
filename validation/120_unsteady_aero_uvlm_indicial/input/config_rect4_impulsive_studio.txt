@@ -1,0 +1,13 @@
+% FLAAP config - case 120, Studio walk: short version of config_rect4_impulsive.txt (coarse grid, 12 half chords)
+% The results of the case come from config_rect4_impulsive.txt (nchord 8, nspan 16, 24 half chords).
+model        uvlm
+mode         impulsive
+title        Rectangular wing A = 4 - impulsive start alpha 1 deg (short, Studio)
+symmetry     symmetric
+surface1     wing, 0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 1.0, 4, 8
+velocity     10.0
+density      1.225
+alpha        1.0
+dt           0.025
+t_end        0.6
+output_dir   ../output/rect4_impulsive_studio

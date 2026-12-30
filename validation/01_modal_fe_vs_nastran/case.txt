@@ -1,0 +1,78 @@
+number          01
+folder          01_modal_fe_vs_nastran
+capability      "구조 FE 고유진동 해석 (보, 봉, 셸, 강체 요소, 집중 질량) 을 MSC Nastran SOL 103 과 비교"
+analysis        modal
+regime          -
+complexity      complex
+level           other code
+reference       "MSC / Simcenter Nastran 의 .f06 (고유치 표와 GRID POINT WEIGHT): CoFE 003, 002 (MSC Nastran 2019.0, MIT), pyNastran beam_modes (Simcenter 2019.2, BSD-3), bah_plane, fmondsp, 0012_flutter (MSC Nastran SOL 145 / 146 / SEFLUTTR), Riso Pazy 01_FlexibleRod, 02_RigidRod (MSC Nastran 2021.1, SOL 103, 라이선스 파일 없음), pyNastran pt145 (MSC Nastran SOL 145). 실험 기준 없음"
+config          input/config_fmondsp_glider.txt
+deck            01_modal_fe_vs_nastran.pptx
+figure          output/comparison_modal.png
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "덱 9개를 FLAAP이 직접 풀어 Nastran과 비교했다. CoFE 봉 · 보, pyNastran 보, 반 기체, 평판 덱은 진동수가 0.0003 % 안 (반올림 수준), MAC 1.0000, 총질량 같음이다. FLAAP의 correlation route도 회전 성분과 겹친 쌍을 써서 CoFE 보 10쌍, pyNastran 보 10쌍을 모두 짝짓는다. pt145 (CBAR + CMASS2)는 6개 모드가 f06과 0.0005 % 안 (반올림 수준)이다 (이전 비틀림 -0.026 %는 FLAAP이 CBAR consistent 질량에 넣던 비틀림 관성을 뺀 뒤 해결). 글라이더 (DMIG, EPOINT 무시)는 12개 탄성 모드가 -1.05 ~ +0.36 %이고 MAC 0.999 이상이다. Pazy 날개는 유연 팁 막대 덱이 10개 모드에서 -2.0 ~ +2.2 % (MAC 0.947 이상)인데, 팁 막대를 강체 연결한 덱은 6번 모드 +5.2 %, 9번 +7.9 %이고 8번 (215.7 Hz) 모드는 짝이 없다 (국소 패널 모드, 원인 모름). 비교 대상은 실험이 아니라 다른 해석 프로그램이다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "CoFE 봉 (CBAR), 1번 모드 진동수"  "외팔"  Hz  46.4644  46.4644  0.00000  "modes.f06 (CoFE 003), REAL EIGENVALUES 표 12쪽 (Nastran 모드 1, MAC 1.000)"
+  "CoFE 봉 (CBAR), 10번 모드 진동수"  "외팔"  Hz  2381.16  2381.164  -0.00017  "modes.f06 (CoFE 003), REAL EIGENVALUES 표 12쪽 (Nastran 모드 10, MAC 1.000)"
+  "CoFE 보 (CBEAM), 1번 모드 진동수"  "외팔"  Hz  46.4644  46.4644  0.00000  "modes.f06 (CoFE 002), REAL EIGENVALUES 표 12쪽 (Nastran 모드 1, MAC 1.000)"
+  "CoFE 보 (CBEAM), 8번 모드 진동수"  "외팔"  Hz  1507.33  1507.328  0.00013  "modes.f06 (CoFE 002), REAL EIGENVALUES 표 12쪽 (Nastran 모드 8, MAC 1.000)"
+  "CoFE 보 (CBEAM), 10번 모드 진동수"  "외팔"  Hz  2366.24  2366.242  -0.00008  "modes.f06 (CoFE 002), REAL EIGENVALUES 표 12쪽 (Nastran 모드 10, MAC 1.000)"
+  "pyNastran 보 (CBAR + CBEAM), 1번 모드 진동수"  "외팔"  Hz  456.66  456.6603  -0.00007  "beam_modes.f06, REAL EIGENVALUES 표 12쪽 (Nastran 모드 1, MAC 1.000)"
+  "pyNastran 보 (CBAR + CBEAM), 5번 모드 진동수"  "외팔"  Hz  3554.92  3554.923  -0.00008  "beam_modes.f06, REAL EIGENVALUES 표 12쪽 (Nastran 모드 5, MAC 1.000)"
+  "pyNastran 보 (CBAR + CBEAM), 10번 모드 진동수"  "외팔"  Hz  11111.6  11111.59  0.00009  "beam_modes.f06, REAL EIGENVALUES 표 12쪽 (Nastran 모드 10, MAC 1.000)"
+  "반 기체 (BAH, RBE2 · RBAR · CONM2), 1번 모드 진동수"  "자유 (SPC 1246)"  Hz  2.45402  2.454016  0.00016  "bah_plane.f06, REAL EIGENVALUES 표 7쪽 (Nastran 모드 3)"
+  "반 기체 (BAH, RBE2 · RBAR · CONM2), 6번 모드 진동수"  "자유 (SPC 1246)"  Hz  22.1591  22.15915  -0.00023  "bah_plane.f06, REAL EIGENVALUES 표 7쪽 (Nastran 모드 8)"
+  "글라이더 fmondsp (DMIG 무시), 1번 모드 진동수"  "자유-자유"  Hz  5.38961  5.391272  -0.03083  "fmondsp.f06, REAL EIGENVALUES 표 23쪽 (Nastran 모드 7, MAC 1.000)"
+  "글라이더 fmondsp (DMIG 무시), 2번 모드 진동수"  "자유-자유"  Hz  6.21634  6.282554  -1.05393  "fmondsp.f06, REAL EIGENVALUES 표 23쪽 (Nastran 모드 8, MAC 1.000)"
+  "글라이더 fmondsp (DMIG 무시), 3번 모드 진동수"  "자유-자유"  Hz  12.4777  12.48913  -0.09152  "fmondsp.f06, REAL EIGENVALUES 표 23쪽 (Nastran 모드 9, MAC 1.000)"
+  "글라이더 fmondsp (DMIG 무시), 4번 모드 진동수"  "자유-자유"  Hz  13.4918  13.63147  -1.02461  "fmondsp.f06, REAL EIGENVALUES 표 23쪽 (Nastran 모드 10, MAC 1.000)"
+  "글라이더 fmondsp (DMIG 무시), 5번 모드 진동수"  "자유-자유"  Hz  13.8489  13.9518  -0.73754  "fmondsp.f06, REAL EIGENVALUES 표 23쪽 (Nastran 모드 11, MAC 0.999)"
+  "글라이더 fmondsp (DMIG 무시), 6번 모드 진동수"  "자유-자유"  Hz  19.3405  19.32352  0.08787  "fmondsp.f06, REAL EIGENVALUES 표 23쪽 (Nastran 모드 12, MAC 1.000)"
+  "글라이더 fmondsp (DMIG 무시), 7번 모드 진동수"  "자유-자유"  Hz  20.5282  20.56834  -0.19515  "fmondsp.f06, REAL EIGENVALUES 표 23쪽 (Nastran 모드 13, MAC 1.000)"
+  "글라이더 fmondsp (DMIG 무시), 8번 모드 진동수"  "자유-자유"  Hz  28.5681  28.68447  -0.40569  "fmondsp.f06, REAL EIGENVALUES 표 23쪽 (Nastran 모드 14, MAC 1.000)"
+  "글라이더 fmondsp (DMIG 무시), 9번 모드 진동수"  "자유-자유"  Hz  35.7625  35.84441  -0.22852  "fmondsp.f06, REAL EIGENVALUES 표 23쪽 (Nastran 모드 15, MAC 1.000)"
+  "글라이더 fmondsp (DMIG 무시), 10번 모드 진동수"  "자유-자유"  Hz  35.6033  35.9241  -0.89299  "fmondsp.f06, REAL EIGENVALUES 표 23쪽 (Nastran 모드 16, MAC 1.000)"
+  "글라이더 fmondsp (DMIG 무시), 11번 모드 진동수"  "자유-자유"  Hz  41.9363  42.0527  -0.27680  "fmondsp.f06, REAL EIGENVALUES 표 23쪽 (Nastran 모드 17, MAC 1.000)"
+  "글라이더 fmondsp (DMIG 무시), 12번 모드 진동수"  "자유-자유"  Hz  56.8328  56.62616  0.36492  "fmondsp.f06, REAL EIGENVALUES 표 23쪽 (Nastran 모드 18, MAC 1.000)"
+  "평판 (CQUAD4, RBE2, CELAS2), 1번 모드 진동수"  "스프링 지지"  Hz  2.66709  2.66709  0.00000  "0012_flutter.f06, REAL EIGENVALUES 표 5쪽 (Nastran 모드 1)"
+  "평판 (CQUAD4, RBE2, CELAS2), 2번 모드 진동수"  "스프링 지지"  Hz  10.6282  10.6282  0.00000  "0012_flutter.f06, REAL EIGENVALUES 표 5쪽 (Nastran 모드 2)"
+  "Pazy 날개 유연 팁 막대 (셸 + 보), 1번 모드 진동수"  "뿌리 고정"  Hz  4.19495  4.192358  0.06183  "sol103.f06 (Pazy 01_FlexibleRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 1, MAC 1.000)"
+  "Pazy 날개 유연 팁 막대 (셸 + 보), 2번 모드 진동수"  "뿌리 고정"  Hz  28.4908  28.46545  0.08906  "sol103.f06 (Pazy 01_FlexibleRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 2, MAC 1.000)"
+  "Pazy 날개 유연 팁 막대 (셸 + 보), 3번 모드 진동수"  "뿌리 고정"  Hz  40.9736  40.74217  0.56804  "sol103.f06 (Pazy 01_FlexibleRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 3, MAC 1.000)"
+  "Pazy 날개 유연 팁 막대 (셸 + 보), 4번 모드 진동수"  "뿌리 고정"  Hz  82.4953  82.38503  0.13385  "sol103.f06 (Pazy 01_FlexibleRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 4, MAC 1.000)"
+  "Pazy 날개 유연 팁 막대 (셸 + 보), 5번 모드 진동수"  "뿌리 고정"  Hz  104.59  104.7828  -0.18400  "sol103.f06 (Pazy 01_FlexibleRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 5, MAC 1.000)"
+  "Pazy 날개 유연 팁 막대 (셸 + 보), 6번 모드 진동수"  "뿌리 고정"  Hz  136.518  133.5793  2.19997  "sol103.f06 (Pazy 01_FlexibleRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 6, MAC 0.978)"
+  "Pazy 날개 유연 팁 막대 (셸 + 보), 7번 모드 진동수"  "뿌리 고정"  Hz  148.486  145.4098  2.11554  "sol103.f06 (Pazy 01_FlexibleRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 7, MAC 0.947)"
+  "Pazy 날개 유연 팁 막대 (셸 + 보), 8번 모드 진동수"  "뿌리 고정"  Hz  156.267  156.4224  -0.09935  "sol103.f06 (Pazy 01_FlexibleRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 8, MAC 0.998)"
+  "Pazy 날개 유연 팁 막대 (셸 + 보), 9번 모드 진동수"  "뿌리 고정"  Hz  172.091  171.6087  0.28105  "sol103.f06 (Pazy 01_FlexibleRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 9, MAC 0.995)"
+  "Pazy 날개 유연 팁 막대 (셸 + 보), 10번 모드 진동수"  "뿌리 고정"  Hz  180.041  183.7775  -2.03317  "sol103.f06 (Pazy 01_FlexibleRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 10, MAC 1.000)"
+  "Pazy 날개 강체 팁 막대 (셸 + 보 + RBE2), 1번 모드 진동수"  "뿌리 고정"  Hz  4.19511  4.192516  0.06187  "sol103.f06 (Pazy 02_RigidRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 1, MAC 1.000)"
+  "Pazy 날개 강체 팁 막대 (셸 + 보 + RBE2), 2번 모드 진동수"  "뿌리 고정"  Hz  28.5184  28.49361  0.08700  "sol103.f06 (Pazy 02_RigidRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 2, MAC 1.000)"
+  "Pazy 날개 강체 팁 막대 (셸 + 보 + RBE2), 3번 모드 진동수"  "뿌리 고정"  Hz  42.3721  41.96578  0.96822  "sol103.f06 (Pazy 02_RigidRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 3, MAC 1.000)"
+  "Pazy 날개 강체 팁 막대 (셸 + 보 + RBE2), 4번 모드 진동수"  "뿌리 고정"  Hz  83.0247  82.92064  0.12549  "sol103.f06 (Pazy 02_RigidRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 4, MAC 1.000)"
+  "Pazy 날개 강체 팁 막대 (셸 + 보 + RBE2), 5번 모드 진동수"  "뿌리 고정"  Hz  104.786  104.9797  -0.18451  "sol103.f06 (Pazy 02_RigidRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 5, MAC 1.000)"
+  "Pazy 날개 강체 팁 막대 (셸 + 보 + RBE2), 6번 모드 진동수"  "뿌리 고정"  Hz  160.548  152.5924  5.21363  "sol103.f06 (Pazy 02_RigidRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 6, MAC 0.991)"
+  "Pazy 날개 강체 팁 막대 (셸 + 보 + RBE2), 7번 모드 진동수"  "뿌리 고정"  Hz  166.321  165.9853  0.20225  "sol103.f06 (Pazy 02_RigidRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 7, MAC 0.995)"
+  "Pazy 날개 강체 팁 막대 (셸 + 보 + RBE2), 9번 모드 진동수"  "뿌리 고정"  Hz  297.269  275.437  7.92631  "sol103.f06 (Pazy 02_RigidRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 9, MAC 0.700)"
+  "Pazy 날개 강체 팁 막대 (셸 + 보 + RBE2), 10번 모드 진동수"  "뿌리 고정"  Hz  277.761  277.9755  -0.07717  "sol103.f06 (Pazy 02_RigidRod), REAL EIGENVALUES 표 10쪽 (Nastran 모드 10, MAC 0.416)"
+  "pt145 후퇴익 보 (CBAR + CMASS2, COUPMASS 1), 1번 모드 진동수 (굽힘)"  "뿌리 고정"  Hz  39.96147  39.96147  -0.00001  "pt145.f06, REAL EIGENVALUES 표 13쪽 (Nastran 모드 1)"
+  "pt145 후퇴익 보 (CBAR + CMASS2, COUPMASS 1), 2번 모드 진동수 (비틀림)"  "뿌리 고정"  Hz  236.41368  236.4137  -0.00001  "pt145.f06, REAL EIGENVALUES 표 13쪽 (Nastran 모드 2)"
+  "pt145 후퇴익 보 (CBAR + CMASS2, COUPMASS 1), 4번 모드 진동수 (굽힘)"  "뿌리 고정"  Hz  701.40105  701.4011  -0.00001  "pt145.f06, REAL EIGENVALUES 표 13쪽 (Nastran 모드 4)"
+  "pt145 후퇴익 보 (CBAR + CMASS2, COUPMASS 1), 6번 모드 진동수 (비틀림)"  "뿌리 고정"  Hz  1153.10531  1153.105  0.00003  "pt145.f06, REAL EIGENVALUES 표 13쪽 (Nastran 모드 6)"
+  "CoFE 봉 (CBAR), 총질량"  "외팔"  kg  402809.1  402809.1  0.00000  "modes.f06 (CoFE 003), GRID POINT WEIGHT GENERATOR 8쪽"
+  "pyNastran 보 (CBAR + CBEAM), 총질량"  "외팔"  kg  0.02610514  0.02610514  -0.00002  "beam_modes.f06, GRID POINT WEIGHT GENERATOR 8쪽"
+  "글라이더 fmondsp (DMIG 무시), 총질량"  "자유-자유"  kg  330.4376  330.4377  -0.00003  "fmondsp.f06, GRID POINT WEIGHT GENERATOR 17쪽"
+  "Pazy 날개 유연 팁 막대 (셸 + 보), 총질량"  "뿌리 고정"  kg  0.3565955  0.3565955  0.00001  "sol103.f06 (Pazy 01_FlexibleRod), GRID POINT WEIGHT GENERATOR 6쪽"
+end
+
+table causes
+  item  gap  cause  status
+  "Pazy 강체 팁 덱, 6번 모드 (152.6 Hz)"  "+5.2 %"  "같은 구조에서 팁 막대만 RBE2로 강체화한 덱이다. 모드 형상은 거의 같은데 (MAC 0.99) 진동수만 높다. 유연 팁 덱의 같은 모드는 2.2 % 안이라서 팁 강체 연결 처리가 의심되지만 시험하지 않았다."  unknown
+  "Pazy 강체 팁 덱, 8번 모드 (215.7 Hz)"  "짝 없음"  "FLAAP의 16개 모드 어느 것과도 닮지 않다 (최대 MAC 0.29). 뒷전 근처 얇은 패널이 위아래로 움직이는 국소 모드다. 이유를 확인하지 못했다."  unknown
+  "Pazy 강체 팁 덱, 9 · 10번 모드 (275 ~ 278 Hz)"  "+7.9 %"  "비슷한 국소 패널 모드가 섞여 형상 일치도가 낮다 (MAC 0.70, 0.42). 이 쌍의 진동수 차이는 짝짓기에 따라 달라지므로 참고값이다."  unknown
+  "pt145 비틀림 모드 (2, 5, 6번), 해결됨"  "-0.024 ~ -0.026 % 에서 0.00003 % 안으로"  "FLAAP의 consistent 보 질량이 CBAR에도 비틀림 관성 rho (I1 + I2)를 넣었다 (마디당 1.47E-9, CMASS2 2.8E-6의 0.052 %, 2번 모드의 (f_Nastran / f_FLAAP)^2 - 1도 0.052 %). MSC Nastran은 COUPMASS 1에서도 CBAR에 이 관성을 넣지 않는다. 항을 빼는 수정 뒤 다시 계산해 f06과 일치함을 확인했다."  confirmed
+  "글라이더 fmondsp"  "-1.05 ~ +0.36 %"  "덱의 DMIG 2개와 EPOINT 1개를 FLAAP이 읽지 않아 무시했다. 이 카드가 구조 강성 · 질량에 영향을 주는지 확인하지 않았다."  unknown
+end

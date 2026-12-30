@@ -1,0 +1,55 @@
+number          03
+folder          03_static_stress_fe_vs_nastran
+capability      "구조 정적 해석과 요소 응력 (FE, Nastran 덱 입력)"
+analysis        modal
+regime          -
+complexity      simple
+level           other code
+reference       "MSC Nastran SOL 101 결과 (CoFE 저장소의 덱 4개 001 ~ 004, .f06 / .h5, MSC Nastran 2019, MIT) 와 MSC Nastran 2023.1 Aeroelastic Analysis User's Guide 예제 HA144C 의 출력 (Listing 7-12, 7-13; 28 CQUAD4 평판, SOL 144 출력이지만 안내서가 같은 하중의 SOL 101 과 같다고 적음). 실험 기준 없음. 보 이론 (해석해) 은 따로 둔 하위 항목"
+config          input/config_ha144c_trimf.txt
+deck            03_static_stress_fe_vs_nastran.pptx
+figure          output/comparison_static.png
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "봉 · 보 · 트러스 덱 4개 (CROD, CBAR, CBEAM, 6 하중 경우) 는 변위, 끝별 요소 응력 (SA / SB, 점 C D E F), 끝 힘과 모멘트 (부호 포함), 외부 일이 MSC Nastran 과 인쇄 자릿수 안 (상대 차이 3e-7 이하) 으로 같다. 셸 평판 (HA144C, CQUAD4 28개) 은 끝 처짐 +2.7 %, 최대 von Mises 응력 +2.6 %, 안쪽 요소 응력 +2 ~ +5 % 이고, 두께가 0 으로 줄어드는 앞 · 뒷전 요소는 응력이 -72 ~ +69 % (작은 응력) 다르다. 자중 (GRAV) 은 합과 절점 분배 모두 ±0.03 % 안이다. 셸 표는 MSC 의 요소 축과 모멘트 부호로 쓰이므로 그대로 비교한 굽힘 모멘트 MX / MY / MXY 는 최대 값 대비 11.9 / 5.4 / 13.4 % 이다. 요소별 횡전단력은 QX 가 요소에 따라 +9 ~ +24 % (크기), QY 는 요소별 분배가 맞지 않지만 (유력한 원인: Q 의 정의 차이), 시위 방향 띠의 단면 평형은 FLAAP 이 7개 띠 모두 0.0 %, MSC 가 +0.3 ~ +2.5 % 로 둘 다 맞는다. 비교 대상은 실험이 아니라 다른 해석 프로그램이다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "CoFE 003 보 (CBAR 5개), 끝 처짐 T3"  "끝 힘, 외팔"  -  -0.01157407  -0.01157407  0.0  "CoFE 003 static.f06 l.434 (DISPLACEMENT VECTOR)"
+  "CoFE 003 보 (CBAR 5개), 요소 1 최대 섬유 응력 (끝 A, SA-MAX)"  "끝 힘, 외팔"  -  211666.7  211666.7  0.0  "CoFE 003 static.f06 l.479 (SA-MAX)"
+  "CoFE 003 보 (CBAR 5개), 요소 1 끝 B 최대 응력 (SB-MAX)"  "끝 힘, 외팔"  -  169666.7  169666.7  0.0  "CoFE 003 static.f06 l.480 (SB-MAX)"
+  "CoFE 003 보 (CBAR 5개), 요소 1 끝 A 점 D 굽힘 응력 (SA2)"  "끝 힘, 외팔"  -  210000.03  210000.0  0.00002  "CoFE 003 static.f06 l.479 (SA2)"
+  "CoFE 003 보 (CBAR 5개), 요소 1 끝 A 굽힘 모멘트 평면 2 (M2A, 부호 포함)"  "끝 힘, 외팔"  -  -500000000  -500000000  0.0  "CoFE 003 static.f06 l.450 (FORCES IN BAR)"
+  "CoFE 003 보 (CBAR 5개), 외부 일"  "끝 힘, 외팔"  -  593243.6  593243.63  -0.00001  "CoFE 003 static.f06 l.388 (EXTERNAL WORK)"
+  "CoFE 002 보 (CBEAM 5개), 요소 1 최소 섬유 응력"  "끝 힘, 외팔"  -  -208333.3  -208333.3  0.0  "CoFE 002 static.f06 l.538 (S-MIN)"
+  "CoFE 002 보 (CBEAM 5개), 요소 1 끝 A 점 C 응력 (SXC)"  "끝 힘, 외팔"  -  191666.7  191666.7  0.0  "CoFE 002 static.f06 l.538 (SXC)"
+  "CoFE 001 10 봉 트러스, 요소 3 축응력"  "SUBCASE 1"  -  -0.158003  -0.158003  0.0  "CoFE 001 static.h5 ELEMENTAL/STRESS/ROD"
+  "CoFE 001 10 봉 트러스, 외부 일"  "SUBCASE 2"  -  1.088108e-05  1.0881084e-05  -0.00004  "CoFE 001 static.f06 l.401"
+  "CoFE 004 72 봉 트러스, 요소 57 축응력"  "SUBCASE 1"  -  -13937.88  -13937.88  0.0  "CoFE 004 static.h5 ELEMENTAL/STRESS/ROD"
+  "CoFE 004 72 봉 트러스, 요소 37 축응력"  "SUBCASE 2"  -  -9147.552  -9147.552  0.0  "CoFE 004 static.h5 ELEMENTAL/STRESS/ROD"
+  "CoFE 004 72 봉 트러스, 외부 일"  "SUBCASE 1"  -  1792.434  1792.4343  -0.00002  "CoFE 004 static.f06 l.381"
+  "HA144C 평판, 끝 뒷전 처짐 (GRID 40)"  "TRIMF 하중 (trim 1, q 2 psi)"  in  2.91418  2.837328  2.71  "MSC Aeroelastic UG 2023.1, Listing 7-12, PDF p.289"
+  "HA144C 평판, 끝 앞전 처짐 (GRID 8)"  "TRIMF 하중 (trim 1, q 2 psi)"  in  2.84945  2.779271  2.52  "MSC Aeroelastic UG 2023.1, Listing 7-12, PDF p.289"
+  "HA144C 평판, 최대 von Mises (요소 15)"  "TRIMF 하중 (trim 1, q 2 psi)"  psi  71635  69819  2.60  "MSC Aeroelastic UG 2023.1, Listing 7-12, PDF p.290"
+  "HA144C 평판, von Mises 요소 8"  "TRIMF 하중 (trim 1, q 2 psi)"  psi  60638  58963  2.84  "MSC Aeroelastic UG 2023.1, Listing 7-12, PDF p.290"
+  "HA144C 평판, von Mises 요소 9"  "TRIMF 하중 (trim 1, q 2 psi)"  psi  50191  48315  3.88  "MSC Aeroelastic UG 2023.1, Listing 7-12, PDF p.290"
+  "HA144C 평판, von Mises 요소 16"  "TRIMF 하중 (trim 1, q 2 psi)"  psi  45985  44060  4.37  "MSC Aeroelastic UG 2023.1, Listing 7-12, PDF p.290"
+  "HA144C 평판, von Mises 요소 22 (뒷전 경사)"  "TRIMF 하중 (trim 1, q 2 psi)"  psi  35619  30775  15.74  "MSC Aeroelastic UG 2023.1, Listing 7-12, PDF p.290"
+  "HA144C 평판, von Mises 요소 2 (앞전 경사)"  "TRIMF 하중 (trim 1, q 2 psi)"  psi  31280  33382  -6.30  "MSC Aeroelastic UG 2023.1, Listing 7-12, PDF p.290"
+  "HA144C 평판, 횡전단력 QX 요소 8 (음수 값: FLAAP 크기가 8.6 % 큼)"  "TRIMF 하중, 표 그대로"  lbf/in  -10.866  -10.005  -8.61  "MSC Aeroelastic UG 2023.1, Listing 7-12 QUAD4 forces, PDF p.289"
+  "HA144C 평판, 횡전단력 QX 요소 15 (음수 값: FLAAP 크기가 24.4 % 큼)"  "TRIMF 하중, 표 그대로"  lbf/in  -11.980  -9.630  -24.40  "MSC Aeroelastic UG 2023.1, Listing 7-12 QUAD4 forces, PDF p.289"
+  "HA144C 평판, 뿌리 띠 (요소 1, 8, 15, 22) 의 단면 평형 Σ Q·n × 절단 길이"  "TRIMF 하중, 기준은 바깥쪽 TRIMF 하중 15.546 lbf (MSC 의 같은 합은 15.639, +0.6 %)"  lbf  15.546  15.546  0.0  "FLAAP 은 하중 (덱 FORCE 세트 3) 과 비교; MSC Aeroelastic UG 2023.1 Listing 7-12 QUAD4 forces PDF p.289-290 (절단 길이는 덱 좌표)"
+  "HA144C 평판, 횡전단력 QY 요소 8"  "TRIMF 하중, 표 그대로"  lbf/in  6.756  2.059  228.1  "MSC Aeroelastic UG 2023.1, Listing 7-12 QUAD4 forces, PDF p.289"
+  "HA144C 평판, 굽힘 모멘트 MX 요소 15"  "TRIMF 하중, 표 그대로 (MSC 부호)"  "lbf in/in"  -21.996  -21.410  -2.74  "MSC Aeroelastic UG 2023.1, Listing 7-12 QUAD4 forces, PDF p.289"
+  "HA144C 평판, 자중 합 Fz"  "1 g (GRAV 10, LOAD 30)"  lbf  -0.041041  -0.041041  -0.001  "MSC Aeroelastic UG 2023.1, PDF p.286 (RIGID-APPLIED CZ) + p.291 (뿌리 절점 9, 17, 25)"
+  "HA144C 평판, 자중 절점 힘 (앞전 GRID 3)"  "1 g (GRAV 10, LOAD 30)"  lbf  -1.39596e-04  -1.396e-04  0.003  "MSC Aeroelastic UG 2023.1, Listing 7-13 set 1, PDF p.291"
+  "HA144C 평판, 자중 절점 힘 (1/8 시위 GRID 10)"  "1 g (GRAV 10, LOAD 30)"  lbf  -1.53556e-03  -1.536e-03  0.028  "MSC Aeroelastic UG 2023.1, Listing 7-13 set 1, PDF p.291"
+end
+
+table causes
+  item  gap  cause  status
+  "HA144C 평판, 끝 처짐과 안쪽 요소 응력"  "+2.5 ~ +2.7 %, 응력 +2 ~ +5 %"  "앞 · 뒷전 요소는 두께가 0 에서 0.041 in 로 변한다 (T1 ~ T4). FLAAP 기본값은 요소 평균 두께로 굽힘 강성 (t 세제곱) 을 만들어 그 요소들이 무르다. 두께를 적분점에 보간하는 선택 (sensitivity) 은 끝 처짐 -1.3 %, 안쪽 요소 응력 -1.2 ~ +0.2 % 로, MSC 는 두 선택 사이에 있다. MSC 가 굽힘 강성에 두께를 어떻게 넣는지는 공개 문서에 없다."  candidate
+  "HA144C 평판, 앞 · 뒷전 경사 요소 응력"  "-72 ~ +69 % (응력이 작은 요소), 요소 22 +16 %"  "같은 두께 처리 차이가 가장 크게 나는 요소들이다. 두께 보간 선택에서도 -78 ~ +61 % 로 남아, 요소 정식화 (MSC QUAD4 와 FLAAP 사각 셸) 의 차이도 섞인 것으로 보이나 나누어 확인하지 못했다."  unknown
+  "HA144C 평판, 요소별 횡전단력 QX"  "크기로 요소 15 +24 %, 요소 8 +8.6 %, 최대 값 대비 76 % (경사 요소 22)"  "합은 문제가 아니다: 시위 방향 띠의 절단 평형은 FLAAP 7개 띠 모두 0.0 %, MSC +0.3 ~ +2.5 % 로 둘 다 하중과 맞는다. 다른 것은 요소별 분배다. FLAAP 의 Q 는 요소 자신의 일관된 전단 (면적분이 절점 힘 모멘트와 같음) 이고 MSC 의 Q 는 모멘트의 변화를 따르는 것으로 보이나 MSC 의 회복 방식은 문서에 없다. 얇고 두께가 변하는 요소의 거친 격자에서 두 정의가 다르게 나오는 것이 후보이다. 나누어 확인하지 못했다."  candidate
+  "HA144C 평판, 요소별 횡전단력 QY"  "최대 값 대비 228 %"  "QY 는 크기가 작고 FLAAP 값은 요소마다 부호가 바뀐다. QX 와 같은 이유 (Q 의 정의가 다름) 로 보며 합 평형은 맞는다. 확인하지 못했다."  candidate
+end

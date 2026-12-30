@@ -1,0 +1,37 @@
+% 116 수정 후 결과 (2026-12-22 수정, 2026-12-23 재계산). 이 폴더의 다른 출력은 바꾸지 않았다.
+% MSC 기준값: input/reference_msc_nastran_ha145.txt (줄 번호를 적음).
+
+% 1) PK / K / g 교차 표의 정적 발산 (flaap/flutter.py steady_gaf / static_divergence)
+%    k_list에 k = 0이 없어도 GAF 표를 k = 0으로 외삽해 det(K - q Re Q(0)) = 0을 풀고 교차 표에 넣는다.
+table ha145b_crossings
+% run         kind        V_before_m/s  V_after_m/s  ft/s_after  note
+  ha145b_pk   flutter     327.2575      327.2575     1073.7      변화 없음 (critical)
+  ha145b_pk   divergence  -             502.0519     1647.2      새로 나옴 (source static)
+  ha145b_k    flutter     327.2286      327.2286     1073.6      변화 없음 (critical)
+  ha145b_k    divergence  -             502.0519     1647.2      새로 나옴 (source static)
+  ha145b_g    flutter     327.2577      327.2577     1073.7      변화 없음
+  ha145b_g    divergence  502.058       502.058      1647.2      g법 비주기 교차, 변화 없음
+end
+% summary.flutter_pk / flutter_k / flutter_g의 V_divergence: none -> 502.0519 m/s.
+% trim divergence (ha145b_divergence): 502.0761 m/s = 1647.2 ft/s. MSC HA145B 1651 ft/s (줄 8, PDF p.444): -0.2 %.
+
+% 2) config_ha145b_dlm_divergence.txt --check: 이전 aero_deck에 CFG-KEY-003 경고, 이제 PASSED 0 warnings
+%    (specs.py trim mode_keys에서 aero_deck 제한을 뺌; trim의 모든 mode가 덱을 읽는다).
+
+% 3) 스트립 이론을 설정으로 계산 (aero_method strip, configs/flutter/ex43/config_bah_strip_k.txt,
+%    덱 configs/flutter/ex43/ha145c.bdf = HA145B 구조 + HA145C의 CAERO4 / PAERO4).
+table ha145c_strip_config
+% method                 circulation  V_m/s    V_ft/s   f_Hz    MSC_ft/s          diff
+  k                      exact        351.53   1153.3   3.0186  1152 (줄 90)      +0.1 %
+  k_divergence           exact        432.64   1419.4   0       1419.8 (줄 92)    -0.03 %
+  pk                     exact        351.42   1152.9   -       1152 (줄 90)      +0.1 %
+  g                      exact        351.42   1152.9   -       1152 (줄 90)      +0.1 %
+  pk                     jones        348.43   1143.1   -       1133 (줄 135, HA145D 조종면 포함)  +0.9 %
+  p_rfa_lag_opt          exact        353.46   1159.6   -       1152 (줄 90)      +0.7 %
+  trim_divergence        exact        432.648  1419.45  0       1419.9 (줄 93)    -0.03 %
+end
+% output/ha145c_strip/strip_results.txt의 스크립트 값 (K 1153, Jones PK 1143.11 ft/s)과 같다: 설정 경로의 GAF와
+% 스크립트 GAF의 최대 상대 차이 3.5e-16 (기준축 35 % 시위 대 중앙 시위; 힘은 기준축에 무관).
+% p법 기본 RFA는 스트립 GAF의 맞춤 오차 0.28로 플러터를 놓친다. rfa_lag_opt true면 위 값.
+% HA145D (조종면)는 하지 않았다: 스트립에 경첩 플랩 (PAERO4 CAOC/GAPOC, Theodorsen 플랩 항)이 없고 CAOC가 있는
+% PAERO4는 지원하지 않는다는 메시지로 멈춘다.

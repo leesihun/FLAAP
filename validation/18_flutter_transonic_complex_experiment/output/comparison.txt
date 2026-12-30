@@ -1,0 +1,13 @@
+% FLAAP vs NASA TN D-7544 wing C: flutter at the experimental density and at the matched point
+% V_f, f_f: flutter speed / frequency of the PK method at the experimental Freon density
+% rho_match: density at which FLAAP flutters at the experimental speed (report's matched-point method)
+% mu = 23.03 / rho (Table III), v_index = V / (b 2 pi f2 sqrt(mu)), b = 0.596 m, f2 = 16.4 Hz
+table comparison
+mach V_exp V_flaap dV_pct f_exp f_flaap df_pct rho_match rho_exp drho_pct mu_exp mu_flaap vindex_exp vindex_flaap f_f2_flaap f_f2_exp branch
+0.603 93.52 99.544 6.4412 12.9 13.12 1.7074 2.2877 1.985 15.248 11.6 10.067 0.45 0.47994 0.80187 0.791 1
+0.708 109.74 116.49 6.1494 12.5 12.639 1.1085 1.5121 1.324 14.205 17.38 15.231 0.431 0.45786 0.77224 0.766 1
+0.811 124.85 131.59 5.4005 12.1 11.971 -1.0679 1.0407 0.925 12.506 24.88 22.13 0.41 0.43215 0.7311 0.741 1
+0.907 145.32 156.37 7.6029 11 10.978 -0.19994 0.62736 0.526 19.27 43.78 36.709 0.358 0.39054 0.6723 0.674 1
+end
+
+% report's own DLM (Fig. 9, read off the figure, matched point) for the same Mach numbers: see reference_tn_d7544.txt table report_dlm_fig9

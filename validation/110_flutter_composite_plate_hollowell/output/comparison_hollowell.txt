@@ -1,0 +1,103 @@
+% Hollowell (MIT 1981) cantilever graphite/epoxy plates: FLAAP (shell FE + DLM, air 1.225 kg/m3) against the wind-tunnel tests
+% written by build/collect.py from the run folders in this directory; diff = 100 (FLAAP / experiment - 1)
+% flutter V m/s, divergence V m/s, natural frequencies Hz; experiment: Table 6a p.103, Table 5 p.95, Table 2 p.71
+
+table flutter  % lowest flutter point of the pk analysis (f Hz, k)
+  layup  property_set  V_flaap  f_flaap  k_flaap  V_exp  diff_pct  note
+  [0_2/90]s  telac  23.595  27.90  0.2833  25.9  -8.9  ""
+  [0_2/90]s  turner  22.513  25.98  0.2765  25.9  -13.1  ""
+  [+-45/0]s  telac  none_up_to_45  -  -  -  -  "exp >32 (test limit)"
+  [+-45/0]s  turner  41.500  50.14  0.2890  -  -  "exp >32 (test limit)"
+  [+45_2/0]s  telac  30.705  25.87  0.2018  27.7  +10.8  ""
+  [+45_2/0]s  turner  26.500  22.93  0.2072  27.7  -4.3  ""
+  [-45_2/0]s  telac  28.981  39.74  0.3285  -  -  "exp diverged first"
+  [-45_2/0]s  turner  25.691  35.57  0.3317  -  -  "exp diverged first"
+  [+30_2/0]s  telac  29.163  29.37  0.2412  27.1  +7.6  ""
+  [+30_2/0]s  turner  25.594  26.30  0.2461  27.1  -5.6  ""
+  [-30_2/0]s  telac  34.931  44.61  0.3059  -  -  "exp diverged first"
+  [-30_2/0]s  turner  31.114  39.12  0.3012  -  -  "exp diverged first"
+end
+
+table divergence  % static divergence (trim route); pk aperiodic crossing in brackets
+  layup  property_set  V_flaap  V_pk_aperiodic  V_exp  diff_pct  note
+  [0_2/90]s  telac  29.635  29.637  -  -  "exp >27 (test limit)"
+  [0_2/90]s  turner  27.955  27.956  -  -  "exp >27 (test limit)"
+  [+-45/0]s  telac  none  none  -  -  "exp >32"
+  [+-45/0]s  turner  none  none  -  -  "exp >32"
+  [+45_2/0]s  telac  none  none  -  -  "exp >28"
+  [+45_2/0]s  turner  none  none  -  -  "exp >28"
+  [-45_2/0]s  telac  15.358  15.372  12.5  +22.9  ""
+  [-45_2/0]s  turner  13.427  13.427  12.5  +7.4  ""
+  [+30_2/0]s  telac  none  none  -  -  "exp >28"
+  [+30_2/0]s  turner  none  none  -  -  "exp >28"
+  [-30_2/0]s  telac  14.570  14.581  11.7  +24.5  ""
+  [-30_2/0]s  turner  13.316  13.316  11.7  +13.8  ""
+end
+
+table frequencies  % 10 x 40 shell, Hz
+  layup  mode  f_exp  f_TELAC  diff_TELAC_pct  f_Turner  diff_Turner_pct
+  [0_2/90]s  1B  11.10  12.503  +12.6  10.856  -2.2
+  [0_2/90]s  2B  69.00  78.323  +13.5  68.008  -1.4
+  [0_2/90]s  1T  42.20  40.611  -3.8  38.423  -8.9
+  [+-45/0]s  1B  6.07  6.513  +7.3  5.921  -2.5
+  [+-45/0]s  2B  38.50  40.415  +5.0  36.787  -4.5
+  [+-45/0]s  1T  77.40  80.996  +4.6  70.606  -8.8
+  [+45_2/0]s  1B  4.83  5.420  +12.2  4.895  +1.3
+  [+45_2/0]s  2B  30.10  33.492  +11.3  30.160  +0.2
+  [+45_2/0]s  1T  51.10  54.971  +7.6  48.962  -4.2
+  [+30_2/0]s  1B  5.97  6.746  +13.0  6.138  +2.8
+  [+30_2/0]s  2B  36.10  40.064  +11.0  36.303  +0.6
+  [+30_2/0]s  1T  58.40  62.820  +7.6  55.027  -5.8
+end
+
+table reduced_flutter_velocity  % V_F / (b w_1T) with FLAAP's own 1st torsion frequency; experiment Table 6b p.103 (the thesis uses its measured 1T, Table 2)
+  layup  property_set  value_flaap  value_exp  diff_pct
+  [0_2/90]s  telac  2.425  2.56  -5.3
+  [0_2/90]s  turner  2.445  2.56  -4.5
+  [+45_2/0]s  telac  2.332  2.24  +4.1
+  [+45_2/0]s  turner  2.259  2.24  +0.9
+  [+30_2/0]s  telac  1.938  1.94  -0.1
+  [+30_2/0]s  turner  1.942  1.94  +0.1
+end
+
+table flutter_frequency  % flutter frequency of the tests at zero angle of attack: text p.74 gives 'approximately' 30 / 28 / 24 Hz
+  layup  property_set  f_flaap  f_exp_approx  diff_pct
+  [0_2/90]s  telac  27.90  30.0  -7.0
+  [0_2/90]s  turner  25.98  30.0  -13.4
+  [+30_2/0]s  telac  29.37  28.0  +4.9
+  [+30_2/0]s  turner  26.30  28.0  -6.1
+  [+45_2/0]s  telac  25.87  24.0  +7.8
+  [+45_2/0]s  turner  22.93  24.0  -4.5
+end
+
+table sensitivity
+  run  result
+  c0_telac_flutter_rho1.1  "{"flutter": [24.81844, 27.79563, 0.2683525], "div_pk": 31.27352}"
+  c0_telac_flutter_rho1.16375  "{"flutter": [24.16858, 27.84996, 0.2761068], "div_pk": 30.40653}"
+  c0_telac_flutter_rho1.28625  "{"flutter": [23.06539, 27.94242, 0.2902732], "div_pk": 28.92227}"
+  c0_turner_flutter_rho1.1  "{"flutter": [23.68406, 25.88072, 0.2618327], "div_pk": 29.5007}"
+  c0_turner_flutter_rho1.16375  "{"flutter": [23.0621, 25.9349, 0.2694569], "div_pk": 28.68342}"
+  c0_turner_flutter_rho1.28625  "{"flutter": [22.00598, 26.02738, 0.2833957], "div_pk": 27.28135}"
+  m30_turner_divergence_aero16x48  "{"div": 13.42893}"
+  m30_turner_divergence_nowall  "{"div": 13.65098}"
+  m30_turner_divergence_shell16x64  "{"div": 13.38207}"
+  m45_turner_divergence_aero16x48  "{"div": 13.53781}"
+  m45_turner_divergence_nowall  "{"div": 13.79366}"
+  m45_turner_divergence_rigidshear  "{"div": 13.42775}"
+  m45_turner_divergence_shell16x64  "{"div": 13.50354}"
+  p30_telac_flutter_rho1.1  "{"flutter": [30.64042, 29.22946, 0.2284857], "div_pk": null}"
+  p30_telac_flutter_rho1.16375  "{"flutter": [29.85635, 29.3041, 0.2350847], "div_pk": null}"
+  p30_telac_flutter_rho1.28625  "{"flutter": [28.52219, 29.43258, 0.24716], "div_pk": null}"
+  p30_turner_flutter_rho1.1  "{"flutter": [26.89805, 26.1583, 0.2329278], "div_pk": null}"
+  p30_turner_flutter_rho1.16375  "{"flutter": [26.20614, 26.23058, 0.2397385], "div_pk": null}"
+  p30_turner_flutter_rho1.28625  "{"flutter": [25.02855, 26.35506, 0.2522093], "div_pk": null}"
+  p45_telac_flutter_rho1.1  "{"flutter": [32.18953, 25.77931, 0.1918432], "div_pk": null}"
+  p45_telac_flutter_rho1.16375  "{"flutter": [31.40092, 25.82779, 0.197031], "div_pk": null}"
+  p45_telac_flutter_rho1.28625  "{"flutter": [30.06159, 25.91262, 0.2064853], "div_pk": null}"
+  p45_turner_flutter_aero16x48  "{"flutter": [26.67459, 22.67473, 0.2036265], "div_pk": null}"
+  p45_turner_flutter_nowall  "{"flutter": [26.40466, 23.54991, 0.2136477], "div_pk": null}"
+  p45_turner_flutter_rho1.1  "{"flutter": [27.7905, 22.84131, 0.1968857], "div_pk": null}"
+  p45_turner_flutter_rho1.16375  "{"flutter": [27.10493, 22.88635, 0.2022637], "div_pk": null}"
+  p45_turner_flutter_rho1.28625  "{"flutter": [25.94012, 22.96479, 0.2120705], "div_pk": null}"
+  p45_turner_flutter_rigidshear  "{"flutter": [26.52862, 22.94264, 0.207166], "div_pk": null}"
+end

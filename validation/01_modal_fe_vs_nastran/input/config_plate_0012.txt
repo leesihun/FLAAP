@@ -1,0 +1,11 @@
+% pyNastran 2_mode_flutter: 84 CQUAD4 plate with RBE2 and CELAS2 support, SOL 145 f06 (real eigenvalues table)
+model modal
+mode analysis
+title plate_0012: modes of a Nastran bulk deck, FLAAP FE vs MSC Nastran SOL 103
+structure nastran
+structure_file plate_0012/0012_flutter.bdf
+units si
+nmodes 2
+unsupported_cards error
+output_dir ../output/plate_0012
+plots false

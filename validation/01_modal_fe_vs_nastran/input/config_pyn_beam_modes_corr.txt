@@ -1,0 +1,13 @@
+% pyn_beam_modes: MAC between FLAAP FE shapes and the eigenvectors printed in the Nastran f06 (test modes made by make_test_modes_from_f06.py)
+model modal
+mode correlation
+title pyn_beam_modes_corr: shapes, FLAAP FE vs MSC Nastran
+structure nastran
+structure_file pyn_beam_modes/beam_modes.dat
+units si
+nmodes 10
+unsupported_cards error
+test_modes_file test_modes/pyn_beam_modes_nastran_modes.txt
+min_mac 0.9
+output_dir ../output/pyn_beam_modes_corr
+plots false

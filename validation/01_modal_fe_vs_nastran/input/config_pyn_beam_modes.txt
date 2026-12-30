@@ -1,0 +1,11 @@
+% pyNastran beam_modes: 9 CBAR + 1 CBEAM (PBARL/PBEAML ROD) + CONM2 tip, f06 of Simcenter Nastran 2019.2
+model modal
+mode analysis
+title pyn_beam_modes: modes of a Nastran bulk deck, FLAAP FE vs MSC Nastran SOL 103
+structure nastran
+structure_file pyn_beam_modes/beam_modes.dat
+units si
+nmodes 10
+unsupported_cards error
+output_dir ../output/pyn_beam_modes
+plots false

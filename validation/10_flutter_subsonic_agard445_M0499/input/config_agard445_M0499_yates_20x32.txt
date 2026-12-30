@@ -1,0 +1,26 @@
+% FLAAP config - AGARD 445.6 weakened model 3, M = 0.499, DLM + PK
+% structure : agard445_yates1987_modes.txt = Yates (1987) NASA TM-100492 Table 2 + Table 4, the published
+%             finite-element modes of the wind-tunnel model (4 modes, 9.5992 / 38.1650 / 48.3482 / 91.5448 Hz,
+%             inch units, unit generalized mass)
+% aero      : no surface rows - the wing planform is built from the structural joints (auto aero geometry)
+% density   : test-medium density of the experiment, 0.42776 kg/m^3 (Yates 1987 Table II)
+% isa_delta_temp: tunnel air temperature ~297 K, so that the speed of sound is V/M = 172.46/0.499 = 345.6 m/s
+% reference : experiment, Yates 1987 NASA TM-100492 Table II  (see reference_yates1987.txt)
+model        flutter
+mode         pk
+title        AGARD 445.6 - M 0.499 - DLM PK (Yates FE modes), 20x32 panels
+structure       modal_txt
+structure_file  agard445_yates1987_modes.txt
+nmodes       4
+symmetry     symmetric
+mach         0.499
+aero_method  dlm
+spline       ips
+nchord 20
+nspan 32
+bref         0.2793385
+k_list       0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2
+density      0.42776
+isa_delta_temp 72
+velocities   100, 300, 101
+output_dir   ../output/grid_20x32

@@ -1,0 +1,20 @@
+% FLAAP FE modes against the GVT (compare_gvt.py). diff_percent = 100 (FLAAP - GVT) / GVT; ref_fe_diff_percent = same for the
+% FE column of the paper / slide, for context. share = share of the family's motion in the FE mode (section_modes).
+
+table gvt
+  run  mode  type  gvt_hz  ref_fe_hz  flaap_mode  flaap_hz  diff_percent  ref_fe_diff_percent  ref_mac  share  source
+  delft_pazy_with_skin  1  "first bending"  3.2  3.3  1  3.2944  +2.95  +3.12  0.96  1.000  "Delft2022.pdf Table 2, p.6; Delft.pdf Table 1, p.3065"
+  delft_pazy_with_skin  2  "second bending"  22.5  21.9  2  22.063  -1.94  -2.67  0.99  1.000  "Delft2022.pdf Table 2, p.6; Delft.pdf Table 1, p.3065"
+  delft_pazy_with_skin  3  "first torsion"  29.5  28.1  3  30.567  +3.62  -4.75  0.97  0.983  "Delft2022.pdf Table 2, p.6; Delft.pdf Table 1, p.3065"
+  delft_pazy_with_skin  4  "third bending"  65.0  63.1  4  63.419  -2.43  -2.92  0.96  0.997  "Delft2022.pdf Table 2, p.6; Delft.pdf Table 1, p.3065"
+  delft_pazy_with_skin  5  "second torsion"  119.7  105.9  6  116.58  -2.61  -11.53  0.73  0.949  "Delft2022.pdf Table 2, p.6; Delft.pdf Table 1, p.3065"
+  delft_pazy_without_skin  1  "first bending"  2.9  2.8  1  2.8344  -2.26  -3.45  0.92  1.000  "Delft2022.pdf Table 2, p.6"
+  delft_pazy_without_skin  2  "second bending"  19.7  18.9  2  19.048  -3.31  -4.06  0.98  1.000  "Delft2022.pdf Table 2, p.6"
+  delft_pazy_without_skin  3  "first torsion"  25.0  24.9  3  27.581  +10.32  -0.40  0.97  0.983  "Delft2022.pdf Table 2, p.6"
+  delft_pazy_without_skin  4  "third bending"  57.2  54.7  4  55.065  -3.73  -4.37  0.97  0.998  "Delft2022.pdf Table 2, p.6"
+  delft_pazy_without_skin  5  "second torsion"  103.5  94.4  6  102.86  -0.62  -8.79  0.82  0.963  "Delft2022.pdf Table 2, p.6"
+  pazy_flex_riso_slide  1  "first bending"  4.26  4.19  1  4.195  -1.53  -1.64  nan  nan  "Riso slides slide 17"
+  pazy_flex_riso_slide  2  "second bending"  28.5  28.46  2  28.491  -0.03  -0.14  nan  nan  "Riso slides slide 17"
+  pazy_flex_riso_slide  3  "first torsion"  42.0  40.74  3  40.974  -2.44  -3.00  nan  nan  "Riso slides slide 17"
+  pazy_flex_riso_slide  4  "third bending"  81.5  82.38  4  82.495  +1.22  +1.08  nan  nan  "Riso slides slide 17"
+end

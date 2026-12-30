@@ -1,0 +1,29 @@
+number          13
+folder          13_flutter_supersonic_agard445_M1141
+capability      "ZONA7 플러터: 초음속 후퇴익"
+analysis        flutter
+regime          supersonic
+complexity      simple
+level           experiment
+reference       Yates, NASA TM-100492 (1987) Table II (풍동 시험, 약화 날개 모델 3, M 1.141); 다른 해석 (선형 CAP-TSD, FUN3D)과의 대조는 NASA NTRS 20140007309 Fig. 22/23
+config          input/config_agard445_M1141_zona7_yates_auto.txt
+deck            13_flutter_supersonic_agard445_M1141.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        플러터 속도 398.18 m/s는 풍동 시험 364.33 m/s보다 +9.3 % 높고 (패널을 30 x 48로 세밀하게 하면 +12.1 %로 계속 올라가 격자 수렴이 아니다), 플러터 주파수 18.16 Hz는 시험 17.49 Hz보다 +3.8 % 높다. 같은 마하수에서 선형 CAP-TSD와 FUN3D도 시험보다 동압이 더 크게 높아서 이 속도 차이는 FLAAP만의 것이 아니다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도"  "M 1.141, 패널 12 x 20 (headline)"  m/s  398.18  364.33  9.29  "Yates 1987 Table II (보고서 49쪽, PDF 51쪽)"
+  "플러터 주파수"  "M 1.141, 패널 12 x 20 (headline)"  Hz  18.16326  17.4911  3.84  "Yates 1987 Table II: omega 109.9 rad/s"
+  "플러터 속도"  "M 1.141, 패널 30 x 48"  m/s  408.4166  364.33  12.10  "Yates 1987 Table II"
+  "플러터 주파수"  "M 1.141, 패널 30 x 48"  Hz  18.5985  17.4911  6.33  "Yates 1987 Table II"
+end
+
+table causes
+  item  gap  cause  status
+  "플러터 속도"  "+9 ~ +12 %"  "같은 마하수의 독립 해석도 시험보다 동압이 높다 (선형 CAP-TSD 약 +33 %, FUN3D Navier-Stokes 약 +37 %, FUN3D Euler 약 +190 %, 그림에서 읽음). FLAAP은 동압으로 +19 ~ +26 %이다. FLAAP 결함의 증거는 없지만 원인은 분리하지 못했다."  unknown
+  "격자 세분화"  "+9.3 -> +12.1 %"  "패널을 240개에서 1440개로 늘려도 값이 계속 올라가고 시험에 가까워지지 않는다. 격자 수렴을 주장하지 못한다."  unknown
+  "공력 방법"  "+8.1 / +13.9 %"  "같은 구조 입력 (FLAAP 모드 + 시험 측정 진동수)에서 ZONA7 패널은 +8.1 %, Mach box는 +13.9 %로 5.8 %p 다르다. 두 방법 모두 시험보다 높고 어느 쪽이 맞는지 시험값만으로는 가려지지 않는다."  unknown
+  "플러터 주파수 (세밀한 격자)"  "+3.8 -> +6.3 %"  "headline 격자에서는 5 % 안이고 격자를 세밀하게 하면 5 %를 넘는다. 속도와 같은 방향으로 움직인다."  unknown
+end

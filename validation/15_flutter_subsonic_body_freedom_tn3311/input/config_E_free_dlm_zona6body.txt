@@ -1,0 +1,24 @@
+% FLAAP config - NACA TN 3311 rocket vehicle: free-flying vehicle E, DLM wing + zona6 body (carry-through); see ../README.md
+model flutter
+mode pk
+title TN3311 free-flying vehicle E, DLM wing + zona6 body (carry-through)
+structure nastran
+structure_file rocket_E_free_cal.bdf
+units si
+nmodes 3
+rigid_modes true
+symmetry symmetric
+bref 0.1271016
+mach 0.52
+density 1.164756
+velocities 40, 330, 111
+k_list 0.0, 0.005, 0.01, 0.02, 0.03, 0.04, 0.06, 0.08, 0.1, 0.15, 0.2, 0.3, 0.5, 0.8, 1.2, 1.6
+damping 0.0
+weak_crossing_g 0
+output_dir ../output/E_free_dlm_zona6body
+plots false
+surface1 wing, 0.0, 0.1349375, 0.0, 0.254203, 0.0, 0.8969375, 0.0, 0.254203, 6, 24
+body_carry auto
+aero_method zona6
+body1 fuselage, -1.93040, 0.0, 0.0, 2.35458, 0.13494, ogive
+body_sections1 circle, 0.00000, 0.00000, 0.02540, 0.00911, 0.05080, 0.01788, 0.10160, 0.03439, 0.17780, 0.05665, 0.25400, 0.07601, 0.35560, 0.09740, 0.45720, 0.11390, 0.55880, 0.12561, 0.66040, 0.13261, 0.76200, 0.13494, 2.35458, 0.13494

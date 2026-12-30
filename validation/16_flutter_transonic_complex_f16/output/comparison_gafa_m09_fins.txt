@@ -1,0 +1,66 @@
+% gafa_m09_fins: FLAAP (PK, g_struct 0.04) vs ZAERO gafa.out frequency-domain table, M 0.9, V 306.25 m/s, 13 densities
+% g_flaap is interpolated in density; hump = largest g of the branch that crosses zero upward
+table per_mode
+mode_zaero branch rms_dg max_abs_dg rms_df_pct max_abs_df_pct
+2 1 0.0344 0.0881 0.933 2.189
+3 2 0.0313 0.0455 0.686 1.812
+4 3 0.0166 0.0305 3.148 5.518
+5 4 0.0227 0.0464 2.954 4.618
+6 5 0.0058 0.0145 0.925 2.356
+7 6 0.0094 0.0151 0.513 1.002
+8 7 0.0024 0.0049 0.088 0.116
+9 8 0.0089 0.0211 0.792 2.304
+10 9 0.0086 0.0147 0.715 1.257
+11 10 0.0374 0.0843 4.705 8.282
+12 11 0.0070 0.0124 0.113 0.205
+13 12 0.0084 0.0283 0.154 0.425
+14 13 0.1994 0.3452 20.038 40.855
+15 14 0.0014 0.0025 0.043 0.085
+16 15 0.0015 0.0025 0.015 0.035
+17 16 0.0012 0.0019 0.040 0.059
+18 17 0.0935 0.1763 13.738 24.091
+19 18 0.0027 0.0051 0.089 0.160
+20 19 0.0027 0.0039 0.134 0.303
+21 20 0.0037 0.0071 0.082 0.179
+22 21 0.1340 0.2874 40.845 100.000
+23 22 0.0843 0.2164 2.726 7.095
+24 23 0.0138 0.0219 0.824 1.437
+25 24 0.1362 0.2501 8.082 17.713
+26 25 0.2403 0.4501 6.737 13.443
+27 26 0.0772 0.1707 10.806 17.067
+28 27 0.0822 0.1487 13.575 20.057
+end
+modes_2_13_rms_dg 0.0199
+modes_2_13_max_abs_dg 0.0881
+% branch labels of the higher modes differ between the codes (roots cross); the next block matches every ZAERO root (f < 40 Hz) to the FLAAP root of nearest frequency at the same density instead
+
+table nearest_frequency_match
+n_roots median_abs_dg rms_dg median_abs_df_pct rms_df_pct frac_dg_below_0.02
+234 0.0039 0.0392 0.151 1.240 0.855
+end
+
+% ZAERO mode 2 (flutter / hump branch) vs FLAAP branch 1
+table hump
+rho_kgm3 g_zaero_fd g_zaero_ss g_flaap f_zaero_fd f_zaero_ss f_flaap
+0.3921 -0.0651 -0.0650 -0.0627 5.553 5.550 5.532
+0.5882 -0.0761 -0.0764 -0.0719 5.613 5.610 5.580
+0.7843 -0.0853 -0.0862 -0.0790 5.697 5.695 5.645
+0.9804 -0.0725 -0.0711 -0.0809 5.873 5.884 5.744
+1.2247 -0.0242 -0.0231 -0.0340 5.867 5.869 5.846
+1.4705 -0.0070 -0.0056 -0.0078 5.849 5.852 5.836
+1.6885 0.0010 0.0027 0.0059 5.831 5.835 5.823
+1.9023 0.0046 0.0066 0.0149 5.813 5.817 5.809
+2.1374 0.0047 0.0072 0.0213 5.791 5.796 5.793
+2.5649 -0.0036 0.0000 0.0259 5.747 5.751 5.762
+2.9924 -0.0222 -0.0172 0.0228 5.695 5.699 5.729
+3.4198 -0.0516 -0.0446 0.0124 5.634 5.636 5.695
+3.8473 -0.0937 -0.0835 -0.0056 5.558 5.558 5.661
+end
+
+flaap_max_g 0.0259 at rho 2.6000 kg/m3
+flaap_rho_up_cross 1.5838165529382644
+flaap_rho_down_cross 3.7334682538992237
+zaero_fd_max_g 0.0047
+zaero_ss_max_g 0.0072
+zaero_fd_rho_up_cross [np.float64(1.66129415)]
+zaero_ss_rho_up_cross [np.float64(1.6176255228915664)]

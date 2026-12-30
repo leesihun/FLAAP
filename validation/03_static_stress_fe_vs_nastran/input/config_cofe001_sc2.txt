@@ -1,0 +1,11 @@
+% Case 03: FLAAP static solution + element stresses of a Nastran deck, compared with MSC Nastran SOL 101 (see ../README.md)
+
+model              modal
+mode               static
+title              CoFE 001 ten-bar truss (10 CROD), SUBCASE 2
+structure          nastran
+structure_file     cofe_001_ten_bar_truss/static.dat
+units              si
+subcase            2
+unsupported_cards  error
+output_dir         ../output/cofe001_sc2

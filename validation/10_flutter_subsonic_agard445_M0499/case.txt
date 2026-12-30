@@ -1,0 +1,28 @@
+number          10
+folder          10_flutter_subsonic_agard445_M0499
+capability      "선형 DLM 플러터: 아음속 후퇴익"
+analysis        flutter
+regime          subsonic
+complexity      simple
+level           experiment
+reference       Yates, NASA TM-100492 (1987) Table II (풍동 시험, 약화 날개 모델 3, M 0.499); 주파수 격차의 성격은 NASA NTRS 20140007309 Fig. 23 (FUN3D)로 확인
+config          input/config_agard445_M0499_yates_auto.txt
+deck            10_flutter_subsonic_agard445_M0499.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        플러터 속도 171.94 m/s는 풍동 시험 172.46 m/s보다 -0.3 % (격자를 30 x 48로 세밀하게 하면 +1.7 %)이고, 플러터 주파수 22.39 Hz는 시험 20.39 Hz보다 +9.8 % (세밀한 격자 +8.1 %) 높다. NASA의 FUN3D Navier-Stokes 계산도 약 22.0 Hz라서 주파수 격차는 FLAAP만의 것이 아니다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도"  "M 0.499, 패널 10 x 12 (headline)"  m/s  171.9354  172.46  -0.30  "Yates 1987 Table II (보고서 49쪽, PDF 51쪽)"
+  "플러터 주파수"  "M 0.499, 패널 10 x 12 (headline)"  Hz  22.38756  20.3873  9.81  "Yates 1987 Table II: omega 128.1 rad/s"
+  "플러터 속도"  "M 0.499, 패널 30 x 48"  m/s  175.3644  172.46  1.68  "Yates 1987 Table II"
+  "플러터 주파수"  "M 0.499, 패널 30 x 48"  Hz  22.02917  20.3873  8.05  "Yates 1987 Table II"
+end
+
+table causes
+  item  gap  cause  status
+  "플러터 주파수"  "+8 ~ +10 %"  "독립 해석 (NASA FUN3D Navier-Stokes 약 22.0 Hz, 시험 20.4 Hz)도 같은 방향으로 높고, 선형 CAP-TSD도 아음속에서 시험보다 높다. FLAAP 결함의 증거는 없지만 시험 모델과 FE 모델의 차이와 분리하지 못했다."  unknown
+  "격자 세분화"  "+9.8 -> +8.1 %"  "패널을 120개에서 1440개로 늘리면 주파수 차이는 줄지만 닫히지 않고, 속도는 -0.3 에서 +1.7 %로 올라간다."  unknown
+  "구조 모드 입력"  "+10.9 ~ +12.6 %"  "FLAAP 모드에 시험 측정 진동수를 넣어도 (이전 설정) 주파수 차이가 더 크다. 모드 입력이 원인으로 확인되지 않았다."  unknown
+end

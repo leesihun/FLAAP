@@ -1,0 +1,19 @@
+% DC-3 (DLR Loads Kernel public model) flutter, M3 mass. Adapter of public files only; see README.
+model           flutter
+mode            pk
+title           DC-3 M3 flutter, M 0.5 DLM, 2 % modal damping (as jcl_dc3_flutter.py)
+structure       nastran
+structure_file  ../../input_reselection_2026-12-11/derived/DC3_M3_structure.bdf
+aero_deck       dc3_aero.bdf
+units           si
+nmodes          21
+rigid_modes     false
+bref            1.754
+mach            0.5
+kmax            3.0
+nk              20
+density         1.225
+velocities      20, 300, 57
+damping         0.02
+unsupported_cards error
+output_dir      ../output/run_dc3_flutter_pk

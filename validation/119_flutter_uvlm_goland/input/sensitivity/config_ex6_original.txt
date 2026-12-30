@@ -1,0 +1,21 @@
+% FLAAP config - Goland wing flutter with linearised UVLM aerodynamics
+% reference: Murua et al. (UVLM) 165 m/s, 10.98 Hz; FLAAP DLM 165.1 m/s, 11.18 Hz on this mesh (rho = 1.02)
+% this run (nchord 8): PK 169.9 m/s, 10.82 Hz; state space 170.1 m/s, 10.86 Hz.  The vortex-ring lattice
+% converges at first order in nchord (UVLM 169.9 / 168.5 / 167.9 m/s at nchord 8 / 16 / 24, DLM 165.1-165.6),
+% so nchord 8 is a quick demo, about 3 % above the DLM speed; use nchord >= 20 for ~5 % moment GAFs.
+model        uvlm
+mode         flutter
+title        Goland wing - linearised UVLM flutter
+structure    goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
+nmodes       4
+nchord       8
+nspan        12
+kmax         1.0
+nk           14
+density      1.02
+velocities   120, 220, 11
+wake_chords  30
+output_dir   ../../output/sens_ex6_original
+% case 119: unchanged copy of configs/uvlm/ex6/config_goland_uvlm_flutter.txt (only output_dir changed),
+% run to show what the shipped example gives; the comments above are the example's own, not results of this case.

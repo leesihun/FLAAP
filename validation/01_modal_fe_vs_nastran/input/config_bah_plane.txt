@@ -1,0 +1,12 @@
+% pyNastran bah_plane: half model of an airplane (5 CBAR wing, RBE2 / RBAR, CONM2 with offsets and inertia), SOL 145 f06 (real eigenvalues table)
+model modal
+mode analysis
+title bah_plane: modes of a Nastran bulk deck, FLAAP FE vs MSC Nastran
+structure nastran
+structure_file bah_plane/bah_plane.bdf
+units si
+nmodes 6
+rigid_modes true
+unsupported_cards error
+output_dir ../output/bah_plane
+plots false

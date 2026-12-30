@@ -1,0 +1,11 @@
+% CoFE 002 svanberg: same cantilever with CBEAM
+model modal
+mode analysis
+title cofe_beam: modes of a Nastran bulk deck, FLAAP FE vs MSC Nastran SOL 103
+structure nastran
+structure_file cofe_beam/modes.dat
+units si
+nmodes 10
+unsupported_cards error
+output_dir ../output/cofe_beam
+plots false

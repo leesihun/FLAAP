@@ -1,0 +1,27 @@
+% Reference for case 18: NASA TN D-7544, wing C (1/17 model), flutter in Freon, cantilever (tunnel wall at BL 0)
+% Experiment: Table III (report p.17 = PDF page 19), page image checked.  Typed values, no uncertainty given in the report.
+% Report's DLM (160 boxes, 9 measured modes, matched point): read off Fig. 9 (report p.27 = PDF page 29);
+% the reading uncertainty is about +-0.01 in V/(b w2 sqrt(mu)), +-0.02 in f/f2 and +-1.5 in mu.
+source NASA TN D-7544 (NTRS 19740019292)
+level experiment
+mode_used 9 measured modes, Table II(b)
+f2_hz 16.4
+b_m 0.596
+mass_total_kg 27.175
+% Table III wing C: mach q_kNm2 V_ms rho_kgm3 f_hz f_over_f2 mu V_index (V/(b 2pi f2 sqrt(mu)))
+table experiment
+mach q_kNm2 V_ms rho_kgm3 f_hz f_over_f2 mu v_index
+0.603 8.68 93.52 1.985 12.9 0.791 11.6 0.45
+0.708 7.97 109.74 1.324 12.5 0.766 17.38 0.431
+0.811 7.21 124.85 0.925 12.1 0.741 24.88 0.41
+0.907 5.55 145.32 0.526 11.0 0.674 43.78 0.358
+end
+
+% Fig. 9 doublet-lattice squares (M = 0.6, 0.7, 0.8, 0.9), values read off the figure (matched point)
+table report_dlm_fig9
+mach v_index f_over_f2 mu
+0.6 0.465 0.79 10.5
+0.7 0.445 0.76 14.5
+0.8 0.415 0.72 21.0
+0.9 0.385 0.66 32.0
+end

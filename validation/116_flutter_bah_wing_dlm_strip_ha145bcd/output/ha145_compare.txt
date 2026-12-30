@@ -1,0 +1,103 @@
+% FLAAP against MSC Nastran HA145B (DLM, PK method, Mach 0, sea level, BAH wing, density ratio 1)
+flutter_speed_fts          FLAAP  1073.68   Nastran  1056.00 (guide text 1056)   +1.67 %
+flutter_freq_hz            FLAAP   3.0722   Nastran   3.0893 (linear interpolation of Point 2)   -0.55 %
+flutter_speed_fts, FLAAP read off the same two speeds 1000 / 1100 ft/s (linear): 1071.52 ft/s (g -0.01723 / 0.00686 against Nastran -0.01342 / +0.01055)
+divergence_speed_fts       FLAAP static (trim / divergence)  1647.23   FLAAP g method  1647.17   Nastran  1650.97 (guide text 1651)   -0.23 % /  -0.23 %
+divergence_speed_fts       FLAAP PK run (static divergence listed by the PK route)  1647.15   K run  1647.15   Nastran 1651   -0.23 %
+
+table modal_frequencies   % clamped BAH wing (10 modes): FLAAP finite-element / GENEL model against the Nastran real eigenvalues
+  mode  flaap_hz  nastran_hz  diff_pct
+  1  2.03679  2.03679  +0.0000
+  2  3.55257  3.55257  +0.0001
+  3  7.28045  7.28045  +0.0000
+  4  11.69860  11.69856  +0.0003
+  5  14.88090  14.88085  +0.0003
+  6  21.15030  21.15029  +0.0000
+  7  24.64830  24.64826  +0.0002
+  8  32.66310  32.66309  +0.0000
+  9  39.05240  39.05239  +0.0000
+  10  48.23000  48.23000  +0.0000
+end
+
+table vg_torsion_branch   % V-g and V-f of the second branch: FLAAP against the Nastran PK table at the printed speeds
+  v_fts  g_flaap  g_nastran  f_flaap  f_nastran
+  400  -0.03002  -0.02829  3.4860  3.4868
+  500  -0.03707  -0.03494  3.4479  3.4489
+  600  -0.04256  -0.04004  3.3996  3.4008
+  700  -0.04522  -0.04224  3.3410  3.3427
+  800  -0.04317  -0.03974  3.2733  3.2757
+  900  -0.03426  -0.03052  3.1995  3.2026
+  1000  -0.01723  -0.01342  3.1247  3.1285
+  1100  0.00686  0.01055  3.0543  3.0585
+  1200  0.03485  0.03836  2.9911  2.9954
+  1300  0.06338  0.06679  2.9344  2.9385
+  1400  0.09013  0.09358  2.8823  2.8859
+  1410  0.09265  0.09611  2.8773  2.8808
+  1420  0.09513  0.09861  2.8723  2.8758
+  1425  0.09758  0.09985  2.8673  2.8732
+  1426  0.09758  0.10009  2.8673  2.8727
+  1427  0.09758  0.10034  2.8673  2.8722
+  1428  0.09758  0.10058  2.8673  2.8717
+  1429  0.09758  0.10083  2.8673  2.8712
+  1430  0.09758  0.10107  2.8673  2.8707
+end
+torsion branch, 400-1400 ft/s: max |g difference| 0.0038 (Nastran g range -0.042 .. 0.101); max frequency difference 0.21 %
+
+FLAAP K method with the same DLM table: flutter 1073.58 ft/s (PK 1073.68 ft/s: -0.009 %), f 3.0723 Hz
+
+% FLAAP strip theory from a config (config_ha145c_strip_k.txt: aero_method strip, aero_deck ha145c.bdf CAERO4 / PAERO4, K method)
+% against MSC Nastran HA145C (CAERO4 strip theory, exact Theodorsen function, K method)
+flutter_speed_fts          FLAAP  1153.32   Nastran 1152    +0.11 %   (Nastran Point 6 row 2: 1152.44, g -4.6e-5)
+flutter_freq_hz            FLAAP   3.0186   Nastran 3.01893    -0.01 %
+divergence_speed_fts       FLAAP  1419.42   Nastran 1419.8    -0.03 %   (static, Re Q(0) extrapolated from k = 0.0001)
+
+table k_method_roots_vs_nastran   % first two roots of every K-method point (Listing 8-10): FLAAP config run (branch 1 / 2, interpolated in log k) against Nastran at the same k
+  k  root  v_flaap  v_nastran  v_diff_pct  g_flaap  g_nastran  f_flaap  f_nastran
+  0.2000  1  354.66  354.63  +0.009  -0.20870  -0.20859  2.0644  2.0644
+  0.1600  1  446.01  445.98  +0.007  -0.28627  -0.28614  2.0770  2.0770
+  0.1200  1  596.86  596.80  +0.010  -0.43546  -0.43521  2.0844  2.0845
+  0.1100  1  649.77  649.75  +0.003  -0.49244  -0.49224  2.0803  2.0803
+  0.1000  1  711.04  711.00  +0.006  -0.55960  -0.55938  2.0693  2.0695
+  0.0900  1  781.77  781.75  +0.002  -0.63640  -0.63623  2.0477  2.0479
+  0.0800  1  863.11  863.13  -0.002  -0.72031  -0.72019  2.0096  2.0098
+  0.0700  1  955.89  955.94  -0.006  -0.80511  -0.80511  1.9474  1.9477
+  0.0600  1  1059.98  1060.09  -0.011  -0.87900  -0.87908  1.8511  1.8513
+  0.0500  1  1172.87  1173.11  -0.021  -0.92114  -0.92129  1.7069  1.7073
+  0.0400  1  1286.64  1286.88  -0.019  -0.89867  -0.89883  1.4981  1.4983
+  0.0010  1  1420.98  1421.73  -0.052  -0.02612  -0.02504  0.0414  0.0414
+  0.2000  2  583.26  583.23  +0.005  -0.05268  -0.05267  3.3951  3.3952
+  0.1600  2  711.21  711.20  +0.001  -0.05551  -0.05552  3.3120  3.3121
+  0.1200  2  906.82  906.76  +0.006  -0.03903  -0.03908  3.1670  3.1671
+  0.1100  2  974.56  974.54  +0.002  -0.02841  -0.02843  3.1201  3.1202
+  0.1000  2  1055.00  1054.90  +0.009  -0.01493  -0.01495  3.0705  3.0705
+  0.0900  2  1152.58  1152.44  +0.012  -0.00010  -0.00005  3.0189  3.0189
+  0.0800  2  1273.77  1273.67  +0.008  0.01249  0.01258  2.9658  2.9658
+  0.0700  2  1427.89  1427.75  +0.009  0.01433  0.01456  2.9089  2.9090
+  0.0600  2  1624.84  1624.88  -0.003  -0.01564  -0.01517  2.8373  2.8377
+  0.0500  2  1848.04  1848.42  -0.021  -0.10885  -0.10854  2.6894  2.6901
+  0.0400  2  2059.05  2059.32  -0.013  -0.22574  -0.22574  2.3973  2.3976
+  0.0010  2  2874.64  2875.82  -0.041  -0.02336  -0.02242  0.0837  0.0837
+end
+largest speed difference of these 24 roots (k >= 0.001; the branch tables of the config run end at k = 0.001): 0.052 %, largest frequency difference 0.048 %
+
+% cross-check: Python-API script strip_theory_ha145c.py (same strip code, DLM mesh rows as strips): flutter 1152.88 ft/s (config 1153.32), divergence 1419.45 ft/s (config 1419.42)
+divergence_2nd_fts (script) FLAAP  2871.86   Nastran 2873    -0.04 %
+divergence_3rd_fts (script) FLAAP  4484.55   Nastran 4486    -0.03 %
+
+DLM -> strip theory: flutter speed FLAAP +7.4 % (guide +9.1 %, Nastran 1056 -> 1152 ft/s); divergence speed FLAAP -13.8 % (guide -14.0 %)
+HA145D check without aileron: strip theory, PK, Jones C(k) (config_ha145c_strip_pk_jones.txt): flutter 1143.18 ft/s against Nastran HA145D 1133 ft/s (+0.90 %); HA145D also has an aileron with hinge-flap strip terms, which FLAAP's strip theory lacks
+
+table compare_rows
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도"  "BAH 날개, DLM, PK, M 0"  ft/s  1074  1056  1.67  "MSC Nastran 항공탄성 해석 사용자 안내서 2023.1, 예제 HA145B, 본문 PDF p.444 (Listing 8-7 Point 2)"
+  "플러터 주파수"  "BAH 날개, DLM, PK, M 0"  Hz  3.072  3.089  -0.55  "같은 표 Point 2의 1000 / 1100 ft/s 사이 선형 보간 (PDF p.456)"
+  "발산 속도"  "BAH 날개, DLM, M 0 (정적 발산)"  ft/s  1647  1651  -0.23  "같은 예제, PDF p.444 (Figure 8-5, Point 1)"
+  "발산 속도"  "BAH 날개, DLM, PK 실행이 함께 낸 정적 발산"  ft/s  1647  1651  -0.23  "같은 예제, PDF p.444 (Figure 8-5, Point 1)"
+  "1차 굽힘 주파수"  "BAH 날개, 고정단"  Hz  2.037  2.037  0.00  "Listing 8-7 실수 고유값 표, PDF p.453"
+  "1차 비틀림 주파수"  "BAH 날개, 고정단"  Hz  3.553  3.553  0.00  "같은 표"
+  "플러터 속도"  "BAH 날개, 스트립 이론 (설정 파일), K법, M 0"  ft/s  1153  1152  0.11  "예제 HA145C, 본문 PDF p.459 (Point 6, k = 0.090)"
+  "플러터 주파수"  "BAH 날개, 스트립 이론 (설정 파일), K법"  Hz  3.019  3.019  -0.01  "같은 예제, Listing 8-10 Point 6, PDF p.469"
+  "발산 속도"  "BAH 날개, 스트립 이론 (설정 파일, k -> 0)"  ft/s  1419  1420  -0.03  "같은 예제, PDF p.460 (Point 13)"
+  "2차 발산 속도"  "BAH 날개, 스트립 이론 (Python 호출, 교차 확인)"  ft/s  2872  2873  -0.04  "같은 예제, PDF p.460"
+  "플러터 속도 (Jones 근사 C(k), 조종면 없음)"  "BAH 날개, 스트립 이론 (설정 파일), PK"  ft/s  1143  1133  0.90  "예제 HA145D (조종면 포함), PDF p.471; FLAAP은 조종면 자유도 없이 계산"
+end

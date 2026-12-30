@@ -1,0 +1,42 @@
+% IFASD 2013 T-tail (Murua et al., section 3.2): FLAAP DLM pk against the three codes of Table 2 p.9
+% V m/s, f Hz; diff = 100 (FLAAP / code - 1); the three codes are other analyses, not experiments
+
+table table2
+  floor_symmetry  code  V_code  f_code  V_flaap  f_flaap  dV_pct  df_pct
+  on  CSIR  180  1.80  179.09  1.785  -0.5  -0.8
+  on  AiM  182  1.76  179.09  1.785  -1.6  +1.4
+  on  SHARP  178  1.80  179.09  1.785  +0.6  -0.8
+  off  CSIR  199  1.78  197.22  1.791  -0.9  +0.6
+  off  AiM  201  1.77  197.22  1.791  -1.9  +1.2
+  off  SHARP  195  1.80  197.22  1.791  +1.1  -0.5
+end
+
+table ratio  % flutter speed with / without the floor
+  FLAAP  0.9081
+  CSIR  0.9045
+  AiM  0.9055
+  SHARP  0.9128
+end
+
+table vacuo_frequencies  % in-vacuo, the paper p.9 text
+  mode  f_paper  f_flaap  diff_pct
+  fin_torsion  1.7  1.657  -2.5
+  fin_bending_1  2.9  2.876  -0.8
+  fin_bending_2  10.0  11.346  +13.5
+end
+
+table sensitivity  % inputs the paper does not give, and numerical settings
+  run  V_flaap  f_flaap  dV_pct_vs_base  other_crossings
+  floor_off  197.22  1.791  +0.0  "197.2,1.791,flutter"
+  floor_off_inertia_split  202.80  1.765  +2.8  "202.8,1.765,flutter"
+  floor_off_M059  201.14  1.803  +2.0  "201.1,1.803,flutter"
+  floor_off_htp_kh10  197.24  1.791  +0.0  "197.2,1.791,flutter"
+  floor_off_mesh10x30x40  198.09  1.793  +0.4  "198.1,1.793,flutter"
+  floor_off_fe24  196.47  1.796  -0.4  "196.5,1.796,flutter"
+  floor_off_nm12  197.19  1.791  -0.0  "197.2,1.791,flutter"
+  floor_on  179.09  1.785  +0.0  "179.1,1.785,flutter"
+  floor_on_inertia_split  183.85  1.759  +2.7  "183.8,1.759,flutter"
+  floor_on_M053  176.78  1.793  -1.3  "176.8,1.793,flutter"
+  floor_on_mesh10x30x40  179.87  1.787  +0.4  "179.9,1.787,flutter"
+  floor_on_fe24  178.47  1.790  -0.3  "178.5,1.790,flutter"
+end

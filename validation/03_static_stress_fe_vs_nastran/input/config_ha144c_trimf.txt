@@ -1,0 +1,11 @@
+% Case 03: FLAAP static solution + element stresses of a Nastran deck, compared with MSC Nastran SOL 101 (see ../README.md)
+% HA144C plate (28 CQUAD4) under the TRIMF loads of trim case 1
+model              modal
+mode               static
+title              HA144C plate (28 CQUAD4) under the TRIMF loads of trim case 1
+structure          nastran
+structure_file     ha144c_plate/ha144c_static.bdf
+units              in_lbf_s
+subcase            1
+unsupported_cards  error
+output_dir         ../output/ha144c_trimf

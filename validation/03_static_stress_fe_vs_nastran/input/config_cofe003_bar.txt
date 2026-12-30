@@ -1,0 +1,11 @@
+% Case 03: FLAAP static solution + element stresses of a Nastran deck, compared with MSC Nastran SOL 101 (see ../README.md)
+
+model              modal
+mode               static
+title              CoFE 003 cantilever of 5 CBAR, tip force
+structure          nastran
+structure_file     cofe_003_svanberg_bar/static.dat
+units              si
+subcase            1
+unsupported_cards  error
+output_dir         ../output/cofe003_bar

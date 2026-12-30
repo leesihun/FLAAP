@@ -1,0 +1,21 @@
+number          12
+folder          12_flutter_transonic_agard445_M0954_tsd
+capability      "TSD 플러터: 천음속 후퇴익"
+analysis        flutter
+regime          transonic
+complexity      simple
+level           experiment
+reference       Yates, NASA TM-100492 (1987) Table II (풍동 시험, 약화 날개 모델 3, M 0.954)
+config          input/config_agard445_M0954_tsd_yates_auto.txt
+deck            12_flutter_transonic_agard445_M0954_tsd.pptx
+grade           good
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        플러터 속도 302.47 m/s는 풍동 시험 307.36 m/s보다 -1.6 % 낮고, 플러터 주파수 13.80 Hz는 시험 14.50 Hz보다 -4.8 % 낮다. 해석 옵션 (계수, 두께 처리)을 바꾸면 속도는 시험의 +0.4 ~ -4.3 % 범위에서 움직이고 주파수는 -3.8 ~ -6.6 %이다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도"  "M 0.954, Yates FE 모드 (headline)"  m/s  302.472  307.36  -1.59  "Yates 1987 Table II"
+  "플러터 주파수"  "M 0.954, Yates FE 모드 (headline)"  Hz  13.79796  14.4993  -4.84  "Yates 1987 Table II: 0.3807 x 239.3 rad/s"
+  "플러터 속도"  "M 0.954, 내장 모드 + 측정 진동수"  m/s  308.5256  307.36  0.38  "Yates 1987 Table II"
+  "플러터 주파수"  "M 0.954, 내장 모드 + 측정 진동수"  Hz  13.94981  14.4993  -3.79  "Yates 1987 Table II: 0.3807 x 239.3 rad/s"
+end

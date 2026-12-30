@@ -1,0 +1,22 @@
+% Experimental reference: AGARD 445.6 weakened model 3, Mach 1.141 (supersonic) (level: experiment, wind tunnel)
+% Yates, E.C., NASA TM-100492 (1987), Table II "Flutter data measured in air" (report p. 49 = PDF p. 51 of 78, model 3 row M = 1.141).
+% https://ntrs.nasa.gov/api/citations/19880001820/downloads/19880001820.pdf   SHA-256 7145d3283d6859f7a685a5546515d9f2bdc93cbdefb4a8bcd65002ad54c2dd75
+% Checked 2026-12-16 against the page image (PDF p. 51 rotated), not against OCR text. Row as printed (English units):
+%   M 1.141, rho .000152 slugs/cu ft, mu 182.740, omega_alpha 239.3 rad/s, omega 109.9 rad/s, V 1,195.3 ft/s, q 105.3 lb/sq ft, V/(b_s omega_alpha sqrt(mu)) .4031
+% SI values below = printed value x unit factor (1 ft = 0.3048 m, 1 slug/cu ft = 515.379 kg/m^3); flaap/models/agard445.py FLUTTER_DATA[1.141] holds the same numbers.
+% Note: 0.5 * .000152 * 1195.3^2 = 108.6 lb/sq ft, not the printed 105.3 (printed rho is rounded). FLAAP compares speed at the tunnel density, so q is not used.
+mach        1.141
+test_density_kg_m3   0.07834
+flutter_speed_m_s    364.33
+flutter_speed_index  0.4031
+freq_ratio_wf_over_wa 0.4593
+omega_alpha_rad_s    239.3
+omega_flutter_rad_s  109.9
+mass_ratio_mu        182.740
+b_ref_m              0.2793385
+% flutter frequency = omega / 2 pi = 109.9 / 2 pi = 17.491 Hz  (= 0.4593 * 239.3 / 2 pi = 17.493 Hz)
+% Independent analyses (read from figures, NASA NTRS 20140007309 "Evaluation of Linear, Inviscid, Viscous, and Reduced-Order Modeling Aeroelastic Solutions of the AGARD 445.6 Wing
+% Using Root Locus Analysis", Fig. 22 p. 19 of 29 flutter dynamic pressure, Fig. 23 flutter frequency, M 1.141; reading uncertainty about +-5 psf / +-0.3 Hz):
+%   experiment 105 psf, 17.5 Hz;  linear CAP-TSD about 135 psf (text p. 16: "about 140 psf"), 16.5 Hz;  FUN3D Navier-Stokes fine grid about 144 psf, 19.2 Hz;  FUN3D Euler about 315 psf (text: "about 300 psf"), 29.7 Hz.
+% level: experiment.  Known deviation: FLAAP flutter speed is 9 to 12 % high (see README.md); this is documented, not an accuracy claim.
+% The older configs config_agard445_M1141_machbox.txt / config_agard445_M1141_zona7.txt use FLAAP modes with measured frequencies and density 0.0717.

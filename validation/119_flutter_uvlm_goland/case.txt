@@ -1,0 +1,43 @@
+number          119
+folder          119_flutter_uvlm_goland
+capability      "UVLM 플러터 (시간 영역 와류 격자)"
+analysis        flutter
+regime          subsonic
+complexity      simple
+level           other code
+reference       "Goland 날개. Murua 2012 박사 논문 (Imperial College, SHARP UVLM) pp.110-113, 표 5.2 (ZAERO, Wang et al. UVLM 인용); Maraniello & Palacios 2019 AIAA J. (SHARPy 선형 UVLM) pp.25-26; SHARPy Goland 회귀 시험 파일 (BSD-3). 다른 해석 코드, 실험 아님. 밀도 1.02 kg/m3는 SHARPy 시험 파일 값(논문에 없음)"
+config          input/config_goland_uvlm_flutter.txt
+deck            119_flutter_uvlm_goland.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "Goland 날개 (밀도 1.02 kg/m3, 기준 코드와 같은 격자 16 x 16): FLAAP UVLM 플러터 169.5 m/s, 68.6 rad/s는 SHARP UVLM 고유값 166 m/s, 72 rad/s보다 +2.1 %, -4.8 %, 시간전진 165 m/s, 69 rad/s보다 +2.7 %, -0.6 %, ZAERO 174.3 m/s보다 -2.7 %이다. 고도 1500 m의 SHARPy 167.8 m/s, 73.2 rad/s (밀도 인쇄 안 됨, 부분 비교)와는 상태공간 167.2 m/s, 68.6 rad/s로 -0.4 %, -6.3 %이다 (가지 추적 오류를 고친 코드로 다시 계산). 속도는 모든 기준과 5 % 이내이고, 주파수 차이의 원인은 모른다 (기준 코드 자체의 두 방법이 4.3 % 다르다)."
+figure          output/compare_goland_uvlm.png
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도"  "UVLM 상태공간 대 SHARP 고유값 (대칭), 밀도 1.02"  m/s  169.52  166  2.12  "Murua 2012 PDF p.112, 표 5.2 p.113"
+  "플러터 주파수"  "같음"  rad/s  68.58  72  -4.75  "Murua 2012 PDF p.112"
+  "플러터 속도"  "UVLM 상태공간 대 SHARP 시간전진"  m/s  169.52  165  2.74  "Murua 2012 PDF p.111, 표 5.2"
+  "플러터 주파수"  "UVLM 상태공간 대 SHARP 시간전진"  rad/s  68.58  69  -0.61  "Murua 2012 PDF p.111"
+  "플러터 속도"  "UVLM PK 대 SHARP 고유값"  m/s  169.44  166  2.07  "Murua 2012 PDF p.112"
+  "플러터 속도"  "대 SHARPy 회귀 시험 (같은 격자, 출판 값 아님)"  m/s  169.52  166  2.12  "test_goland_flutter.py 241, 263행"
+  "플러터 속도"  "대 Wang et al. UVLM"  m/s  169.52  163.8  3.49  "Murua 2012 표 5.2 p.113"
+  "플러터 속도"  "대 ZAERO"  m/s  169.52  174.3  -2.74  "Murua 2012 표 5.2 p.113"
+  "플러터 속도"  "FLAAP DLM PK (마하 0) 대 ZAERO"  m/s  166.57  174.3  -4.44  "Murua 2012 표 5.2 p.113"
+  "플러터 속도"  "UVLM 상태공간, 1500 m 표준대기 밀도 (가정) 대 SHARPy, 부분 비교"  m/s  167.17  167.8  -0.37  "Maraniello & Palacios 2019 p.26"
+  "플러터 주파수"  "같음, 부분 비교"  rad/s  68.59  73.2  -6.29  "Maraniello & Palacios 2019 p.26"
+  "플러터 속도"  "UVLM PK, 1500 m 표준대기 밀도 (가정) 대 SHARPy, 부분 비교"  m/s  167.10  167.8  -0.42  "Maraniello & Palacios 2019 p.26"
+  "플러터 주파수"  "같음, 부분 비교"  rad/s  68.46  73.2  -6.47  "Maraniello & Palacios 2019 p.26"
+  "1차 고유 진동수"  "고정단 보"  rad/s  48.16  47.8  0.75  "Maraniello & Palacios 2019 p.25"
+  "2차 고유 진동수"  "고정단 보"  rad/s  95.75  95.5  0.26  "Maraniello & Palacios 2019 p.25"
+  "3차 고유 진동수"  "고정단 보"  rad/s  244.21  241.5  1.12  "Maraniello & Palacios 2019 p.25"
+  "4차 고유 진동수"  "고정단 보"  rad/s  348.07  332.2  4.78  "Maraniello & Palacios 2019 p.25"
+end
+
+table causes
+  item  gap  cause  status
+  "플러터 주파수 대 Maraniello 2019 (1500 m)"  "-6.3 %"  "기준 쪽 흩어짐이 크다: 같은 SHARP 코드의 시간전진 69 rad/s와 고유값 72 rad/s가 4.3 % 다르고 FLAAP 68.6 rad/s는 시간전진 값과 0.6 % 안이다. 밀도(인쇄 안 됨), 격자(30 x 120), 보 모델이 다르나 어느 것이 원인인지 가르지 못했다"  unknown
+  "플러터 주파수 대 SHARP 고유값"  "-4.8 %"  "위와 같다"  unknown
+  "4차 고유 진동수 대 SHARPy 보"  "+4.8 %"  "SHARPy 보는 다른 두 축의 회전 관성과 기하 비선형 보를 쓰고 FLAAP 보에는 없다. 크기는 확인하지 못했다. 플러터(1차 굽힘-1차 비틀림)에는 영향이 작을 것으로 본다"  unknown
+  "UVLM 플러터 속도 대 SHARP (같은 격자)"  "+2.1 %"  "격자 민감도로는 설명되지 않는다: 시위 방향을 촘촘히 하면 내려가고(외삽 약 167.9 m/s) 스팬 방향을 촘촘히 하면 올라간다(171.0 m/s). 같은 격자에서도 +2.1 %다. SHARPy 시험의 중력과 정적 변형, 보 모델 차이는 확인하지 못했다"  unknown
+end

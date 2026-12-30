@@ -1,0 +1,20 @@
+% Experimental reference: AGARD 445.6 weakened model 3 in air, Mach 0.499 (level: experiment, wind tunnel)
+% Yates, E.C., NASA TM-100492 (1987), Table II "Flutter data measured in air" (report p. 49 = PDF p. 51 of 78, model 3 row M = .499).
+% https://ntrs.nasa.gov/api/citations/19880001820/downloads/19880001820.pdf   SHA-256 7145d3283d6859f7a685a5546515d9f2bdc93cbdefb4a8bcd65002ad54c2dd75
+% Checked 2026-12-16 against the page image (PDF p. 51 rotated), not against OCR text. Row as printed (English units):
+%   M .499, rho .000830 slugs/cu ft, mu 33.465, omega_alpha 239.3 rad/s, omega 128.1 rad/s, V 565.8 ft/s, q 133.1 lb/sq ft, V/(b_s omega_alpha sqrt(mu)) .4459
+% SI values below = printed value x unit factor (1 ft = 0.3048 m, 1 slug/cu ft = 515.379 kg/m^3); flaap/models/agard445.py FLUTTER_DATA[0.499] holds the same numbers.
+mach        0.499
+test_density_kg_m3   0.42776
+flutter_speed_m_s    172.46
+flutter_speed_index  0.4459
+freq_ratio_wf_over_wa 0.5353
+omega_alpha_rad_s    239.3
+omega_flutter_rad_s  128.1
+mass_ratio_mu        33.465
+b_ref_m              0.2793385
+% flutter frequency = omega / 2 pi = 128.1 / 2 pi = 20.388 Hz  (= 0.5353 * 239.3 / 2 pi = 20.387 Hz)
+% FLAAP runs of this case use the Yates FE modes (agard445_yates1987_modes.txt) and the test density 0.42776 kg/m^3;
+% the older configs config_agard445_M0499_dlm_pk*.txt use FLAAP modes with measured frequencies 9.60 38.10 50.70 98.50 Hz (Table I, model 3) and density 0.3915.
+% Independent analysis, for the frequency gap only (read from a figure, +-0.3 Hz): NASA, "Evaluation of Linear, Inviscid, Viscous, and Reduced-Order Modeling Aeroelastic Solutions
+% of the AGARD 445.6 Wing Using Root Locus Analysis", NTRS 20140007309, Fig. 23 (p. 19 of 29): FUN3D Navier-Stokes fine grid about 22.0 Hz at M 0.499, experiment 20.4 Hz.

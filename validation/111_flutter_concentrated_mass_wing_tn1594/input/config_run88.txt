@@ -1,0 +1,21 @@
+% TN1594 Table II run 88: weight 7a at 46 in, M 0.3194, rho 0.002099 slug/ft3, static EI and GJ of TN1594 p.4
+title        TN1594 wing run88
+model        flutter
+mode         pk
+damping      0.0
+kmax         2.0
+nk           16
+aero_method  dlm
+velocities   39.9288, 170.6880, 108
+k_list       0.005, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12, 0.15, 0.2, 0.3, 0.5, 1.0
+structure      nastran
+structure_file decks/wing_w46.bdf
+units          si
+nmodes       8
+symmetry     symmetric
+surface1     wing, 0.0, 0.0, 0.0, 0.203200, 0.0, 1.219200, 0.0, 0.203200, 8, 24
+bref         0.101600
+mach         0.3194
+density      1.081780
+output_dir   ../output/run88
+plots        false

@@ -1,0 +1,52 @@
+% Reference numbers of case 114 (15-degree swept aluminium plate wing, M 0.45).  Every number is copied from the page named in `source`.
+% Source files (in this repository):
+%   experiment  validation/ppt_2026-12-10/sources/swept15.pdf     W. J. Tuovila and J. L. McCarty, NACA RM L55E11 (1955), scanned, PDF page = printed page + 1
+%   other code  validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1.pdf   MSC Nastran Aeroelastic Analysis User's Guide 2023.1, PDF page = index of its table of contents
+% The scanned table was read from the page image (not OCR), zoomed to 260 dpi; the digits are printed, reading uncertainty none.
+
+kind            reference_numbers
+case            114
+
+table experiment
+  quantity           value   unit      source
+  mach               0.45    -         "RM L55E11 Table I(a), PDF p.9 (printed p.8), row D, column M"
+  density            0.0023  slug/ft3  "RM L55E11 Table I(a), PDF p.9, row D, column air density"
+  flutter_speed      495     ft/s      "RM L55E11 Table I(a), PDF p.9, row D, column V"
+  flutter_freq       120     Hz        "RM L55E11 Table I(a), PDF p.9, row D, column f_f"
+  f1                 36      Hz        "RM L55E11 Table I(a), PDF p.9, row D, column f1"
+  f2                 210     Hz        "RM L55E11 Table I(a), PDF p.9, row D, column f2"
+  f3                 242     Hz        "RM L55E11 Table I(a), PDF p.9, row D, column f3"
+  wing_weight        0.040   lb        "RM L55E11 Table I(a), PDF p.9, row D, column wing weight"
+end
+
+% The test gives no structural damping and no uncertainty.  Speed of sound of the test: 495 ft/s / 0.45 = 1100 ft/s = 335.28 m/s (derived from the table).
+
+table guide_HA145E
+  quantity               value       unit   source
+  flutter_speed_text     483         ft/s   "MSC guide p.485 (PDF), Example HA145E, text under Output: Vf = 483 ft/sec"
+  flutter_freq_text      113.0       Hz     "MSC guide p.485 (PDF): ff = 113.0 Hz"
+  test_speed_quoted      495         ft/s   "MSC guide p.485 (PDF): test results Vf = 495 ft/sec"
+  test_freq_quoted       120         Hz     "MSC guide p.485 (PDF): test results ff = 120 Hz"
+  stick_model_speed      509         ft/s   "MSC guide p.485 (PDF): Rodden, Harder, Bellinger 1979 stick model, 3 modes"
+  stick_model_freq       134         Hz     "MSC guide p.485 (PDF)"
+  mode1_freq             34.34399    Hz     "MSC guide p.493 (PDF), Listing 8-16, real eigenvalues, mode 1, cycles"
+  mode2_freq             210.0004    Hz     "MSC guide p.493 (PDF), mode 2"
+  mode3_freq             260.4287    Hz     "MSC guide p.493 (PDF), mode 3"
+  mode4_freq             634.7607    Hz     "MSC guide p.493 (PDF), mode 4"
+  gpwg_weight            0.04000018  lb     "MSC guide p.493 (PDF), grid point weight generator, mass 4.000018E-02"
+end
+
+% Flutter summary of the guide (KE method, Point 2 = critical mode) at density ratio 0.967, M 0.45, PDF p.496, first part of the page.
+% Linear read-off of the table at g = 0 (my own interpolation, not printed): V = 490.8 ft/s, f = 112.9 Hz.  This is 8 ft/s (1.6 %) above
+% the text value 483 ft/s; the guide does not explain the difference (the KE damping column may include the assumed g = 0.01).
+table guide_KE_point2
+  V_ft_s     g              f_Hz
+  490.39     -1.4127E-03    113.08
+  499.92     3.3928E-02     102.47
+end
+
+% Inputs of the guide that FLAAP takes over (guide Listing 8-14 / 8-15, PDF p.487-492): MAT1 E 9.2418e6 psi, G 3.4993e6 psi, weight density
+% 0.097464 lb/in3, PSHELL t 0.041 in with the bevelled edges as CQUAD4 corner thicknesses T1-T4, SPC1 12345 at GRIDs 9 and 25 (GRID 17 free),
+% PARAM WTMASS .0025901, PARAM COUPMASS 1, structural damping g = 0.01 (TABDMP1 2000, KDAMP -1), density ratio 0.967 x RHOREF 1.1092e-7 lbf s2/in4,
+% CAERO1 6 x 4 boxes, SPLINE1 on 20 grids, Mach 0.45, reduced frequencies 0.001 ... 0.2.
+% The guide's moduli (9.2418e6 / 3.4993e6 psi instead of the nominal 10.3e6 / 3.9e6 psi) were scaled by the guide to give 210 Hz in mode 2.

@@ -1,0 +1,16 @@
+% Reference (level: other code) - DC-3 M3 full aircraft flutter, FL000, DLM Mach 0.5, 2 % modal damping
+% Sources (copied in research/benchmark_search_2026-12-13/1X_flutter/DC3_LoadsKernel_flutter/SOURCE.md):
+%   Carvalho, Voss, Mariani, CEAS/AIDAA 2025, sec. 4.4 "Flutter Check", printed pp. 17-18, figs. 14-15 (elib.dlr.de/216705)
+%   LoadsKernel doc/tutorials/flutter.ipynb cell 4 (commit f7d90f14), figure reference_flutter_LK.png (same folder)
+% Set-up (jcl_dc3_flutter.py, copied here): mass M3, DLM Ma 0.50, k_red 0.001-3.0, modes 1-21 with rigid modes omitted,
+%   modal damping 0.02, pk method Vtas 20-300 m/s, nearest_neighbour spline
+case_id   14_flutter_subsonic_dc3_fullaircraft
+table first_flutter
+  source                         velocity_m_s  mach   freq_hz  mode
+  loadskernel_paper_2025         195           0.569  none     symmetric_torsion
+  msc_nastran_sol145_paper_2025  203           0.592  none     symmetric_torsion
+  loadskernel_notebook           205           0.60   9.88     7
+end
+% FLAAP (input/config_dc3_flutter_pk.txt, output/run_dc3_flutter_pk): 209.4 m/s, 9.15 Hz, elastic mode 7 (FE mode 13)
+% Differences that remain: spline (FLAAP SPLINE1 surface spline per panel vs LoadsKernel nearest_neighbour),
+%   no flight-mechanics states in FLAAP, and the number of elastic modes (FLAAP 21 elastic; 15 elastic gives 256 m/s).

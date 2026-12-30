@@ -1,0 +1,15 @@
+% Experimental reference: AGARD 445.6 weakened model 3 in R-134a/heavy-gas test medium, Mach 0.954
+% Yates, E.C., NASA TM-100492 (1987), Table II.  https://ntrs.nasa.gov/api/citations/19880001820/downloads/19880001820.pdf
+% Values copied from flaap/models/agard445.py:185 FLUTTER_DATA[0.954]
+% (the same numbers are quoted in input/config_agard445_M0954_tsd.txt line 2: "FSI 0.3059, V_f 307.4 m/s at M 0.954")
+mach        0.954
+test_density_kg_m3   0.06339
+flutter_speed_m_s    307.36
+flutter_speed_index  0.3059
+freq_ratio_wf_over_wa 0.3807
+omega_alpha_rad_s    239.3
+mass_ratio_mu        225.820
+b_ref_m              0.2793385
+% flutter frequency = 0.3807 * 239.3 / (2 pi) = 14.499 Hz   (derived, not a table value)
+% FLAAP run uses density 0.05802 = test density x (model mass / test mass) and measured ground-vibration frequencies 9.60 38.10 50.70 98.50 Hz
+% level: experiment (the TSD mean flow uses a NACA 65A004 section, tsd_thickness naca65a004)

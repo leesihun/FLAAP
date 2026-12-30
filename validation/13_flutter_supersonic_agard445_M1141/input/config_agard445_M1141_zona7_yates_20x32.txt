@@ -1,0 +1,25 @@
+% FLAAP config - AGARD 445.6 weakened model 3, M = 1.141 (supersonic), ZONA51-type panels (zona7) + PK
+% structure : agard445_yates1987_modes.txt = Yates (1987) NASA TM-100492 Table 2 + Table 4 FE modes (same file as
+%             the M 0.499 case; 4 modes, 9.5992 / 38.1650 / 48.3482 / 91.5448 Hz, inch units)
+% aero      : no surface rows - the wing planform is built from the structural joints (auto aero geometry)
+% density   : test-medium density of the experiment, 0.07834 kg/m^3 (Yates 1987 Table II)
+% isa_delta_temp: speed of sound of the test V/M = 364.33/1.141 = 319.3 m/s at the ISA altitude of that density
+% reference : experiment, Yates 1987 NASA TM-100492 Table II (see reference_yates1987.txt)
+model        flutter
+mode         pk
+title        AGARD 445.6 - M 1.141 - zona7 PK (Yates FE modes), 20x32 panels
+structure       modal_txt
+structure_file  agard445_yates1987_modes.txt
+nmodes       4
+symmetry     symmetric
+mach         1.141
+aero_method  zona7
+spline       ips
+nchord 20
+nspan 32
+bref         0.2793385
+k_list       0.0001, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.9, 1.2
+density      0.07834
+isa_delta_temp 36.3
+velocities   150, 700, 221
+output_dir   ../output/grid_20x32

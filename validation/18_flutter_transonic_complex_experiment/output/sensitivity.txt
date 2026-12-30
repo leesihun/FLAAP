@@ -1,0 +1,25 @@
+% V_f [m/s] and f_f [Hz] of FLAAP at the experimental density, one change at a time
+% (merged from two runs of ../input/sensitivity_tn7544.py: the first run had the 20 x 32 and spline variants wrongly typed)
+table sensitivity
+variant mach V_exp V_flaap dV_pct f_flaap
+"base (report grid 10x16, 9 modes)" 0.603 93.52 99.54 +6.44 13.120
+"6 modes" 0.603 93.52 101.71 +8.76 13.160
+"4 modes" 0.603 93.52 113.21 +21.05 13.914
+"3 modes" 0.603 93.52 119.83 +28.14 13.878
+"boxes 10 x 16 uniform" 0.603 93.52 100.04 +6.97 13.075
+"damping 0.005" 0.603 93.52 100.01 +6.94 13.102
+"damping 0.02" 0.603 93.52 101.46 +8.49 13.054
+"boxes 20 x 32 (uniform)" 0.603 93.52 99.46 +6.35 13.057
+"spline tps" 0.603 93.52 99.54 +6.44 13.120
+"spline ips" 0.603 93.52 99.54 +6.44 13.120
+"base (report grid 10x16, 9 modes)" 0.907 145.32 156.37 +7.60 10.978
+"6 modes" 0.907 145.32 159.14 +9.51 11.042
+"4 modes" 0.907 145.32 181.58 +24.95 11.830
+"3 modes" 0.907 145.32 189.07 +30.11 12.178
+"boxes 10 x 16 uniform" 0.907 145.32 156.07 +7.39 10.978
+"damping 0.005" 0.907 145.32 157.81 +8.59 11.033
+"damping 0.02" 0.907 145.32 161.79 +11.33 11.176
+"boxes 20 x 32 (uniform)" 0.907 145.32 155.15 +6.76 10.912
+"spline tps" 0.907 145.32 156.37 +7.60 10.978
+"spline ips" 0.907 145.32 156.37 +7.60 10.978
+end

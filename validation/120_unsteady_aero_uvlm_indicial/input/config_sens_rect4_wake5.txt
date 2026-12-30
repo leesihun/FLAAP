@@ -1,0 +1,14 @@
+% FLAAP config - case 120: rect4 wake 5 chords
+% s = 2 U t / c0 (half root chords). Reference: see ../README.md
+model        uvlm
+mode         impulsive
+title        rect4 wake 5 chords
+symmetry     symmetric
+surface1     wing, 0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 1.0, 8, 16
+velocity     10.0
+density      1.225
+alpha        1.0
+dt           0.0125
+t_end        1.2
+wake_length  5
+output_dir   ../output/sens_rect4_wake5

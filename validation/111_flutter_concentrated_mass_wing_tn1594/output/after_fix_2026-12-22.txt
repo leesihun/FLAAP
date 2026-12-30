@@ -1,0 +1,37 @@
+% 111 수정 후 결과 (2026-12-22 수정, 2026-12-23 재계산). 이 폴더의 다른 출력은 바꾸지 않았다.
+% 수정: flaap/flutter.py steady_gaf / static_divergence. k_list에 k = 0이 없어도 GAF 표를 k = 0으로
+% 외삽해 det(K - q Re Q(0)) = 0의 정적 발산을 구하고, PK 교차 표에 source static의 divergence 점으로 넣는다.
+% 이전에는 k = 0이 없으면 정적 발산을 계산하지 않았고, PK 분기 1이 안정한 실근을 따라가 발산 교차가 빠졌다.
+% 재계산 출력: 같은 입력 설정 (input/config_runNN.txt), 출력은 임시 폴더. 속도는 진대기속도.
+
+table flutter_pk_crossings
+% run   kind        V_before_m/s  V_after_m/s  ft/s_after  f_Hz    note
+  93    flutter     116.900       116.900      383.5       16.894  변화 없음
+  93    divergence  -             128.528      421.7       0       새로 나옴 (이전 없음)
+  93    flutter     157.565       157.565      516.9       31.984  변화 없음
+  94    divergence  -             128.887      422.9       0       새로 나옴, 이제 critical
+  94    flutter     151.042       151.042      495.5       30.751  변화 없음 (이전 critical)
+  94    flutter     165.982       165.982      544.6       14.557  변화 없음
+  95    divergence  -             128.808      422.6       0       새로 나옴, 이제 critical
+  95    flutter     139.035       139.035      456.2       15.533  변화 없음 (이전 critical)
+  95    flutter     153.022       153.022      502.0       31.105  변화 없음
+  90    divergence  128.384       128.384      421.2       0       PK 비주기 교차, 변화 없음
+  90    flutter     131.170       131.170      430.3       25.846  변화 없음
+end
+
+table summary_flutter_pk
+% run   critical_before          critical_after             V_divergence_before  V_divergence_after
+  93    flutter 116.900          flutter 116.900            none                 128.528
+  94    flutter 151.042          divergence 128.887         none                 128.887
+  95    flutter 139.035          divergence 128.808         none                 128.808
+  90    divergence 128.384       divergence 128.384         none                 128.361
+end
+
+% 같은 모델의 trim divergence: 421.2 ft/s (README, 시험 90). 위 PK 정적 발산 421.7 / 422.9 / 422.6 ft/s와
+% 0.1 ~ 0.4 % 안에서 맞는다 (추 위치가 달라 질량만 다르고 강성과 공력은 같다).
+% run 90의 V_divergence 128.361 m/s는 k = 0으로 외삽한 Re Q(0)의 값이고 (k_list에 k = 0이 없음),
+% 교차 표의 비주기 교차 128.384 m/s와 0.02 % 차이이다.
+% README의 플러터 비교 표 (시험 91, 93, 95 등의 플러터 속도)는 바뀌지 않는다. 바뀌는 것은 results.txt의
+% summary.flutter_pk.critical (시험 94, 95: 플러터 -> 발산)과 V_divergence, flutter_pk.txt의 points 표이다.
+% 시험 94의 비고 "Flutter debatable; looked closer to divergence" (TN 1594 Table II)와 맞게 FLAAP도 이제
+% 발산 (422.9 ft/s)을 먼저 낸다.

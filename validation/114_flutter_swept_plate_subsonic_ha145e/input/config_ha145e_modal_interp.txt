@@ -1,0 +1,10 @@
+% 114 sensitivity (not the result): modes with nastran_corner_thickness interp (stiffness and mass with the interpolated corner thickness)
+model          modal
+mode           analysis
+title          HA145E plate model - FE modes, corner thickness interp (sensitivity)
+structure      nastran
+structure_file ha145e_deck.bdf
+units          in_lbf_s
+nmodes         4
+nastran_corner_thickness interp
+output_dir     ../output/modal_ha145e_interp

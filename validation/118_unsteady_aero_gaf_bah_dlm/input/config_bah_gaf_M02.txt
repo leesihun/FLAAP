@@ -1,0 +1,20 @@
+% FLAAP config - generalized aerodynamic force matrices Q(k) of the BAH wing + tail model of the pyNastran test case bah_plane_qhh
+% (SOL 145, MKAERO1: Mach 0 and 0.2, k = 0.001 ... 10).  Reference: the QHH matrices Nastran wrote with OUTPUT4 (sources/bah_plane_qhh.op4).
+% Deck -> keys: structure_bah.inc (CBAR / RBE2 / RBAR / CONM2, SI units), aero_bah.inc + interface_bah.inc (two CAERO1: wing 200 boxes,
+% tail 28 boxes; SPLINE2 on both), AERO 2 REFC 4.0 RHOREF 1.225 SYMXZ 1 (half model, symmetric motion), EIGR 401 LAN 8 modes:
+% rigid modes true + nmodes 6 elastic = the 8 modes Nastran used (the 2 residual-vector modes 9 and 10 of its 10 x 10 QHH are not compared).
+model              flutter
+mode               gaf
+title              bah_plane_qhh - GAF Q(k), Mach 0.2
+structure          nastran
+structure_file     bah_plane_qhh.bdf
+aero_deck          bah_plane_qhh.bdf
+units              si
+unsupported_cards  ignore
+rigid_modes        true
+nmodes             6
+mach               0.2
+density            1.225
+k_list             0.001, 0.05, 0.10, 0.20, 0.50, 1.0, 1.2, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 10.0
+plots              false
+output_dir         ../output/bah_gaf_M02

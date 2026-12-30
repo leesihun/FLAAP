@@ -1,0 +1,18 @@
+% in-vacuo modes (paper p.9: 1.7, 2.9, 10.0 Hz)
+title          IFASD 2013 T-tail modal_vacuo
+model          modal
+mode           analysis
+structure      nastran
+structure_file decks/ttail_std_paper.bdf
+units          si
+nmodes         8
+symmetry       none
+surface1       fin, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 6.0, 2.0, 8, 24
+surface2       htp, 0.0, -4.0, 6.0, 2.0, 0.0, 4.0, 6.0, 2.0, 8, 32
+spline_scope   surface
+spline_tol     0.1
+bref           1.0
+mach           0.0
+density        1.225
+plots          false
+output_dir     ../output/modal_vacuo

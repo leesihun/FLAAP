@@ -1,0 +1,21 @@
+% 114: subsonic DLM flutter of the 15-degree swept aluminium plate wing (NACA RM L55E11 Table I row D, MSC Nastran HA145E)
+% structure: the plate model of the guide (ha145e_deck.bdf, rebuilt from the printed echo), solved by FLAAP's own shell FE
+% aero: the guide's CAERO1 / SPLINE1 / SET1 cards (6 x 4 boxes, 20 spline grids), read from the same deck
+% test point (Table I row D): M 0.45, rho 0.0023 slug/ft^3 = 1.18537 kg/m^3, V 495 ft/s, f 120 Hz
+% speed of sound 495 ft/s / 0.45 = 1100 ft/s = 335.28 m/s (the test M and V)
+model          flutter
+mode           pk
+title          HA145E swept plate M 0.45 - DLM PK (guide density 0.967)
+structure      nastran
+structure_file ha145e_deck.bdf
+units          in_lbf_s
+aero_deck      ha145e_deck.bdf
+nmodes         4
+damping        0.005
+mach           0.45
+aero_method    dlm
+speed_of_sound 335.28
+density        1.14618   # 0.967 x 1.18537 (guide FLFACT 1 x RHOREF 1.1092e-7)
+k_list         0, 0.01, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12, 0.14, 0.16, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.4, 2.0
+velocities     90, 250, 161
+output_dir     ../output/pk_guide_density

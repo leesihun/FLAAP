@@ -1,0 +1,43 @@
+number          113
+folder          113_flutter_panel_piston_tnd3171
+capability      "피스톤 이론 판 플러터 (PK): 사방 단순지지 정사각형 판, 초음속"
+analysis        flutter
+regime          supersonic
+complexity      simple
+level           other code
+reference       MSC Nastran Aeroelastic Analysis User's Guide 2023.1 예제 HA145HA (PDF 546쪽, 같은 판의 Nastran 피스톤 이론 해석)와 공개 Nastran f06 예제. 해석해: NASA TN D-3171 Table II (인쇄 30쪽), Hedgepeth (1957, 가이드 Table 8-4 PDF 551쪽). 판 플러터의 시험값은 이 저장소에 없음
+config          input/config_ha145ha_M3.txt
+deck            113_flutter_panel_piston_tnd3171.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        마하 2와 3에서 플러터 속도 1926 ft/s, 2448 ft/s는 Nastran 해석 1919 ft/s, 2436 ft/s와 +0.4 %, +0.5 %로 같고, 공기 감쇠 없는 극한의 판 안정 변수 λ는 해석해 512.5에 격자를 40 x 40으로 촘촘하게 하면 +0.4 %까지 다가간다. Hedgepeth 값 (492, 499)과는 +9.0 %, +6.4 %로 5 %를 넘지만 같은 판의 Nastran 피스톤 이론도 +8.1 %, +5.4 %로 같은 정도 벗어난다. 시험과의 비교는 하지 못했다.
+figure          output/comparison.png
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도"  "HA145HA 판, 마하 2, 15모드 (headline)"  ft/s  1925.9  1919  0.36  "MSC 가이드 HA145HA 본문 (PDF 546쪽), Nastran"
+  "플러터 주파수"  "HA145HA 판, 마하 2"  Hz  174.45  171  2.02  "MSC 가이드 HA145HA 본문 (PDF 546쪽), Nastran"
+  "판 안정 변수 lambda"  "HA145HA 판, 마하 2, Nastran과"  -  536.37  532  0.82  "MSC 가이드 HA145HA 본문 (PDF 546쪽), Nastran 피스톤 이론"
+  "판 안정 변수 lambda"  "HA145HA 판, 마하 2, Hedgepeth와"  -  536.37  492  9.02  "Hedgepeth 1957 값, MSC 가이드 Table 8-4 (PDF 551쪽)"
+  "플러터 속도"  "HA145HA 판, 마하 3, 15모드 (headline)"  ft/s  2448.4  2436  0.51  "MSC 가이드 HA145HA 본문 (PDF 546쪽), Nastran"
+  "플러터 주파수"  "HA145HA 판, 마하 3"  Hz  174.05  173  0.61  "MSC 가이드 HA145HA 본문 (PDF 546쪽), Nastran"
+  "판 안정 변수 lambda"  "HA145HA 판, 마하 3, Nastran과"  -  530.89  526  0.93  "MSC 가이드 HA145HA 본문 (PDF 546쪽), Nastran 피스톤 이론"
+  "판 안정 변수 lambda"  "HA145HA 판, 마하 3, Hedgepeth와"  -  530.89  499  6.39  "Hedgepeth 1957 값, MSC 가이드 Table 8-4 (PDF 551쪽)"
+  "판 안정 변수 lambda"  "무감쇠 극한, 10 x 10 요소 15모드, 마하 3"  -  522.4  512.5  1.93  "NASA TN D-3171 Table II (인쇄 30쪽), a/b = 1, kx = 0, r = 0, 해석해"
+  "판 안정 변수 lambda"  "무감쇠 극한, 10 x 10 요소 15모드, 마하 2"  -  522.37  512.5  1.93  "NASA TN D-3171 Table II (인쇄 30쪽), 해석해"
+  "판 안정 변수 lambda"  "무감쇠 극한, 20 x 20 요소 40모드, 마하 3"  -  516.63  512.5  0.81  "NASA TN D-3171 Table II (인쇄 30쪽), 해석해"
+  "판 안정 변수 lambda"  "무감쇠 극한, 40 x 40 요소 40모드, 마하 3"  -  514.57  512.5  0.40  "NASA TN D-3171 Table II (인쇄 30쪽), 해석해"
+  "판 안정 변수 lambda"  "무감쇠 극한, 10 x 10 판 프리셋 (plate_supports all simple) 15모드, 마하 3"  -  522.21  512.5  1.90  "NASA TN D-3171 Table II (인쇄 30쪽), 해석해"
+  "플러터 주파수"  "무감쇠 극한, 10 x 10 요소, 마하 3 (해석해의 phi로 환산한 값과)"  Hz  173.44  171.59  1.07  "TN D-3171 Table II phi_cr 19.22로 환산 (sqrt(phi) x f1 / 2, f1 = 78.28 Hz 가이드 해석값): 환산값"
+  "플러터 속도"  "300 x 300 x 1.5 mm 판, 마하 3, 20 x 20 요소"  m/s  992.81  999.5  -0.67  "Nastran f06 (공개 SOL 145 CAERO5 예제, MSC Student Edition 2021.1), 부호가 바뀌는 두 행을 선형 보간"
+  "플러터 주파수"  "300 x 300 x 1.5 mm 판, 마하 3"  Hz  174.84  175.88  -0.59  "Nastran f06, 같은 두 행 보간"
+  "모드 1 진동수"  "10 x 10 요소 FE vs Nastran"  Hz  79.136  78.575  0.71  "MSC 가이드 HA145HA 실고유치 (PDF 561쪽), Nastran"
+  "모드 1 진동수"  "10 x 10 요소 FE vs 해석식"  Hz  79.136  78.28  1.09  "MSC 가이드 HA145HA 본문 (PDF 545쪽), 해석식"
+  "모드 2 진동수"  "10 x 10 요소 FE vs Nastran"  Hz  203.75  200.43  1.66  "MSC 가이드 HA145HA 본문 (PDF 545-546쪽), Nastran"
+  "모드 2 진동수"  "10 x 10 요소 FE vs 해석식"  Hz  203.75  195.7  4.11  "MSC 가이드 HA145HA 본문 (PDF 546쪽), 해석식"
+end
+
+table causes
+  item  gap  cause  status
+  "판 안정 변수 lambda, Hedgepeth 대비 (마하 2, 3)"  "+9.0 % / +6.4 %"  "같은 판의 Nastran 피스톤 이론도 Hedgepeth 값 492, 499에 대해 532, 526 (+8.1 %, +5.4 %)으로 같은 방향으로 같은 정도 벗어나므로 FLAAP만의 문제가 아니다. 피스톤 이론이 Hedgepeth의 기준값보다 lambda를 크게 주는 것으로 보이고 가이드도 ZONA51 값 (507, 515)이 Hedgepeth에 더 가깝다고 적는다. Hedgepeth가 쓴 공력 이론의 종류는 확인하지 못했고 같은 판을 FLAAP의 다른 초음속 공력 (ZONA51 패널)으로 돌려 보지는 않았다."  candidate
+end

@@ -1,0 +1,16 @@
+% FLAAP config - MSC Nastran HA145B, static divergence of the same wing (DLM, k -> 0): the divergence dynamic pressure of the
+% clamped BAH wing.  Reference: divergence 1651 ft/s (PK V-g summary, point 1, guide p.430 and Listing 8-7).
+% Same deck, same structure, aero_deck and nmodes as config_ha145b_dlm_pk.txt.
+model              trim
+mode               divergence
+title              MSC Nastran HA145B - BAH wing, DLM, static divergence
+structure          nastran
+structure_file     ha145b.bdf
+units              in_lbf_s
+aero_deck          ha145b.bdf
+unsupported_cards  ignore
+nmodes             10
+mach               0.0
+density            1.22557
+plots              true
+output_dir         ../output/ha145b_divergence

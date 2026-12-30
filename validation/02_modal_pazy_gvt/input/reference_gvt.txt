@@ -1,0 +1,43 @@
+% Reference numbers of case 02 (ground vibration tests, GVT). Every number is copied from the source named in its row.
+% Kind of reference: experiment (GVT). The paper's own FE column is printed for context, it is not the reference.
+
+% ---------------------------------------------------------------------------------------------------------
+% A. Delft-Pazy wing, GVT without skin and with Oralight skin
+% Source: input/sources/Delft2022.pdf (Mertens, Sodja, Sciacchitano, van Oudheusden, "Experimental Aeroelastic Characterization of a Very Flexible
+%         Wing in Steady and Unsteady Inflow", AIAA 2022-1344, DOI 10.2514/6.2022-1344), Table 2, printed page 6 (PDF page 7).
+%         Table 2 is read from the rendered page (the text layer scrambles the columns): GVT frequencies, FE frequencies
+%         of the paper, MAC between the paper's FE model and the GVT shapes (SimCenter 3D).
+% The with-skin numbers are repeated in Table 1 of the journal version: input/sources/Delft.pdf (Mertens et al., "Nonintrusive experimental aeroelastic analysis of a highly flexible wing", AIAA Journal 61(7), 3062-3077, 2023,
+%         DOI 10.2514/1.J062476), Table 1, printed page 3065 (PDF page 5) with the same GVT frequencies and the same MAC.
+% The GVT shapes themselves are not in the repository (no data of the test points): only the paper's MAC values.
+% ---------------------------------------------------------------------------------------------------------
+table delft_gvt
+  mode  type            skin     gvt_hz  paper_fe_hz  paper_mac  source
+  1     "first bending"   without  2.9     2.8          0.92       "Delft2022.pdf Table 2, p.6"
+  2     "second bending"  without  19.7    18.9         0.98       "Delft2022.pdf Table 2, p.6"
+  3     "first torsion"   without  25.0    24.9         0.97       "Delft2022.pdf Table 2, p.6"
+  4     "third bending"   without  57.2    54.7         0.97       "Delft2022.pdf Table 2, p.6"
+  5     "second torsion"  without  103.5   94.4         0.82       "Delft2022.pdf Table 2, p.6"
+  1     "first bending"   with     3.2     3.3          0.96       "Delft2022.pdf Table 2, p.6; Delft.pdf Table 1, p.3065"
+  2     "second bending"  with     22.5    21.9         0.99       "Delft2022.pdf Table 2, p.6; Delft.pdf Table 1, p.3065"
+  3     "first torsion"   with     29.5    28.1         0.97       "Delft2022.pdf Table 2, p.6; Delft.pdf Table 1, p.3065"
+  4     "third bending"   with     65.0    63.1         0.96       "Delft2022.pdf Table 2, p.6; Delft.pdf Table 1, p.3065"
+  5     "second torsion"  with     119.7   105.9        0.73       "Delft2022.pdf Table 2, p.6; Delft.pdf Table 1, p.3065"
+end
+
+% ---------------------------------------------------------------------------------------------------------
+% B. Original Pazy wing (Technion), flexible tip rod, no tip mass
+% Source: input/sources/Riso_AE6200_slides_Modal_Flutter.pdf (C. Riso, lecture slides "Flutter Analysis of General Wing Models",
+%         Georgia Tech AE 6200, Spring 2025), slide 17 "Modal analysis: a practical example": "f1 = 4.19 Hz (GVT: 4.26 Hz)" etc.
+%         WEAKER SOURCE: a lecture slide, not the paper. The slide takes the model and the numerical results from
+%         Avin et al., AIAA J. 2022, DOI 10.2514/1.J060621; that paper is not in the repository, so the GVT numbers
+%         could not be checked against it, and the skin / tip-mass condition of the GVT is not stated on the slide.
+%         The slide's FE frequencies (4.19 / 28.46 / 40.74 / 82.38 Hz) are the SOL 103 values of the deck of case 01.
+% ---------------------------------------------------------------------------------------------------------
+table pazy_slide_gvt
+  mode  type            gvt_hz  slide_fe_hz  source
+  1     "first bending"   4.26    4.19         "Riso slides slide 17"
+  2     "second bending"  28.50   28.46        "Riso slides slide 17"
+  3     "first torsion"   42.00   40.74        "Riso slides slide 17"
+  4     "third bending"   81.50   82.38        "Riso slides slide 17"
+end

@@ -1,0 +1,26 @@
+% FLAAP config - mAEWing2 full-aircraft PK flutter with the aero model read from the Nastran SOL 145 deck
+% Same case as config_maewing2_flutter_pk_coarse.txt (same structure .f06, Mach, density, velocities, nmodes,
+% bref, kmax, nk), but the panels and splines come from the deck through aero_deck instead of 14 hand-typed
+% surfaceN lines + spline_bulk: CAERO1 / PAERO1 / AEFACT panels (the deck's own LSPAN / LCHORD divisions,
+% 2046 boxes, not the coarse 320-box mesh of the hand-typed config), SPLINE4 IPS surface splines on the AELIST
+% boxes with the SET1 grids, AERO REFC and SYMXZ (none).  MKAERO1 / FLUTTER / FLFACT are not read: Mach, density
+% and velocities are the keys below.
+model           flutter
+mode            pk
+title           mAEWing2 full-aircraft PK flutter (aero model from the Nastran deck: CAERO1 + SPLINE4)
+structure       nastran
+structure_file  C:/Users/Lee/Desktop/Huni/FLAAP/studio_runs/uploads/pseudo145.f06
+bulk_file       C:/Users/Lee/Desktop/Huni/FLAAP/studio_runs/uploads/sol145_FEMv2p0.bdf
+aero_deck       C:/Users/Lee/Desktop/Huni/FLAAP/studio_runs/uploads/sol145_FEMv2p0.bdf
+mach            0.0
+density         1.225
+velocities      3.4, 69.5, 100
+nmodes          43
+length_scale    0.0254
+mass_scale      175.127
+rigid_modes     true
+bref            0.20282
+kmax            1.0
+nk              14
+
+output_dir      ../output/aerodeck

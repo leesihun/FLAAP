@@ -1,0 +1,28 @@
+% FLAAP validation 119 - Goland wing UVLM flutter at the condition of Maraniello & Palacios 2019 (pdf p25-26)
+% 1500 m altitude: the paper prints no density; FLAAP takes the standard atmosphere at 1500 m (an assumption).
+% wake 18 chords as in the paper; the paper's lattice 30 x 120 (full span) is not used: lattice as the main config
+% (16 x 16 per half span), so this run differs from the paper in lattice and possibly in density.
+model        uvlm
+mode         flutter
+title        Goland wing - linearised UVLM flutter at 1500 m (validation 119)
+structure    beam
+beam_span    6.096
+beam_chord   1.8288
+beam_ei      9.77221e6
+beam_gj      0.987581e6
+beam_mass    35.71
+beam_inertia 8.64
+beam_ea      0.33
+beam_cg      0.43
+nelem        20
+symmetry     symmetric
+nmodes       4
+damping      0.0
+nchord       16
+nspan        16
+kmax         1.0
+nk           14
+altitude     1500
+velocities   150, 190, 9
+wake_chords  18
+output_dir   ../output/uvlm_h1500

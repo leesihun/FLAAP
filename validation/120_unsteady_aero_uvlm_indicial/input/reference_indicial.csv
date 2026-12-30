@@ -1,0 +1,11 @@
+% Reference numbers of case 120, copied from the PDFs in validation/research/benchmark_search_2026-12-22/2_uvlm/ (re-read on the page images, 2026-12-23).
+% k(s) = 1 - a1 exp(-b1 s) - a2 exp(-b2 s) - a3 exp(-b3 s): coef = a1;b1;a2;b2;... ; s in half root chords.
+id,quantity,coef,value,source,file,pdf_page,printed_page,where
+jones_k1_a3,"indicial lift, angle step, elliptic A = 3: circulatory part 1.000 - 0.283 exp(-0.540 s)",0.283;0.540,,Jones NACA TR-681 (1940),NACA_TR681_Jones_1940_unsteady_lift_finite_wing.pdf,9,5,eq. (29); same in Drischler TN 3748 eq. (16) PDF p.11
+jones_k1_a6,"indicial lift, angle step, elliptic A = 6: circulatory part 1.000 - 0.361 exp(-0.381 s)",0.361;0.381,,Jones NACA TR-681 (1940),NACA_TR681_Jones_1940_unsteady_lift_finite_wing.pdf,9,5,eq. (29); same in Drischler TN 3748 eq. (17) PDF p.11
+jones_cla_a3,"steady lift slope, elliptic A = 3 (1.200 pi) per rad",,3.769911,Jones NACA TR-681 (1940),NACA_TR681_Jones_1940_unsteady_lift_finite_wing.pdf,9,5,eq. (29) prefactor 1.200 pi
+jones_cla_a6,"steady lift slope, elliptic A = 6 (1.48 pi) per rad",,4.649557,Jones NACA TR-681 (1940),NACA_TR681_Jones_1940_unsteady_lift_finite_wing.pdf,9,5,eq. (29) prefactor 1.48 pi (eq. (45) p.7 prints 1.500 pi)
+jones_k2_a3,"sharp-edged gust penetration, elliptic A = 3",0.679;0.558;0.227;3.20,,Jones NACA TR-681 (1940); Drischler TN 3748,NACA_TN3748_Drischler_1956_unsteady_lift_functions.pdf,11,9,Drischler eq. (19); Jones eq. (45) PDF p.11
+jones_k2_a6,"sharp-edged gust penetration, elliptic A = 6",0.448;0.290;0.272;0.725;0.193;3.00,,Jones NACA TR-681 (1940); Drischler TN 3748,NACA_TN3748_Drischler_1956_unsteady_lift_functions.pdf,11,9,Drischler eq. (20); Jones eq. (45) PDF p.11
+drischler_k2_a4,"gust penetration, rectangular A = 4 (exponential fit to the tables of W. P. Jones R&M 2117)",0.391;0.285;0.609;1.638,,Drischler NACA TN 3748 (1956),NACA_TN3748_Drischler_1956_unsteady_lift_functions.pdf,12,10,eq. (29)
+drischler_k2_a6,"gust penetration, rectangular A = 6 (same)",0.535;0.299;0.465;2.00,,Drischler NACA TN 3748 (1956),NACA_TN3748_Drischler_1956_unsteady_lift_functions.pdf,12,10,eq. (30)

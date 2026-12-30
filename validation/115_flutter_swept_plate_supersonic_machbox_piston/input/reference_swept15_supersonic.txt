@@ -1,0 +1,43 @@
+% Reference numbers of case 115 (15-degree swept plate wing at M 1.3 and M 3.0).  Every number is copied from the page named in `source`.
+% Source files (in this repository):
+%   experiment  validation/ppt_2026-12-10/sources/swept15.pdf     W. J. Tuovila and J. L. McCarty, NACA RM L55E11 (1955), scanned, PDF page = printed page + 1
+%   other code  validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1.pdf   MSC Nastran Aeroelastic Analysis User's Guide 2023.1, PDF page = index of its table of contents
+% The scanned table was read from the page image (zoomed to 260 dpi), digits are printed, reading uncertainty none.
+% NOTE: the models of HA145F / HA145FA / HA145FB are ALUMINIUM (row C of the table, M 1.30); only HA145G is magnesium (row A, M 3.00).
+
+kind            reference_numbers
+case            115
+
+table experiment
+  row  model      mach   density_slug_ft3  speed_ft_s  freq_Hz  f1  f2  f3  weight_lb  source
+  C    aluminium  1.30   0.00049           1280        102      36  210 254 0.040      "RM L55E11 Table I(a), PDF p.9, row C (A = 15 deg)"
+  A    magnesium  3.00   0.00093           2030        146      37  218 270 0.0257     "RM L55E11 Table I(a), PDF p.9, row A"
+end
+
+table guide_results
+  example   method                          speed_ft_s  freq_Hz  source
+  HA145F    "Mach box (CAERO3), PK"         1582        128      "MSC guide p.498 (PDF), text under Output; test quoted 1280 ft/s, 102 Hz"
+  HA145FA   "ZONA51 (CAERO1 10 x 10), PK"   1576        132      "MSC guide p.507 (PDF), linear interpolation between tabulated values"
+  HA145FB   "ZONA51 + WKK thickness correction, PK"  1405  129   "MSC guide p.510 (PDF)"
+  HA145G    "piston theory (4 x CAERO5, NTHRY 2), PK"  2077  148.6  "MSC guide p.528 (PDF); test quoted 2030 ft/s, 146 Hz"
+  HA75G     "earlier piston solution (Rodden 1987)"    1857  145    "MSC guide p.528 (PDF)"
+  stick     "stick model, 6 modes (Rodden, Harder, Bellinger 1979)"  2170  168.0  "MSC guide p.528 (PDF)"
+end
+
+% HA145G flutter summary, Point 2 (PK, density ratio 0.391, M 3.0): V 2070 ft/s g -1.5270E-02 f 149.408 Hz; V 2080 ft/s g +6.6435E-03 f 148.231 Hz
+% (guide PDF p.539); linear zero crossing 2077.0 ft/s, 148.6 Hz = the text values above.
+
+table guide_modes
+  model        f1       f2        f3        f4         source
+  aluminium    34.34399 210.0003  260.4286  634.7479   "MSC guide p.506 (PDF), Listing 8-19, real eigenvalues (HA145F)"
+  magnesium    35.46724 218.0010  273.6796  655.2139   "MSC guide p.536 (PDF), Listing 8-28, real eigenvalues (HA145G); text p.525: 35.5 and 273.7 Hz, second mode tuned to 218 Hz"
+end
+
+% Inputs of the guide that FLAAP takes over:
+%   HA145F  (p.500-505):  same plate model as HA145E (aluminium, E 9.2418e6 psi, G 3.4993e6 psi, 0.097464 lb/in3), CAERO3 11 Mach boxes along the chord
+%           (PAERO3 NBOX 11), SPLINE1 on 20 grids, density ratio 0.20606 x RHOREF 1.145e-7 lbf s2/in4 (= 0.000489 slug/ft3), M 1.3, g = 0.01 (KDAMP +1), 4 modes.
+%   HA145FA (p.511-516):  CAERO1 10 x 10 boxes, otherwise as HA145F.
+%   HA145FB (p.517-523):  HA145FA with the strip correction factors W of Table 8-3 (PDF p.510; factor 1.2020 ... 0.7980 over the chord) applied by DMI.
+%   HA145G  (p.524-540):  magnesium (E 6.3604e6 psi, G 2.5442e6 psi, 0.0626202 lb/in3, adjusted to the test weight 0.0257 lb), four CAERO5 regions (bevel, middle,
+%           middle, bevel) x 6 strips, NTHRY 2 (Van Dyke with sweep correction), thickness integrals on AEFACT 601 ... 604 (bevel slope 0.079204, thickness ratio 0.019801),
+%           density ratio 0.391 x RHOREF 1.145e-7 lbf s2/in4 (= 0.000928 slug/ft3), M 3.0, g = 0.01, 5 modes.

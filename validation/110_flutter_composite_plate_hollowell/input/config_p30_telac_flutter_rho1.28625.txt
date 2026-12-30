@@ -1,0 +1,21 @@
+% Hollowell (MIT 1981) cantilever graphite/epoxy plate [+30_2/0]s, telac properties, flutter
+% shell 10x40, DLM 8x24, air density 1.28625 kg/m3 (ISA sea level, assumed: the thesis gives no tunnel density)
+model           flutter
+mode            pk
+damping         0.0
+kmax            1.5
+nk              16
+velocities      5, 45, 81
+title           Hollowell [+30_2/0]s telac flutter
+structure       nastran
+structure_file  decks/p30_telac_10x40.bdf
+units           si
+nmodes          8
+symmetry        symmetric
+surface1        plate, 0.0, 0.0, 0.0, 0.07624, 0.0, 0.3053, 0.0, 0.07624, 8, 24
+bref            0.03812
+mach            0.0
+density         1.28625
+output_dir      ../output/p30_telac_flutter_rho1.28625
+plots           false
+animation       false

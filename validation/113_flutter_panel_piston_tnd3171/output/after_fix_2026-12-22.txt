@@ -1,0 +1,14 @@
+% 113 수정 후 결과 (2026-12-22 수정, 2026-12-23 재계산). 이 폴더의 다른 출력은 바꾸지 않았다.
+% 수정: FlutterResult.critical (flaap/flutter.py)과 같은 규칙의 flutter_param.py, launcher/flutter_ext.py.
+% critical은 이제 가장 낮은 flutter / divergence / unstable-at-start 점이다. weak-crossing (g가 weak_crossing_g
+% 안에서만 0을 지나는 약한 교차)은 교차 표에 그대로 남고, 그런 점이 하나도 없을 때만 critical이 된다.
+% 재계산: 같은 입력 설정, 출력은 임시 폴더. 교차 표 (flutter_pk.txt points)는 바뀌지 않는다.
+
+table summary_flutter_pk_critical
+% run                  before_kind    before_V_m/s  before_f_Hz  before_mode  after_kind  after_V_m/s  after_f_Hz  after_mode
+  tnd_limit_20x20_M3   weak-crossing  96038.32      1812.576     30           flutter     100320.6     171.0349    1
+  tnd_limit_40x40_M3   weak-crossing  96023.23      1086.79      18           flutter     100120.8     170.4118    1
+end
+
+% 이제 results.txt의 summary.flutter_pk가 README 비교 표의 값 (build/summarize.py가 points 표의 첫 flutter
+% 행에서 읽은 값)과 같은 점을 준다. README 25행의 "critical이 약한 교차로 잡힐 수 있어서" 우회는 더 필요 없다.

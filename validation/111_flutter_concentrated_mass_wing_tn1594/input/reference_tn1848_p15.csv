@@ -1,0 +1,8 @@
+station_in,calc_Hz,calc_V_over_bomega,calc_ft_s,experiment_Hz,exp_V_over_bomega,exp_ft_s,note
+0,25.27,6.29,333,22.1,7.22,334,no_weight
+11,19.23,8.23,331,17.4,8.88,324,flutter
+17,28.04,6.93,407,26.8,6.81,382,footnote_a_also_16.3_Hz
+30,30.68,8.18,526,,,,divergence
+45,25.67,7.45,401,,,,divergence
+46,24.87,7.06,368,21.8,8.06,368,flutter
+48,23.60,6.07,300,21.4,7.14,320,flutter

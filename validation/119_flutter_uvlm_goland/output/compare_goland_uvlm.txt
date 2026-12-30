@@ -1,0 +1,55 @@
+% validation 119 - FLAAP flutter of the Goland wing against other codes (written by compare_goland_uvlm.py)
+title  Goland wing UVLM flutter: FLAAP vs other codes
+density  1.02
+
+% diff_pct = 100 (FLAAP - reference) / |reference|
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  level  source
+  "flutter speed"  "FLAAP UVLM state space vs SHARP eigenvalue, symmetric, rho 1.02"  m/s  169.5246  166  +2.12  "other code"  "Murua 2012 PhD thesis (SHARP), PDF p.112 text, Fig. 5.12, Fig. 5.13(a); Table 5.2 p113"
+  "flutter frequency"  "same"  rad/s  68.5780  72  -4.75  "other code"  "Murua 2012 PhD thesis (SHARP), PDF p.112 text, Fig. 5.13(a)"
+  "flutter speed"  "FLAAP UVLM state space vs SHARP time marching"  m/s  169.5246  165  +2.74  "other code"  "Murua 2012 PhD thesis (SHARP), PDF p.111 text below Fig. 5.11; Table 5.2 p113"
+  "flutter frequency"  "same"  rad/s  68.5780  69  -0.61  "other code"  "Murua 2012 PhD thesis (SHARP), PDF p.111 text below Fig. 5.11"
+  "flutter speed"  "FLAAP UVLM PK vs SHARP eigenvalue"  m/s  169.4405  166  +2.07  "other code"  "Murua 2012 PhD thesis (SHARP), PDF p.112 text, Fig. 5.12, Fig. 5.13(a); Table 5.2 p113"
+  "flutter speed"  "FLAAP UVLM state space vs SHARPy regression test (rho 1.02, M 16, N 32)"  m/s  169.5246  166  +2.12  "other code"  "SHARPy regression test (BSD-3), sharpy_goland/test_goland_flutter.py.txt lines 241, 263"
+  "flutter speed"  "FLAAP UVLM state space vs Wang et al. UVLM (Table 5.2)"  m/s  169.5246  163.8  +3.49  "other code"  "Wang et al. (quoted in Murua Table 5.2), PDF p.113 Table 5.2"
+  "flutter speed"  "FLAAP UVLM state space vs ZAERO (Table 5.2)"  m/s  169.5246  174.3  -2.74  "other code"  "Wang et al. ZAERO (quoted in Murua Table 5.2), PDF p.113 Table 5.2"
+  "flutter speed"  "FLAAP DLM PK (Mach 0) vs ZAERO (Table 5.2)"  m/s  166.5662  174.3  -4.44  "other code"  "Wang et al. ZAERO (quoted in Murua Table 5.2), PDF p.113 Table 5.2"
+  "flutter speed"  "FLAAP DLM PK (Mach 0) vs SHARP eigenvalue"  m/s  166.5662  166  +0.34  "other code"  "Murua 2012 PhD thesis (SHARP), PDF p.112 text, Fig. 5.12, Fig. 5.13(a); Table 5.2 p113"
+  "flutter speed"  "FLAAP UVLM state space at 1500 m (ISA density, assumed) vs Maraniello 2019"  m/s  167.1727  167.8  -0.37  "other code, partial"  "Maraniello & Palacios 2019 (SHARPy linear UVLM), PDF p.26 Sec. V.D"
+  "flutter frequency"  "same"  rad/s  68.5946  73.2  -6.29  "other code, partial"  "Maraniello & Palacios 2019 (SHARPy linear UVLM), PDF p.26 Sec. V.D"
+  "flutter speed"  "FLAAP UVLM PK at 1500 m (ISA density, assumed) vs Maraniello 2019"  m/s  167.1001  167.8  -0.42  "other code, partial"  "Maraniello & Palacios 2019 (SHARPy linear UVLM), PDF p.26 Sec. V.D"
+  "flutter frequency"  "same"  rad/s  68.4613  73.2  -6.47  "other code, partial"  "Maraniello & Palacios 2019 (SHARPy linear UVLM), PDF p.26 Sec. V.D"
+  "natural frequency mode 1"  "clamped beam, FLAAP 20 elements vs SHARPy beam (Maraniello)"  rad/s  48.1592  47.8  +0.75  "other code"  "Maraniello & Palacios 2019 (SHARPy beam), PDF p.25 Sec. V.D"
+  "natural frequency mode 2"  "clamped beam, FLAAP 20 elements vs SHARPy beam (Maraniello)"  rad/s  95.7526  95.5  +0.26  "other code"  "Maraniello & Palacios 2019 (SHARPy beam), PDF p.25 Sec. V.D"
+  "natural frequency mode 3"  "clamped beam, FLAAP 20 elements vs SHARPy beam (Maraniello)"  rad/s  244.2092  241.5  +1.12  "other code"  "Maraniello & Palacios 2019 (SHARPy beam), PDF p.25 Sec. V.D"
+  "natural frequency mode 4"  "clamped beam, FLAAP 20 elements vs SHARPy beam (Maraniello)"  rad/s  348.0677  332.2  +4.78  "other code"  "Maraniello & Palacios 2019 (SHARPy beam), PDF p.25 Sec. V.D"
+end
+
+% consistency: FLAAP against FLAAP (not validation)
+table consistency
+  item  unit  a  b  diff_pct
+  "UVLM PK vs UVLM state space"  m/s  169.4405  169.5246  -0.05
+  "DLM PK vs UVLM state space (same lattice 16 x 16)"  m/s  166.5662  169.5246  -1.75
+  "DLM PK vs UVLM state space, frequency"  rad/s  69.6943  68.5780  +1.63
+  "UVLM state space, FLAAP crossing vs re-paired roots, rho 1.02"  m/s  169.5246  169.5187  +0.00
+  "UVLM state space at 1500 m, FLAAP crossing vs re-paired roots (branch tracking fixed 2026-12-23)"  m/s  167.1727  167.1579  +0.01
+  "UVLM PK vs UVLM state space at 1500 m"  m/s  167.1001  167.1727  -0.04
+  "UVLM PK vs UVLM state space at 1500 m, frequency"  rad/s  68.4613  68.5946  -0.19
+  "built-in Goland wing (Studio walk) vs SHARPy section values, UVLM state space"  m/s  169.4604  169.5246  -0.04
+end
+
+% lattice / wake sensitivity (labelled sensitivity, not the result); rho 1.02
+table sensitivity
+  run  pk_velocity  pk_omega  ss_velocity  ss_omega  ss_repaired_velocity
+  "UVLM nchord 8, nspan 16, wake 10 c"  170.9  67.94  171.1  68.16  171
+  "UVLM nchord 16, nspan 16, wake 10 c (result)"  169.4  68.46  169.5  68.58  169.5
+  "UVLM nchord 24, nspan 16, wake 10 c"  168.9  68.66  169  68.74  169
+  "UVLM nchord 32, nspan 16, wake 10 c"  168.6  68.77  168.7  68.83  168.7
+  "UVLM nchord 16, nspan 32, wake 10 c"  171  68.28  171.1  68.4  171.1
+  "UVLM nchord 16, nspan 16, wake 30 c"  169.5  68.44  169.6  68.57  169.6
+  "configs/uvlm/ex6 as shipped: nchord 8, nspan 12, wake 30 c, goland"  169.9  68.01  170.1  68.24  170.1
+  "DLM nchord 8, nspan 12"  165.2  70.24  -  -  -
+  "DLM nchord 16, nspan 16 (FLAAP second method)"  166.6  69.69  -  -  -
+  "DLM nchord 24, nspan 24"  167.7  69.49  -  -  -
+  "DLM nchord 32, nspan 16"  166.7  69.57  -  -  -
+end

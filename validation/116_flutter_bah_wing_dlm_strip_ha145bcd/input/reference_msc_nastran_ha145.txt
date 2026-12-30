@@ -1,0 +1,137 @@
+% Reference numbers for validation case 116: MSC Nastran Aeroelastic Analysis User's Guide 2023.1 (MSC Software), Chapter 8
+% file: validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1.pdf; PDF page = index of the PDF (printed page = PDF page - 14).
+% Reference kind: another analysis code (MSC Nastran SOL 145).  Values are copied from the printed flutter summaries (Listing 8-7 and 8-10)
+% and from the guide's own text; nothing is read from a figure.  Velocities in ft/s (PARAM VREF 12.0), density ratio 1 (sea level), Mach 0.
+
+% ---- HA145B (DLM, PK): text values ----
+ha145b_flutter_speed_fts      1056   # PDF p.444 (printed p.430): 'lowest flutter speed ... 1056 ft/s' (linear interpolation of Point 2 of the PK Flutter Summary)
+ha145b_divergence_speed_fts   1651   # PDF p.444: 'The divergence speed is found in Figure 8-5 and Point 1 of the Flutter Summary at 1651 ft/s'
+ha145b_f1_hz                  2.037   # PDF p.444: first bending 12.798 rad/s = 2.037 Hz
+ha145b_f2_hz                  3.553   # PDF p.444: first torsion 22.322 rad/s = 3.553 Hz
+
+% ---- HA145B (DLM, PK): the printed Flutter Summary, PDF p.455-457 (Listing 8-7). Point = root branch number.
+% columns: V in ft/s, g (damping), f in Hz
+table ha145b_pk_point1
+  v_fts   g   f_hz
+  400.0  -0.172153  2.02223
+  500.0  -0.228073  2.01879
+  600.0  -0.292259  2.01169
+  700.0  -0.368373  1.99874
+  800.0  -0.461803  1.97593
+  900.0  -0.579867  1.93695
+  1000.0  -0.735138  1.86978
+  1100.0  -0.947889  1.75854
+  1200.0  -1.266101  1.57867
+  1300.0  -1.853714  1.27952
+  1400.0  -4.260191  0.65634
+  1410.0  -5.300926  0.53612
+  1420.0  -7.750706  0.37267
+  1425.0  -11.643057  0.25011
+  1426.0  -13.437467  0.21706
+  1427.0  -16.431654  0.17780
+  1428.0  -23.096727  0.12670
+  1429.0  -152.546370  0.01921
+  1430.0  -0.093708  0.00000
+  1500.0  -0.039179  0.00000
+  1600.0  -0.009885  0.00000
+  1700.0  0.009508  0.00000
+  1800.0  0.024716  0.00000
+  1900.0  0.037704  0.00000
+  2000.0  0.049428  0.00000
+  2100.0  0.060429  0.00000
+end
+
+table ha145b_pk_point2
+  v_fts   g   f_hz
+  400.0  -0.028285  3.48679
+  500.0  -0.034943  3.44891
+  600.0  -0.040043  3.40082
+  700.0  -0.042241  3.34269
+  800.0  -0.039737  3.27565
+  900.0  -0.030523  3.20260
+  1000.0  -0.013423  3.12849
+  1100.0  0.010547  3.05854
+  1200.0  0.038357  2.99536
+  1300.0  0.066787  2.93847
+  1400.0  0.093580  2.88592
+  1410.0  0.096110  2.88083
+  1420.0  0.098607  2.87576
+  1425.0  0.099845  2.87324
+  1426.0  0.100091  2.87273
+  1427.0  0.100337  2.87223
+  1428.0  0.100582  2.87172
+  1429.0  0.100828  2.87122
+  1430.0  0.101073  2.87071
+  1500.0  0.117262  2.83589
+  1600.0  0.136825  2.78702
+  1700.0  0.151354  2.73858
+  1800.0  0.159827  2.69041
+  1900.0  0.161079  2.64297
+  2000.0  0.153915  2.59727
+  2100.0  0.137319  2.55478
+end
+
+% ---- HA145B: real eigenvalues of the clamped wing, PDF p.453 (Listing 8-7, 'R E A L  E I G E N V A L U E S')
+table ha145b_modes
+  mode  eigenvalue  radians  cycles_hz  gen_mass  gen_stiffness
+  1 1.637768E+02 1.279753E+01 2.036790E+00 8.160930E+00 1.336571E+03
+  2 4.982469E+02 2.232145E+01 3.552568E+00 5.525822E+01 2.753224E+04
+  3 2.092550E+03 4.574440E+01 7.280447E+00 7.079897E+00 1.481504E+04
+  4 5.402874E+03 7.350424E+01 1.169856E+01 8.652712E+00 4.674951E+04
+  5 8.742090E+03 9.349915E+01 1.488085E+01 4.002357E+00 3.498896E+04
+  6 1.766007E+04 1.328912E+02 2.115029E+01 3.883447E+00 6.858195E+04
+  7 2.398459E+04 1.548696E+02 2.464826E+01 3.597392E+00 8.628196E+04
+  8 4.211864E+04 2.052283E+02 3.266309E+01 3.142601E+00 1.323621E+05
+  9 6.020812E+04 2.453734E+02 3.905239E+01 1.016253E+00 6.118669E+04
+  10 9.183204E+04 3.030380E+02 4.823000E+01 8.617019E+00 7.913184E+05
+end
+
+% ---- HA145C (strip theory, K method): text values ----
+ha145c_flutter_speed_fts      1152   # PDF p.459 (printed p.445): flutter speed 1152 ft/s at k = 0.090 (Point 6)
+ha145c_flutter_vs_dlm_pct     9.1   # PDF p.459: '9.1% higher than that obtained by Lifting Surface Theory'
+ha145c_divergence_speed_fts   1419.8   # PDF p.460 (printed p.446): Point 13 (k = 0.0001), g = -0.00303; Point 12 (k = 0.001): 1421.4
+ha145c_divergence_static_fts  1419.9   # PDF p.460: static divergence (Bisplinghoff, Ashley and Halfman 1955)
+ha145c_divergence_2nd_fts     2873   # PDF p.460
+ha145c_divergence_3rd_fts     4486   # PDF p.460
+ha145c_div_vs_dlm_pct         -14.0   # PDF p.460: 'The divergence speed of 1420 ft/s from Strip Theory is 14.0% lower than the 1651 ft/s'
+
+% ---- HA145C: the K-method Flutter Summary of the first two roots (rows 1 and 2), PDF p.469-470 (Listing 8-10)
+% columns: point, k, V in ft/s, g, f in Hz
+table ha145c_k_root1
+  point  k   v_fts   g   f_hz
+  1  0.2000  354.63  -0.208589  2.06439
+  2  0.1600  445.98  -0.286136  2.07697
+  3  0.1200  596.80  -0.435210  2.08449
+  4  0.1100  649.75  -0.492241  2.08033
+  5  0.1000  711.00  -0.559381  2.06949
+  6  0.0900  781.75  -0.636227  2.04788
+  7  0.0800  863.13  -0.720191  2.00982
+  8  0.0700  955.94  -0.805106  1.94769
+  9  0.0600  1060.09  -0.879084  1.85134
+  10  0.0500  1173.11  -0.921286  1.70727
+  11  0.0400  1286.88  -0.898830  1.49827
+  12  0.0010  1421.73  -0.025042  0.04138
+  13  0.0001  1419.79  -0.003033  0.00413
+end
+
+table ha145c_k_root2
+  point  k   v_fts   g   f_hz
+  1  0.2000  583.23  -0.052675  3.39516
+  2  0.1600  711.20  -0.055524  3.31209
+  3  0.1200  906.76  -0.039084  3.16712
+  4  0.1100  974.54  -0.028434  3.12020
+  5  0.1000  1054.90  -0.014949  3.07046
+  6  0.0900  1152.44  -0.000046  3.01893
+  7  0.0800  1273.67  0.012577  2.96577
+  8  0.0700  1427.75  0.014558  2.90898
+  9  0.0600  1624.88  -0.015172  2.83768
+  10  0.0500  1848.42  -0.108544  2.69006
+  11  0.0400  2059.32  -0.225743  2.39759
+  12  0.0010  2875.82  -0.022424  0.08371
+  13  0.0001  2872.56  -0.002779  0.00836
+end
+
+% ---- HA145D (strip theory + aileron, PK): text values ----
+ha145d_flutter_speed_fts      1133   # PDF p.471 (printed p.457): 'lowest flutter speed of 1133 ft/s (by linear interpolation)'
+ha145d_divergence_speed_fts   1419.9   # PDF p.471
+ha145d_aileron_freq_hz        59.993   # PDF p.471

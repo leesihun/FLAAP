@@ -1,0 +1,33 @@
+% validation 119 sensitivity 'uvlm_c32_s16_w10': config_goland_uvlm_flutter.txt with nchord 32, velocities 150, 185, 8 (one change; not the case result)
+% FLAAP validation 119 - Goland wing flutter, linearised UVLM (vortex-ring lattice, discrete-time wake)
+% started from configs/uvlm/ex6/config_goland_uvlm_flutter.txt; inputs set to the source values:
+%   structure  SHARPy flying_wings.py class Goland (lines 861-862, 892-893, 913-914, 921-922) = Murua 2012 Table 5.1 p110
+%              (Murua rounds GJ to 0.99e6, EI to 9.77e6); 8.64 kg m is the torsional inertia about the beam axis (elastic axis)
+%   density    1.02 kg/m^3 from the SHARPy test file (test_goland_flutter.py line 14); the thesis does not state it
+%   lattice    SHARPy test: M = 16 chordwise, N = 32 spanwise over the full span (16 per half), wake 10 chords (lines 18-20)
+%              time step = one chordwise panel per step (flying_wings.py line 213); FLAAP: wake row = trailing-edge panel
+%   symmetry   half model with mirror image (Murua's symmetric flutter case, p112)
+model        uvlm
+mode         flutter
+title        Goland wing - linearised UVLM flutter (validation 119)
+structure    beam
+beam_span    6.096
+beam_chord   1.8288
+beam_ei      9.77221e6
+beam_gj      0.987581e6
+beam_mass    35.71
+beam_inertia 8.64
+beam_ea      0.33
+beam_cg      0.43
+nelem        20
+symmetry     symmetric
+nmodes       4
+damping      0.0
+nchord       32
+nspan        16
+kmax         1.0
+nk           14
+density      1.02
+velocities   150, 185, 8
+wake_chords  10
+output_dir   ../../output/sens_uvlm_c32_s16_w10

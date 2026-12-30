@@ -1,0 +1,23 @@
+% 113: undamped limit for the analytic reference (NASA TN D-3171): air density 3.3e-5 kg/m^3 and V about 1e5 m/s give the same dynamic pressure with no aerodynamic damping
+% (this is a numerical limit, not a flight condition); HA145HA panel 10x10 FE, 15 modes, M 3, undamped limit
+% piston_order 3 + piston_coefficients van_dyke = Van Dyke point-pressure coefficients without sweep correction = CAERO5 NTHRY 1 (HA145HA)
+% thickness integrals of HA145HA are all zero: flat panel (no thickness_section)
+model          flutter
+mode           pk
+title          HA145HA panel 10x10 FE, 15 modes, M 3, undamped limit
+structure      nastran
+structure_file ha145ha_panel.bdf
+units          in_lbf_s
+nmodes         15
+damping        0.0
+symmetry       none
+mach           3.0
+aero_method    piston
+piston_order   3
+piston_coefficients van_dyke
+surface1       panel, 0.0, 0.0, 0.0, 0.254, 0.0, 0.254, 0.0, 0.254, 10, 10
+bref           0.127
+k_list         0, 0.00001, 0.00002, 0.00005, 0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.004, 0.01, 0.03
+density        3.3e-05
+velocities     96000, 108000, 1201
+output_dir     ../output/tnd_limit_10x10_M3

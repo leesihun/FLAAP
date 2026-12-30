@@ -1,0 +1,11 @@
+% CoFE 003 svanberg: cantilever of 5 CBAR, lumped mass, f06 of MSC Nastran 2019.0
+model modal
+mode analysis
+title cofe_bar: modes of a Nastran bulk deck, FLAAP FE vs MSC Nastran SOL 103
+structure nastran
+structure_file cofe_bar/modes.dat
+units si
+nmodes 10
+unsupported_cards error
+output_dir ../output/cofe_bar
+plots false

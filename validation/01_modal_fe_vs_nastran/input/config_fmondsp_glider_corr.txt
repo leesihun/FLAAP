@@ -1,0 +1,13 @@
+% fmondsp_glider: MAC between FLAAP FE shapes and the eigenvectors printed in the Nastran f06 (test modes made by make_test_modes_from_f06.py)
+model modal
+mode correlation
+title fmondsp_glider_corr: shapes, FLAAP FE vs MSC Nastran
+structure nastran
+structure_file fmondsp_glider/fmondsp.dat
+units si
+nmodes 12
+unsupported_cards ignore
+test_modes_file test_modes/fmondsp_glider_nastran_modes.txt
+min_mac 0.9
+output_dir ../output/fmondsp_glider_corr
+plots false

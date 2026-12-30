@@ -1,0 +1,20 @@
+% FLAAP config - NACA TN 3311 rocket vehicle: free-flying vehicle E, DLM wing, EI from Table I (not calibrated); see ../README.md
+model flutter
+mode pk
+title TN3311 free-flying vehicle E, DLM wing, EI from Table I (not calibrated)
+structure nastran
+structure_file rocket_E_free_tab.bdf
+units si
+nmodes 3
+rigid_modes true
+symmetry symmetric
+bref 0.1271016
+mach 0.52
+density 1.164756
+velocities 40, 330, 111
+k_list 0.0, 0.005, 0.01, 0.02, 0.03, 0.04, 0.06, 0.08, 0.1, 0.15, 0.2, 0.3, 0.5, 0.8, 1.2, 1.6
+damping 0.0
+weak_crossing_g 0
+output_dir ../output/E_free_dlm_tableEI
+plots false
+surface1 wing, 0.0, 0.0, 0.0, 0.254203, 0.0, 0.8969375, 0.0, 0.254203, 6, 24

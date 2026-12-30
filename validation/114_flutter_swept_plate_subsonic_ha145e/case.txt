@@ -1,0 +1,38 @@
+number          114
+folder          114_flutter_swept_plate_subsonic_ha145e
+capability      "DLM 플러터 (K / PK): 아음속 후퇴각 판 날개"
+analysis        flutter
+regime          subsonic
+complexity      simple
+level           experiment
+reference       Tuovila & McCarty, NACA RM L55E11 (1955) Table I(a) 행 D (풍동 시험, M 0.45); 다른 해석 코드 MSC Nastran Aeroelastic Analysis User's Guide 2023.1 예제 HA145E (PDF 485, 493쪽)
+config          input/config_ha145e_pk.txt
+deck            114_flutter_swept_plate_subsonic_ha145e.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        플러터 속도 478.9 ft/s는 풍동 시험 495 ft/s보다 3.3 % 낮고 플러터 주파수 112.4 Hz는 시험 120 Hz보다 6.3 % 낮다. 같은 모델과 밀도의 Nastran 결과 (483 ft/s, 113.0 Hz)와는 속도 +0.8 %, 주파수 -0.6 %로 거의 같아서, 주파수 차이는 FLAAP만의 것이 아니고 원인은 모른다.
+figure          output/comparison.png
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도"  "PK, 시험 밀도 0.0023 slug/ft3, M 0.45 (headline)"  ft/s  478.85  495  -3.26  "RM L55E11 Table I(a) 행 D (PDF 9쪽), 시험"
+  "플러터 주파수"  "PK, 시험 밀도 (headline)"  Hz  112.42  120  -6.32  "RM L55E11 Table I(a) 행 D (PDF 9쪽), 시험"
+  "플러터 속도"  "PK, 가이드 밀도 (해면 x 0.967)"  ft/s  486.66  483  0.76  "MSC 가이드 HA145E 본문 (PDF 485쪽), Nastran"
+  "플러터 주파수"  "PK, 가이드 밀도"  Hz  112.28  113.0  -0.64  "MSC 가이드 HA145E 본문 (PDF 485쪽), Nastran"
+  "플러터 속도"  "K 방법, 시험 밀도"  ft/s  476.99  495  -3.64  "RM L55E11 Table I(a) 행 D, 시험"
+  "플러터 주파수"  "K 방법, 시험 밀도"  Hz  114.14  120  -4.88  "RM L55E11 Table I(a) 행 D, 시험"
+  "플러터 밀도"  "마하 0.45와 V = M a 고정, 밀도 스윕 (PK)"  kg/m3  1.1067  1.18537  -6.63  "RM L55E11 Table I(a) 행 D (0.0023 slug/ft3), 시험"
+  "모드 1 진동수"  "FE 모델, 같은 파일"  Hz  34.390  34.344  0.13  "MSC 가이드 HA145E 실고유치 (PDF 493쪽), Nastran"
+  "모드 2 진동수"  "FE 모델, 같은 파일"  Hz  212.28  210.00  1.08  "MSC 가이드 HA145E 실고유치 (PDF 493쪽), Nastran"
+  "모드 3 진동수"  "FE 모델, 같은 파일"  Hz  261.54  260.43  0.42  "MSC 가이드 HA145E 실고유치 (PDF 493쪽), Nastran"
+  "모드 4 진동수"  "FE 모델, 같은 파일"  Hz  657.74  634.76  3.62  "MSC 가이드 HA145E 실고유치 (PDF 493쪽), Nastran"
+  "모드 3 진동수"  "FE 모델, 시험 모델 D와"  Hz  261.54  242  8.07  "RM L55E11 Table I(a) 행 D (f3), 시험"
+end
+
+table causes
+  item  gap  cause  status
+  "플러터 주파수 (시험 대비)"  "-6.3 %"  "같은 파일을 쓰는 Nastran도 113.0 Hz로 시험보다 -5.8 % 낮고 FLAAP은 감쇠 0이면 114.18 Hz (-4.9 %)이다. 시험 모델 진동수 (36, 210, 242 Hz)를 넣어도 -7.9 %로 줄지 않아서 모델 진동수만의 문제가 아니다. 원인은 확인하지 못했다."  unknown
+  "모드 3 진동수 (시험 모델 대비)"  "+8.1 %"  "FLAAP 261.5 Hz와 Nastran 260.4 Hz가 같고 (+0.4 %) 시험 242 Hz와 다르다. 시험 모델과 해석 모델의 차이로 보이지만 확인하지 못했다."  unknown
+  "플러터 밀도 (마하·속도 고정)"  "-6.6 %"  "플러터 속도 -3.3 %와 같은 차이를 밀도로 바꿔 본 값이다 (동압 ~ 밀도 x 속도의 제곱). 새 원인이 아니다."  confirmed
+  "모드 2, 4 진동수 (Nastran 대비, 5 % 안)"  "+1.1 %, +3.6 %"  "절점별 질량은 이제 MSC와 같다 (같은 판의 자중 절점 힘 ±0.03 %). 남은 차이는 구조 강성 쪽 (모따기 요소의 두께 처리와 거친 격자에서의 요소 정식화)이 유력하다. 강성도 보간 두께로 풀면 +3.8 %, +6.4 %로 더 벌어져 두께 처리만으로는 설명되지 않는다. 어느 몫인지는 나누지 못했다."  candidate
+end

@@ -1,0 +1,27 @@
+% 115: high-supersonic flutter of the 15-degree swept magnesium plate wing, piston theory + PK
+% MSC Nastran HA145G (guide Listing 8-26 / 8-27): magnesium plate model (E 6.3604e6 psi, G 2.5442e6 psi, 0.0626202 lb/in^3), M 3.0
+% piston theory: third-order piston theory with Van Dyke coefficients and the sweep correction (piston_coefficients van_dyke_sweep
+% = CAERO5 NTHRY 2), section thickness = the bevelled plate (t/c 0.041 / 2.0706, bevel 1/8 chord at the leading and trailing edge)
+% test point (NACA RM L55E11 Table I row A, magnesium): M 3.00, rho 0.00093 slug/ft^3 = 0.479301 kg/m^3, V 2030 ft/s, f 146 Hz
+% speed of sound 2030 ft/s / 3.0 = 676.7 ft/s = 206.26 m/s
+model          flutter
+mode           pk
+title          HA145G swept magnesium plate M 3.0 - piston theory, Ashley-Zartarian coefficients
+structure      nastran
+structure_file ha145g_structure.bdf
+units          in_lbf_s
+nmodes         5
+damping        0.005
+symmetry       symmetric
+mach           3.0
+aero_method    piston
+piston_order   3
+piston_coefficients piston
+thickness_section bevel, 0.019801, 0.125, 0.125
+surface1       wing, 0.0, 0.0, 0.0, 0.052592, 0.037603, 0.140337, 0.0, 0.052592, 8, 12
+bref           0.026296
+speed_of_sound 206.26
+density        0.479301
+k_list         0, 0.002, 0.005, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.15, 0.2, 0.4, 0.8, 1.2
+velocities     400, 900, 251
+output_dir     ../output/ha145g_piston_coef_piston

@@ -1,0 +1,60 @@
+number          111
+folder          111_flutter_concentrated_mass_wing_tn1594
+capability      "집중 질량을 단 외팔 날개의 플러터와 발산 (질량 위치에 따른 변화)"
+analysis        flutter
+regime          subsonic
+complexity      simple
+level           experiment
+reference       "NACA TN 1594 (Runyan, Sewall), 풍동 시험 Table II (PDF p.14). 두 번째 기준: NACA TN 1848 p.15 (PDF p.21) 해석값"
+config          input/config_run92.txt
+deck            111_flutter_concentrated_mass_wing_tn1594.pptx
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+figure          output/comparison_tn1594.png
+headline        "출처의 정적 EI, GJ를 그대로 쓴 결과: 우선 시험 4개 (무추, 추 11 / 46 / 48 in)의 플러터 속도가 시험보다 +7 ~ +12 %, 진동수가 +8 ~ +16 % 높고, 추 14 / 16 in (시험 93, 95)는 +12 %, +21 %이다. 추 16, 17 in에서는 FLAAP의 PK 실행이 정적 발산 (422.6, 422.9 ft/s)을 플러터보다 먼저 낸다. 출처가 '플러터인지 불확실, 발산에 가까워 보임'이라고 적은 시험 94 (381.8 ft/s)와 발산 시험 90 (382.8 ft/s)에 대해 FLAAP 발산은 +10.8 %, +10.0 %이다. 추 45 in에서 발산이, 46 in에서 플러터가 먼저 나타나는 전환은 시험과 같다. EI, GJ를 측정한 정지 공기 진동수로 줄인 민감도 계산은 차이를 -1.5 ~ +3.2 %로 줄이지만 결과로 쓰지 않았다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도"  "시험 96 (무추)"  ft/s  373.34  333.8  11.85  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 속도"  "시험 91 (추 8 in)"  ft/s  347.54  323.3  7.50  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 속도"  "시험 92 (추 11 in)"  ft/s  348.05  323.5  7.59  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 속도"  "시험 93 (추 14 in)"  ft/s  383.53  342.3  12.05  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 속도"  "시험 95 (추 16 in)"  ft/s  456.15  375.7  21.41  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 속도"  "시험 88 (추 46 in)"  ft/s  397.07  368  7.90  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 속도"  "시험 89 (추 47 in)"  ft/s  369.06  339.2  8.80  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 속도"  "시험 87 (추 48 in)"  ft/s  342.43  320  7.01  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 진동수"  "시험 96 (무추)"  Hz  24.141  22.1  9.24  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 진동수"  "시험 91 (추 8 in)"  Hz  20.939  19.1  9.63  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 진동수"  "시험 92 (추 11 in)"  Hz  18.846  17.4  8.31  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 진동수"  "시험 93 (추 14 in)"  Hz  16.894  16.3  3.64  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 진동수"  "시험 95 (추 16 in)"  Hz  15.533  15.5  0.21  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 진동수"  "시험 88 (추 46 in)"  Hz  25.283  21.8  15.98  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 진동수"  "시험 89 (추 47 in)"  Hz  24.761  21.6  14.63  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 진동수"  "시험 87 (추 48 in)"  Hz  24.267  21.4  13.40  "NACA TN 1594 Table II (PDF p.14)"
+  "발산 속도"  "시험 90 (추 45 in), 시험 속도는 발산이 기록된 속도"  ft/s  421.17  382.8  10.02  "NACA TN 1594 Table II (PDF p.14)"
+  "발산 속도"  "시험 94 (추 17 in), FLAAP PK 실행의 정적 발산 (임계), 시험 비고 'Flutter debatable; looked closer to divergence'"  ft/s  422.86  381.8  10.75  "NACA TN 1594 Table II (PDF p.14, 인쇄 p.13) 비고"
+  "첫 불안정 속도"  "시험 95 (추 16 in): FLAAP은 발산이 먼저, 시험은 1차 굽힘 플러터"  ft/s  422.6  375.7  12.48  "NACA TN 1594 Table II (PDF p.14)"
+  "플러터 속도 (TN 1848 계산값)"  "무추"  ft/s  373.34  333  12.12  "NACA TN 1848 p.15 (PDF p.21), 다른 해석, 낮은 우선순위"
+  "플러터 속도 (TN 1848 계산값)"  "추 11 in"  ft/s  348.05  331  5.15  "NACA TN 1848 p.15 (PDF p.21), 다른 해석, 낮은 우선순위"
+  "플러터 속도 (TN 1848 계산값)"  "추 46 in"  ft/s  397.07  368  7.90  "NACA TN 1848 p.15 (PDF p.21), 다른 해석, 낮은 우선순위"
+  "플러터 속도 (TN 1848 계산값)"  "추 48 in"  ft/s  342.43  300  14.14  "NACA TN 1848 p.15 (PDF p.21), 다른 해석, 낮은 우선순위"
+  "플러터 진동수 (TN 1848 계산값)"  "무추"  Hz  24.141  25.27  -4.47  "NACA TN 1848 p.15 (PDF p.21), 다른 해석, 낮은 우선순위"
+  "플러터 진동수 (TN 1848 계산값)"  "추 11 in"  Hz  18.846  19.23  -2.00  "NACA TN 1848 p.15 (PDF p.21), 다른 해석, 낮은 우선순위"
+  "플러터 진동수 (TN 1848 계산값)"  "추 46 in"  Hz  25.283  24.87  1.66  "NACA TN 1848 p.15 (PDF p.21), 다른 해석, 낮은 우선순위"
+  "플러터 진동수 (TN 1848 계산값)"  "추 48 in"  Hz  24.267  23.6  2.83  "NACA TN 1848 p.15 (PDF p.21), 다른 해석, 낮은 우선순위"
+  "정지 공기 고유진동수 1B"  "시험 96 (무추)"  Hz  6.648  6.25  6.37  "NACA TN 1594 Table II (PDF p.14)"
+  "정지 공기 고유진동수 2B"  "시험 96 (무추)"  Hz  41.611  35.8  16.23  "NACA TN 1594 Table II (PDF p.14)"
+  "정지 공기 고유진동수 1T"  "시험 96 (무추)"  Hz  48.607  44.6  8.99  "NACA TN 1594 Table II (PDF p.14)"
+  "정지 공기 고유진동수 1B"  "시험 88 (추 46 in)"  Hz  3.1767  3.16  0.53  "NACA TN 1594 Table II (PDF p.14)"
+  "정지 공기 고유진동수 1T"  "시험 88 (추 46 in)"  Hz  18.32  17.6  4.09  "NACA TN 1594 Table II (PDF p.14)"
+  "정지 공기 고유진동수 2B"  "시험 88 (추 46 in)"  Hz  35.243  31.75  11.00  "NACA TN 1594 Table II (PDF p.14)"
+end
+
+table causes
+  item  gap  cause  status
+  "플러터 속도, 시험 96 / 92 / 88 / 87"  "+7.0 ~ +11.8 %"  "출처의 EI, GJ는 정적 처짐 곡선에서 얻은 값이다 (TN 1594 p.4). 이 값으로 계산한 정지 공기 진동수가 측정값 (같은 보고서 Table II)보다 높다. 무추 날개의 측정 진동수에 맞춰 EI x 0.884, GJ x 0.842로 줄이면 (민감도) 속도 차이가 시험 96 / 92 / 88 / 87에서 +2.4 / -1.4 / +2.3 / +1.6 %로 줄고 시험 91 / 93 / 89에서도 -1.5 / +2.8 / +3.2 %이다."  confirmed
+  "정지 공기 진동수 (무추)"  "1B +6.4, 2B +16.2, 1T +9.0 %"  "출처에 이 차이를 설명하는 곳이 없다. 출처는 EI, GJ가 정적 시험값이라고만 쓰고 (p.4) 진동수 측정값을 Table II에 따로 싣는다 (p.13). 균일 오일러-보 모델은 EI를 바꿔도 2차와 1차 굽힘 비가 6.27로 일정한데 측정은 35.8 / 6.25 = 5.73이라, 강성 크기만으로는 2차 굽힘이 맞지 않는다 (줄인 모델의 2차 굽힘 39.1 Hz, 측정 35.8 Hz). 전단 변형이나 뿌리 고정의 유연성이 후보이나 확인하지 못했다."  candidate
+  "플러터 진동수, 시험 88 / 87 / 89 / 96"  "+16.0 / +13.4 / +14.6 / +9.2 %"  "이 플러터는 외측 추에서는 2차 굽힘 모드가 섞인 플러터이고 (출처 Table II 비고), 2차 굽힘 고유진동수가 측정보다 높게 나오는 것과 같은 방향이다. EI, GJ를 줄인 민감도에서도 +7.8 / +5.3 / +6.5 / +0.7 %가 남는다."  candidate
+  "추 14 in, 16 in 플러터 속도 (시험 93, 95)"  "+12.0 %, +21.4 %"  "추 위치를 14 in에서 16 in로 옮길 때 FLAAP의 플러터 속도는 384에서 456 ft/s로 크게 오르고 시험은 342.3에서 375.7 ft/s로 오른다. 16 in에서 FLAAP은 정적 발산 (422.6 ft/s, 시험 플러터 속도 대비 +12.5 %)을 플러터보다 먼저 내고, 시험은 1차 굽힘 플러터를 기록했다. 이 위치는 출처가 '발산과 플러터가 거의 동시'라고 적은 17 in (Report 1390 Table IV 각주) 바로 앞이다. EI, GJ를 줄인 민감도에서도 16 in의 첫 불안정은 발산 387.7 ft/s (+3.2 %)이고 플러터는 +11.4 %가 남는다. 플러터 속도 차이의 원인은 확인하지 못했다."  unknown
+  "발산, 시험 90 (추 45 in)과 시험 94 (추 17 in)"  "+10.0 %, +10.8 %"  "시험값 382.8, 381.8 ft/s는 발산 (시험 94는 '발산에 가까워 보임')이 기록된 풍동 속도이고 정확한 발산 속도가 아니다 (출처 Table II 비고). 발산은 비틀림 강성과 정상 공력만으로 정해진다. GJ를 줄인 민감도에서 발산 속도가 386, 388 ft/s (+0.9 %, +1.6 %)로 시험에 가까워진다."  candidate
+end

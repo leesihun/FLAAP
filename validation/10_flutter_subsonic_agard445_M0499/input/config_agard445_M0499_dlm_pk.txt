@@ -1,0 +1,22 @@
+% FLAAP config - AGARD 445.6 weakened model 3, M = 0.499, DLM + PK
+% structure : agard445_modes.txt (FLAAP modal file: 4 modes, measured GVT frequencies 9.60 / 38.10 / 50.70 / 98.50 Hz)
+% aero      : surface1 = planform of the wing (root chord 0.558677 m, tip chord 0.368580 m, semispan 0.762 m,
+%             tip leading edge x = 0.809524 m -> 45 deg quarter-chord sweep), 8 x 10 boxes
+% density   : test density 0.42776 kg/m^3 x (model mass / test mass) = 0.3915 kg/m^3
+% reference : experiment, Yates 1987 NASA TM-100492 Table II  (see reference_yates1987.txt)
+model        flutter
+mode         pk
+title        AGARD 445.6 - M 0.499 - DLM PK
+structure       modal_txt
+structure_file  agard445_modes.txt
+nmodes       4
+symmetry     symmetric
+mach         0.499
+aero_method  dlm
+spline       ips
+surface1     wing, 0.0, 0.0, 0.0, 0.558677, 0.80952425, 0.762, 0.0, 0.36858, 8, 10
+bref         0.2793385
+k_list       0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2
+density      0.3915
+velocities   100, 300, 101
+output_dir   ../output/dlm_pk

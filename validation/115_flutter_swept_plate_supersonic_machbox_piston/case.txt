@@ -1,0 +1,52 @@
+number          115
+folder          115_flutter_swept_plate_supersonic_machbox_piston
+capability      "초음속 플러터: Mach box / ZONA51 패널 (M 1.3)과 피스톤 이론 (M 3.0), 후퇴각 판 날개"
+analysis        flutter
+regime          supersonic
+complexity      simple
+level           experiment
+reference       Tuovila & McCarty, NACA RM L55E11 (1955) Table I(a) 행 C (알루미늄, M 1.30)와 행 A (마그네슘, M 3.00) (풍동 시험); 다른 해석 코드 MSC Nastran Aeroelastic Analysis User's Guide 2023.1 예제 HA145F, HA145FA, HA145FB, HA145G (PDF 498, 507, 510, 528쪽)
+config          input/config_ha145f_machbox.txt
+deck            115_flutter_swept_plate_supersonic_machbox_piston.pptx
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        마하 3.0 피스톤 이론의 플러터 속도 1955 ft/s는 시험 2030 ft/s보다 3.7 % 낮지만 (Nastran 2077 ft/s와는 -5.9 %), 마하 1.3의 Mach box와 ZONA51은 1575 ft/s, 1573 ft/s로 시험 1280 ft/s보다 23 % 높다. 마하 1.3은 같은 입력의 Nastran (1582, 1576 ft/s)과 0.5 % 안에서 같아서, 시험과의 차이는 두 코드가 함께 가진 것이다.
+figure          output/comparison.png
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도"  "마하 1.3, Mach box (HA145F), 시험 밀도 (headline)"  ft/s  1575.4  1280  23.08  "RM L55E11 Table I(a) 행 C (PDF 9쪽), 시험"
+  "플러터 주파수"  "마하 1.3, Mach box, 시험 밀도"  Hz  128.93  102  26.40  "RM L55E11 Table I(a) 행 C, 시험"
+  "플러터 속도"  "마하 1.3, Mach box, Nastran과"  ft/s  1575.4  1582  -0.42  "MSC 가이드 HA145F 본문 (PDF 498쪽), Nastran"
+  "플러터 주파수"  "마하 1.3, Mach box, Nastran과"  Hz  128.93  128  0.73  "MSC 가이드 HA145F 본문 (PDF 498쪽), Nastran"
+  "플러터 밀도"  "마하 1.3, Mach box, 마하와 V = M a 고정, 밀도 스윕"  kg/m3  0.38245  0.25254  51.44  "RM L55E11 Table I(a) 행 C, 시험"
+  "플러터 속도"  "마하 1.3, ZONA51 패널 (HA145FA), 시험 밀도"  ft/s  1573.3  1280  22.91  "RM L55E11 Table I(a) 행 C, 시험"
+  "플러터 주파수"  "마하 1.3, ZONA51 패널, 시험 밀도"  Hz  130.93  102  28.36  "RM L55E11 Table I(a) 행 C, 시험"
+  "플러터 속도"  "마하 1.3, ZONA51 패널, Nastran과"  ft/s  1573.3  1576  -0.17  "MSC 가이드 HA145FA (PDF 507쪽 표를 선형 보간), Nastran"
+  "플러터 주파수"  "마하 1.3, ZONA51 패널, Nastran과"  Hz  130.93  132  -0.81  "MSC 가이드 HA145FA (PDF 507쪽 표를 선형 보간), Nastran"
+  "플러터 밀도"  "마하 1.3, ZONA51 패널, 마하와 V = M a 고정"  kg/m3  0.38138  0.25254  51.02  "RM L55E11 Table I(a) 행 C, 시험"
+  "플러터 속도"  "마하 1.3, ZONA51 + 두께 (HA145FB 유사), 시험 밀도"  ft/s  1412.0  1280  10.31  "RM L55E11 Table I(a) 행 C, 시험"
+  "플러터 주파수"  "마하 1.3, ZONA51 + 두께, 시험 밀도"  Hz  124.48  102  22.04  "RM L55E11 Table I(a) 행 C, 시험"
+  "플러터 속도"  "마하 1.3, ZONA51 + 두께, Nastran과 (WKK 보정)"  ft/s  1412.0  1405  0.50  "MSC 가이드 HA145FB 본문 (PDF 510쪽), Nastran"
+  "플러터 주파수"  "마하 1.3, ZONA51 + 두께, Nastran과"  Hz  124.48  129  -3.50  "MSC 가이드 HA145FB 본문 (PDF 510쪽), Nastran"
+  "플러터 밀도"  "마하 1.3, ZONA51 + 두께, 마하와 V = M a 고정"  kg/m3  0.30725  0.25254  21.66  "RM L55E11 Table I(a) 행 C, 시험"
+  "플러터 속도"  "마하 3.0, 피스톤 이론 3차 (HA145G), 시험 밀도 (headline)"  ft/s  1954.8  2030  -3.70  "RM L55E11 Table I(a) 행 A (PDF 9쪽), 시험"
+  "플러터 주파수"  "마하 3.0, 피스톤 이론, 시험 밀도"  Hz  144.15  146  -1.27  "RM L55E11 Table I(a) 행 A, 시험"
+  "플러터 속도"  "마하 3.0, 피스톤 이론, Nastran과"  ft/s  1954.8  2077  -5.88  "MSC 가이드 HA145G 본문 (PDF 528쪽), Nastran"
+  "플러터 주파수"  "마하 3.0, 피스톤 이론, Nastran과"  Hz  144.15  148.6  -2.99  "MSC 가이드 HA145G 본문 (PDF 528쪽), Nastran"
+  "플러터 밀도"  "마하 3.0, 피스톤 이론, 마하와 V = M a 고정"  kg/m3  0.44384  0.4793  -7.40  "RM L55E11 Table I(a) 행 A, 시험"
+  "플러터 속도"  "민감도: 피스톤 2차, 두께 없음 (마하 3.0)"  ft/s  2388.5  2030  17.66  "RM L55E11 Table I(a) 행 A, 시험"
+  "플러터 속도"  "민감도: 피스톤 3차, Ashley-Zartarian 계수 (마하 3.0)"  ft/s  2015.7  2030  -0.70  "RM L55E11 Table I(a) 행 A, 시험"
+  "플러터 속도"  "민감도: Van Dyke, 후퇴각 보정 없음 (마하 3.0)"  ft/s  1959.5  2030  -3.47  "RM L55E11 Table I(a) 행 A, 시험"
+  "모드 1 진동수"  "마그네슘 FE 모델, 같은 파일 (Nastran)"  Hz  35.573  35.467  0.30  "MSC 가이드 HA145G 실고유치 (PDF 536쪽), Nastran"
+  "모드 2 진동수"  "마그네슘 FE 모델, 같은 파일 (Nastran)"  Hz  221.02  218.00  1.39  "MSC 가이드 HA145G 실고유치 (PDF 536쪽), Nastran"
+  "모드 4 진동수"  "마그네슘 FE 모델, 같은 파일 (Nastran)"  Hz  682.12  655.21  4.11  "MSC 가이드 HA145G 실고유치 (PDF 536쪽), Nastran"
+end
+
+table causes
+  item  gap  cause  status
+  "플러터 속도, 마하 1.3 (시험 대비)"  "+23 %"  "Mach box와 ZONA51 모두 시험보다 높고 같은 입력의 Nastran도 +24 % (1582, 1576 ft/s)로 같은 크기다. 두께를 반영한 계산에서는 FLAAP +10.3 %, Nastran +9.8 %로 둘 다 크게 줄어서 판 단면의 두께 (앞전과 뒷전 모따기) 효과가 주요 원인으로 보인다. 두께 보정 방법이 두 코드에서 다르고 (Nastran은 WKK 보정 계수, FLAAP은 thickness_section) 정확한 몫은 가리지 못했다."  candidate
+  "플러터 주파수, 마하 1.3 (시험 대비)"  "+26 % ~ +28 %"  "FLAAP 128.9, 130.9 Hz와 Nastran 128, 132 Hz가 같고 시험 102 Hz보다 높다. 두께를 반영해도 +22 %로 남는다. 원인은 확인하지 못했다."  unknown
+  "플러터 속도, 마하 3.0 (Nastran 대비)"  "-5.9 %"  "FLAAP 1955 ft/s, Nastran 2077 ft/s. 시험 2030 ft/s와는 -3.7 %로 5 % 안이다. 공력 패널 수 (8 x 12 대신 16 x 24: +0.46 %), 모드 수 (5 대신 8: -0.03 %), 구조 감쇠 (0: -0.36 %)는 원인이 아니다. 질량을 모서리 두께로 바꾼 수정 (2026-12-23)으로 -6.6 %에서 -5.9 %로 줄었다. 모따기 단면을 Nastran은 4개 CAERO5 구간의 계단 기울기로, FLAAP은 연속 곡면으로 다루는 차이와 모드 4 진동수 (+4.1 %)가 후보이나 확인하지 못했다."  unknown
+  "플러터 밀도 (마하와 속도 고정)"  "+51 % / -7.4 %"  "마하 1.3은 +51 %, 마하 3.0은 -7.4 %. 위 플러터 속도 차이를 밀도로 바꿔 본 같은 양이다 (동압 ~ 밀도 x 속도의 제곱). 새 원인이 아니다."  confirmed
+end

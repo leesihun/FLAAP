@@ -1,0 +1,28 @@
+% Sources of case 111 (all files are in the repo, validation/research/benchmark_search_R3/A7/; PDF page = file page, printed page in brackets).
+% Every number was read from the page image, not from the text layer.
+%
+% Experiment (level: experiment)
+%   NACA TN 1594 (Runyan and Sewall, 1948), Langley 4.5-foot flutter research tunnel, uniform cantilever wing hung from the tunnel ceiling
+%   (symmetrical flutter, no root deflection, p.4):
+%     wing properties            PDF p.5 (printed p.4): chord 8 in, length 48 in, NACA 16-010, W 3.48 lbf, I_CG 0.0382, I_EA 0.0384 lbf in s^2,
+%                                EI 0.1407e6, GJ 0.0692e6 lbf in^2 ("determined experimentally from the static deflection curves of the wing")
+%     weight 7a mass ratio etc.  PDF p.9 (printed p.8) Table I: (W_w/W) 0.917, e_w -0.818 (half chords), I_w/I_EA 4.26
+%     symbols                    PDF p.3 (printed p.2): I_w = "mass moment of inertia of weight about wing elastic axis"
+%     test data                  PDF p.14 (printed p.13) Table II (the file reference_tn1594_tableII.csv): Mach number, true speed V [ft/s],
+%                                density [slug/ft3], still-air frequencies f_b1, f_b2, f_t and flutter frequency f_f of runs 87-96 (weight 7a at 8 ... 48 in, run 96 no weight)
+%                                The multi-line cells of Table II (before / after readings) are printed on staggered lines; readings that could be
+%                                misassigned are marked "/" (two readings) or "not clear". The flutter speeds and frequencies of runs 87, 88, 89, 91, 92, 93, 95, 96
+%                                agree with Report 1390 Table IV (PDF p.7, printed p.1391, experimental columns: 218 / 251 / 231 / 221 / 221 / 233 / 256 / 228 mph, 21.4 / 21.8 / 21.6 / 19.1 / 17.4 / 16.3 / 15.5 / 22.1 cps).
+%   Wing and weight inputs that TN 1594 does not print: NACA Report 1390 (Wilts, Incompressible flutter characteristics of representative aircraft wings) p.1391 Table III (PDF p.7):
+%     m 1.877e-4 lbf s^2/in^2, pitch inertia 8.00e-4 lbf s^2, EI 1.407e5 and GJ 0.692e5 lbf in^2, elastic axis -0.504 in (from the mid-chord, ahead of it),
+%     wing c.g. 0.156 in (aft of the EA), concentrated mass 8.23e-3 lbf s^2/in (= 3.182 lbf), its pitch inertia 0.1636 lbf s^2 in, its c.g. -3.274 in
+%     TN 1848 p.15 (PDF p.21): weight W_w 3.182 lbf, e_2 -0.2728 ft, I_w 0.013625 ft lbf s^2 (= 0.1635 lbf s^2 in)
+%
+% Second reference (other analysis, lower priority)
+%   NACA TN 1848 (Flutter of a uniform wing with an arbitrarily placed mass according to a differential-equation analysis and a comparison with experiment) p.15 (PDF p.21): calculated flutter speed and frequency of the same wing and weight at 0, 11, 17, 30, 45, 46, 48 in
+%   (file reference_tn1848_p15.csv). Operational-method calculation with 2-D air forces, its air density is not stated.
+%
+% Test 94 (weight at 17 in) is EXCLUDED from the flutter comparison (since 2026-12-23 it is compared as a divergence point, because FLAAP's first instability there is static divergence): Table II marks it "Flutter debatable; looked closer to divergence", and its
+% flutter frequency differs between the documents (16.0 in Table II; 16.3 and 26.8 in TN 1848 p.15 footnote a; 16.3 - 26.8 in Report 1390 Table IV footnote b,
+% "nearly simultaneous divergence and flutter at two frequencies"). There is no single experimental flutter point to compare with.
+% Test 90 (weight at 45 in): Table II "No flutter; divergence"; V 382.8 ft/s is the tunnel speed recorded for it, not an exact divergence speed.

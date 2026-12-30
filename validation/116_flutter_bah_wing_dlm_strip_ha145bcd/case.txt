@@ -1,0 +1,37 @@
+number          116
+folder          116_flutter_bah_wing_dlm_strip_ha145bcd
+capability      "아음속 플러터 공력 방법 비교: DLM (PK, K) 과 스트립 이론, 플러터와 발산"
+analysis        flutter
+regime          subsonic
+complexity      simple
+level           other code
+reference       MSC Nastran 2023.1 Aeroelastic Analysis User's Guide 예제 HA145B (DLM, PK법), HA145C (스트립 이론, K법)의 인쇄된 결과 (다른 해석 코드, 실험값 아님). BAH 날개 고정단 모델, 마하 0, 공기 밀도 1.22557 kg/m3
+config          input/config_ha145b_dlm_pk.txt
+deck            116_flutter_bah_wing_dlm_strip_ha145bcd.pptx
+grade           good
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "BAH 날개 (마하 0): 10개 고유 진동수가 MSC Nastran과 0.0003 % 이내로 같다. DLM PK 플러터 속도 1073.7 ft/s는 기준 1056 ft/s보다 +1.67 %, 주파수 3.072 Hz는 -0.55 %이고, 같은 PK 실행이 낸 정적 발산 1647.2 ft/s는 기준 1651 ft/s와 -0.23 %이다. 스트립 이론 (설정 파일, Nastran CAERO4 덱)은 K법 플러터 1153.3 ft/s (+0.11 %), 발산 1419.4 ft/s (-0.03 %)로 기준과 일치하고, DLM에서 스트립으로 바꿀 때의 변화(플러터 +7.4 %, 발산 -13.8 %)도 가이드의 +9.1 %, -14.0 %와 같은 방향이다. DLM 플러터 +1.67 %의 원인은 모른다. 조종면이 있는 스트립 이론 (HA145D)은 FLAAP 스트립 이론에 경첩 플랩 항이 없어 계산하지 못했다."
+
+figure          output/ha145_compare.png
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "플러터 속도"  "DLM, PK법, 마하 0"  ft/s  1073.7  1056  1.67  "MSC Nastran 가이드 HA145B Listing 8-7 Point 2, PDF p.444"
+  "플러터 주파수"  "DLM, PK법, 마하 0"  Hz  3.072  3.089  -0.55  "같은 표 Point 2의 1000 / 1100 ft/s 사이 선형 보간, PDF p.456"
+  "플러터 속도"  "DLM, K법, 마하 0"  ft/s  1073.6  1056  1.66  "HA145B Point 2 (PK법 기준값과 비교), PDF p.444"
+  "정적 발산 속도"  "DLM, 마하 0, trim divergence"  ft/s  1647.2  1651  -0.23  "HA145B Point 1, PDF p.444"
+  "정적 발산 속도"  "DLM, 마하 0, PK 실행이 함께 낸 값 (K 실행도 같음)"  ft/s  1647.2  1651  -0.23  "HA145B Point 1, PDF p.444"
+  "1차 굽힘 주파수"  "고정단 고유 모드"  Hz  2.0368  2.037  0.00  "HA145B Listing 8-7 실수 고유값 표, PDF p.453"
+  "1차 비틀림 주파수"  "고정단 고유 모드"  Hz  3.5526  3.553  0.00  "같은 표"
+  "플러터 속도"  "스트립 이론 (설정 파일, CAERO4 덱), K법, 마하 0"  ft/s  1153.3  1152  0.11  "HA145C Point 6 (k = 0.090), PDF p.459"
+  "플러터 주파수"  "스트립 이론 (설정 파일), K법"  Hz  3.0186  3.0189  -0.01  "HA145C Listing 8-10 Point 6, PDF p.469"
+  "정적 발산 속도"  "스트립 이론 (설정 파일, k -> 0)"  ft/s  1419.4  1419.8  -0.03  "HA145C Point 13, PDF p.460"
+  "2차 발산 속도"  "스트립 이론 (Python 호출, 교차 확인)"  ft/s  2871.86  2873  -0.04  "HA145C, PDF p.460"
+  "3차 발산 속도"  "스트립 이론 (Python 호출, 교차 확인)"  ft/s  4484.55  4486  -0.03  "HA145C, PDF p.460"
+end
+
+table causes
+  item  gap  cause  status
+  "DLM 플러터 속도 (HA145B)"  "+1.67 %"  "원인은 모른다. 감소 진동수 표를 촘촘하게 해도(327.26 m/s 그대로) 보간 방법을 바꿔도(1073.1 / 1073.7 ft/s) 변하지 않아 표 간격과 보간은 원인이 아니다. 두 DLM 구현의 차이일 수 있으나 확인하지 못했다. FLAAP 점검은 박스 chord가 마하 0, k = 1의 파장에 비해 길다는 경고(비 0.133, 기준 0.08)를 낸다."  unknown
+  "조종면 포함 스트립 이론 (HA145D)"  "계산 못함"  "HA145D의 보조날개는 PAERO4의 CAOC / GAPOC (띠마다 조종면 시위비와 간극)로 주어지는데 FLAAP의 스트립 이론에는 경첩 플랩의 Theodorsen 항이 없어 이런 PAERO4를 지원하지 않는다. 스트립 이론과 Jones 근사 C(k)는 이제 설정 파일로 된다. 조종면을 뺀 Jones 근사 값은 1143.2 ft/s로 기준 1133 ft/s 대비 +0.90 %이나 같은 조건이 아니므로 비교에 넣지 않았다."  confirmed
+end

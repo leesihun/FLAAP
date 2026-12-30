@@ -1,0 +1,16 @@
+% Reference: NASA TM-87708 (Gallman, Batina, Yang: "A Computational Transonic Flutter Boundary Tracking Procedure", 1986) Table 1, report page 7
+% (PDF page 8): "Flutter boundary tracking results for the NACA 64A010A airfoil with dM = 0.03", column Vf_exact (conventional
+% method). Other code (XTRAN2L, time-marching two-dimensional unsteady transonic small-disturbance code, TM-87708 p.3), NOT an experiment.
+% https://ntrs.nasa.gov/api/citations/19860016812/downloads/19860016812.pdf  (SHA-256 7b1fd3e1bbc7b37c00f4fe1c4fed55d90e6a52a42c190e60c539d686ce92a8a3)
+% Digits checked on the page image (benchmark_search_R3/A8/TM87708_8.png). Case A of Isogai: a = -2, x_alpha = 1.8, r_alpha = 1.865,
+% mu = 60, omega_h = omega_alpha = 100 rad/s (TM-87708 p.6), mean angle of attack 1.0 deg (Fig. 5a). Vf = U / (b omega_alpha sqrt(mu)).
+% The reference is TWO-dimensional; the tracked column Vf_tracking (1.59 1.50 1.39 1.24 0.99 0.55) differs by at most 0.02.
+table vf_exact
+  mach  vf_exact
+  0.65  1.59
+  0.68  1.50
+  0.71  1.38
+  0.74  1.23
+  0.77  0.97
+  0.80  0.55
+end
