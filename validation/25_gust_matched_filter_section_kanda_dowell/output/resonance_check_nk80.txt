@@ -1,0 +1,7 @@
+# share of sigma^2 near the narrow resonance (3 DOF, flap 60 rad/s, filter as README)
+FLAAP DLM table: sigma = 0.019176 m; largest |H| above 100 rad/s at w = 131.318 rad/s, |H| = 0.5318 m per m/s
+   band 130.3 - 132.3 rad/s: 13.6 % of sigma^2
+   band 100.0 - 200.0 rad/s: 13.6 % of sigma^2
+2-D theory (exact functions, physical gust moment): sigma = 0.017136 m; largest |H| above 100 rad/s at w = 129.198 rad/s, |H| = 0.0005991 m per m/s
+   band 128.2 - 130.2 rad/s: 0.0 % of sigma^2
+   band 100.0 - 200.0 rad/s: 0.0 % of sigma^2

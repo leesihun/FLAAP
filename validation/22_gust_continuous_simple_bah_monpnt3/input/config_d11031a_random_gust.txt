@@ -1,0 +1,31 @@
+% NASTRAN-95 D11-03-1A (BAH jet transport wing, DLM M 0.62, random gust) through the FLAAP gust route (the MKAERO1 k of the deck).
+% Deck: the adapted d11031a.bdf of run_2026-12-13/nastran95_bah (ADAPTER.txt: .inp -> .bdf, CAERO1/AEFACT partial
+% span ranges rewritten).  The gust PSD (RANDPS 1031 / TABRND1 1032, GUST 3002 WG V, RLOAD1 3002 / TABLED1 1004)
+% and the frequency lines (FREQ1 40: 0 .. 9.75 Hz) come from the deck (gust_psd deck); TABDMP1 2000 g = 0.06 as
+% structural_damping_g.  Reference: d11031a.out p.114-116 (RMS DISP 11 T3, DISP 9 T3, SPCF 11 R3).
+model              gust
+mode               continuous
+title              NASTRAN95 D11-03-1A BAH wing random gust, direct, MKAERO1 k, cubic
+structure          nastran
+structure_file     d11031a.bdf
+units              in_lbf_s
+aero_deck          d11031a.bdf
+rigid_modes        true
+nmodes             12
+damping            0.0
+structural_damping_g 0.06
+mach               0.62
+velocity           212.344
+density            1.2256
+k_list             0.02, 0.10, 0.50
+gust_psd           deck
+gust_x0            deck     # X0 = 0 of GUST 3002 (Nastran time origin; with 3 tabulated k it also changes the interpolated Qg)
+turbulence_method  direct
+gaf_interp         cubic
+response_nodes     11, 9
+response_dofs      uz
+reaction_dofs      11, rz
+span_stations      0
+plots              false
+animation          false
+output_dir         ../output/d11031a_k3

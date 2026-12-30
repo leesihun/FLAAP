@@ -1,0 +1,45 @@
+number          22
+folder          22_gust_continuous_simple_bah_monpnt3
+capability      "연속 돌풍 응답: 응답 크기, RMS, 영점 통과 빈도"
+analysis        gust
+regime          subsonic
+complexity      simple
+level           other code
+reference       MSC Nastran 2023.1 Aeroelastic Analysis User's Guide 예제 HA146C (SOL 146)와 NASA NASTRAN-95 데모 D11-03-1A (BAH 날개, 다른 해석 코드의 인쇄된 결과, 실험값 아님). pyNastran monpnt3 입력(MSC Nastran f06)은 f = 0에서만 비교 가능
+config          input/config_ha146c_random_gust_dense_k.txt
+deck            22_gust_continuous_simple_bah_monpnt3.pptx
+grade           good
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "HA146C (k 18개): 날개 근원 굽힘 R3의 RMS -0.18 %, N0 -0.27 %로 MSC Nastran과 일치하고, NASTRAN-95 D11-03-1A의 RMS, N0도 +0.56 % 이내이다. 응답 크기 |H|는 2 Hz 이하 평균 0.50 %, 2 Hz 초과 평균 2.0 %이나 8 Hz 한 점이 -5.9 %이며 이 격차의 원인은 모른다. k 4개의 기본 설정에서는 3 ~ 8 Hz가 -3 ~ -15 %로 벗어나고 원인은 k 보간 오차로 확인되었다. pyNastran monpnt3 입력은 f = 0 정적 하중(759.69 N 등)만 일치하고 1 Hz 이상은 -60 ~ -99.9 %이므로 검증으로 제시하지 않는다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "R3 RMS (날개 근원 굽힘)"  "HA146C, k 18개, 돌풍 1 in/s rms당"  in-lb  20465.6  20501.94  -0.18  "Nastran Listing 9-9, PDF p.711 (XY-OUTPUT SUMMARY 반력 11(8))"
+  "R3 N0 (양의 영점 통과 빈도)"  "HA146C, k 18개"  Hz  1.6159  1.620235  -0.27  "Nastran Listing 9-9, PDF p.711"
+  "R3 |H|"  "HA146C, 0.125 Hz"  "in-lb per in/s"  9349.65  9330.42  0.21  "Nastran Listing 9-9, PDF pp.709-710 (SPC 복소력 격자 11)"
+  "R3 |H|"  "HA146C, 1 Hz"  "in-lb per in/s"  28147.31  28239.20  -0.33  "Nastran Listing 9-9, PDF pp.709-710"
+  "R3 |H|"  "HA146C, 2 Hz"  "in-lb per in/s"  54791.13  55524.09  -1.32  "Nastran Listing 9-9, PDF pp.709-710"
+  "R3 |H|"  "HA146C, 3 Hz"  "in-lb per in/s"  57878.59  57368.08  0.89  "Nastran Listing 9-9, PDF pp.709-710"
+  "R3 |H|"  "HA146C, 4 Hz"  "in-lb per in/s"  6679.21  6702.52  -0.35  "Nastran Listing 9-9, PDF pp.709-710"
+  "R3 |H|"  "HA146C, 5 Hz"  "in-lb per in/s"  4269.20  4253.93  0.36  "Nastran Listing 9-9, PDF pp.709-710"
+  "R3 |H|"  "HA146C, 6 Hz"  "in-lb per in/s"  2819.56  2812.76  0.24  "Nastran Listing 9-9, PDF pp.709-710"
+  "R3 |H|"  "HA146C, 7 Hz"  "in-lb per in/s"  2293.44  2317.95  -1.06  "Nastran Listing 9-9, PDF pp.709-710"
+  "R3 |H|"  "HA146C, 9 Hz"  "in-lb per in/s"  2270.11  2372.42  -4.31  "Nastran Listing 9-9, PDF pp.709-710"
+  "R3 |H|"  "HA146C, 10 Hz"  "in-lb per in/s"  1171.37  1151.03  1.77  "Nastran Listing 9-9, PDF pp.709-710"
+  "절점 11 uz RMS"  "D11-03-1A, k 18개"  in  0.311631  0.309918  0.55  "NASTRAN-95 D11-03-1A 출력 p.114"
+  "절점 11 uz N0"  "D11-03-1A, k 18개"  Hz  0.296029  0.296193  -0.06  "NASTRAN-95 D11-03-1A 출력 p.114"
+  "절점 9 uz RMS"  "D11-03-1A, k 18개"  in  0.297769  0.296111  0.56  "NASTRAN-95 D11-03-1A 출력 p.115"
+  "반력 11(6) RMS"  "D11-03-1A, k 18개"  in-lb  16699.1  16657  0.25  "NASTRAN-95 D11-03-1A 출력 p.116"
+  "반력 11(6) N0"  "D11-03-1A, k 18개"  Hz  1.69181  1.69227  -0.03  "NASTRAN-95 D11-03-1A 출력 p.116"
+  "전체 양력 CZ (f = 0, 돌풍 열)"  "pyNastran monpnt3 입력, V = 200 m/s"  N  759.69  759.69  0.0  "MSC Nastran f06 (AEROSG2D 블록)"
+  "롤링 모멘트 CMX (f = 0)"  "pyNastran monpnt3 입력"  "N m"  3883.9  3883.9  0.0  "MSC Nastran f06 (AEROSG2D 블록)"
+  "피칭 모멘트 CMY (f = 0)"  "pyNastran monpnt3 입력"  "N m"  -492.30  -492.30  0.0  "MSC Nastran f06 (AEROSG2D 블록)"
+end
+
+table causes
+  item  gap  cause  status
+  "R3 응답 크기 |H|, 8 Hz (R1, R2는 최대 8 ~ 9 %)"  "-5.9 %"  "8 ~ 9 Hz는 반력 크기가 골짜기에 가까워(3 Hz 값의 6 % 정도) 작은 절대 차이가 크게 보인다. 그림의 14점 중 8 Hz와 9 Hz(-4.3 %) 외에는 1.8 % 이내이다. 기준 코드가 공력표 사이를 어떻게 보간하는지 가이드에 없어 원인은 알지 못한다."  unknown
+  "기본 설정(k 4개 + 0)의 3 ~ 8 Hz 응답"  "-3.1 ~ -15.3 %"  "공력표의 감소 진동수가 성기면 사이 값을 3차식으로 보간하는 오차가 생긴다. k를 18개로 늘리면 3 ~ 6 Hz가 +0.9 / -0.35 / +0.36 / +0.24 %로 닫히고 RMS는 -0.58 에서 -0.18 %, N0는 -1.32 에서 -0.27 %가 된다."  confirmed
+  "교재(스트립 이론) A = 16,035 lb s 대비"  "+28 %"  "교재 값은 스트립 이론이고 FLAAP은 DLM이다. MSC Nastran 자체 값(20,502)도 교재 대비 +27.9 %라서 FLAAP만의 차이가 아니다."  candidate
+  "pyNastran monpnt3 입력, 1 Hz 이상의 돌풍 하중"  "-60 ~ -99.9 %"  "f = 0에서는 일치한다. 이 입력의 AERO 속도 1.0 때문에 감소 진동수가 표 범위를 크게 벗어난 것이 원인일 수 있으나 확인하지 못했다. 이 입력의 1 Hz 이상 결과는 검증으로 제시하지 않는다."  candidate
+end

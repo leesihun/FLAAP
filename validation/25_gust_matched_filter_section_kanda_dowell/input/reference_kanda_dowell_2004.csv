@@ -1,0 +1,32 @@
+quantity,value,unit,pdf_page,printed_page,where,how_obtained
+semichord b,1.143,m,7,6,sec 4.1 text,printed
+elastic axis e (from mid-chord / b),0.0,-,7,6,sec 4.1 text + Fig 2 (p.5 / 4),printed
+flap hinge a (from mid-chord / b),0.5,-,7,6,sec 4.1 text + Fig 2,printed (hinge at 3/4 chord)
+mass m,35.21,kg (per unit span),7,6,sec 4.1 text,printed as [kg]; per unit span follows from the mass ratio m/(pi rho b^2) = 7.000 (check_source_model.py)
+pitch inertia I_alpha,b^2 m/3,kg m (as printed),7,6,sec 4.1 text,printed formula = 15.333 kg m
+flap inertia I_beta,b^2 m/48,kg m (as printed),7,6,sec 4.1 text,printed formula = 0.9583 (flap about its hinge)
+static moment S_alpha,0.0,kg m,7,6,sec 4.1 text,printed
+flap static moment S_beta,b m/16,kg m,7,6,sec 4.1 text,printed formula = 2.5153
+(derived) flap = uniform strip of 1/4 chord and 1/4 mass,m/4 and c/4,-,-,-,from S_beta and I_beta,both printed values are reproduced by it (assumption check)
+plunge frequency omega_h,29.09,rad/s,7,6,sec 4.1 text,printed (= 4.63 Hz)
+pitch frequency omega_alpha,80.00,rad/s,7,6,sec 4.1 text,printed
+flap frequency omega_beta (example),60,rad/s,7,6,sec 4.1 text,printed ("as an example omega_beta = 60"); Fig 7 varies it 50-130
+air density rho,1.2256,kg/m^3,7,6,sec 4.1 text,printed
+turbulence scale L,762,m,7,6,sec 4.1 text,printed
+turbulence intensity sigma_g,1.0,m/s,7,6,sec 4.1 text,printed
+airspeed U,28.6,m/s,7,6,sec 4.1 text,printed
+aerodynamics,Theodorsen (T1-T13 appendix) with R.T. Jones approximations of Wagner (eq 26) and Kussner (eq 29),-,5-6 and 9-10,4-5 and 8-9,sec 3.1-3.3 and appendix,printed equations
+gust model,uniform over the chord; flap gust moment by Wagner function (eq 35); gust pitching moment (1/2+e) b L^G (eq 31),-,6,5,sec 3.2,printed
+gust filter,eq 37 with s = b p / U (eq 38),-,6,5,sec 3.3,printed; read literally (see README) it reproduces the printed results
+time shift tau0,80,-,7,6,sec 4.1 text,printed
+1-cos gradient n (H = 2 b n),1.1,-,7-8,6-7,sec 4.2 and Fig 5,printed; the 1-cos has the same sigma as the critical gust profile (eq 45-47)
+MFT max plunge,0.0167,m,8,7,sec 4.3 text,printed (equals sigma_hy and K; peak at tau0 = 80)
+1-cos max plunge,0.0123,m,8,7,sec 4.3 text,printed
+MFT vs 1-cos,about 36 % larger,-,8,7,sec 4.3 text,printed (MFT plunge energy about 2 x the 1-cos one: p.9 / 8 sec 5)
+critical gust profile peak,1.55,m/s,8,7,Fig 6a,read from the page image (+-0.05)
+critical gust profile minimum,-0.75,m/s,8,7,Fig 6a,read from the page image (+-0.05)
+matched excitation waveform peak,0.55,-,8,7,Fig 6a,read from the page image (+-0.05)
+1-cos gust peak velocity (n = 1.1),2.1,m/s,8,7,Fig 6b,read from the page image (+-0.1)
+max plunge energy m omega_h^2 h^2/2 MFT (omega_beta 60 / 120),4.2 / 4.9,N m,8,7,Fig 7,read from the page image (+-0.1); printed h gives 4.155 (0.0167)
+max plunge energy 1-cos (omega_beta 60 / 120),2.25 / 2.4,N m,8,7,Fig 7,read from the page image (+-0.1); printed h gives 2.254 (0.0123)
+Fig 5 curve: max plunge of the same-sigma 1-cos vs n,"n 0 / 1.1 / 2 / 3 / 4 / 5 / 10 / 15 / 20 = 0.0099 / 0.0123 / 0.0098 / 0.0084 / 0.0070 / 0.0062 / 0.0050 / 0.0043 / 0.0039",m,8,7,Fig 5,read by eye from the page image at 400 dpi (+-0.0003 in h and +-0.1 in n)

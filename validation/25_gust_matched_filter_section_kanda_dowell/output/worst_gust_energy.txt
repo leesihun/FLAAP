@@ -1,0 +1,6 @@
+# energy of the FLAAP worst gust of config_section_mft_AR100.txt, full resolution (capture_worst_gust_energy.py)
+E_int_wg2_dt_m2_per_s 0.26195148
+peak_m 0.01903064
+wg_max 1.485092
+wg_min -0.717245
+n_time_points 262144

@@ -1,0 +1,33 @@
+% FLAAP vs MSC Nastran HA144B (static roll, BAH wing). difference = FLAAP / Nastran - 1
+[1] derivatives (rigid = unsplined / splined of Nastran, unrestrained = elastic, free-free)
+    Cl_p rigid             FLAAP -0.4414531  Nastran -0.4414531  -0.0000 %
+    Cl_p unrestrained      FLAAP -0.5059589  Nastran -0.5059597  -0.0002 %
+    Cl_aile rigid          FLAAP +0.1448708  Nastran +0.1448708  -0.0000 %
+    Cl_aile unrestrained   FLAAP +0.1028539  Nastran +0.1028534  +0.0005 %
+    restrained Cl_p / Cl_aile / URDD4: FLAAP gives 'not available' (flaap/restrained.py rejects the GENEL model: wing grids carry only T3); Nastran -0.5189431 / 0.1054927 / -0.1064108: NOT compared
+[2] trim (aileron 1.0 rad, q 4.0075 psi)
+    pb/2V FLAAP 0.2032851  Nastran ROLL 0.2032838  +0.0006 %
+    aileron hinge moment FLAAP 29280.6 N m; Nastran actuator spring k R2 = 5142661.12 x 0.050645 = 29426.9 N m (-0.50 %; the spring moment equals the hinge moment up to the actuator mass inertia, which is zero in a static solution)
+[3] 58 box pressure coefficients dCp: relative difference RMS 0.0016 %, max 0.0041 % (box 6: FLAAP -0.36488, Nastran -0.36488)
+[4] grid T3 displacements [in]: Nastran values are relative to the SUPORT (GRID 11 does not rotate); FLAAP's trim state is mean-axis, so one rigid roll offset about GRID 11 is fitted on the 5 values (phi0 = -0.010954 rad, a fitted frame offset, not a tuning of the compared elastic shape):
+    GRID  7: FLAAP -5.40025  Nastran -5.40020  +0.0010 %   (before the offset -74.65 %)
+    GRID  8: FLAAP -11.10230  Nastran -11.10230  -0.0000 %   (before the offset -36.31 %)
+    GRID  9: FLAAP -11.01025  Nastran -11.01022  +0.0003 %   (before the offset -45.57 %)
+    GRID 10: FLAAP -17.77392  Nastran -17.77396  -0.0002 %   (before the offset -28.23 %)
+    GRID 12: FLAAP -15.63725  Nastran -15.63730  -0.0003 %   (before the offset -25.78 %)
+    aileron rotation R2 of GRID 12: FLAAP 0.0506445 rad  Nastran 0.0506450 rad  -0.0011 %
+[5] aileron effectiveness pb/2V = -Cl_a/Cl_p versus q, FLAAP without the aileron actuator mode (the basis of Figure 7-9)
+    q [psi]   figure 7-9 (+-0.001)   FLAAP    difference [pb/2V]
+      0.00     0.3331              0.3282   -0.0049 (-1.5 %)
+      2.05     0.2750              0.2705   -0.0045 (-1.6 %)
+      4.04     0.2156              0.2132   -0.0024 (-1.1 %)
+      6.00     0.1583              0.1555   -0.0028 (-1.7 %)
+      8.00     0.0964              0.0952   -0.0012 (-1.2 %)
+     10.00     0.0327              0.0334   +0.0007 (+2.3 %)
+     12.00    -0.0285             -0.0299   -0.0014 (+5.0 %)
+    reversal: FLAAP q = 11.057 psi, V = 789.0 mph; Nastran text 11.06 psi, 789 mph  (-0.02 %, -0.01 %)
+    pb/2V at q = 4.0075 psi: FLAAP 0.21418; Nastran listing 0.203284 (with actuator), figure 7-9 at 4.04 psi 0.2156
+[5] aileron effectiveness pb/2V = -Cl_a/Cl_p versus q, FLAAP with the actuator mode (basis of the 0.203284 of the listing)
+    q [psi]   figure 7-9 (+-0.001)   FLAAP    difference [pb/2V]
+    reversal: FLAAP q = 11.058 psi, V = 789.0 mph; Nastran text 11.06 psi, 789 mph  (-0.02 %, -0.00 %)
+    pb/2V at q = 4.0075 psi: FLAAP 0.20329; Nastran listing 0.203284 (with actuator), figure 7-9 at 4.04 psi 0.2156

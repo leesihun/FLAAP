@@ -1,0 +1,38 @@
+% Reference (level: other code, numbers) - DC-3 M3 trimmed states, TAS 70 m/s, FL000: DLR Loads Kernel (LK, 71 modes) and MSC Nastran SOL 144.
+% Source: F. Carvalho, DLR-IB-AE-GO-2024-103 (KTH master thesis), Tables 5.1.1 - 5.1.5, book pages 49-51 (PDF pages 63-65). Table 5.1.2 was read from the
+%   rendered page image (PDF page 64) and agrees with the text layer; the same numbers were copied independently in
+%   validation/research/benchmark_search_2026-12-13/4X_trim/.../SOURCE.md. URL / SHA-256: SOURCE_Carvalho2024.txt.
+% eta_trim is the pilot elevator command (efcs_dc3.py: elevator deflection = -eta, so positive eta = nose up = trailing edge up).
+% Tip values: SOL 144 supports the wing root (elastic deformation zero there); LK has free-free modes (thesis p.49).
+case_id             31_maneuver_complex_dc3
+table alpha_trim_deg
+  nz     lk_rigid  lk_flex  sol144_rigid  sol144_flex
+  1.0    1.275     1.614    1.271         1.639
+  -1.0   -8.656    -8.823   -8.626        -8.845
+  2.5    8.732     9.517    8.694         9.502
+end
+table eta_trim_deg
+  nz     lk_rigid  lk_flex  sol144_rigid  sol144_flex
+  1.0    0.076     0.241    0.074         0.237
+  -1.0   -7.632    -7.687   -7.635        -7.691
+  2.5    5.857     6.209    5.855         6.183
+end
+table CLf_over_CL_percent_lk_only
+  nz     lk_flex
+  1.0    -5.22
+  -1.0   -2.03
+  2.5    -4.77
+end
+table tip_uz_elastic_m
+  nz     lk_flex  sol144_flex
+  1.0    0.641    0.684
+  -1.0   -0.619   -0.628
+  2.5    1.636    1.668
+end
+table tip_ry_elastic_deg
+  nz     lk_flex  sol144_flex
+  1.0    -0.994   -0.944
+  -1.0   0.600    0.599
+  2.5    -2.179   -2.101
+end
+% The roll cases (p = +/-0.349 rad/s) have no table; their loads are in the figures only (reference_loadskernel_dc3_maneuver.txt).

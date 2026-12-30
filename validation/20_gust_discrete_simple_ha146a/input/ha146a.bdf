@@ -1,0 +1,140 @@
+ID MSC, HA146A
+$ ------------------------------------------------------------------------------------------------------------
+$ MSC Nastran Example HA146A: BAH wing, SOL 146, discrete (square-edged) gust response, Mach 0.62.
+$ Source: MSC Nastran 2023.1 Aeroelastic Analysis User's Guide (validation/gui_2026-12-10/sources/
+$   msc_aeroelastic_2023_1.pdf), "Discrete Gust Response of BAH Wing (Example HA146A)":
+$   executive + case control  = Listing 9-1, PDF p.673 (printed page 659), copied as given below;
+$   bulk data                 = Listing 9-2 "Sorted Bulk Data", PDF p.676 (printed page 662), card for card
+$                               (78 numbered card images + ENDDATA, "TOTAL COUNT= 79"), same field columns.
+$ The input listing (9-1) reads its bulk data from INCLUDE BAH_STRUCT.DAT / BAH_MASS.DAT / BAH_AERO5.DAT; the
+$ sorted listing (9-2) is the expanded deck and is what is transcribed here.  Comment cards of 9-1 are not
+$ repeated.  Transcribed 2026-12-13; checked against the rendered page (GENEL Z / S values, field columns).
+$ Known discrepancy in the guide itself: TSTEP 41 has N = 320 in Listing 9-1 (and the text: "320 time steps of
+$   0.025 seconds") but N = 48 in the sorted Listing 9-2; 9-2 is transcribed (48).  Listing 9-3 prints SPC
+$   forces to t = 1.2 s, i.e. 48 steps.
+$ Units (Listing 9-1 comment): lb-in-sec; masses in lb weight with PARAM WTMASS .0025907.
+$ ------------------------------------------------------------------------------------------------------------
+TIME 10   $ CPU TIME IN MINUTES
+SOL  146  $ AEROELASTIC DYNAMIC RESPONSE
+CEND
+TITLE = EXAMPLE HA146A: BAH WING DYNAMIC TRANSIENT ANALYSIS
+SUBTITLE = SYMMETRIC RESPONSE, DOUBLET-LATTICE AERO, 24 BOXES
+LABEL = SQUARE-EDGED GUST, ELEVEN MODES
+  ECHO = BOTH
+  SPC = 14                $ BOUNDARY CONDITIONS (SYMMETRIC, NO PITCH)
+  METHOD = 10             $ MODIFIED GIVENS EIGENVALUE METHOD
+  SDAMP = 2000            $ STRUCTURAL DAMPING (2 PERCENT)
+  GUST  = 1000            $ AERODYNAMIC LOADING (SQUARE GUST)
+  DLOAD = 1001            $ REQUIRED
+  FREQ = 40               $ FREQUENCY LIST
+  TSTEP = 41              $ SOLUTION TIME STEPS (1 PERIOD)
+OUTPUT
+  SET 1 = 1, 2
+  SET 2 = 10
+  SET 3 = 11
+  SDISP(PRINT,PLOT) = 1         $ MODAL DISPLACEMENTS
+  DISP(PRINT,PLOT) = 2          $ STRUCTURAL GRID POINT DISPLACEMENTS
+  SPCF = 3                $ CONSTRAINT FORCES
+OUTPUT(XYOUT)             $ XY PLOTTING PACKAGE
+  CSCALE 2.0
+  PLOTTER = NASTRAN
+  XMIN   = 0.
+  XMAX   = 8.0
+  UPPER TICS = -1
+  RIGHT TICS = -1
+  XGRID LINES = YES
+  YGRID LINES = YES
+  TCURVE = RIGID BODY PLUNGE MODE
+  XTITLE = TIME(SECONDS) - 1 PERIOD
+  YTITLE = FIRST MODE
+ XYPLOT    SDISP /   1(T1)
+  TCURVE = WING BENDING MODE
+  YTITLE = SECOND MODE
+ XYPLOT    SDISP /   2(T1)
+  TCURVE = WING TIP DEFLECTION
+  YTITLE = DEFLECTION OF GRID 10 T3
+ XYPLOT    DISP/ 10(T3)
+  TCURVE = WING ROOT BENDING MOMENT
+  YTITLE = SPCFORCE OF GRID 11 R3
+ XYPLOT    SPCF /  11(R3)
+BEGIN BULK
+$ ---- Listing 9-2, sorted bulk data (card counts 1- to 78-) ----
+AEFACT  77      .0      .09     .276    .454    .636    .826    1.0
+AERO    1       8360.   131.25  1.1468-71
+CAERO1  1001    1000    0               4       77              1       +CA1
++CA1    78.75   0.0     0.0     225.0   35.0    500.0   0.0     100.0
+CMASS2  121     5248.7  1       3
+CMASS2  122     134.9   1       3       2       3
+CMASS2  123     790.3   2       3
+CMASS2  341     9727.   3       3
+CMASS2  342     11005.  3       3       4       3
+CMASS2  343     473.    4       3
+CMASS2  561     3253.6  5       3
+CMASS2  562     -139.7  5       3       6       3
+CMASS2  563     946.3   6       3
+CMASS2  781     2617.8  7       3
+CMASS2  782     21.     7       3       8       3
+CMASS2  783     782.3   8       3
+CMASS2  9101    494.8   9       3
+CMASS2  9102    -7.3    9       3       10      3
+CMASS2  9103    185.2   10      3
+CONM1   1       11                                                      +51
++51     17400.                          4.37+7                          +52
++52             4.35+09
+CORD2R  1               0.      0.      0.      0.      0.      -1.     +C1
++C1     -1.     0.      0.
+DAREA   1002    11      1       0.
+EIGR    10      MGIV                            11                      +EIGR
++EIGR   MAX
+FREQ1   40      0.      .125    80
+GENEL   432             1       3       2       3       3       3       +01
++01     4       3       5       3       6       3       7       3       +02
++02     8       3       9       3       10      3                       +03
++03     UD              11      3       11      4       11      5       +04
++04     11      6                                                       +05
++05     Z       8.7172-61.3361-61.2778-56.2720-61.6251-51.0492-52.0478-5+06
++06     1.5630-52.4285-52.0403-53.0861-56.2720-63.2297-51.0492-53.3529-5+07
++07     1.5630-53.5021-52.0257-53.5785-52.7732-51.5726-54.8255-53.7628-5+08
++08     7.3284-56.4338-59.5810-58.8378-56.3749-53.7628-58.0136-56.4338-5+09
++09     1.0012-48.8378-51.1811-41.2758-41.1344-41.9350-41.8160-42.5283-4+10
++10     2.4294-41.6999-41.8160-42.2920-42.4294-42.8249-43.6862-43.5052-4+11
++11     5.2675-45.1171-44.2292-45.1171-45.7187-48.4840-48.2340-49.2340-4+12
++12     S       1.0     90.0    -20.25  45.0    1.0     90.0    81.0    +13
++13     45.0    1.0     186.0   -17.85  141.0   1.0     186.0   71.4    +14
++14     141.0   1.0     268.0   -15.80  223.0   1.0     268.0   63.2    +15
++15     223.0   1.0     368.0   -13.30  323.0   1.0     368.0   53.2    +16
++16     323.0   1.0     458.0   -11.05  413.0   1.0     458.0   44.2    +17
++17     413.0
+GRID    1               20.25   90.                     12456
+GRID    2               -81.    90.                     12456
+GRID    3               17.85   186.                    12456
+GRID    4               -71.4   186.                    12456
+GRID    5               15.8    268.                    12456
+GRID    6               -63.2   268.                    12456
+GRID    7               13.3    368.                    12456
+GRID    8               -53.2   368.                    12456
+GRID    9               11.05   458.                    12456
+GRID    10              -44.2   458.                    12456
+GRID    11              0.0     0.                      126
+GUST    1000    1001    1.0     -1672.  8360.
+MKAERO1 .62                                                             +MK
++MK     .001    .02     0.10    0.50
+PAERO1  1000
+PARAM   GRDPNT  11
+PARAM   GUSTAERO-1
+PARAM   LMODES  11
+PARAM   MACH    0.62
+PARAM   Q       4.00747
+PARAM   WTMASS  .0025907
+SET1    14      1       THRU    11
+SPC     14      11      45
+SPLINE2 100     1001    1005    1024    14      0.0     1.0     0       +SP100
++SP100  -1.0    -1.0
+TABDMP1 2000                                                            +TABDMP
++TABDMP 0.      .02     10.     .02     ENDT
+TABLED1 1003                                                            +TAB1
++TAB1   0.      1.      1.      1.      1.      -1.     2.      -1.     +TAB2
++TAB2   ENDT
+TLOAD1  1001    1002                    1003
+TSTEP   41      48      .025    1
+ENDDATA

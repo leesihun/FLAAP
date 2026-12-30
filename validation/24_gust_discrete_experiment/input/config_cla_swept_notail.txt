@@ -1,0 +1,21 @@
+% FLAAP config - lift-curve slope and Cm_alpha of the TN 1528 swept model (without tail); see ../README.md
+model trim
+mode derivatives
+title TN1528 swept plunge, pitch sharp
+structure nastran
+structure_file gt_swept_ky25.bdf
+units si
+nmodes 1
+rigid_modes true
+rigid_body_axes plunge, pitch
+symmetry symmetric
+surface1 wing, 0.0, 0.0, 0.0, 0.57912, 0.792480, 0.6477, 0.0, 0.28956, 10, 16
+
+bref 0.22504
+mach 0.0
+density 1.225
+velocity 26.8224
+k_list 0.0, 0.05, 0.1, 0.2, 0.4, 0.8, 1.2, 2.0
+damping 0.0
+output_dir ../output/cla_swept_notail
+plots false

@@ -1,0 +1,34 @@
+number          33
+folder          33_frequency_response_bah_aileron_ha146d
+capability      "조종면 가진 주파수 응답 (공력 포함)"
+analysis        frequency_response
+regime          subsonic
+complexity      complex
+level           other code
+reference       "MSC Nastran Aeroelastic Analysis User's Guide 2023.1, 예제 HA146D (PDF 713~721쪽): Listing 9-12 (루트 SPC 힘 크기·위상 출력표), 그림 9-10 / 9-11"
+config          input/config_ha146d_freqresp.txt
+deck            33_frequency_response_bah_aileron_ha146d.pptx
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "BAH 날개 (역대칭, 12모드)의 단위 에일러론 회전 가진 (0.1~5 Hz, 마하 0, 공력 포함): 루트 전단력·비틀림·굽힘 모멘트의 진폭은 50개 주파수 전부에서 Nastran과 3.4 % 이내 (rms 0.9~1.1 %), 위상은 3.1도 이내, 공진 봉우리는 -1.8 ~ -2.7 %. 0 Hz 줄은 자유 롤 모델이라 정의가 불안정하고 Nastran 값과 -86 / +120 / -58 %로 맞지 않아 판정을 낮췄다."
+figure          output/comparison.png
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "루트 전단력 T3 봉우리"  "4.5 Hz, 단위 에일러론 회전"  N  2588400  2639100  -1.9  "가이드 Listing 9-12 (PDF 720~721쪽), lbf x 4.44822"
+  "루트 비틀림 R2 봉우리"  "3.4 Hz"  "N m"  6917500  7109300  -2.7  "가이드 Listing 9-12 (PDF 720~721쪽), lbf in x 0.112985"
+  "루트 굽힘 R3 봉우리"  "4.5 Hz"  "N m"  5793800  5899000  -1.8  "가이드 Listing 9-12 (PDF 720~721쪽)"
+  "T3 진폭 최대 차이 (50줄 중)"  "4.4 Hz"  N  2247600  2307700  -2.6  "가이드 Listing 9-12 (PDF 720~721쪽)"
+  "R2 진폭 최대 차이 (50줄 중)"  "4.8 Hz"  "N m"  822690  799900  2.85  "가이드 Listing 9-12 (PDF 720~721쪽)"
+  "R3 진폭 최대 차이 (50줄 중)"  "3.3 Hz"  "N m"  629280  608540  3.4  "가이드 Listing 9-12 (PDF 720~721쪽)"
+  "T3 5 Hz 줄 (표 점프 평균)"  "5.0 Hz"  N  589610  582600  1.2  "가이드 Listing 9-12 (PDF 721쪽)"
+  "T3 0 Hz 줄"  "0 Hz, 정의 불안정"  N  184310  1283700  -85.6  "가이드 Listing 9-12 (PDF 720쪽)"
+  "R2 0 Hz 줄"  "0 Hz, 정의 불안정"  "N m"  621650  282200  120.3  "가이드 Listing 9-12 (PDF 720쪽)"
+  "R3 0 Hz 줄"  "0 Hz, 정의 불안정"  "N m"  198950  475570  -58.2  "가이드 Listing 9-12 (PDF 720쪽)"
+end
+
+table causes
+  item  gap  cause  status
+  "0 Hz 줄 (T3 / R2 / R3)"  "-86 % / +120 % / -58 %"  "자유 롤 강체 모드가 있는 모델은 0 Hz에서 정적 해가 없다 (롤 강성 0). FLAAP은 이 줄을 풀지만 k를 0으로 보낸 공력 외삽에 따라 값이 달라진다 (롤 좌표 3.8e4 대 k=0을 표에 넣으면 3.9e14). 주파수를 0으로 보낸 극한 (0.001 Hz)은 T3 3.4e4 lbf이고 Nastran 0 Hz 값 (2.9e5 lbf)과도, FLAAP 0 Hz 줄과도 다르다. Nastran이 이 줄을 어떻게 만드는지는 가이드에 없다."  unknown
+  "공진 부근 진폭 (2 ~ 3.4 %)"  "-2.6 ~ +3.4 %"  "5 % 아래라 원인을 따로 밝히지 않았다. 공력 보간은 원인이 아니다 (k 점 14개로 촘촘히 하거나 선형 보간으로 바꾸면 최대 차이가 2.1 ~ 6.4 %로 움직이지만 어느 쪽도 0이 되지 않는다). 덱의 DMIG 3개 (FLAAP은 모델링하지 않음)와 MSC의 k 0.5 밖 외삽이 후보지만 확인하지 못했다."  candidate
+end

@@ -1,0 +1,9 @@
+% FLAAP vs NASTRAN-95 D11-03-1A printed XY-OUTPUT SUMMARY (RMS, N ZERO), per run
+[d11031a_k3] MKAERO1 k = .02 .10 .50 of the deck, direct, cubic in k
+  node11.uz      RMS FLAAP 0.305074  Nastran-95 0.309918  (-1.56 %)   N0 FLAAP 0.297388  Nastran-95 0.296193  (+0.40 %)   DISPLACEMENT 11(3), p.114 lines 3679-3680 [in]
+  node9.uz       RMS FLAAP 0.291385  Nastran-95 0.296111  (-1.60 %)   N0 FLAAP 0.314011  Nastran-95 0.312019  (+0.64 %)   DISPLACEMENT 9(3), p.115 lines 3731-3732 [in]
+  reaction11.mz  RMS FLAAP 16682.5  Nastran-95 16657  (+0.15 %)   N0 FLAAP 1.70082  Nastran-95 1.69227  (+0.51 %)   SPCF 11(6), p.116 lines 3783-3784 [in-lb]
+[d11031a_dense] 18 k (0.005 .. 0.55), direct
+  node11.uz      RMS FLAAP 0.311631  Nastran-95 0.309918  (+0.55 %)   N0 FLAAP 0.296029  Nastran-95 0.296193  (-0.06 %)   DISPLACEMENT 11(3), p.114 lines 3679-3680 [in]
+  node9.uz       RMS FLAAP 0.297769  Nastran-95 0.296111  (+0.56 %)   N0 FLAAP 0.311781  Nastran-95 0.312019  (-0.08 %)   DISPLACEMENT 9(3), p.115 lines 3731-3732 [in]
+  reaction11.mz  RMS FLAAP 16699.1  Nastran-95 16657  (+0.25 %)   N0 FLAAP 1.69181  Nastran-95 1.69227  (-0.03 %)   SPCF 11(6), p.116 lines 3783-3784 [in-lb]

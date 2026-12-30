@@ -1,0 +1,11 @@
+% HA146E load history, copied from the guide's TABLED1 14 (Listing 9-16 / 9-17, msc_aeroelastic_2023_1.pdf PDF p.735 and p.737):
+%   TABLED1 14:  (0.0, 1.+6)  (1.-6, 1.+6)  (1.-6, -1.+6)  (2.-6, -1.+6)  ENDT
+% columns: time after the DELAY [s], force [lbf] (DAREA 12 scale 1.0). The guide text (PDF p.728) calls it a unit impulse
+% followed by an equal and opposite impulse, so the force is zero outside the table; the last row (2.-6, 0) says so for FLAAP,
+% which holds the last value of a table. A repeated time is a jump.
+% t_s        F_lbf
+0.0          1.0e6
+1.0e-6       1.0e6
+1.0e-6      -1.0e6
+2.0e-6      -1.0e6
+2.0e-6       0.0

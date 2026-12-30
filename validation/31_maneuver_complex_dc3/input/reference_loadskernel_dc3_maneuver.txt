@@ -1,0 +1,10 @@
+% Reference status of 31_maneuver_complex_dc3 (updated 2026-12-16)
+% Level: other code (DLR LoadsKernel, and MSC Nastran SOL144 for the trim table), results published as pictures + tables in
+%   Carvalho, "Aeroelastic ... DC-3" DLR-IB-AE-GO-2024-103 (SOURCE_Carvalho2024.txt) and in the LoadsKernel tutorial maneuver_loads.ipynb (images MxMy.png, Mx_y.png).
+% Numeric (copied from the thesis tables): reference_dc3_trim_tables_Carvalho2024.txt  (alpha, elevator, tip uz, tip ry; level / pushdown / pullup).
+% Graphical (digitised against the axis ticks, reading uncertainty +-1.5 px; the files state it):
+%   ref_maneuver_root_kink_MxMy_digitised.csv   Mx, My at root WL01 and kink WL09, five cases      (+-2e3 N m)
+%   ref_maneuver_Mx_span_digitised.csv          Mx(y), 16 right-wing stations, nz 1 / -1 / 2.5      (+-2.3e3 N m; |Mx| < 3e4 unreadable, left blank)
+%   ref_maneuver_Fz_span_digitised.csv          Fz(y), same                                         (+-0.3 % of the axis range; |Fz| < 2e3 N unreadable)
+% Not published: shear / torsion tables, any number for roll_right / roll_left beyond the loop points, Ny / bank angle of the roll cases.
+% The LoadsKernel trim solution of these cases was not re-run here (no third-party code installed); see README "What a LoadsKernel run would add".

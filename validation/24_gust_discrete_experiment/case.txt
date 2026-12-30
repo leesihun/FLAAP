@@ -1,0 +1,39 @@
+number          24
+folder          24_gust_discrete_experiment
+capability      "이산 돌풍: 강체 모형의 최대 가속도"
+analysis        gust
+regime          subsonic
+complexity      simple
+level           experiment
+reference       NACA TN 1528, Langley 돌풍터널 자유 비행 시험 (45도 후퇴익과 직선 테이퍼 날개 강체 모델, 60 mph, 돌풍 10 ft/s)
+config          input/config_swept_sharp_plunge.txt
+deck            24_gust_discrete_experiment.pptx
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        최대 가속도 증분 Δn은 FLAAP이 시험 (영 pitch 환산값)보다 후퇴익 +19.3 / +21.0 %, 직선 테이퍼 날개 +10.9 / +8.6 % 높다 (날카로운 돌풍 / 9 코드 기울기, plunge, 꼬리 포함). 돌풍 기울기 거리에 따른 감소 경향은 2 % 안에서 맞는다. 원인은 확정하지 못했고 (수치 원인은 배제, 공력 이론의 차이와 pitch 관성 등 입력 부족이 후보), 다른 코드의 해석은 찾지 못했다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "최대 가속도 증분 Δn (plunge, 꼬리 포함)"  "후퇴익, 날카로운 돌풍"  g  1.599  1.34  19.33  "TN 1528 표 II, 영 pitch 환산 열 (input/reference_tn1528.txt)"
+  "최대 가속도 증분 Δn (plunge, 꼬리 포함)"  "후퇴익, 9 코드 기울기"  g  1.246  1.03  20.97  "TN 1528 표 II, 영 pitch 환산 열 (input/reference_tn1528.txt)"
+  "최대 가속도 증분 Δn (plunge, 꼬리 포함)"  "직선 테이퍼 날개, 날카로운 돌풍"  g  2.251  2.03  10.89  "TN 1528 표 II, 영 pitch 환산 열 (input/reference_tn1528.txt)"
+  "최대 가속도 증분 Δn (plunge, 꼬리 포함)"  "직선 테이퍼 날개, 9 코드 기울기"  g  1.814  1.67  8.62  "TN 1528 표 II, 영 pitch 환산 열 (input/reference_tn1528.txt)"
+  "최대 가속도 증분 Δn (꼬리 공력 제거)"  "후퇴익, 날카로운 돌풍"  g  1.515  1.34  13.06  "TN 1528 표 II, 영 pitch 환산 열"
+  "최대 가속도 증분 Δn (꼬리 공력 제거)"  "후퇴익, 9 코드 기울기"  g  1.185  1.03  15.05  "TN 1528 표 II, 영 pitch 환산 열"
+  "최대 가속도 증분 Δn (꼬리 공력 제거)"  "직선 테이퍼 날개, 날카로운 돌풍"  g  2.193  2.03  8.03  "TN 1528 표 II, 영 pitch 환산 열"
+  "최대 가속도 증분 Δn (꼬리 공력 제거)"  "직선 테이퍼 날개, 9 코드 기울기"  g  1.777  1.67  6.41  "TN 1528 표 II, 영 pitch 환산 열"
+  "최대 가속도 증분 Δn (plunge + pitch)"  "후퇴익, 날카로운 돌풍 (ky 0.18, 보정값)"  g  1.821  1.48  23.04  "TN 1528 표 II, 실험 전체값 (pitch 관성은 보고서에 없음)"
+  "최대 가속도 증분 Δn (plunge + pitch)"  "후퇴익, 9 코드 기울기 (ky 0.18, 보정값)"  g  1.308  1.13  15.75  "TN 1528 표 II, 실험 전체값 (pitch 관성은 보고서에 없음)"
+  "최대 가속도 증분 Δn (plunge + pitch)"  "직선 테이퍼 날개, 날카로운 돌풍 (ky 0.25)"  g  2.352  2.11  11.48  "TN 1528 표 II, 실험 전체값 (pitch 관성은 보고서에 없음)"
+  "최대 가속도 증분 Δn (plunge + pitch)"  "직선 테이퍼 날개, 9 코드 기울기 (ky 0.25)"  g  1.96  1.73  13.29  "TN 1528 표 II, 실험 전체값 (pitch 관성은 보고서에 없음)"
+  "정상 양력 기울기 (날개만, 날개 면적 기준)"  "후퇴익"  -  2.845  2.58  10.27  "TN 1528 표 I 힘 시험"
+  "정상 양력 기울기 (날개만, 날개 면적 기준)"  "직선 테이퍼 날개"  -  4.419  4.41  0.2  "TN 1528 표 I 힘 시험"
+end
+
+table causes
+  item  gap  cause  status
+  "Δn 전체, 원인 미확정"  "+8.6 ~ +21 %"  "한 번의 변경으로 격차가 닫힌 항목이 없다. 수치 변경 (공력 격자 2배 -0.5 / +0.8 %, k 목록 +0.2 / -1.1 %, RFA 지연 항 0.0 / -1.3 %, 돌풍 형상 계단 0.0 %)은 모두 1.5 % 이내라 원인이 아니다. FLAAP 결함으로 확인된 것은 없다."  unknown
+  "공력 이론의 차이 (후보 1)"  "+12 ~ +23 %"  "FLAAP DLM의 비정상 돌풍 양력 상승이 보고서의 2차원 Küssner + 후퇴각 지연 방법보다 12 ~ 23 % 빠르거나 크다. 어느 이론이 맞는지 이 실험만으로는 가를 수 없다. 보고서의 reference 6 방법도 후퇴익 9 코드에서 시험 대비 +18 %로 같은 방향의 편차를 보인다."  candidate
+  "후퇴익 정상 양력 기울기 (후보 2)"  "+10 %"  "FLAAP 2.845, 힘 시험 2.58. 비례 환산 추정 (실행하지 않음)으로 후퇴익 꼬리 제거값 1.515가 약 1.37 (시험 1.34 대비 +2 %)이 되지만 실행한 시험이 아니다. 직선 날개는 기울기가 일치해 (+0.2 %) 이 원인이 없다."  candidate
+  "입력 부족 (후보 3)"  "+11.5 ~ +23 %"  "pitch 관성, 질량 분포, 제트 폭, 꼬리 위치의 내림흐름이 보고서에 없다. 후퇴익 ky 0.32에서 0.18로 바꾸면 피크가 1.704에서 1.821 g (+-4 %)로 변한다. ky 0.18은 pitch 증분에 맞춘 보정값이다. 부분 기여: 꼬리 제거 -5.3 / -2.6 %, 밀도 1.18 kg/m3 -2.9 %."  candidate
+end

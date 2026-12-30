@@ -1,0 +1,18 @@
+% Gust profile of NACA TN 1528 Fig. 7 (straight model jet): ratio to the average maximum gust velocity against
+% distance of the wing apex from the jet leading edge, digitised from the figure (about +-0.1 chord).
+% Distances in metres (chords x mean aerodynamic chord 0.31623 m), origin moved 0.5 chord upstream of the jet edge
+% (the table must start at 0): distance 0 = 0.5 chord before the apex reaches the jet edge.  Beyond 9 chords the value
+% is held at 1.
+abscissa   distance
+after      hold
+table gust
+s   w
+0.00000  0.000
+0.11068  0.040
+0.14230  0.250
+0.17393  0.620
+0.20555  0.900
+0.25298  1.000
+0.34785  1.000
+4.58533  1.000
+end

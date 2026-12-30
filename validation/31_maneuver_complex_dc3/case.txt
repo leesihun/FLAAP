@@ -1,0 +1,49 @@
+number          31
+folder          31_maneuver_complex_dc3
+capability      "기동 하중: 유연 수송기 전기체의 단면 하중"
+analysis        maneuver
+regime          subsonic
+complexity      complex
+level           other code
+reference       DLR LoadsKernel 2026.1.1을 이 컴퓨터에서 공개 DC-3 모델 (BSD-3)의 공개 입력으로 계산한 하중. 트림 각도는 Carvalho, DLR-IB-AE-GO-2024-103 (2024) Tables 5.1.1-5.1.5 (LoadsKernel과 MSC Nastran SOL 144). 다른 해석 코드와의 비교이며 공개된 비행 시험값은 없다.
+config          input/config_dc3_pullup.txt
+deck            31_maneuver_complex_dc3.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        날개 루트 굽힘 모멘트는 5개 케이스 모두 LoadsKernel과 0.6 % 이내 (풀업 658.8 대 655.2 kN m, +0.54 %), 전단력은 0.6 % 이내이고, 트림 받음각과 승강타는 LoadsKernel, SOL 144와 4.5 % 이내이다. 푸시다운 루트 비틀림만 -8.6 %이고, 개별 단면 전단력은 최대 약 8 % 차이가 난다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "루트 굽힘 모멘트 Mx"  "수평 nz 1, 좌우 날개 루트 평균"  Nm  269340  268200  0.43  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "루트 굽힘 모멘트 Mx"  "푸시다운 nz -1"  Nm  -249880  -249900  0.01  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "루트 굽힘 모멘트 Mx"  "풀업 nz 2.5"  Nm  658760  655200  0.54  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "루트 굽힘 모멘트 Mx"  "롤 오른쪽 +0.349 rad/s"  Nm  269340  267840  0.56  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "루트 굽힘 모멘트 Mx"  "롤 왼쪽 -0.349 rad/s"  Nm  269340  267850  0.56  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "루트 전단력 Fz"  "수평 nz 1"  N  33577  33464  0.34  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "루트 전단력 Fz"  "푸시다운 nz -1"  N  -29848  -29872  0.08  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "루트 전단력 Fz"  "풀업 nz 2.5"  N  81146  80940  0.25  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "루트 전단력 Fz"  "롤 오른쪽"  N  33577  33400  0.53  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "루트 전단력 Fz"  "롤 왼쪽"  N  33577  33400  0.53  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "루트 비틀림 My"  "수평 nz 1"  Nm  -48212  -48756  1.12  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "루트 비틀림 My"  "푸시다운 nz -1"  Nm  9248.9  10114  -8.55  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "루트 비틀림 My"  "풀업 nz 2.5"  Nm  -91308  -92633  1.43  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "루트 비틀림 My"  "롤 오른쪽"  Nm  -48212  -48725  1.05  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "루트 비틀림 My"  "롤 왼쪽"  Nm  -48212  -48725  1.05  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_maneuver_loadskernel.txt"
+  "트림 받음각"  "수평 nz 1, 기준 LoadsKernel"  deg  1.5662  1.614  -2.96  "Carvalho 2024 Table 5.1.1 (PDF p.63-65)"
+  "트림 받음각"  "푸시다운 nz -1, 기준 LoadsKernel"  deg  -8.7892  -8.823  0.38  "Carvalho 2024 Table 5.1.1 (PDF p.63-65)"
+  "트림 받음각"  "풀업 nz 2.5, 기준 LoadsKernel"  deg  9.3327  9.517  -1.94  "Carvalho 2024 Table 5.1.1 (PDF p.63-65)"
+  "트림 받음각"  "수평 nz 1, 기준 MSC Nastran SOL 144"  deg  1.5662  1.639  -4.44  "Carvalho 2024 Table 5.1.1 (PDF p.63-65)"
+  "트림 받음각"  "풀업 nz 2.5, 기준 MSC Nastran SOL 144"  deg  9.3327  9.502  -1.78  "Carvalho 2024 Table 5.1.1 (PDF p.63-65)"
+  "트림 승강타 각 (풀업에서 +)"  "수평 nz 1, 기준 LoadsKernel"  deg  0.2477  0.241  2.78  "Carvalho 2024 Table 5.1.2 (PDF p.63-65)"
+  "트림 승강타 각 (풀업에서 +)"  "푸시다운 nz -1, 기준 LoadsKernel"  deg  -7.6993  -7.687  -0.16  "Carvalho 2024 Table 5.1.2 (PDF p.63-65)"
+  "트림 승강타 각 (풀업에서 +)"  "풀업 nz 2.5, 기준 LoadsKernel"  deg  6.2079  6.209  -0.02  "Carvalho 2024 Table 5.1.2 (PDF p.63-65)"
+  "트림 승강타 각 (풀업에서 +)"  "수평 nz 1, 기준 MSC Nastran SOL 144"  deg  0.2477  0.237  4.51  "Carvalho 2024 Table 5.1.2 (PDF p.63-65)"
+  "트림 승강타 각 (풀업에서 +)"  "풀업 nz 2.5, 기준 MSC Nastran SOL 144"  deg  6.2079  6.183  0.4  "Carvalho 2024 Table 5.1.2 (PDF p.63-65)"
+end
+
+table causes
+  item  gap  cause  status
+  "개별 단면의 전단력"  "최대 약 +8 %"  "rms 2.4 ~ 2.7 %이고 루트 단면에서 가장 크다. LoadsKernel은 패널 하중을 가장 가까운 구조점 하나에 모으고, 대칭인 비행기인데 좌우 루트 값이 서로 다르다. 이 보간 옵션만 RBF 스플라인으로 바꾸면 LoadsKernel 자신의 전단력이 rms 4.8 %, 루트 굽힘 모멘트가 최대 9.3 % 바뀌어 FLAAP과의 차이보다 크다."  confirmed
+  "푸시다운 루트 비틀림"  "-8.6 %"  "값이 작다 (수평비행 비틀림의 약 1/5). 절대 차이는 870 N m이고 다른 경우에서는 같은 크기의 차이가 1 ~ 2 %이다. 이 절대 차이 자체의 원인은 따로 확인하지 못했다."  unknown
+  "수평비행 받음각"  "-3.0 % / -4.4 %"  "차이는 0.05 ~ 0.07도이다 (5 % 이내). FLAAP은 k = 0 DLM, 기준 코드는 VLM을 쓰고 구조-공력 보간 방식도 다르다. 이 둘을 바꿔 시험하지는 않았다."  candidate
+end

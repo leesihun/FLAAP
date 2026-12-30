@@ -1,0 +1,22 @@
+% DC-3 (DLR Loads Kernel public model), mass M3, TAS 70 m/s FL000: trimmed maneuver state of jcl_dc3_maneuvers.py, case CC.M3.OVCFL000.pullup.
+% Section loads (aero + inertia) at the 32 public monitoring stations in monitors_trim.txt (WR01..WR31, WL01..WL31); the stations are MONPNT1 cards of dc3_aero_loads.bdf.
+% mach 0.27 = the Mach of the DC-3 JCL aero key VC (the AIC are evaluated there; flight speed 70 m/s = Ma 0.2057). Controls wired as efcs_dc3.py (AELINK): elevators together, ailerons opposed. Beta = 0, no Fy equation (LoadsKernel trims the bank angle instead).
+model            trim
+mode             static
+title            DC3 M3 pullup: nz 2.5, roll rate 0 deg/s, monitoring stations
+structure        nastran
+structure_file  ../../input_reselection_2026-12-11/derived/DC3_M3_structure.bdf
+aero_deck        dc3_aero_loads.bdf
+units            si
+nmodes           21
+rigid_modes      true
+rigid_body_axes  plunge, pitch
+mach             0.27
+density          1.225
+velocity         70.0
+nz               2.5
+trim_free        alpha, ele-lft
+trim_fixed       ail-lft, 0, rud, 0, pitch_rate, 0, beta, 0, roll_rate, 0
+unsupported_cards error
+monitor_points   auto
+output_dir      ../output/run_dc3_pullup

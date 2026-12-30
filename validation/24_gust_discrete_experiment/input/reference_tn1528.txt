@@ -1,0 +1,53 @@
+% Reference values for validation case 24 (discrete gust, experiment).
+% Source: NACA TN 1528, "Experimental and calculated ... gust-tunnel tests of a sweptback-wing and a straight-wing model" (Langley gust tunnel,
+%   models at 60 mph, gust velocity 10 ft/s).  Local copy (not in the repository): validation/research/run_2026-12-16/full_exp/gust/tn1528/tn1528.pdf
+%   URL https://ntrs.nasa.gov/api/citations/19930082210/downloads/19930082210.pdf
+%   SHA-256 9dba5c236b6c05f9eb59197432eb27f40b55b05101e6bda8840948d3840cf2da
+% Numbers below are copied from the printed tables (PDF scan rendered with PyMuPDF and read).
+% Values marked "read from figure" are read off a graph and carry the stated reading uncertainty.
+
+kind reference
+source "NACA TN 1528"
+
+% ---- Table II (PDF page 13, printed p.12): maximum acceleration increments, units of g (gust 10 ft/s) -------------------
+% columns: experimental (without fuselage), experimental (with fuselage), experimental reduced to zero pitch
+%          (without / with fuselage), calculated by the report with the cosine-law lift slope, with the measured steady slope,
+%          calculated from reference 6 (a different earlier method)
+table table_II_dn_max
+model                gradient_chords  exp_nofus  exp_fus  exp_zero_pitch_nofus  exp_zero_pitch_fus  calc_cosine_slope  calc_steady_slope  calc_ref6
+swept_45deg          0                1.48       1.43     1.34                  1.34                1.35               1.12               1.41
+swept_45deg          9                1.13       1.12     1.03                  1.03                1.05               0.87               1.22
+straight             0                2.11       -        2.03                  -                   1.96               1.96               2.00
+straight             9                1.73       -        1.67                  -                   1.65               1.65               1.72
+end
+
+% ---- Table I (PDF page 12, printed p.11) ------------------------------------------------------------------------------
+table table_I
+item                                        swept_nofus  swept_fus  straight
+weight_lb                                   9.25         9.75       9.875
+wing_area_ft2                               6.05         6.05       6.00
+span_ft                                     4.25         4.25       6.00
+mac_ft                                      1.4777       1.4777     1.037
+aspect_ratio                                2.99         2.99       6.00
+root_chord_ft                               1.90         1.90       1.33
+tip_chord_ft                                0.95         0.95       0.67
+half_chord_sweep_deg                        45           45         0
+lift_slope_force_test_per_rad               2.58         -          4.41
+lift_slope_cosine_law_per_rad               3.12         3.12       4.41
+cg_percent_mac                              32.45        32.45      31.25
+gust_velocity_fps                           10           10         10
+forward_velocity_mph                        60           60         60
+end
+
+% Report analysis assumptions (p.5, ANALYSIS): (1) pitching motion neglected, (2) wings rigid, (3) only the load increment on the wing is considered (tail not included).
+
+% ---- Figure 8 (printed p.24): pitch increment at the acceleration peak, read from figure, uncertainty about +-0.1 deg ----
+table fig8_pitch_deg_read_from_figure
+model       gradient_chords  pitch_deg_at_peak
+swept_45deg 0                0.75
+swept_45deg 9                0.55
+straight    0                0.40
+straight    9                0.30
+end
+
+% ---- Figure 7 (printed p.23): gust velocity profile of the jet, digitised (+-0.1 chord, +-0.03 in w/w_max); see gust_profile_*.txt ----

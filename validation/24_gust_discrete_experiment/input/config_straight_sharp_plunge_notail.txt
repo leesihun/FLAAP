@@ -1,0 +1,24 @@
+% FLAAP config - TN 1528 straight model, sharp gust, wing only (tail aerodynamics removed = the report's assumption 3); see ../README.md
+model gust
+mode discrete
+title TN1528 straight plunge sharp
+structure nastran
+structure_file gt_straight_ky25.bdf
+units si
+nmodes 1
+rigid_modes true
+rigid_body_axes plunge
+symmetry symmetric
+surface1 wing, 0.0, 0.0, 0.0, 0.4064, 0.1016, 0.9144, 0.0, 0.2032, 10, 16
+
+bref 0.15811
+mach 0.0
+density 1.225
+velocity 26.8224
+gust_velocity 3.048
+k_list 0.0, 0.05, 0.1, 0.2, 0.4, 0.8, 1.2, 2.0
+damping 0.0
+output_dir ../output/straight_sharp_plunge_notail
+plots false
+gust_shape table
+gust_profile_file gust_profile_straight.txt

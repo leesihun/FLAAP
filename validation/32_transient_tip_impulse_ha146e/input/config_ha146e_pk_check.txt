@@ -1,0 +1,18 @@
+% 32 consistency (not validation): FLAAP PK flutter of the same model, density and damping as the transient runs,
+% to see the flutter speed and the damping of the flutter root at 450 / 491 / 530 ft/s (137.16 / 149.6568 / 161.544 m/s)
+model           flutter
+mode            pk
+title           HA146E model - PK flutter check at the test density 0.0023 slug/ft^3, M 0.45
+structure       nastran
+structure_file  ha146e_deck.bdf
+units           in_lbf_s
+aero_deck       ha146e_deck.bdf
+nmodes          4
+damping         0.005
+mach            0.45
+aero_method     dlm
+density         1.18537
+speed_of_sound  335.28
+k_list          0, 0.01, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12, 0.14, 0.16, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.4, 2.0
+velocities      130, 170, 81
+output_dir      ../output/pk_check

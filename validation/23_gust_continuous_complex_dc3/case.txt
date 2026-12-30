@@ -1,0 +1,40 @@
+number          23
+folder          23_gust_continuous_complex_dc3
+capability      "연속 돌풍 하중: 유연 수송기 전기체"
+analysis        gust
+regime          subsonic
+complexity      complex
+level           other code
+reference       DLR LoadsKernel 2026.1.1 (limit_turbulence)을 이 컴퓨터에서 공개 DC-3 모델 (BSD-3)의 공개 입력 (von Karman L = 762 m, U_σ = 25.14 m/s, 70 m/s, 해수면)으로 계산한 설계 하중 증분. 다른 해석 코드와의 비교이며 완전한 항공기에 대해 공개 입력으로 재현할 수 있는 난류 하중 결과나 비행 시험값은 공개되어 있지 않다.
+config          input/config_dc3_turbulence.txt
+deck            23_gust_continuous_complex_dc3.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        루트 굽힘 모멘트의 1σ 설계 증분은 LoadsKernel과 +0.01 % (327.8 kN m)로 맞고, 루트 비틀림 모멘트는 -3.2 %, 루트 전단력은 +8.9 %이다. 날개 단면 WR01 ~ WR27의 평균 차이는 굽힘 -0.07 % (rms 0.5 %), 전단 -0.6 % (rms 3.6 %), 비틀림 -0.2 % (rms 1.8 %)이다. 하중이 거의 0인 날개 끝 단면 WR31만 41 ~ 48 % 다르다.
+figure          output/figures/compare_turbulence_stations.png
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "굽힘 모멘트 Mx (1σ 설계 증분)"  "단면 WR01 (루트)"  Nm  327840  327810  0.01  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_turbulence.txt"
+  "굽힘 모멘트 Mx (1σ 설계 증분)"  "단면 WR05"  Nm  245700  245510  0.07  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_turbulence.txt"
+  "굽힘 모멘트 Mx (1σ 설계 증분)"  "단면 WR13"  Nm  102030  101490  0.53  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_turbulence.txt"
+  "굽힘 모멘트 Mx (1σ 설계 증분)"  "단면 WR25"  Nm  8208.6  8138.4  0.86  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_turbulence.txt"
+  "전단력 Fz (1σ 설계 증분)"  "단면 WR01 (루트)"  N  40490  37190  8.87  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_turbulence.txt"
+  "전단력 Fz (1σ 설계 증분)"  "단면 WR05"  N  39300  41294  -4.83  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_turbulence.txt"
+  "전단력 Fz (1σ 설계 증분)"  "단면 WR13"  N  33300  34296  -2.90  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_turbulence.txt"
+  "전단력 Fz (1σ 설계 증분)"  "단면 WR25"  N  7634.8  7998.7  -4.55  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_turbulence.txt"
+  "비틀림 모멘트 My (1σ 설계 증분)"  "단면 WR01 (루트)"  Nm  44865  46331  -3.16  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_turbulence.txt"
+  "비틀림 모멘트 My (1σ 설계 증분)"  "단면 WR07"  Nm  36222  38024  -4.74  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_turbulence.txt"
+  "비틀림 모멘트 My (1σ 설계 증분)"  "단면 WR13"  Nm  15769  15849  -0.50  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_turbulence.txt"
+  "굽힘 모멘트 Mx (1σ 설계 증분)"  "단면 WR31 (날개 끝)"  Nm  59.652  110.23  -45.88  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_turbulence.txt"
+  "전단력 Fz (1σ 설계 증분)"  "단면 WR31 (날개 끝)"  N  265.73  506.13  -47.50  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_turbulence.txt"
+  "비틀림 모멘트 My (1σ 설계 증분)"  "단면 WR31 (날개 끝)"  Nm  281.28  199.68  40.87  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_turbulence.txt"
+end
+
+table causes
+  item  gap  cause  status
+  "루트 전단력"  "WR01 +8.9 %, 옆 단면은 -5 ~ +4 %"  "LoadsKernel은 패널 하중을 가장 가까운 구조점 하나에 모으고 FLAAP은 곡면 스플라인으로 퍼뜨린다. 대칭인 비행기인데 LoadsKernel 자신의 좌우 루트 전단력이 44.0과 37.2 kN으로 18 % 다르고, FLAAP은 두 값의 평균과 -0.3 % 차이이다. 이 난류 계산에서는 보간 방식을 바꿔 시험하지 않았다."  candidate
+  "날개 끝 단면 WR31"  "굽힘 -46 %, 전단 -48 %, 비틀림 +41 %"  "하중이 매우 작아서 (루트 굽힘 모멘트의 0.03 %) 날개 끝 패널이 어느 구조점 하나에 붙는지로 값이 정해진다. 바로 안쪽 WR29는 3 % 이내이다. 이 붙는 방식이 원인인지는 시험하지 않았다."  candidate
+  "공력 지연항 근사 방식 (참고 설정)"  "비틀림 +109 %, 굽힘 rms 6.5 %"  "같은 사례를 공력 표 대신 공력 지연항 근사 (RFA)로 풀면 나타나는 차이이다. 날개가 14 m에 걸쳐 있어 표의 두 k 사이에서 돌풍 위상이 최대 8 rad 돌고, 근사는 표의 k에서만 잘 맞는다. 이 예제의 기본 설정은 표를 직접 쓰는 방식이다."  confirmed
+  "표 밖 주파수 (k > 8)"  "확인 안 함"  "난류 주파수선이 k = 12.9까지 가는데 공력 표는 k = 8까지라서 8 위에서는 마지막 값을 쓴다 (실행 기록에 경고 표시). 이 영향은 시험하지 않았다."  unknown
+end

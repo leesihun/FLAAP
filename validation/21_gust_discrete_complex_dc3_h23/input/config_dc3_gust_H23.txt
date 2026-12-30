@@ -1,0 +1,29 @@
+% DC-3 (DLR Loads Kernel public model), mass M3: discrete 1-cos gust H = 23 m (jcl_dc3_gust_H23.py): trim nz 1, TAS 70 m/s, FL000, U_ds from CS-25.341 (F_g = 0.9165 from Zmo / MLW / MTOW / MZFW of the JCL),
+% 20 elastic modes, 2 % modal damping, DLM at Ma 0.27 with k = 0.001 ... 3 (the JCL list) and 4 Roger lags, free flight (plunge + pitch).
+% gust_x0 0: gust front at x = 0 of the model axes at t = 0 (the LoadsKernel gust origin is not documented in the tutorial; with the default x0 = most upstream box the whole history is 0.10 s early, see README).
+% The result is the response to the gust about the trimmed state: add the level-trim loads of config_dc3_trim_level.txt (compare_dc3_gust.py does it).
+model            gust
+mode             discrete
+title            DC3 M3 1-cos gust H 23 m (CS-25 U_ds), TAS 70 m/s FL000
+structure        nastran
+structure_file  ../../input_reselection_2026-12-11/derived/DC3_M3_structure.bdf
+aero_deck        dc3_aero_loads.bdf
+units            si
+nmodes           20
+rigid_modes      true
+rigid_body_axes  plunge, pitch
+mach             0.27
+density          1.225
+altitude         0
+velocity         70.0
+damping          0.02
+k_list           0.0, 0.02, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.0
+nlag             4
+gust_gradients   23, 23, 1
+gust_refine      0
+fg               0.9164764669699965
+gust_x0          0.0
+monitor_points   auto
+unsupported_cards error
+output_dir      ../output/run_dc3_gust_H23
+gust_method      direct

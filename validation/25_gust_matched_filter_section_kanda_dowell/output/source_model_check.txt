@@ -1,0 +1,40 @@
+# Kanda & Dowell 2004 typical section, equations of the report solved outside FLAAP (consistency check, not validation)
+# b 1.143  a 0.5  e 0.0  m 35.21  Ia 15.3334  Ib 0.9583  Sb 2.5153  wh 29.09  wa 80.0  rho 1.2256  L 762.0  U 28.6
+# mass ratio m/(pi rho b^2) = 7.000   T1..T13 (a = 0.5, e = 0.0): T1 -0.12592, T3 0.76926, T4 -0.61418, T5 -0.93972, T7 0.01325, T8 0.09059, T9 -0.04529, T10 1.91322, T11 1.29904, T12 0.07067, T13 0.02485
+# printed results (report p.7, sec 4.3, Fig 6): MFT 0.0167 m;  critical gust profile peak 1.55 / minimum -0.75 m/s (read from Fig 6a);
+#   matched excitation waveform peak 0.55 (Fig 6a);  1-cos n = 1.1: peak 2.1 m/s (Fig 6b), max plunge 0.0123 m;  MFT about 36 % larger
+
+## literal reading, 3 DOF, omega_beta = 60 rad/s 
+  sigma_hy = MFT max plunge                          : 0.016891 m   energy m wh^2 h^2/2 = 4.250 N m
+  critical gust profile: peak 1.547 m/s, minimum -0.756 m/s (largest peak at tau = 2.1 before the response peak)
+  matched excitation waveform peak                   : 0.567
+  1-cos n = 1.1: peak velocity 2.123 m/s, max plunge 0.012388 m = 0.7334 of MFT, energy 2.286 N m
+  1-cos best of the sweep: n = 1.1, max plunge 0.012388 m
+
+## literal reading, 3 DOF, omega_beta = 120 rad/s 
+  sigma_hy = MFT max plunge                          : 0.018202 m   energy m wh^2 h^2/2 = 4.936 N m
+  critical gust profile: peak 1.485 m/s, minimum -0.771 m/s (largest peak at tau = 2.1 before the response peak)
+  matched excitation waveform peak                   : 0.545
+  1-cos n = 1.1: peak velocity 2.113 m/s, max plunge 0.012729 m = 0.6993 of MFT, energy 2.414 N m
+  1-cos best of the sweep: n = 1.1, max plunge 0.012729 m
+
+## literal reading, 2 DOF, omega_beta = 60 rad/s (flap locked)
+  sigma_hy = MFT max plunge                          : 0.018686 m   energy m wh^2 h^2/2 = 5.202 N m
+  critical gust profile: peak 1.461 m/s, minimum -0.774 m/s (largest peak at tau = 2.1 before the response peak)
+  matched excitation waveform peak                   : 0.537
+  1-cos n = 1.1: peak velocity 2.109 m/s, max plunge 0.012846 m = 0.6875 of MFT, energy 2.458 N m
+  1-cos best of the sweep: n = 1.1, max plunge 0.012846 m
+
+## the literal reading is a von Karman filter of scale length L b^2/U^2 and intensity sqrt(U/(pi b)); the peak of the worst gust
+##   in FLAAP's definition (peak = U_sigma A_bar) is then the rms plunge for L = 1.21707 m, sigma = 2.82218 m/s:
+  Jones approximations (report)  3 DOF wb 60:  filter read literally 0.016828 m   |  L = 762 m, sigma_g = 1 m/s as printed 0.007852 m
+  Jones approximations (report)  2 DOF wb 60:  filter read literally 0.018614 m   |  L = 762 m, sigma_g = 1 m/s as printed 0.007986 m
+  exact Theodorsen / Sears       3 DOF wb 60:  filter read literally 0.016181 m   |  L = 762 m, sigma_g = 1 m/s as printed 0.007787 m
+  exact Theodorsen / Sears       2 DOF wb 60:  filter read literally 0.017897 m   |  L = 762 m, sigma_g = 1 m/s as printed 0.007920 m
+
+## sensitivity of the 3-DOF, 60 rad/s peak (filter read literally) to two details of the printed equations:
+##   T3 first-term sign (+ as printed / - physical flap added inertia) and sign of the gust pitching moment M_alpha^G, eq (31)
+  T3 as printed (0.769)              eq (31) as printed (+)                         Jones 0.016828 m   exact functions 0.016181 m
+  T3 as printed (0.769)              lift at the quarter chord, physical sign (-)   Jones 0.017973 m   exact functions 0.017307 m
+  T3 first term negative (-0.053)    eq (31) as printed (+)                         Jones 0.016630 m   exact functions 0.015992 m
+  T3 first term negative (-0.053)    lift at the quarter chord, physical sign (-)   Jones 0.017790 m   exact functions 0.017136 m

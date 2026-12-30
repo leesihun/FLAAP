@@ -1,0 +1,76 @@
+% Reference (level: other code) - MSC Nastran SOL 146 Example HA146B (transient roll of the BAH wing due to an aileron pulse), Aeroelastic Analysis User's Guide 2023.1, Chapter 9.
+% Source file: validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1.pdf; text extracted from PDF pp.660-730 into validation/research/run_2026-12-16/bah_loads/p660_730.txt (scratch copy).
+% Text of the example: PDF pp.684-686 (p660_730.txt lines 1279-1375): steady rolling helix angle pb/2Va = 0.197 at t = 1.2 s, p = 3.30 rad/s, a = 1.0 rad, V = 8360 in/s, b = 500 in (the guide uses b = 1000 in in pb/2V:
+%   3.30 x 1000 / (2 x 8360) = 0.197), 'agrees closely with the static aeroelastic solution of Example HA144B (p. 240), which obtained pb/2Va = 0.203'.
+% The textbook value 0.061 (BAH 1955, Fig. 8-18, p.469) is for a different (strip theory, rigid aileron reduced) set-up and is not compared.
+pb_2Va_dynamic            0.197
+pb_2Va_static_ha144b      0.203
+p_rad_s_guide             3.30
+% Listing 9-6 (PDF pp.690-693, p660_730.txt lines 1755-1911): 'REAL EIGENVALUES' cycles [Hz] of the 12 modes, then DISPLACEMENT VECTOR POINT-ID 11 vs TIME (T1 .. R3).
+% Table below: TIME [s], R1 [rad] of POINT-ID 11 (lines 1849-1910, 61 rows t = 0 .. 1.2 s step 0.02; sign: Nastran positive R1 = right wing down, FLAAP bank angle phi = right wing up, so phi = -R1).
+% R1(t=0) is not zero (-0.718 rad): the Fourier solution of the 3 s period is not at rest at t = 0 (the aileron starts at DELAY 0.2 s); the increment R1(t) - R1(0.2 s) is compared.
+frequencies_hz  3.539512 4.642534 10.59802 14.87294 19.50212 21.15605 24.70543 32.66309 39.0525 48.54699 59.99286
+table R1_grid11
+  t_s  R1_rad
+  0.000000  -0.7184407
+  0.020000  -0.7183016
+  0.040000  -0.7187638
+  0.060000  -0.7193694
+  0.080000  -0.7196903
+  0.100000  -0.7199214
+  0.120000  -0.7205878
+  0.140000  -0.7216198
+  0.160000  -0.7220712
+  0.180000  -0.7211820
+  0.200000  -0.7196965
+  0.220000  -0.7195845
+  0.240000  -0.7218282
+  0.260000  -0.7242953
+  0.280000  -0.7221243
+  0.300000  -0.7107134
+  0.320000  -0.6887337
+  0.340000  -0.6585693
+  0.360000  -0.6242192
+  0.380000  -0.5890207
+  0.400000  -0.5550677
+  0.420000  -0.5237980
+  0.440000  -0.4959850
+  0.460000  -0.4706734
+  0.480000  -0.4445662
+  0.500000  -0.4132899
+  0.520000  -0.3738612
+  0.540000  -0.3261797
+  0.560000  -0.2723936
+  0.580000  -0.2152457
+  0.600000  -0.1572284
+  0.620000  -0.1008229
+  0.640000  -0.0484682
+  0.660000  -0.0013874
+  0.680000  0.0416979
+  0.700000  0.0842593
+  0.720000  0.1299640
+  0.740000  0.1808141
+  0.760000  0.2370085
+  0.780000  0.2980180
+  0.800000  0.3631130
+  0.820000  0.4307511
+  0.840000  0.4981631
+  0.860000  0.5624685
+  0.880000  0.6225913
+  0.900000  0.6799052
+  0.920000  0.7367909
+  0.940000  0.7947523
+  0.960000  0.8541449
+  0.980000  0.9153894
+  1.000000  0.9795661
+  1.020000  1.0472220
+  1.040000  1.1169040
+  1.060000  1.1857370
+  1.080000  1.2519230
+  1.100000  1.3163470
+  1.120000  1.3812080
+  1.140000  1.4472470
+  1.159999  1.5131130
+  1.179999  1.5779450
+  1.199999  1.6439430
+end

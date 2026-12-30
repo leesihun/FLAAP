@@ -1,0 +1,34 @@
+% (as config_section_mft_AR100.txt but the default 4000 frequency lines, GAF table read from its gaf_save file)
+% FLAAP config - worst gust (matched filter) of a 2-D typical section with flap, Kanda & Dowell JAXA-RR-04-012, sec 4.1
+% 2-D section modelled as a half wing of aspect ratio 100 (full span / chord): rectangular, chord 2 b = 2.286 m, half span 114.3 m,
+% spanwise-uniform plunge / pitch modes (section_modes_AR100.txt: m s = 4024.6 kg, I_alpha s, f_h = 29.09 / 2 pi, f_alpha = 80 / 2 pi),
+% DLM aerodynamics (12 x 50 boxes, M = 0, no structural damping), hinged flap over the whole span (hinge 0.75 chord,
+% uniform flap: mass m/4 per span, hinge frequency 60 rad/s = 9.5493 Hz).
+% Gust filter: the report's filter (eq 37) with s = b p / U as printed (eq 38) and its unit-norm excitation (eq 8) is a von Karman
+% filter of scale length L b^2 / U^2 = 1.2171 m and intensity sqrt(U / (pi b)) = 2.8222 m/s (see README, check_source_model.py).
+model                 gust
+mode                  matched_filter
+title                 Kanda and Dowell section - worst gust, plunge, filter of the report
+structure             modal_txt
+structure_file        section_modes_AR100.txt
+nmodes                2
+symmetry              symmetric
+mach                  0.0
+aero_method           dlm
+surface1              wing, 0.0, 0.0, 0.0, 2.286, 0.0, 114.3, 0.0, 2.286, 12, 50
+control1              flap, wing, 0.75, 0.0, 1.0
+hinge_dof             flap
+hinge_frequency       9.549296586
+control_mass          1006.12575
+bref                  1.143
+density               1.2256
+velocity              28.6
+turbulence_method     direct
+turbulence_length     1.2170694630544279
+turbulence_intensity  2.8221816584134385
+response_nodes        2
+response_dofs         uz
+matched_loads         node2.uz
+gaf_file              ../output/gaf_AR100.txt
+plots                 true
+output_dir            ../output/mft_AR100_defaultlines

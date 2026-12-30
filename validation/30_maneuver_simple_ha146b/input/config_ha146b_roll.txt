@@ -1,0 +1,32 @@
+% FLAAP config - MSC Nastran HA146B: BAH wing, transient roll of the free-rolling fuselage after an aileron pulse,
+% M 0.0, V 8360 in/s, sea-level density (Aeroelastic Analysis User's Guide 2023.1, Listings 9-4 / 9-5 / 9-6).
+% Deck -> keys: AERO 1 8360. 131.232 1.1468-7 -1  velocity 212.344 m/s, bref = REFC/2, density 1.22557 kg/m3, antisymmetric;
+%   MKAERO1 0.0 / .001 .02 .10 .50        mach 0, k_list = the four k + k = 0
+%   TABDMP1 2000 g = .03                  damping 0.015 (viscous zeta = g/2; the rigid roll mode has none)
+%   EIGR 10 / LMODES 12                   rigid roll + 10 elastic modes respond; mode 12 (aileron R2, 60 Hz) is the enforced input
+%   TLOAD1 1000 / DAREA -1.0 / TABLED1 1003 / DELAY .2   aileron rotation of 1 rad, held 1 s, then reversed 1 s, from t = 0.2 s
+%   (negative unit rotation of the guide = trailing edge up on the right wing = right wing down; FLAAP positive control = TE down,
+%   hence -57.29578 deg;  FLAAP roll angle is positive right wing UP, so it is the negative of the Nastran bank angle R1 of grid 11)
+model              maneuver
+mode               command
+title              MSC Nastran HA146B - BAH wing roll response to a square aileron pulse, M 0.0
+structure          nastran
+structure_file     ha146b.bdf
+units              in_lbf_s
+unsupported_cards  ignore
+aero_deck          ha146b.bdf
+rigid_body_axes    roll
+rigid_modes        true
+nmodes             10
+damping            0.015
+mach               0.0
+density            1.22557
+velocity           212.344
+k_list             0.0, 0.001, 0.02, 0.10, 0.50
+control            aile
+command_table      0.0, 0.0, 0.2, 0.0, 0.202, -57.29578, 1.2, -57.29578, 1.202, 57.29578, 2.2, 57.29578, 2.202, 0.0
+t_end              3.0
+dt                 0.002
+span_stations      0
+plots              false
+output_dir         ../output/ha146b_roll

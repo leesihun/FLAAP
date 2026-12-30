@@ -1,0 +1,36 @@
+number          21
+folder          21_gust_discrete_complex_dc3_h23
+capability      "이산 돌풍 하중: 유연 수송기 전기체"
+analysis        gust
+regime          subsonic
+complexity      complex
+level           other code
+reference       DLR LoadsKernel 2026.1.1을 이 컴퓨터에서 공개 DC-3 모델 (BSD-3)의 공개 입력 (돌풍 H = 23 m, 70 m/s, 해수면)으로 계산한 하중 이력. 기준은 공력 지연 극 8개의 결과이고 극 4개 (기본값), 주파수 영역 해, 선형 운동방정식 해도 함께 계산했다. 다른 해석 코드와의 비교이며 공개된 비행 시험값은 없다.
+config          input/config_dc3_gust_H23.txt
+deck            21_gust_discrete_complex_dc3_h23.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        날개 루트 굽힘 모멘트의 최대값은 LoadsKernel (극 8개)과 +0.13 % (645.7 대 644.9 kN m), 돌풍 증분 최대는 -0.96 %이고, 시간 이력의 차이 rms는 피크 대 피크의 0.58 %이다. 14개 단면의 굽힘 모멘트 최대는 평균 +0.6 % (-1.1 ~ +2.1 %)이며, 단면 전단력만 일부 단면에서 최대 +8.8 % 차이가 난다. 돌풍 후 최소값은 기준 코드 자신의 결과가 풀이 방식에 따라 크게 달라진다.
+figure          output/figures/compare_Mx_t_loadskernel.png
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "루트 굽힘 모멘트 Mx 최대 (합계 = 1 g + 돌풍)"  "WR01, 기준 극 8개"  Nm  645702  644859  0.13  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_gust_loadskernel.txt"
+  "루트 굽힘 모멘트 Mx 최대 (돌풍 증분)"  "WR01, 기준 극 8개"  Nm  376364  380011  -0.96  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_gust_loadskernel.txt"
+  "루트 굽힘 모멘트 Mx 돌풍 후 최소 (증분)"  "WR01, 기준 극 8개"  Nm  -203638  -204478  0.41  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_gust_loadskernel.txt"
+  "루트 굽힘 모멘트 Mx 최대 (합계)"  "WR01, 기준 극 4개 (기본값)"  Nm  645702  657762  -1.83  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_gust_loadskernel.txt"
+  "루트 굽힘 모멘트 Mx 최대 (돌풍 증분)"  "WR01, 기준 극 4개 (기본값)"  Nm  376364  392914  -4.21  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_gust_loadskernel.txt"
+  "루트 굽힘 모멘트 Mx 돌풍 후 최소 (증분)"  "WR01, 기준 극 4개 (기본값)"  Nm  -203638  -227809  10.61  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_gust_loadskernel.txt"
+  "굽힘 모멘트 Mx 최대 (합계)"  "WR13, 기준 극 8개"  Nm  201917  199418  1.25  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_gust_loadskernel.txt"
+  "굽힘 모멘트 Mx 최대 (합계)"  "WR25, 기준 극 8개"  Nm  15317  15010  2.05  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_gust_loadskernel.txt"
+  "전단력 Fz 최대 (합계)"  "WR01, 기준 극 8개"  N  79457  73063  8.75  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_gust_loadskernel.txt"
+  "전단력 Fz 최대 (합계)"  "WR05, 기준 극 8개"  N  76226  80203  -4.96  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_gust_loadskernel.txt"
+  "전단력 Fz 최대 (합계)"  "WR13, 기준 극 8개"  N  64538  66574  -3.06  "LoadsKernel 2026.1.1 이 컴퓨터에서 계산, output/comparison_dc3_gust_loadskernel.txt"
+end
+
+table causes
+  item  gap  cause  status
+  "돌풍 후 최소 (루트 굽힘)"  "기준끼리 서로 다름 (극 4개 기준 +10.7 %)"  "기준 코드 자신의 결과가 공력 지연 극 개수와 풀이 방식에 따라 달라진다. 수평비행 하중을 더한 돌풍 후 최소값이 극 4개 37.0, 극 8개 60.4, 주파수 영역 70.8, 선형 운동방정식 96.4 kN m이고 FLAAP 약 66 kN m는 이 범위 안에 있다. 극 8개와는 피크 대 피크의 0.14 %이다."  confirmed
+  "단면 전단력"  "WR01 +8.8 %, WR05 -5.0 % (번갈아)"  "LoadsKernel은 패널 하중을 가장 가까운 구조점 하나에 모으고 FLAAP은 곡면 스플라인으로 퍼뜨린다. 사례 31에서 이 보간 옵션만 바꿔도 LoadsKernel 자신의 전단력이 rms 5 % 바뀌었다. 이 돌풍 계산에서는 바꿔 시험하지 않았다."  candidate
+  "바깥쪽 단면의 합계 비틀림"  "+14 ~ +107 %"  "바깥쪽 비틀림은 값이 작은 두 하중 (1 g 값과 돌풍 증분)의 합이라 작은 절대 차이가 큰 비율로 보인다. 피크 대 피크로 나누면 rms 차이는 2 ~ 10 %이다. 이 절대 차이 자체의 원인은 확인하지 못했다."  unknown
+end

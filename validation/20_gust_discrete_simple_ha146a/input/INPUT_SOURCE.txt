@@ -1,0 +1,28 @@
+STATUS: RUNNABLE / COMPARED (2026-12-13).
+Source: MSC Nastran 2023.1 Aeroelastic Analysis User's Guide, Example HA146A (BAH wing, SOL 146, discrete gust):
+  validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1.pdf, Listing 9-1 (input data), Listing 9-2 (sorted bulk data), Listing 9-3 (output), PDF pp.673-681.
+  Extracted text (pp.660-730): C:/Users/Lee/AppData/Local/Temp/claude/s/362653368038/scratchpad/msc_p660_730.txt (session scratchpad, may be cleared; regenerate from the PDF).
+Files in input/:
+  ha146a.bdf                    Listing 9-2 transcribed card by card (executive/case control from Listing 9-1); no card added or changed.
+  ha146a_gust_profile.txt       TABLED1 1003 (time abscissa, jump 1 -> -1 at 1 s) in the gust_profile_file grammar.
+  config_ha146a_gust.txt        model gust / mode discrete; structure nastran + aero_deck = ha146a.bdf; Mach, density, velocity,
+                                k values, modes and damping from the deck (header maps each card to its key).
+  reference_msc_nastran_ha146a.txt  guide reference values and the FLAAP comparison.
+Run: python FLAAP_main.py --config validation/20_gust_discrete_simple_ha146a/input/config_ha146a_gust.txt  (output in output/ha146a/).
+FLAAP features this case needed (added for it): GENEL cards (flaap/io/nastran_fe.py), a rotated AERO/AEROS ACSID
+(flaap/io/nastran_aero.py, structure moved into the aero frame in flaap/launcher/builder.py), aero_deck in the gust route
+(flaap/launcher/specs.py), jumps in a gust table (flaap/gust_shapes.py).  Tests: tests/test_nastran_ha146a.py.
+Not reproduced from the deck: SPC force output (R3 comes from a load station at grid 11), the Fourier (frequency-domain) solution
+(FLAAP uses an RFA time-domain run), structural damping g (FLAAP viscous zeta = g/2), TSTEP (FLAAP chooses dt).
+The README figure (validation/bah_wing/bah_gust_ha146a.py, README.md:365 and :397; folder not in the tree) is not reproduced.
+Studio: Job page -> Gust task -> discrete method (model gust / mode discrete); open input/config_ha146a_gust.txt.
+
+% ---- previous status text (kept) ----
+% STATUS: NO-INPUT (as a runnable deck in the repo).
+% The deck exists only as printed listings in the MSC Nastran 2023.1 Aeroelastic Analysis User's Guide, Example HA146A (BAH wing, SOL 146, discrete gust):
+%   validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1.pdf, Listing 9-1 (input data), Listing 9-2 (sorted bulk data), Listing 9-3 (output), PDF pp.673-681.
+%   Extracted text (pp.660-730): C:/Users/Lee/AppData/Local/Temp/claude/s/362653368038/scratchpad/msc_p660_730.txt (session scratchpad, may be cleared; regenerate from the PDF).
+% No .bdf/.dat of HA146A is in the repo. The deck that FLAAP used for the README number (validation/bah_wing/bah_gust_ha146a.py, README.md:365 and :397) is not in the tree
+% (validation/bah_wing is absent), so the README "-0.3 %" is not reproducible from the files on disk and is not claimed here.
+% Transcribing Listing 9-2 into a bulk file would be the first step; it was not done in this pass (no invented decks).
+% Studio task for a future run: Gust, model gust / mode discrete (specs.TASKS).

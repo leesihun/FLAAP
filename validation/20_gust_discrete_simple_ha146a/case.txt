@@ -1,0 +1,20 @@
+number          20
+folder          20_gust_discrete_simple_ha146a
+capability      "이산 돌풍 하중: 시간 영역 해석"
+analysis        gust
+regime          subsonic
+complexity      simple
+level           other code
+reference       MSC Nastran 2023.1 Aeroelastic Analysis User's Guide, Example HA146A (SOL 146), Listing 9-3 (PDF 677-681쪽): 고유진동수 표와 GRID 11의 SPC 힘 R3
+config          input/config_ha146a_gust.txt
+deck            20_gust_discrete_simple_ha146a.pptx
+grade           good
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        BAH 날개 뿌리 굽힘 모멘트의 최대값 2.799e8 in-lb는 MSC Nastran SOL 146의 2.757e8 in-lb보다 +1.5 %이고 (두 번째 최대 +2.9 %, 인쇄된 전체 기록의 RMS 차이 0.83 %), 1차 탄성 모드 진동수는 2.436702 Hz로 같다. 비교 대상은 실험이 아니라 다른 해석 프로그램이다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "뿌리 굽힘 모멘트 최대 (fsm)"  "M 0.62, 사각 돌풍, root45 (GRID 11)"  in-lb  2.79893e8  2.757133e8  1.52  "Listing 9-3, GRID 11 R3, t = 0.425 s (PDF 681쪽)"
+  "뿌리 굽힘 모멘트 두 번째 최대 (fsm)"  "같은 조건"  in-lb  1.3209e8  1.283763e8  2.89  "Listing 9-3, GRID 11 R3, t = 0.800 s"
+  "1차 탄성 모드 진동수"  "GENEL + CONM1, 모드 2"  Hz  2.436702  2.436702  0.00  "Listing 9-3 REAL EIGENVALUES (PDF 677쪽)"
+end

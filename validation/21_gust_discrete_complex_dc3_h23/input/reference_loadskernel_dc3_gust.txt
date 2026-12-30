@@ -1,0 +1,10 @@
+% Reference status of 21_gust_discrete_complex_dc3_h23 (updated 2026-12-16)
+% Level: other code (DLR LoadsKernel, mona_unsteady RFA time domain, nonlinear 6-DoF flight mechanics); published only as pictures.
+% Numbers used (read from the pictures against the axis ticks, uncertainty stated in the CSV headers):
+%   Mx(t=0)        265,982 N m   (+-3.4e3)
+%   Mx peak        658,676 N m at t = 0.500 s   (+-3.4e3, +-0.003 s)
+%   Mx min (>0.5s)  37,671 N m at t = 0.880 s
+%   Mx(t=2 s)      268,265 N m
+%   Mx envelope along the wing: ref_gust_H23_Mx_span_envelope_digitised.csv (max at all 11 readable stations, min at the 5 inboard ones)
+%   My at Mx peak  -93,107 N m (+-3e3)
+% Not published as numbers: shear force and torsion time histories, other gradients individually, the gust origin (x0) convention, the full trim state.

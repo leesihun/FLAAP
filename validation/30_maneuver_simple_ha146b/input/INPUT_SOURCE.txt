@@ -1,0 +1,30 @@
+STATUS: RUNNABLE and COMPARED (FLAAP runs all configs in this folder; compared with the printed MSC Nastran listings).
+
+Examples (MSC Nastran 2023.1 Aeroelastic Analysis User's Guide, validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1.pdf):
+  HA144B "Static aeroelastic roll of the BAH wing" (SOL 144): case control Listing 7-7 (PDF pp.265-266), bulk data
+         Listing 7-8 "Sorted Bulk Data" (PDF pp.268-269), results Listing 7-9 (PDF pp.270-272), Figure 7-9 (PDF p.259).
+  HA146B "Transient rolling of the BAH wing due to aileron" (SOL 146): case control Listing 9-4 (PDF p.686), bulk data
+         Listing 9-5 (PDF pp.689-690), results Listing 9-6 (PDF pp.690-693), text PDF pp.684-686.
+The guide prints no .bdf file; the decks here were transcribed card by card from the listings
+(the GENEL Z / S matrices were compared field by field with the HA146A deck in ../../20_gust_discrete_simple_ha146a/input/).
+NOTE: the 2026-12-11 hand-off labelled HA146B / HA146C the other way round; HA146B is the aileron transient roll, HA146C the random gust.
+
+Files
+  ha144b.bdf   HA144B deck as printed (no change).
+  ha146b.bdf   HA146B deck as printed, plus one block "ADDED FOR FLAAP" at the end (before ENDDATA):
+               AELIST 2005, AESURF 503 AILE 10 2005, CORD2R 10 (hinge axis).  Reason: Nastran enforces the aileron rotation
+               through EPOINT 115 + DMIG ENFORCE (DMIG / EPOINT are not read by FLAAP's FE solver; config unsupported_cards ignore).
+               FLAAP applies the same rotation as a rigid rotation of the aileron boxes about the hinge (control "aile").
+  config_ha144b_trim.txt                 trim static, free-rolling aircraft, aileron 1 rad (pb/2V, hinge moment, box dCp, grid T3, R2)
+  config_ha144b_derivatives.txt          derivatives (Cl_p, Cl_aile, rigid and unrestrained)
+  config_ha144b_effectiveness.txt        derivatives for a list of velocities (aileron effectiveness vs q, with the actuator mode, 11 modes)
+  config_ha144b_effectiveness_noact.txt  the same without the 60 Hz actuator mode (10 modes = basis of Figure 7-9)
+  config_ha146b_roll.txt                 maneuver command: square aileron pulse of the guide, roll response (bank angle, roll rate)
+  reference_msc_nastran_ha144b.txt       numbers of Listing 7-9 / Figure 7-9 / text with page references
+  reference_msc_nastran_ha146b.txt       numbers of Listing 9-6 and the text (R1 of GRID 11 vs time, frequencies, pb/2Va)
+  compare_ha144b.py, compare_ha146b.py   read output/ and the reference files, write output/ha144b_compare.txt, output/ha146b_compare.txt
+
+How to run (from this folder or the repo root; max 4 processes, single-thread BLAS):
+  python -X utf8 FLAAP_main.py --config validation/30_maneuver_simple_ha146b/input/config_ha144b_trim.txt     (also the other configs)
+  python validation/30_maneuver_simple_ha146b/input/compare_ha144b.py ; python .../compare_ha146b.py
+Studio task: Maneuver (model maneuver, mode command) and Trim (mode static / derivatives).

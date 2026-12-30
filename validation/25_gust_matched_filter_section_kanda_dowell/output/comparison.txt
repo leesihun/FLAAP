@@ -1,0 +1,29 @@
+# Kanda and Dowell typical section: worst gust (matched filter) and 1-cos gust, FLAAP (DLM, aspect ratio 100) against JAXA-RR-04-012
+# gust filter = the report's eq (37)-(38) read literally = von Karman L b^2/U^2 = 1.2171 m, intensity sqrt(U/(pi b)) = 2.8222 m/s (README)
+# energy of the FLAAP worst gust: E = int wg^2 dt = 0.261951 m^2/s  (= 6.5545 m^2 in tau)
+
+quantity                                       FLAAP        report       diff [%]   report source
+MFT max plunge [m]                                0.01903      0.01670     +14.0    p.8 (printed 7) sec 4.3
+1-cos max plunge, n = 1.1, same sigma [m]         0.01260      0.01230      +2.4    p.8 sec 4.3, Fig 6b
+MFT / 1-cos plunge ratio                          1.51034      1.35772     +11.2    p.8: about 36 % larger
+critical gust profile, largest value [m/s]        1.48509      1.55000      -4.2    Fig 6a, read (+-0.05)
+critical gust profile, smallest value [m/s]      -0.71725     -0.75000      +4.4    Fig 6a, read (+-0.05)
+1-cos peak velocity, n = 1.1, same sigma [m/s]    1.99310      2.10000      -5.1    Fig 6b, read (+-0.1)
+n of the largest 1-cos plunge                     1.04613      1.10000      -4.9    Fig 5, read (+-0.1)
+1-cos max plunge at that n [m]                    0.01262      0.01230      +2.6    Fig 5, read
+
+FLAAP, other settings of the same model (no report value):
+  MFT max plunge, default 4000 frequency lines (0.0134 Hz spacing)           : 0.019594 m
+  MFT max plunge, same worst gust integrated in time on the Roger state space : 0.016441 m
+  MFT max plunge, flap locked (2 DOF), default lines                          : 0.019945 m
+  MFT max plunge, printed gust inputs L = 762 m, sigma_g = 1 m/s              : 0.008240 m (the report gives no value for them)
+  1-cos max plunge, best gradient H = 2.4 m of the sweep (direct run)         : 0.012618 m
+
+1-cos same-energy curve (Fig 5): n, FLAAP, report (read)
+  n   1.1   0.01259   0.0123     +2.3 %
+  n   2.0   0.01051   0.0098     +7.3 %
+  n   3.0   0.00795   0.0084     -5.4 %
+  n   4.0   0.00673   0.0070     -3.9 %
+  n   5.0   0.00634   0.0062     +2.2 %
+  n  10.0   0.00489   0.0050     -2.2 %
+  n  15.0   0.00416   0.0043     -3.2 %

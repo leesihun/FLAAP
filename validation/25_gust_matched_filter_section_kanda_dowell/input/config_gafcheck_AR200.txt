@@ -1,0 +1,28 @@
+% FLAAP config - 2-D check of the DLM section model (GAF table): AR 200, 12 x 100 boxes
+model                 gust
+mode                  matched_filter
+title                 DLM section AR 200, 12 x 100
+structure             modal_txt
+structure_file        section_modes_AR200.txt
+nmodes                2
+symmetry              symmetric
+mach                  0.0
+aero_method           dlm
+surface1              wing, 0.0, 0.0, 0.0, 2.286, 0.0, 228.6000, 0.0, 2.286, 12, 100
+control1              flap, wing, 0.75, 0.0, 1.0
+hinge_dof             flap
+hinge_frequency       9.549296586
+control_mass          2012.25150
+bref                  1.143
+density               1.2256
+velocity              28.6
+k_list                0, 0.05, 0.1, 0.2, 0.4, 0.7, 1.0, 1.5, 2.0, 3.0, 4.5, 6.0, 8.0
+turbulence_method     direct
+turbulence_length     1.2170694630544279
+turbulence_intensity  2.8221816584134385
+response_nodes        2
+response_dofs         uz
+matched_loads         node2.uz
+plots                 false
+gaf_save              ../output/gaf_AR200.txt
+output_dir            ../output/gafcheck_AR200

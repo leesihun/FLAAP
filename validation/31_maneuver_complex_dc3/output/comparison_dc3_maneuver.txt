@@ -1,0 +1,85 @@
+== trim angle, elevator, elastic tip (Carvalho 2024 Tables 5.1.1, 5.1.2, 5.1.4, 5.1.5); FLAAP tip values = tip node 64090031 minus root node 64090001
+case      quantity        FLAAP      LK_flex  %      SOL144_flex  %
+level     alpha deg         1.5662    1.6140   -3.0    1.6390   -4.4
+level     eta=-ele deg      0.2477    0.2410    2.8    0.2370    4.5
+level     tip uz m          0.6807    0.6410    6.2    0.6840   -0.5
+level     tip ry deg       -0.9867   -0.9940   -0.7   -0.9440    4.5
+pushdown  alpha deg        -8.7892   -8.8230   -0.4   -8.8450   -0.6
+pushdown  eta=-ele deg     -7.6993   -7.6870    0.2   -7.6910    0.1
+pushdown  tip uz m         -0.6248   -0.6190    0.9   -0.6280   -0.5
+pushdown  tip ry deg        0.6221    0.6000    3.7    0.5990    3.9
+pullup    alpha deg         9.3327    9.5170   -1.9    9.5020   -1.8
+pullup    eta=-ele deg      6.2079    6.2090   -0.0    6.1830    0.4
+pullup    tip uz m          1.6599    1.6360    1.5    1.6680   -0.5
+pullup    tip ry deg       -2.1933   -2.1790    0.7   -2.1010    4.4
+
+== level: right-wing station Mx, Fz (LK figure 5.2.2 / 5.2.4, digitised) vs FLAAP monitors_trim total
+stn     y_m   Mx_FLAAP    Mx_ref      %   Fz_FLAAP    Fz_ref      %
+WR01   0.00     269338     274525   -1.9     33577     33374    0.6
+WR03   1.05     234805     234981   -0.1     31860     30184    5.6
+WR05   2.10     201634     207605   -2.9     31500     33006   -4.6
+WR07   3.15     166539     165019    0.9     38640     38405    0.6
+WR09   4.12     136070     136122   -0.0     33889     34233   -1.0
+WR11   4.99     108466     108745   -0.3     29813     30061   -0.8
+WR13   5.86      83870      82890    1.2     26467     27239   -2.8
+WR15   6.74      63557      63118    0.7     22067     22577   -2.3
+WR17   7.61      46136      44867    2.8     18423     18037    2.1
+WR19   8.49      31895      31179    2.3     14939     15092   -1.0
+WR21   9.36      20629        nan    nan     11693     11656    0.3
+WR23  10.23      12113        nan    nan      8705      8589    1.3
+WR25  11.11       6098        nan    nan      6000      6380   -6.0
+WR27  11.98       2302        nan    nan      3625      3436    5.5
+WR29  12.85        396        nan    nan      1628       nan    nan
+WR31  13.73        -69        nan    nan       172       nan    nan
+
+== pushdown: right-wing station Mx, Fz (LK figure 5.2.2 / 5.2.4, digitised) vs FLAAP monitors_trim total
+stn     y_m   Mx_FLAAP    Mx_ref      %   Fz_FLAAP    Fz_ref      %
+WR01   0.00    -249869    -250190   -0.1    -29847    -29816    0.1
+WR03   1.05    -219050    -218916    0.1    -28362    -26795    5.8
+WR05   2.10    -189189    -183513    3.1    -28466    -29796   -4.5
+WR07   3.15    -156911    -154851    1.3    -36048    -35148    2.6
+WR09   4.12    -124262    -121999    1.9    -31657    -32327   -2.1
+WR11   4.99     -99168     -97056    2.2    -27998    -28092   -0.3
+WR13   5.86     -75130     -72497    3.6    -26692    -27342   -2.4
+WR15   6.74     -58103     -55421    4.8    -20843    -21620   -3.6
+WR17   7.61     -42101     -39320    7.1    -17452    -17198    1.5
+WR19   8.49     -29016     -40304  -28.0    -14174    -14325   -1.1
+WR21   9.36     -18665        nan    nan    -11110    -10834    2.5
+WR23  10.23     -10856        nan    nan     -8277     -7996    3.5
+WR25  11.11      -5374        nan    nan     -5696     -5893   -3.3
+WR27  11.98      -1957        nan    nan     -3430     -3011   13.9
+WR29  12.85       -298        nan    nan     -1526       nan    nan
+WR31  13.73         22        nan    nan      -139       nan    nan
+
+== pullup: right-wing station Mx, Fz (LK figure 5.2.2 / 5.2.4, digitised) vs FLAAP monitors_trim total
+stn     y_m   Mx_FLAAP    Mx_ref      %   Fz_FLAAP    Fz_ref      %
+WR01   0.00     658743     654753    0.6     81144     81374   -0.3
+WR03   1.05     575196     573266    0.3     77027     73074    5.4
+WR05   2.10     494750     490938    0.8     76475     81145   -5.8
+WR07   3.15     409127     412638   -0.9     94657     94358    0.3
+WR09   4.12     331319     328913    0.7     83050     84432   -1.6
+WR11   4.99     264191     262202    0.8     73171     73745   -0.8
+WR13   5.86     203121     212167   -4.3     66337     68312   -2.9
+WR15   6.74     154802     152471    1.5     54250     55819   -2.8
+WR17   7.61     112314     110570    1.6     45329     45097    0.5
+WR19   8.49      77578      75665    2.5     36774     37400   -1.7
+WR21   9.36      50100      48700    2.9     28796     28639    0.5
+WR23  10.23      29340        nan    nan     21441     21576   -0.6
+WR25  11.11      14703        nan    nan     14772     15442   -4.3
+WR27  11.98       5495        nan    nan      8917      8373    6.5
+WR29  12.85        916        nan    nan      3993      4040   -1.2
+WR31  13.73       -137        nan    nan       406       nan    nan
+       (nan: reference not readable - |Mx_ref| < 3e4 N m or |Fz_ref| < 2e3 N, markers merge with the zero line / labels)
+
+== Mx-My loops at root WL01 and kink WL09 (LK figures 5.2.5 / 5.2.6, digitised) vs FLAAP monitors (left wing; WL = mirror of WR)
+stn  case          Mx_FLAAP   Mx_ref     %    My_FLAAP   My_ref   diff[Nm]   diff/|My_root_level_ref|
+WL01 level         -269348   -269492   -0.1    -48213    -49529     1316     2.7 %
+WL09 level         -136076   -135678    0.3      -409     -1613     1204     2.4 %
+WL01 pushdown       249884    248136    0.7      9250      8329      921     1.9 %
+WL09 pushdown       124271    123729    0.4    -19239    -18979     -260    -0.5 %
+WL01 pullup        -658772   -660508   -0.3    -91310    -92965     1655     3.3 %
+WL09 pullup        -331335   -331271    0.0     13713     11275     2438     4.9 %
+WL01 roll_right    -270164   -270000    0.1    -58947    -60847     1900     3.8 %
+WL09 roll_right    -142775   -142881   -0.1     -9892    -11000     1108     2.2 %
+WL01 roll_left     -268523   -270678   -0.8    -37476    -38753     1277     2.6 %
+WL09 roll_left     -129370   -130508   -0.9      9074      7732     1342     2.7 %

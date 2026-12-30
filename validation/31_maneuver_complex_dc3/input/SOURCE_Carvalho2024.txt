@@ -1,0 +1,11 @@
+Published reference documents of the DC-3 loads (downloaded 2026-12-16, plain curl, kept outside the repo in validation/research/run_2026-12-16/dc3_loads/dl_thesis, dl_paper):
+1. F. Carvalho, "Set-up of a generic aeroelastic simulation model for demonstration and software testing purposes", KTH master thesis, DLR-IB-AE-GO-2024-103 (2024-07-07).
+   URL https://elib.dlr.de/205195/1/DLR-IB-AE-GO-2024-103_signed.pdf   SHA-256 aa8f377a05d7ec92c922c15cb4f0a202a9fd8d8e0d15cf0cd0109ea74dc10190   (87 pdf pages, open access, no licence text in the file)
+   Tables 5.1.1 - 5.1.5 (pdf pages 63-65): alpha_trim, elevator eta_trim, CLf/CL, tip z displacement, tip twist (LoadsKernel and MSC Nastran SOL 144).
+   Figures 5.2.2 - 5.2.6 (pdf pages 67-71): Mx(y), My(y), Fz(y) envelopes and Mx-My loops of the five maneuver cases (LoadsKernel only), Fig. 5.1.1 (pdf p.65), Fig. 5.3.7a (pdf p.76).
+   Figures were extracted from the PDF at native resolution (ref_figures/*.png) and digitised against their grid lines (digitise/*.py).
+2. F. Carvalho, A. Voss, R. Mariani, same title, CEAS Aerospace Europe 2025 paper.
+   URL https://elib.dlr.de/216705/1/Carvalho%20et%20al.%20-%202025%20-%20Set-up%20of%20a%20generic%20aeroelastic%20simulation%20model%20for%20demonstration%20and%20software%20testing%20purposes.pdf
+   SHA-256 d51bd9db7f70966eaeeec54b37773611e9d089c88ac36367e2171620597136b1   Same figures and Table 4/5; no additional load numbers.
+3. LoadsKernel tutorial notebooks of the repository model (BSD-3, commit f7d90f1...): validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/{gust_time_domain,maneuver_loads,trim}.ipynb and images/{Mx_time,MyMx_gust,Mx_y_gust,MxMy,Mx_y,alpha_trim,lift_flex,trim_results}.png. The notebooks carry no printed numbers or embedded outputs; all results are pictures.
+Level of the reference: other code (DLR Loads Kernel; MSC Nastran SOL 144 for the trim table only). Loads are read from figures (reading uncertainty in the reference_*.txt files); the trim tables are numbers.

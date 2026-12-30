@@ -1,0 +1,25 @@
+% FLAAP config - pyNastran models/aero/monpnt3 deck (BAH aircraft with tail, SOL 146 continuous gust, 10 frequencies 0 .. 10 Hz).
+% Deck -> keys: GUST 3002 (WG 1.1962E-4, X0 0, V 200 m/s) / RLOAD1 / RANDPS / TABRND1 1032 (empirical PSD), FREQ1 0 .. 10 Hz (10 steps),
+% PARAM Q 24.5E+3 (V = 200 m/s at rho 1.225), AERO 1.225, MKAERO1 M 0 with 15 k up to 10, EIGR 401 8 modes (rigid plunge + pitch + 6 elastic),
+% no SDAMP in the case control -> no structural damping (structural_damping_g not set).
+% The *_flaap.bdf adds only monitor points (AECOMP / MONPNT1) at the end; everything else is the original deck.
+% Only the f = 0 line of the f06 integrated aero loads can be compared (see README: AERO VELOCITY 1.0 of the deck).
+model              gust
+mode               continuous
+title              pyNastran monpnt3 deck - BAH aircraft, SOL 146 continuous (random) gust
+structure          nastran
+units              si
+structure_file     BAH_Plane_cont_gust_LINE5000000_10FREQs_flaap.bdf
+aero_deck          BAH_Plane_cont_gust_LINE5000000_10FREQs_flaap.bdf
+rigid_modes        true
+nmodes             8
+mach               0.0
+density            1.225
+velocity           200.0
+k_list             0.0, 0.001, 0.05, 0.10, 0.20, 0.50, 1.0, 1.2, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 10.0
+gust_psd           deck
+gust_x0            deck
+turbulence_method  direct
+span_stations      0
+plots              false
+output_dir         ../output/bah_monpnt3

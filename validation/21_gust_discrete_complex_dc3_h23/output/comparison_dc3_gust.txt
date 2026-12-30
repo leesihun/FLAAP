@@ -1,0 +1,32 @@
+== root bending moment Mx(t), WR01 (right wing), H = 23 m
+                      FLAAP        reference(digitised)   difference
+Mx(t=0)               269371       265982      1.3 %
+Mx peak              645973       658676     -1.9 %
+t of peak [s]         0.495        0.500   -0.005 s
+Mx min (>0.5 s)       65630        37671     74.2 %  (= 4.5 % of the reference peak-to-peak 621005)
+t of min [s]          0.877        0.880   -0.003 s
+Mx(t=2 s)            270263       268265      0.7 %
+RMS difference over 0..2 s = 1.71 % of the reference peak-to-peak, largest difference 4.57 %
+
+== Mx envelope over time along the right wing (Fig. Mx_y_gust.png, digitised; max = t 0.50-0.54 s, min = t 0.87-0.88 s)
+stn     y     max_FLAAP   max_ref     %      min_FLAAP   min_ref
+WR01   0.00     645973     659186   -2.0        65630      37731
+WR03   1.05     564052     574320   -1.8        56744      40691
+WR05   2.10     484149     490153   -1.2        48983      37097
+WR07   3.15     399606     412891   -3.2        40725      31813
+WR09   4.12     326458     330144   -1.1        33604      27374
+WR11   4.99     261300     263637   -0.9        26285        nan
+WR13   5.86     201962     212330   -4.9        20482        nan
+WR15   6.74     154497     154755   -0.2        14827        nan
+WR17   7.61     112700     112454    0.2        10554        nan
+WR19   8.49      78326      77156    1.5         7145        nan
+WR21   9.36      50960      49568    2.8         4514        nan
+WR23  10.23      30137        nan    nan         2574        nan
+WR25  11.11      15324        nan    nan         1238        nan
+WR27  11.98       5892        nan    nan          417        nan
+WR29  12.85       1094        nan    nan           20        nan
+WR31  13.73        -37        nan    nan         -110        nan
+(min column: reference only where two markers could be separated; tip stations are pixel limited)
+
+== root torsion My (WL01): FLAAP at the time of the Mx extremum vs MyMx_gust.png (digitised peak point Mx = -6.577e5, My = -9.31e4 N m, +-0.3e4)
+FLAAP WL01 at its Mx peak: Mx -645952 My -90005   (t = 0.495 s)

@@ -1,0 +1,111 @@
+% Case 32: FLAAP transient (time marching, Roger RFA) against MSC Nastran HA146E (SOL 146, Fourier sum)
+% written by build/compare_ha146e.py; tip displacement T3 of GRID 40 in inch
+
+table flutter_root_491
+  quantity  flaap  nastran  diff_pct  how
+  growth_rate_1_per_s  46.25  29.94  54.5  "FLAAP: fit of t 0.217-0.300 s (root of the state matrix 46.25); Nastran: fit of Listing 9-18 t 0.03-0.095 s (anti-causal)"
+  frequency_hz  106.72  108.72  -1.8  "same fits"
+  damping_ratio  -0.0690  -0.0438  -57.4  "-sigma / omega"
+  amplitude_at_load_in  0.04903  0.05053  -3.0  "|C| of the fit at t = 0.1 s (FLAAP from the right, Nastran from the left)"
+  phase_of_minus_C_N_vs_C_F_deg  -0.9  0  -  "anti-causal part = minus the causal part: expected 0 deg"
+  fit_rel_rms  0.0002  0.0085  -  "rms(fit - data) / rms(data)"
+end
+
+table listing_491
+  t_s  nastran_in  flaap_in  diff_in  pdf_page
+  0.000  -2.161281e-03  4.116011e-04  +2.573e-03  738
+  0.050  1.122023e-02  3.502206e-03  -7.718e-03  738
+  0.091  -3.772551e-02  -3.193633e-02  +5.789e-03  739
+  0.096  4.398673e-02  3.970266e-02  -4.284e-03  739
+  0.100  -1.084636e-02  -8.972963e-03  +1.873e-03  739
+  0.101  1.761314e-03  2.048059e-03  +2.867e-04  739
+  0.102  -1.835013e-02  -2.076933e-02  -2.419e-03  739
+  0.104  7.094903e-03  1.026335e-02  +3.168e-03  739
+  0.106  -1.496366e-02  -1.627583e-02  -1.312e-03  739
+  0.108  1.007576e-02  1.235478e-02  +2.279e-03  739
+  0.110  -8.525770e-03  -1.038332e-02  -1.858e-03  739
+  0.120  5.595589e-03  6.353896e-03  +7.583e-04  739
+  0.150  -6.957233e-04  -1.562847e-03  -8.671e-04  740
+  0.200  -2.160876e-03  4.116011e-04  +2.572e-03  740
+  0.296  4.398796e-02  3.970266e-02  -4.285e-03  741
+end
+
+listing_491.rms_reference_in       0.01028
+listing_491.rms_difference_in      0.00380
+listing_491.rms_difference_pct     37.0
+listing_491.correlation            0.9401
+listing_491.max_nastran            0.04399 at 0.296 s
+listing_491.max_flaap              0.03970 at 0.296 s
+listing_491.min_nastran            -0.03773 at 0.091 s
+listing_491.min_flaap              -0.03194 at 0.091 s
+listing_491.after_load_0.105_0.150.rms_nastran_in  0.00426
+listing_491.after_load_0.105_0.150.rms_flaap_in    0.00491
+listing_491.after_load_0.105_0.150.rms_diff_pct    15.3
+listing_491.before_load_0.050_0.099.rms_nastran_in  0.01939
+listing_491.before_load_0.050_0.099.rms_flaap_in    0.01519
+listing_491.before_load_0.050_0.099.rms_diff_pct    -21.7
+
+reading_check.fig9-13_vs_listing.bias_in       -0.00003
+reading_check.fig9-13_vs_listing.rms_in        0.00421
+reading_check.fig9-13_vs_listing.p95_abs_in    0.00991
+reading_check.fig9-13_vs_listing.max_nastran   0.04399 / figure 0.04388
+reading_check.fig9-13_vs_listing.min_nastran   -0.03773 / figure -0.03768
+reading.fig9-12.pixel_in  5.89e-05   reading.fig9-12.pixel_s  2.61e-04   reading.fig9-12.line_thickness_in  1.18e-04
+reading.fig9-13.pixel_in  5.89e-05   reading.fig9-13.pixel_s  2.61e-04   reading.fig9-13.line_thickness_in  1.18e-04
+reading.fig9-14.pixel_in  3.54e-05   reading.fig9-14.pixel_s  2.61e-04   reading.fig9-14.line_thickness_in  7.07e-05
+
+table figure_450
+  quantity  flaap  nastran_figure  diff_pct  reading_uncertainty_in
+  max_0.1_0.2s_in  0.04998  0.05019  -0.4  0.0099
+  min_0.1_0.2s_in  -0.03780  -0.03509  -7.7  0.0099
+  t_max_s  0.101  0.101  -  0.0003
+  t_min_s  0.105  0.104  -  0.0003
+  max_abs_0.10_0.12s_in  0.04998  0.05019  -0.4  0.0099
+  max_abs_0.12_0.15s_in  0.00934  0.00981  -4.8  0.0099
+  max_abs_0.15_0.20s_in  0.00156  0.00251  -38.0  0.0099
+  max_abs_0.00_0.10s_in  0.01770  0.02355  -24.8  0.0099
+  envelope_rms_diff_in  0.00331  -  -  0.0099
+end
+
+table figure_530
+  quantity  flaap  nastran_figure  diff_pct  reading_uncertainty_in
+  max_0.1_0.2s_in  0.01777  0.01658  7.2  0.0099
+  min_0.1_0.2s_in  -0.01603  -0.01297  -23.5  0.0099
+  t_max_s  0.104  0.103  -  0.0003
+  t_min_s  0.102  0.101  -  0.0003
+  max_abs_0.10_0.12s_in  0.01777  0.01658  7.2  0.0099
+  max_abs_0.12_0.15s_in  0.00679  0.00601  13.0  0.0099
+  max_abs_0.15_0.20s_in  0.00014  0.00127  -88.6  0.0099
+  max_abs_0.00_0.10s_in  0.03107  0.03154  -1.5  0.0099
+  envelope_rms_diff_in  0.00233  -  -  0.0099
+end
+
+table sensitivity
+  run  quantity  value  base  nastran
+  sens_491_load_grid40  growth_rate_1_per_s  46.25  46.25  29.94
+  sens_491_load_grid40  frequency_hz  106.72  106.72  108.72
+  sens_491_load_grid40  amplitude_at_load_in  0.24911  0.04903  0.05053
+  sens_491_load_grid40  rms_0.105_0.150s_in  0.00707  0.00491  0.00426
+  sens_491_load_grid40  value_t0.102_in  0.07034  -0.02077  -0.01835
+  sens_491_load_grid40  correlation_listing  0.2496  0.9401  1
+  sens_491_mkaero_k  growth_rate_1_per_s  47.00  46.25  29.94
+  sens_491_mkaero_k  frequency_hz  106.62  106.72  108.72
+  sens_491_mkaero_k  amplitude_at_load_in  0.04885  0.04903  0.05053
+  sens_491_mkaero_k  rms_0.105_0.150s_in  0.00488  0.00491  0.00426
+  sens_491_mkaero_k  value_t0.102_in  -0.02049  -0.02077  -0.01835
+  sens_491_mkaero_k  correlation_listing  0.9351  0.9401  1
+  sens_450_mkaero_k  max_0.1_0.2s_in  0.04998  0.04998  0.05019
+  sens_450_mkaero_k  min_0.1_0.2s_in  -0.03774  -0.03780  -0.03509
+  sens_450_mkaero_k  max_abs_0.12_0.15s_in  0.00926  0.00934  0.00981
+end
+
+pk_check.450.g  -0.1440   pk_check.450.freq_hz  132.12   pk_check.450.sigma_equiv_1_per_s  -59.77
+pk_check.491.g  0.1307   pk_check.491.freq_hz  106.47   pk_check.491.sigma_equiv_1_per_s  43.73
+pk_check.530.g  0.5381   pk_check.530.freq_hz  96.69   pk_check.530.sigma_equiv_1_per_s  163.45
+pk_check.flutter_speed_m_s  145.96   (478.9 ft/s)
+pk_check.speed_where_g_equals_nastran_0.0877_m_s  148.49   (487.2 ft/s, -0.8 % from 491 ft/s)
+pk_check.dg_dV_at_491_per_m_s  0.0371
+
+flaap_root.450.max_real_root_1_per_s  -48.50   (oscillatory root at 641.4 Hz, dominant state etad:mode 4)
+flaap_root.491.max_real_root_1_per_s  46.25   (oscillatory root at 106.7 Hz, dominant state etad:mode 1)
+flaap_root.530.max_real_root_1_per_s  171.05   (oscillatory root at 96.82 Hz, dominant state etad:mode 1)

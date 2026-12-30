@@ -1,0 +1,41 @@
+% FLAAP config - MSC Nastran example HA146A (Aeroelastic Analysis User's Guide 2023.1, Listings 9-1 / 9-2):
+% symmetric response of the BAH wing (GENEL flexibility + CMASS2 / CONM1, eleven modes) to a square-edged
+% gust, M 0.62, V 8360 in/s, sea-level density.  Compare the root bending moment with the SPC force R3 at
+% GRID 11 of Listing 9-3 (reference_msc_nastran_ha146a.txt) and the frequencies with its eigenvalue table.
+% Deck -> keys (deck units lb-in-s, WTMASS .0025907):
+%   AERO 1 8360. 131.25 1.1468-7 SYMXZ 1   velocity 212.344 m/s, bref = REFC/2 (set by aero_deck),
+%                                          density 1.1468e-7 lb-s2/in4 = 1.22557 kg/m3, symmetric (SYMXZ)
+%   MKAERO1 .62 / .001 .02 .10 .50          mach 0.62, k_list = the same four k + k = 0
+%   GUST 1000 WG 1.0 X0 -1672. V 8360.     gust_velocity = WG x V = 212.344 m/s; vertical (+z aero = up)
+%   TLOAD1 1001 / TABLED1 1003             gust_shape table, ha146a_gust_profile.txt (same points)
+%   TABDMP1 2000 g = .02 (0-10 Hz)         damping 0.01 (the guide: "roughly equivalent to 1.0 percent
+%                                          critical damping"); FLAAP damping is viscous zeta on every mode
+%   EIGR 10, PARAM LMODES 11               10 elastic modes + the rigid plunge mode (rigid_modes true)
+%   AERO ACSID 1 (CORD2R 1, basic rotated 180 deg about y): the case is solved in that aero frame
+%                                          (structure moved by the ACSID map, flaap.io.nastran_aero)
+% Differences in method (not approximated silently; see reference_msc_nastran_ha146a.txt):
+%   Nastran SOL 146 is a Fourier solution (FREQ1 0-10 Hz, df .125 Hz -> 8 s period) with Q(k) at four k
+%   (MKAERO1 .001 .02 .10 .50); FLAAP integrates a Roger RFA state space (nlag 4, fitted on the same k)
+%   in time with its own step (automatic, ~1 ms; TSTEP .025 s is Nastran's output / Fourier step).
+%   FLAAP's time origin is the gust front at the root LE; Nastran's is 0.19058 s earlier.
+model              gust
+mode               discrete
+title              MSC Nastran HA146A - BAH wing, square-edged gust, M 0.62, eleven modes
+structure          nastran
+structure_file     ha146a.bdf
+units              in_lbf_s
+aero_deck          ha146a.bdf
+rigid_modes        true
+nmodes             10                # elastic modes; + the rigid plunge mode = 11 (LMODES 11)
+damping            0.01
+mach               0.62
+density            1.22557
+velocity           212.344
+k_list             0.0, 0.001, 0.02, 0.10, 0.50     # MKAERO1 k values of the deck, + k = 0 for the RFA
+gust_shape         table
+gust_profile_file  ha146a_gust_profile.txt
+gust_velocity      212.344
+station1           root45, 0.0, 1.143, 0.0, 0.0, 1.0, 0.0     # cut at y = 45 in (side of fuselage), normal +y
+loads_output       true
+loads_method       all                  # fsm, mdm and mam side by side
+output_dir         ../output/ha146a

@@ -1,0 +1,14 @@
+% FLAAP vs MSC Nastran HA146B: bank angle increment R1(t) - R1(0.2 s) [rad]
+    t [s]   Nastran    FLAAP   difference
+     0.30    0.00898   0.04885  +443.80 %
+     0.40    0.16463   0.16395    -0.41 %
+     0.60    0.56247   0.56392    +0.26 %
+     0.80    1.08281   1.09181    +0.83 %
+     1.00    1.69926   1.70745    +0.48 %
+     1.10    2.03604   2.03092    -0.25 %
+     1.20    2.36364   2.36743    +0.16 %
+    RMS of the difference over 0.2 .. 1.2 s: 0.64 % of max |R1 increment| (max abs difference 1.69 %)
+roll rate over 1.18 .. 1.20 s [rad/s]: Nastran 3.2999 (guide text 3.30), FLAAP 3.3746 (+2.26 %)
+roll rate over 1.00 .. 1.20 s [rad/s]: Nastran 3.3219, FLAAP 3.2999 (-0.66 %)
+pb/2Va (b = 1000 in as in the guide: p x 1000 / (2 x 8360)): guide 0.197; Nastran samples 0.1974; FLAAP 0.2018 (+2.5 % vs 0.197)
+FLAAP roll rate at t = 3 s (aileron held 2 s longer, short run only 3 s): -0.4404 rad/s (pb/2Va -0.0263)

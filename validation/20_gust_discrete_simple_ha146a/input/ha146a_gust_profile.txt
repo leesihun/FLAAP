@@ -1,0 +1,15 @@
+% Gust time history of MSC Nastran example HA146A: TABLED1 1003 of ha146a.bdf (Listing 9-2), copied point by
+% point: (0, 1.) (1., 1.) (1., -1.) (2., -1.), zero outside the table.  The repeated abscissa 1.0 is the
+% jump from +1 to -1 (the reversed square wave that the guide adds so that the SPC forces return to zero in
+% the Fourier solution).  Abscissa = time [s] after the gust front reaches the most forward box leading edge
+% (FLAAP x_gust0 = CAERO1 root LE, aero x = -78.75 in); Nastran's GUST X0 = -1672 in puts that instant at
+% t = (1672 - 78.75) / 8360 = 0.19058 s of the Nastran time axis.  Values are multiplied by gust_velocity
+% (WG x V = 1.0 x 8360 in/s = 212.344 m/s, GUST 1000).
+abscissa   time
+table gust
+t   w
+0.0   1.0
+1.0   1.0
+1.0   -1.0
+2.0   -1.0
+end

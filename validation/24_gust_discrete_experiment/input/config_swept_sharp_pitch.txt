@@ -1,0 +1,24 @@
+% FLAAP config - TN 1528 gust-tunnel model (swept), sharp gust, rigid plunge, pitch; see ../README.md
+model gust
+mode discrete
+title TN1528 swept plunge, pitch sharp
+structure nastran
+structure_file gt_swept_ky18.bdf
+units si
+nmodes 1
+rigid_modes true
+rigid_body_axes plunge, pitch
+symmetry symmetric
+surface1 wing, 0.0, 0.0, 0.0, 0.57912, 0.792480, 0.6477, 0.0, 0.28956, 10, 16
+surface2 tail, 1.083564, 0.0, 0.0, 0.199136, 1.1709, 0.32385, 0.0, 0.11176, 4, 8
+bref 0.22504
+mach 0.0
+density 1.225
+velocity 26.8224
+gust_velocity 3.048
+k_list 0.0, 0.05, 0.1, 0.2, 0.4, 0.8, 1.2, 2.0
+damping 0.0
+output_dir ../output/swept_sharp_pitch
+plots false
+gust_shape table
+gust_profile_file gust_profile_swept.txt

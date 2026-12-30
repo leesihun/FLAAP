@@ -1,0 +1,17 @@
+Edits made to the public NASTRAN-95 decks (originals kept as d11031a_orig.inp / d11032a_orig.inp, SHA-256 in
+../../benchmark_search_2026-12-13/2X_gust/*/SOURCE.md).  Script: adapt_decks.py -> d11031a.bdf, d11032a.bdf.
+
+1. File name .inp -> .bdf.  Reason: FLAAP decides "FE deck or .f06" by the extension; .inp gives CFG-STRUCT-005.  No content change.
+2. CAERO1 1001 / 1022 / 1040 and AEFACT 1 / 2 / 3 rewritten.  Original: three CAERO1 with the SAME full-span corner points
+   (root LE x 78.75 chord 225 -> tip LE x 35 y 500 chord 100) but span AEFACT lists that cover only 0..0.74, 0.74..0.974 and
+   0.974..1.0 of the span.  FLAAP's reader requires every AEFACT division list to run from 0 to 1
+   (error: "explicit spacing must have n+1 values from 0 to 1", flaap/geometry.py:72).  Each CAERO1 was replaced by the sub-trapezoid
+   it covers (corner points interpolated linearly on the original edges: 1001 y 0..370, 1022 y 370..487, 1040 y 487..500) and the
+   span AEFACT renormalised to 0..1 (values printed with 6 digits).  Box corners are the same as in the original (assuming that the
+   NASTRAN-95 partial AEFACT range means "this part of the span"; the 42 boxes 1001-1021 / 1022-1039 / 1040-1042 and the SPLINE
+   box ranges agree with that reading).  Chord AEFACT 4 / 5 unchanged.
+   Does this change the model?  No, if the reading above is right; it cannot be proven from the .out (no box geometry printed).
+3. Nothing else.  GENEL (Z flexibility + S), CMASS2, CONM1, CELAS2, MPC, SPC, SPLINE1/2, PARAM WTMASS are read by FLAAP as they are;
+   SUPORT is ignored by FLAAP (notice) and the free plunge mode comes out as a 0 Hz mode (OK).  No unsupported_cards ignore was needed.
+Not read by FLAAP (listed under "cards not used" in the log): GUST, MKAERO1, RANDPS, RLOAD1, TABLED1, TABRND1, TABDMP1, FREQ1, TSTEP,
+DAREA, TLOAD1, AEROF/PSDF output requests.  Their content was transcribed by hand (see FINDINGS.md).

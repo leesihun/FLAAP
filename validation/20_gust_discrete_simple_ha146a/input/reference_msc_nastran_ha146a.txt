@@ -1,0 +1,85 @@
+% Reference (level: other code) - MSC Nastran SOL 146 Example HA146A, discrete gust on the BAH wing
+% Source: validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1.pdf, Listing 9-3 (PDF pp.678-681): FORCES OF SINGLE-POINT CONSTRAINT at POINT-ID 11 vs time, in-lb.
+% Value copied from the extracted text, line 1150 of msc_p660_730.txt, row t = 4.250001E-01 s, columns T1 T2 T3 R1 R2 R3 at POINT-ID 11 (header at line ~1133):
+%   T1 T2 T3 = 0 ; R1 = 3.159732E+08 ; R2 = -1.808489E+07 ; R3 = 2.757133E+08 (in-lb). The README (README.md:397) names the same 2.757e8 in-lb at 0.425 s as the wing-root bending peak.
+%   Heading verified in the extracted text (line 1129-1133): 'FORCES OF SINGLE-POINT CONSTRAINT', POINT-ID 11. Reading R3 there as the wing-root bending moment follows the README (README.md:397); the guide's own prose was not re-read in this pass.
+case_id             20_gust_discrete_simple_ha146a
+quantity            peak_SPC_force_R3_grid11 (wing-root bending moment per README)
+value               2.757133E+08
+unit                in-lb
+time                0.425 s
+FLAAP_result_on_disk  none (script and deck gone). README.md:397 reports 2.750e8 in-lb (-0.3 %), the same time, 11 frequencies within 0.001 %: NOT re-derived here.
+status              NO-INPUT (no runnable deck); reference recorded.
+
+% ======================================================================================================================
+% FLAAP comparison (added 2026-12-13): discrete gust response, DLM + Roger RFA time domain - wing-root bending moment
+%   Test case: MSC Nastran HA146A (BAH wing, SOL 146), reference level: other code (MSC Nastran printed output).
+%   Run: python FLAAP_main.py --config validation/20_gust_discrete_simple_ha146a/input/config_ha146a_gust.txt
+%   Inputs: ha146a.bdf (Listing 9-2 transcribed; structure_file and aero_deck), ha146a_gust_profile.txt (TABLED1 1003).
+%   Output: validation/20_gust_discrete_simple_ha146a/output/ha146a/ (results.txt, modes.txt, loads_gust.txt,
+%           timehist_loads_gust.txt series root45.Mx.fsm / .mdm / .mam, figures/).
+%
+% Reference values used below, all copied from msc_p660_730.txt (guide Listing 9-3):
+%   REAL EIGENVALUES, CYCLES column (lines 915-928, PDF p.677); SPC force R3 at POINT-ID 11 vs time (lines 1129-1181,
+%   PDF pp.678-681): peak printed sample 2.757133E+08 in-lb at 0.425 s; 2.748986E+08 at 0.400 s;
+%   second maximum 1.283763E+08 at 0.800 s.
+%
+% How the R3 is obtained in FLAAP: there is no SPC-force output.  R3 at grid 11 is the moment about the x axis
+% (aero frame) of everything outboard of the GENEL support: a load station 'root45' at y = 45 in (= grid 11), normal
+% +y, net loads by force summation (fsm: box forces + nodal inertia), mode displacement (mdm) and mode acceleration
+% (mam).  FLAAP Mx (tip up positive) = R3 (the GENEL S column of UD 11-6 is y - 45).  1 N m = 8.850745791 in-lb.
+%
+% Time origin: FLAAP t = 0 when the gust front reaches the most upstream box (root LE, x_a = -78.75 in); in Nastran
+% the front is at X0 = -1672 in at t = 0 (GUST card).  t_Nastran = t_FLAAP + (1672 - 78.75) / 8360 = t_FLAAP + 0.190580 s.
+% (The guide: "Inspection of the plots shows the 0.2 second delay".)
+%
+% 1) Natural frequencies [Hz] (FLAAP nastran FE: GENEL + CONM1, structure in the aero frame)
+%   mode   FLAAP        Nastran        diff
+%    1     0 (rigid)    6.572353E-08   rigid plunge
+%    2     2.436702     2.436702       +0.00001 %
+%    3     3.566442     3.566442        0.00000 %
+%    4     8.531462     8.531462        0.00000 %
+%    5    12.67939     12.67939        -0.00003 %
+%    6    14.88423     14.88422        +0.00006 %
+%    7    21.15050     21.15050        -0.00002 %
+%    8    24.66202     24.66202        -0.00002 %
+%    9    32.66315     32.66314        +0.00004 %
+%   10    39.05284     39.05281        +0.00008 %
+%   11    49.03633     49.03633         0.00000 %
+%
+% 2) Wing-root bending moment R3 (shipped config: k_list = 0 + the MKAERO1 k, Roger RFA 4 lags, fit misfit 0.0000)
+%   method  FLAAP peak                      t_FLAAP   t_Nastran   vs Nastran peak 2.757133E+08 in-lb (0.425 s)
+%   fsm     3.16237E+07 N m = 2.79893E+08 in-lb   0.2125 s   0.403 s   +1.52 %
+%   mdm                     = 2.79266E+08 in-lb   0.2135 s   0.404 s   +1.29 %
+%   mam                     = 2.79685E+08 in-lb   0.2125 s   0.403 s   +1.44 %
+%   Nastran prints every 0.025 s, so its peak is known to that step only: 0.400 s gives 2.748986E+08 (0.3 % below
+%   0.425 s); the true Nastran maximum lies between them.  FLAAP at the printed instants (fsm): 2.7923E+08 at 0.400 s
+%   (+1.58 %), 2.7355E+08 at 0.425 s (-0.79 %).
+%   Whole printed record t_N = 0.2 ... 1.2 s, FLAAP minus Nastran as % of the Nastran peak:
+%     fsm RMS 0.83 %, max 2.71 % (at 1.2 s, just after the gust reversal at t_N = 1.1906 s); mdm 0.92 % / 2.87 %;
+%     mam 0.83 % / 2.75 %.
+%   Second maximum: Nastran 1.283763E+08 at 0.800 s, FLAAP fsm 1.3209E+08 at 0.792 s (+2.9 %).
+%   Sensitivity of the fsm peak to the aero fit (scratch runs, not shipped): dense k 0..2.5, 4 lags +1.04 %;
+%   dense k, 6 lags +1.51 %.  The ~1 to 1.5 % is the size of the method difference, not a converged error.
+%
+% Method differences (not removed; they bound how closely the two may agree):
+%   - Nastran solves in frequency (FREQ1 0-10 Hz, df 0.125 Hz, Fourier back-transform, period 8 s; MKAERO1 k
+%     .001 .02 .10 .50 interpolated); FLAAP integrates a Roger RFA state space in time (dt chosen automatically,
+%     about 1.03 ms here; there is no dt key; Nastran output step TSTEP 0.025 s).
+%   - Nastran's Fourier result is periodic: it prints small non-zero R3 before the gust arrives (t_N < 0.19 s, up to
+%     1.28E+06 in-lb); FLAAP is exactly 0 there.  The guide: "The response quantities ... are only valid during the
+%     application of the initial loading".  At t_N = 0.200 s FLAAP gives -1.99E+06 in-lb vs 6.2E+03 (start transient).
+%   - Damping: TABDMP1 g = 0.02 (structural); the guide calls it "roughly equivalent to 1.0 percent critical
+%     damping" - FLAAP uses damping 0.01 (viscous ratio).
+%   - Gust: WG 1.0 is a gust angle, so gust_velocity = WG * V = 212.344 m/s with the TABLED1 values (1, -1); the
+%     jump of TABLED1 at 1 s enters FLAAP as a ramp over one time step.
+%   - Boxes 1001-1004 (y 0-45 in) are in no spline in the deck (as in Nastran): they carry the gust load but do not move.
+%   - TSTEP 41 has N = 320 in Listing 9-1 but N = 48 in the sorted bulk data (Listing 9-2, transcribed); FLAAP does
+%     not use TSTEP, the comparison window is the printed record (0 ... 1.2 s).
+%   - The earlier README figure (2.750e8 in-lb, -0.3 %) came from a script not in the tree; it is not reproduced here.
+%
+FLAAP_peak_R3_fsm      2.79893E+08 in-lb   (+1.52 %, t_Nastran 0.403 s)
+FLAAP_peak_R3_mdm      2.79266E+08 in-lb   (+1.29 %)
+FLAAP_peak_R3_mam      2.79685E+08 in-lb   (+1.44 %)
+FLAAP_frequencies      modes 2-11 within 0.0001 % of the guide
+status_flaap           COMPARED (deck transcribed, config runnable, 2026-12-13)

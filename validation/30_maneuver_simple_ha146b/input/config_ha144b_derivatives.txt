@@ -1,0 +1,15 @@
+model            trim
+mode             derivatives
+title            HA144B BAH wing steady aileron roll - derivatives
+structure        nastran
+structure_file   ha144b.bdf
+units            in_lbf_s
+aero_deck        ha144b.bdf
+rigid_body_axes  roll
+rigid_modes      true
+nmodes           11
+mach             0.0
+density          1.22557
+velocity         212.344
+plots            false
+output_dir       ../output/ha144b_derivs

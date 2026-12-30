@@ -1,0 +1,9 @@
+% Reference (level: other code) - MSC Nastran 7/3/15 SOL 146 f06 of the same deck: frequency-response integrated aero loads.
+% Source: validation/input_reselection_2026-12-11/sources/nastran_public/models/aero/monpnt3/BAH_Plane_cont_gust_LINE5000000_10FREQs.f06, lines 794-826 (copied verbatim in
+%   reference_nastran_sol146_f06_excerpt.txt): monitor point AEROSG2D, component CZ (Full Vehicle Integrated Loads), columns FLEXIBLE INCREMENT / GUST / TOTAL AERO, real / imaginary, f = 0..10 Hz.
+% Spot value (verbatim): f = 5 Hz  FLEXIBLE -- real 2.532357E+04, imag 6.858308E+04 ; GUST -- real -2.789152E+04, imag -7.010097E+04 ; TOTAL -- real -2.567951E+03, imag -1.517887E+03.
+% Other components (CMX, ...) and the PSD/RMS output are not in the f06: the PSD / RMS results exist only in the op2 files (binary, not read here).
+% Units of the f06 are not stated in the excerpt; the deck units are from the BDF (MAT1 E = 7E+10 suggests SI, unconfirmed).
+
+% Superseded by reference_nastran_sol146_f06_aerosg2d.txt (all components, line numbers); FLAAP result: output/monpnt3_frf_compare.txt (compare_monpnt3_frf.py).
+% Note: GUST card is 'GUST 3002 3002 1.1962-4 0. 200.' (WG = 1.1962E-4, X0 = 0, V = 200); an earlier note here that read 1.1962 / -40. was wrong (fixed-field concatenation).

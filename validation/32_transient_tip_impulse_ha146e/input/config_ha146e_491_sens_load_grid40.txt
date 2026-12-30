@@ -1,0 +1,32 @@
+% 32: MSC Nastran HA146E - 15-degree swept plate wing (HA145E model), impulse doublet at the wing tip, M 0.45, V 491 ft/s
+% SENSITIVITY (not the result): load at GRID 40 as the guide text (PDF p.727) says; DAREA 12 / DELAY 13 of the deck say GRID 24
+% source: MSC Nastran Aeroelastic Analysis User's Guide 2023.1, Example HA146E (validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1.pdf,
+%   Listings 9-16 / 9-17, PDF pp.732-737); the deck ha146e_deck.bdf is the printed sorted bulk data echo (Listing 9-17)
+% deck -> keys:
+%   AERO 0 5892. 2.0706 1.1092-7 +1 / PARAM Q   V 491 ft/s = 149.6568 m/s, density 0.0023 slug/ft^3 = 1.18537 kg/m^3 (guide text PDF p.728)
+%   MKAERO1 .45 / k .001 ... .20           mach 0.45; k_list of case 114 (0 ... 2.0, contains the MKAERO1 points; see README)
+%   PARAM LMODES 4                         nmodes 4
+%   TABDMP1 2000 g = 0.01, KDAMP -1        damping 0.005 (viscous zeta = g / 2)
+%   TLOAD1 10 / DAREA 12 (GRID 24, T3, 1.0) / DELAY 13 (0.1 s) / TABLED1 14   load1 at node 24, fz, table tabled1_14.txt from t0 = 0.1 s
+%   SET 1 = 40, DISP                       response_nodes 40 (uz)
+%   TSTEP 201 400 x .001                   FLAAP marches in time from t = 0 (dt 1e-4 s, every 10th sample is a TSTEP time)
+model           transient
+mode            force
+title           HA146E sensitivity - load at GRID 40 (as the guide text says), 491 ft/s
+structure       nastran
+structure_file  ha146e_deck.bdf
+units           in_lbf_s
+aero_deck       ha146e_deck.bdf
+nmodes          4
+damping         0.005
+mach            0.45
+aero_method     dlm
+density         1.18537
+velocity        149.6568
+k_list          0, 0.01, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12, 0.14, 0.16, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.4, 2.0
+load_file       tabled1_14.txt
+load1           node=40 dof=fz shape=table col=1 amp=4.4482216152605 t0=0.1 name=tload1_10
+response_nodes  40
+t_end           0.3
+dt              1e-4
+output_dir      ../output/sens_491_load_grid40

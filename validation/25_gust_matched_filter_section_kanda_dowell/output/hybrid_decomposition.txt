@@ -1,0 +1,18 @@
+# gust column at k -> 0 (FLAAP / 2-D): lift 243.7938 / 251.7334   pitch 139.5541 / 143.8656   flap -3.0682 / -3.2362
+# rms plunge (peak of the worst gust) for the filter read literally (L b^2/U^2, sqrt(U/(pi b))), omega_beta = 60 rad/s
+## 3 DOF (h, alpha, beta)
+  2-D theory (exact functions, physical gust moment)      0.017136 m
+  FLAAP DLM table (all)                                   0.019036 m
+  2-D, DLM for the plunge-pitch block                     0.017082 m
+  2-D, DLM for the flap row and column                    0.017073 m
+  2-D, DLM for the gust column                            0.017974 m
+  2-D, DLM for plunge-pitch block and gust column         0.017915 m
+## 2 DOF (flap locked, beta = 0)
+  2-D theory (exact functions, physical gust moment)      0.019007 m
+  FLAAP DLM table (all)                                   0.019946 m
+  2-D, DLM for the plunge-pitch block                     0.018924 m
+  2-D, DLM for the gust column                            0.020036 m
+  2-D, DLM for plunge-pitch block and gust column         0.019946 m
+# printed gust conditions L = 762 m, sigma_g = 1 m/s:
+  2-D theory                                              0.008484 m
+  FLAAP DLM table                                         0.008276 m

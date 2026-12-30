@@ -1,0 +1,63 @@
+% Reference numbers of case 32 (MSC Nastran HA146E: 15-degree swept plate wing, impulse doublet at the tip, M 0.45).
+% Source (in this repository): validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1.pdf
+%   MSC Nastran Aeroelastic Analysis User's Guide 2023.1, Example HA146E, PDF pages 727-743 (printed 713-729); PDF page = TOC index.
+% Kind: other analysis code (MSC Nastran SOL 146, doublet-lattice aero, transient built by an inverse Fourier sum).
+% Every number below is copied from the page named in `source`; the full printed time history (401 rows) is in
+% nastran_ha146e_listing_9_18_grid40.csv (read from the PDF text layer, page per row). The figures are the embedded
+% images of PDF pp.729-731, copied to sources/ (Figures 9-13 and 9-14 are stored upside down in the PDF: image
+% transform d < 0; build/compare_ha146e.py flips them).
+
+kind            reference_numbers
+case            32
+
+table inputs
+  quantity              value                                   source
+  load_card             "DAREA 12 24 3 1.0 (GRID 24, T3)"       "Listing 9-16 PDF p.735; Listing 9-17 card 49 PDF p.736"
+  delay_card            "DELAY 13 24 3 .1"                      "Listing 9-16 PDF p.735; Listing 9-17 card 50 PDF p.736"
+  load_table            "TABLED1 14: (0,1e6) (1e-6,1e6) (1e-6,-1e6) (2e-6,-1e6)"   "Listing 9-16 PDF p.735; Listing 9-17 cards 114-116 PDF p.737"
+  load_text             "unit impulse followed by an equal and opposite impulse"   "text PDF p.728"
+  load_point_text       "GRID 40 at the tip trailing edge"      "text PDF p.727 (contradicts the DAREA / DELAY cards)"
+  output_point          "GRID 40 T3 (SET 1 = 40, DISP)"         "case control PDF p.732"
+  freq1                 "FREQ1 101 0.0 5.0 90 (0 ... 450 Hz, 5 Hz; period 1/DF = 0.2 s)"   "Listing 9-16 PDF p.735"
+  tstep                 "TSTEP 201 400 .001"                    "Listing 9-16 PDF p.735"
+  aero                  "AERO 0 5892. 2.0706 1.1092-7 +1; PARAM Q 1.925"   "Listing 9-16 PDF p.733"
+  mkaero1               "MKAERO1 .45 / .001 .10 .12 .14 .16 .20"   "Listing 9-16 PDF p.734"
+  damping               "TABDMP1 2000 g 0.01 (0-1000 Hz), PARAM KDAMP -1"   "Listing 9-16 PDF pp.733, 735"
+  lmodes                "PARAM LMODES 4"                        "Listing 9-16 PDF p.735"
+  speeds                "450, 491, 530 ft/s; q 1.617, 1.925, 2.343 psi; density 0.0023 slug/ft3"   "text PDF p.728"
+end
+
+table listing_9_18_grid40_491fts
+  t_s     T3_in           source
+  0.000   -2.161281E-03   "Listing 9-18 PDF p.738"
+  0.091   -3.772551E-02   "Listing 9-18 PDF p.739 (smallest printed value)"
+  0.096    4.398673E-02   "Listing 9-18 PDF p.739"
+  0.100   -1.084636E-02   "Listing 9-18 PDF p.739"
+  0.101    1.761314E-03   "Listing 9-18 PDF p.739"
+  0.102   -1.835013E-02   "Listing 9-18 PDF p.739"
+  0.104    7.094903E-03   "Listing 9-18 PDF p.739"
+  0.108    1.007576E-02   "Listing 9-18 PDF p.739"
+  0.110   -8.525770E-03   "Listing 9-18 PDF p.739"
+  0.120    5.595589E-03   "Listing 9-18 PDF p.739"
+  0.200   -2.160876E-03   "Listing 9-18 PDF p.740 (repeats t = 0: period 0.2 s)"
+  0.296    4.398796E-02   "Listing 9-18 PDF p.741 (largest printed value)"
+end
+
+% Figures (read from the image, see build/compare_ha146e.py; reading checked on Figure 9-13 against Listing 9-18:
+% largest value 0.04388 read vs 0.04399 printed, smallest -0.03768 vs -0.03773, i.e. about +-0.0002 in for a peak)
+table figures
+  quantity                       value     unit  source
+  fig9-12_450fts_max_0.1_0.2s    0.05019   in    "Figure 9-12 PDF p.729, pixel reading (y grid 0.02 in = 339.4 px)"
+  fig9-12_450fts_min_0.1_0.2s   -0.03509   in    "Figure 9-12 PDF p.729, pixel reading"
+  fig9-14_530fts_max_0.1_0.2s    0.01658   in    "Figure 9-14 PDF p.731, pixel reading (axis 0.2E-1 ... -0.4E-1)"
+  fig9-14_530fts_min_0.1_0.2s   -0.01297   in    "Figure 9-14 PDF p.731, pixel reading"
+end
+
+% Mode shapes of the same plate model printed in Example HA145E (MAX normalised), used only to discuss causes:
+table ha145e_modes
+  mode  f_hz         gen_mass      T3_grid24      T3_grid40      source
+  1     34.34399     2.485460E-05  9.601672E-01   1.000000E+00   "HA145E Listing 8-16 PDF pp.493-494"
+  2     210.0004     9.088139E-06  4.641854E-01   1.000000E+00   "HA145E PDF pp.493-494"
+  3     260.4287     8.523229E-06  3.624148E-01  -2.968765E-01   "HA145E PDF pp.493-495"
+  4     634.7607     7.943937E-06  4.675871E-01   1.000000E+00   "HA145E PDF pp.493-495"
+end

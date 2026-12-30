@@ -1,0 +1,20 @@
+% Input (public, not modified): DLR LoadsKernel DC-3 model, mass M3, commit f7d90f147bce2492683b00fdadc3c007f15f09bd (same model root as 42_trim_complex_dc3_sol144/input/INPUT_SOURCE.txt).
+% Original gust set-up: jcl_dc3_gust_H23.py (copied here): trim nz 1, TAS 70 m/s, FL000, mass M3, 1-cos gust gradient H = 23 m (CS-25 limit case),
+%   gust_orientation 0 (from below), dt 0.01 s, t_final 2.0 s, gust_para Z_mo 8046.72, MLW 11793.40, MTOW 11883.98, MZFW 10594.47, MD 0.334 (CS-25 U_ds),
+%   aero 'mona_unsteady' (RFA time domain), key VC, dlm, 'nearest_neighbour' spline, modal damping.
+% FLAAP side: model gust / mode discrete (config_dc3_gust_H23.txt) + model trim level (config_dc3_trim_level.txt, the 1 g state the gust acts on).
+%   Aero deck dc3_aero_loads.bdf is the same file as in 31_maneuver_complex_dc3 (42 deck + 32 monitoring stations MONPNT1 + 2 AELINK).
+% Reference status (published pictures only; no LoadsKernel run was made):
+%   reference_gust_H23_Mx_time_digitised.csv           Mx(t) right-wing root, tutorial images/Mx_time.png, 0..2 s step 0.01 s   (+-3.4e3 N m, +-0.003 s)
+%   ref_gust_H23_Mx_span_envelope_digitised.csv         Mx max/min envelope along the right wing (images/Mx_y_gust.png)           (+-2.3e3 N m)
+%   Mx-My loop peak (images/MyMx_gust.png): Mx = -657,695, My = -93,107 N m (+-3e3)  [in the comparison file]
+%   Text in the notebook: "highest negative bending moments and highest negative torsional moments are reached by the gust load at the time instants between 0.36 and 0.48 s".
+%   Thesis p. 76 shows Mx(t) for all ten gradients (not digitised).
+% Source of the pictures: validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials (gust_time_domain.ipynb), copied here as reference_*.png;
+%   thesis URL and SHA-256 in ../../31_maneuver_complex_dc3/input/SOURCE_Carvalho2024.txt.
+% The CS-25 gust velocity table is an INPUT, not a result:
+table gust_velocity_cs25
+  gust_gradient_m  9     16    23    30    37    51    65    79    93    107
+  U_ds_m_s         10.4  11.4  12.1  12.7  13.1  13.8  14.4  14.9  15.3  15.6
+end
+% FLAAP computes F_g = 0.9164764669699965 (G.cs25_fg with the JCL masses) -> U_ds(H = 23) = 12.114 m/s, equal to the table (12.1).

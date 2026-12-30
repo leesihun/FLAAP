@@ -1,0 +1,11 @@
+% Input (public, not modified): DLR LoadsKernel DC-3 model, mass M3, commit f7d90f147bce2492683b00fdadc3c007f15f09bd (model root as in 42_trim_complex_dc3_sol144/input/INPUT_SOURCE.txt).
+% Original set-up: jcl_dc3_maneuvers.py (copied here): five trim cases at TAS 70 m/s, FL000, M3:
+%   level nz 1, pushdown nz -1, pullup nz 2.5, roll_right p = +0.349 rad/s (nz 1), roll_left p = -0.349 rad/s (nz 1); 16 monitoring stations on each wing.
+% FLAAP side: model trim / mode static, one config per case (config_dc3_*.txt). Aero deck dc3_aero_loads.bdf = the 42 trim deck (CAERO1/AESURF/SPLINE1/DMI W2GJ)
+%   + the 32 public monitoring stations (MONPNT1 + SET1, from fem/export_monitoring-stations.csv) + 2 AELINK cards (efcs_dc3.py wiring). build_aero_loads.py regenerates it.
+% Note: LoadsKernel "maneuver loads" are quasi-steady trimmed load cases (nz, roll rate), not CS-25.331 time-domain pitch maneuvers; the FLAAP counterpart is model trim.
+% Reference (published, pictures + tables only; no LoadsKernel run was made, see README):
+%   reference_dc3_trim_tables_Carvalho2024.txt : numeric Tables 5.1.1 - 5.1.5 (alpha, elevator, tip displacement/twist; Nastran SOL144 vs LoadsKernel rigid / flexible)
+%   ref_maneuver_*_digitised.csv               : Mx-My loops at root and kink, Mx(y), Fz(y) of the thesis figures, read from the pictures (reading uncertainty in the file headers)
+%   ref_figures/                               : the thesis figure pages used. Source: SOURCE_Carvalho2024.txt (URL, SHA-256).
+% The roll cases have only the loops (no table): their reference is the digitised root / kink Mx-My point.
