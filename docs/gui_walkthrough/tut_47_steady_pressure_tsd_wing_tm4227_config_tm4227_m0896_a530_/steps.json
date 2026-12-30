@@ -1,0 +1,93 @@
+{
+ "slug": "tut_47_steady_pressure_tsd_wing_tm4227_config_tm4227_m0896_a530_",
+ "title": "47_steady_pressure_tsd_wing_tm4227",
+ "intro": "",
+ "summary": "\n\n**results.txt (앞부분)**\n```\n% ==========================================================================\n% FLAAP result file  results.txt\n% TM-4227 thin wing - TSD steady M 0.896 alpha 5.30\n% written 2026-12-23 04:21:04  (format flaap-txt 1: key value lines + 'table ... end' blocks)\n% ==========================================================================\nkind          results\ntitle         TM-4227 thin wing - TSD steady M 0.896 alpha 5.30\nmodel         tsd\nmode          steady\nstatus        ok\nerror         none\nelapsed_s     185.19\ncreated       2026-12-23 04:21:04\nconfig        C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\studio_runs\\tut_47_steady_pressure_tsd_wing_tm4227_c\\config_tut_47_steady_pressure_tsd_wing_tm4227_c.txt\noutput_dir    C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_tut_47_steady_pressure_tsd_wing_tm4227_c\n\n% --------------------------------------------------------------------------\n% summary: key results of the run (nested keys as summary.<name>.<field>)\n% --------------------------------------------------------------------------\nsummary.n_boxes                            96\nsummary.geometry.wing.span                 0.069952\nsummary.geometry.wing.area                 0.006672721\nsummary.geometry.wing.aspect_ratio         1.466653\nsummary.geometry.wing.aspect_ratio_basis   panel and mirror image\nsummary.geometry.wing.taper                0.3184155\nsummary.geometry.wing.sweep_le_deg         42.0262\nsummary.geometry.wing.sweep_c4_deg         28.75568\nsummary.geometry.wing.sweep_te_deg         -26.96271\nsummary.geometry.wing.dihedral_deg         0.0\nsummary.geometry.wing.mac                  0.103888\nsummary.geometry.wing.x_mac_le             0.02608958\nsummary.geometry.wing.y_mac                0.02894879\nsummary.geometry.wing.incidence_deg        0.0\nsummary.geometry.wing.twist_root_deg       0.0\nsummary.geometry.wing.twist_tip_deg        0.0\nsummary.tsd_sections                       0 naca64a105_tm4227_table1.dat 1 naca64a105_tm4227_table1.dat\nsummary.tsd_section_eta                    0.0, 1.0\nsummary.tsd_section_tc_max                 0.05000091, 0.05000091\nsummary.tsd_section_camber_max             0.00551305, 0.00551305\nsummary.tsd_section_removed_incidence_deg  -0.0002864789, -0.0002864789\n```",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "Studio 시작 화면",
+   "text": "FLAAP Studio를 열고 **+ New case**로 빈 케이스를 만든다. 이 문서는 검증 케이스 `config_tm4227_M0896_a530_studio.txt`를 파일 편집이 아니라 GUI만으로 다시 만드는 과정이다. Config: validation/47_steady_pressure_tsd_wing_tm4227/input/config_tm4227_M0896_a530_studio.txt - 모델 `tsd` / 모드 `steady`"
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job: tsd / steady",
+   "text": "Job 단계에서 무엇을 계산할지(task 카드 **aero**)를 고르고, 어떻게 계산할지(method)를 `tsd / steady`로 맞춘다. 선택한 job에 필요 없는 단계(예: 구조만 보는 modal은 공력 단계, plant 기반 freeplay/ASE는 공력 형상 단계들)는 탭에서 사라지고 나머지 단계 번호가 다시 매겨진다. 제목은 Run 단계에서 쓴다."
+  },
+  {
+   "n": 3,
+   "file": "03_structure.png",
+   "title": "2. Structure: 이 해석은 구조 모델이 필요 없음",
+   "text": "이 job은 공력만 계산하므로 구조를 정하지 않는다 (설정 파일에도 `structure` 키가 없다)."
+  },
+  {
+   "n": 4,
+   "file": "04_surface1_added.png",
+   "title": "2. Aero geometry: surface1 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 5,
+   "file": "05_surface1_typed.png",
+   "title": "2. Aero geometry: surface1 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `wing, 0.0, 0.0, 0.0, 0.1447038, 0.0630428, 0.0699516, 0.0, 0.0460756, 12, 8`."
+  },
+  {
+   "n": 6,
+   "file": "06_dlm.png",
+   "title": "3. Aero panels",
+   "text": "패널 수, 마하수, 공력 방법과 환산 진동수 격자를 입력한다. 아래의 검사 항목(패널 종횡비, 코드/파장 등)이 그 자리에서 경고를 준다."
+  },
+  {
+   "n": 7,
+   "file": "07_analysis.png",
+   "title": "4. Load case: 해석 조건과 옵션",
+   "text": "고른 method에 필요한 조건을 입력한다. 꼭 필요한 키는 **Main settings**에 펼쳐져 있고, 이 mode가 읽지 않는 키는 화면에 나오지 않는다. 속도 범위는 `velocities` = 시작, 끝, 개수."
+  },
+  {
+   "n": 8,
+   "file": "08_config.png",
+   "title": "5. Run: 생성된 config",
+   "text": "GUI 입력은 아래의 plain-text config로 변환된다. 이 텍스트는 `python FLAAP_main.py --config`에도 그대로 쓸 수 있는 같은 형식이다."
+  },
+  {
+   "n": 9,
+   "file": "09_diag.png",
+   "title": "5. Run: 실행 전 점검 (Validate)",
+   "text": "실행 전에 Validate 결과가 진단 창에 나온다. 오류가 없으면 실행할 수 있다.\n\n```\nNo blocking errors: 1 run check to review below. Settings check: 1 warning, 0 notes.\n1 run check to review\nAngle of attack (Load case): alpha 5.3 deg: small-disturbance theory loses accuracy beyond a few degrees (leading-edge suction peak, separation not modelled).Open\nSEVERITY\tMESSAGE\tWHERE\nwarning\t\nalpha 5.3 deg: small-disturbance theory loses accuracy beyond a few degrees (leading-edge suction peak, separation not modelled).\n\tLoad case →\nshow 6 defaults applied\n```"
+  },
+  {
+   "n": 10,
+   "file": "10_run_done.png",
+   "title": "5. Run: 실행 결과",
+   "text": "실행이 끝났다: `Last run tut_47_steady_pressure_tsd_wing_tm4227_c: finished, 3 min`. 로그는 Run log 탭에서 볼 수 있다."
+  },
+  {
+   "n": 11,
+   "file": "11_results.png",
+   "title": "6. Results: 결과 첫 화면",
+   "text": "결과 화면. 상단 탭에서 볼 그래프를 고른다: Summary, Curves, TSD, Tables, Figures, Files."
+  },
+  {
+   "n": 12,
+   "file": "12_view_summary.png",
+   "title": "6. Results: Summary",
+   "text": "`Summary` 결과 화면."
+  },
+  {
+   "n": 13,
+   "file": "13_view_tsd.png",
+   "title": "6. Results: TSD",
+   "text": "`TSD` 결과 화면."
+  },
+  {
+   "n": 14,
+   "file": "14_view_figures.png",
+   "title": "6. Results: Figures",
+   "text": "`Figures` 결과 화면."
+  }
+ ],
+ "errors": []
+}

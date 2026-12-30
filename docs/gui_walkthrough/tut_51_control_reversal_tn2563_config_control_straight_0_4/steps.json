@@ -1,0 +1,129 @@
+{
+ "slug": "tut_51_control_reversal_tn2563_config_control_straight_0_4",
+ "title": "51_control_reversal_tn2563",
+ "intro": "",
+ "summary": "\n\n**results.txt (앞부분)**\n```\n% ==========================================================================\n% FLAAP result file  results.txt\n% TN 2563 straight wing, 0.4 aileron - control effectiveness and reversal\n% written 2026-12-16 22:07:31  (format flaap-txt 1: key value lines + 'table ... end' blocks)\n% ==========================================================================\nkind          results\ntitle         \"TN 2563 straight wing, 0.4 aileron - control effectiveness and reversal\"\nmodel         trim\nmode          control\nstatus        ok\nerror         none\nelapsed_s     7.81\ncreated       2026-12-16 22:07:31\nconfig        C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\studio_runs\\tut_51_control_reversal_tn2563_config_co\\config_tut_51_control_reversal_tn2563_config_co.txt\noutput_dir    C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_tut_51_control_reversal_tn2563_config_co\n\n% --------------------------------------------------------------------------\n% summary: key results of the run (nested keys as summary.<name>.<field>)\n% --------------------------------------------------------------------------\nsummary.frequencies_hz                    5.68945, 24.0371, 37.9575, 40.2306, 61.2286, 80.02, 116.303, 126.262, 169.974, 173.342, 188.85, 220.617, 268.137, 279.157, 316.153, 362.924\nsummary.skipped_cards                     \"none\"\nsummary.laminate_shear                    energy\nsummary.n_modes_requested                 16\nsummary.n_modes_returned                  16\nsummary.n_modes_total                     16\nsummary.n_rigid_modes                     0\nsummary.modes_note                        \"the analysis uses 16 modes (16 elastic + 0 rigid-body), one flutter branch each; n_modes_requested / n_modes_returned count the elastic modes of the structure solver only\"\nsummary.n_boxes                           400\nsummary.geometry.wing.span                0.6096\nsummary.geometry.wing.area                0.09290304\nsummary.geometry.wing.aspect_ratio        8.0\nsummary.geometry.wing.aspect_ratio_basis  panel and mirror image\nsummary.geometry.wing.taper               0.4499993\nsummary.geometry.wing.sweep_le_deg        2.714535\nsummary.geometry.wing.sweep_c4_deg        -4.699457e-05\nsummary.geometry.wing.sweep_te_deg        -8.095585\nsummary.geometry.wing.dihedral_deg        0.0\nsummary.geometry.wing.mac                 0.1597089\nsummary.geometry.wing.x_mac_le            0.0126243\nsummary.geometry.wing.y_mac               0.266262\n```",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "Studio 시작 화면",
+   "text": "FLAAP Studio를 열고 **+ New case**로 빈 케이스를 만든다. 이 문서는 검증 케이스 `config_control_straight_0.4.txt`를 파일 편집이 아니라 GUI만으로 다시 만드는 과정이다. Config: validation/51_control_reversal_tn2563/input/config_control_straight_0.4.txt - 모델 `trim` / 모드 `control`"
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job: trim / control",
+   "text": "Job 단계에서 무엇을 계산할지(task 카드 **trim**)를 고르고, 어떻게 계산할지(method)를 `trim / control`로 맞춘다. 선택한 job에 필요 없는 단계(예: 구조만 보는 modal은 공력 단계, plant 기반 freeplay/ASE는 공력 형상 단계들)는 탭에서 사라지고 나머지 단계 번호가 다시 매겨진다. 제목은 Run 단계에서 쓴다."
+  },
+  {
+   "n": 3,
+   "file": "03_structure_type.png",
+   "title": "2. Structure: Import file → `nastran`",
+   "text": "**Import file** 아래에서 모델 종류 `nastran`를 고른다. 3D 영역에 파일을 놓으라는 안내가 뜬다."
+  },
+  {
+   "n": 4,
+   "file": "04_structure_loaded.png",
+   "title": "2. Structure: 파일을 올린 뒤",
+   "text": "파일을 올리면 서버가 모델을 읽어 노드와 모드를 미리보기로 만든다. 파일 경로는 서버에 올라간 사본의 `structure_file`로 기록된다."
+  },
+  {
+   "n": 5,
+   "file": "05_structure_keys.png",
+   "title": "2. Structure: 불러오기 설정",
+   "text": "모드 수, 길이/질량 단위 환산 등 불러오기 키를 입력한다."
+  },
+  {
+   "n": 6,
+   "file": "06_surface1_added.png",
+   "title": "3. Aero geometry: surface1 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 7,
+   "file": "07_surface1_typed.png",
+   "title": "3. Aero geometry: surface1 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `wing, 0.0000000, 0.0, 0.0, 0.2102069, 0.0289034, 0.6096000, 0.0, 0.0945931, 10, 40`."
+  },
+  {
+   "n": 8,
+   "file": "08_dlm.png",
+   "title": "4. Aero panels",
+   "text": "패널 수, 마하수, 공력 방법과 환산 진동수 격자를 입력한다. 아래의 검사 항목(패널 종횡비, 코드/파장 등)이 그 자리에서 경고를 준다."
+  },
+  {
+   "n": 9,
+   "file": "09_spline.png",
+   "title": "5. Interpolation",
+   "text": "구조 노드를 공력 패널로 옮기는 보간(spline) 단계. 모드 진폭 검사가 구조와 패널의 변위가 일치하는지 보여 준다."
+  },
+  {
+   "n": 10,
+   "file": "10_analysis.png",
+   "title": "6. Trim conditions: 해석 조건과 옵션",
+   "text": "고른 method에 필요한 조건을 입력한다. 꼭 필요한 키는 **Main settings**에 펼쳐져 있고, 이 mode가 읽지 않는 키는 화면에 나오지 않는다. 속도 범위는 `velocities` = 시작, 끝, 개수."
+  },
+  {
+   "n": 11,
+   "file": "11_config.png",
+   "title": "7. Run: 생성된 config",
+   "text": "GUI 입력은 아래의 plain-text config로 변환된다. 이 텍스트는 `python FLAAP_main.py --config`에도 그대로 쓸 수 있는 같은 형식이다. (폼 컨트롤이 없는 키는 직접 추가: control1, control)"
+  },
+  {
+   "n": 12,
+   "file": "12_diag.png",
+   "title": "7. Run: 실행 전 점검 (Validate)",
+   "text": "실행 전에 Validate 결과가 진단 창에 나온다. 오류가 없으면 실행할 수 있다.\n\n```\nNo blocking errors: 1 run check to review below. Settings check: 0 warnings, 2 notes.\n1 run check to review\nMode shape amplitude: interpolated vs. structural: panel / node ratio 0 to 0.977 (want 0.5 to 1.5)Open\nSEVERITY\tMESSAGE\tWHERE\nnotice\t\nNo “Reference semi-chord b (= MAC/2)”: the reference semi-chord is MAC / 2 of the aero surfaces.\n\tAero panels →\nnotice\t\ndensity 1.225 kg/m^3 is the ISA density at 0.0 km.\n\tTrim conditions →\nshow 5 defaults applied\n```"
+  },
+  {
+   "n": 13,
+   "file": "13_run_done.png",
+   "title": "7. Run: 실행 결과",
+   "text": "실행이 끝났다: `Last run tut_51_control_reversal_tn2563_config_co: finished, 10 s`. 로그는 Run log 탭에서 볼 수 있다."
+  },
+  {
+   "n": 14,
+   "file": "14_results.png",
+   "title": "8. Results: 결과 첫 화면",
+   "text": "결과 화면. 상단 탭에서 볼 그래프를 고른다: Summary, Modes 3D, ΔCp, Curves, Tables, Figures, Files."
+  },
+  {
+   "n": 15,
+   "file": "15_view_summary.png",
+   "title": "8. Results: Summary",
+   "text": "`Summary` 결과 화면."
+  },
+  {
+   "n": 16,
+   "file": "16_view_curves.png",
+   "title": "8. Results: Curves",
+   "text": "`Curves` 결과 화면."
+  },
+  {
+   "n": 17,
+   "file": "17_view_figures.png",
+   "title": "8. Results: Figures",
+   "text": "`Figures` 결과 화면."
+  },
+  {
+   "n": 18,
+   "file": "18_view_modes_3d.png",
+   "title": "8. Results: Modes 3D",
+   "text": "`Modes 3D` 결과 화면."
+  },
+  {
+   "n": 19,
+   "file": "19_view_tables.png",
+   "title": "8. Results: Tables",
+   "text": "`Tables` 결과 화면."
+  },
+  {
+   "n": 20,
+   "file": "20_view_files.png",
+   "title": "8. Results: Files",
+   "text": "`Files` 결과 화면."
+  }
+ ],
+ "errors": []
+}

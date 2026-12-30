@@ -1,0 +1,81 @@
+{
+ "slug": "tut_52_divergence_static_tn1680_config_roota_s3_l045_2",
+ "title": "52_divergence_static_tn1680",
+ "intro": "",
+ "summary": "",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_job.png",
+   "title": "1. Job",
+   "text": ""
+  },
+  {
+   "n": 2,
+   "file": "02_structure.png",
+   "title": "2. Structure",
+   "text": ""
+  },
+  {
+   "n": 3,
+   "file": "03_aero_geometry.png",
+   "title": "3. Aero geometry",
+   "text": ""
+  },
+  {
+   "n": 4,
+   "file": "04_aero_panels.png",
+   "title": "4. Aero panels",
+   "text": ""
+  },
+  {
+   "n": 5,
+   "file": "05_interpolation.png",
+   "title": "5. Interpolation",
+   "text": ""
+  },
+  {
+   "n": 6,
+   "file": "06_conditions.png",
+   "title": "6. Trim conditions",
+   "text": ""
+  },
+  {
+   "n": 7,
+   "file": "07_run_config.png",
+   "title": "7. Run",
+   "text": ""
+  },
+  {
+   "n": 8,
+   "file": "08_run_done.png",
+   "title": "7. Run done",
+   "text": ""
+  },
+  {
+   "n": 9,
+   "file": "09_results.png",
+   "title": "8. Results",
+   "text": ""
+  },
+  {
+   "n": 10,
+   "file": "10_view_summary.png",
+   "title": "8. Results Summary",
+   "text": ""
+  },
+  {
+   "n": 11,
+   "file": "11_view_modes_3d.png",
+   "title": "8. Results Modes 3D",
+   "text": ""
+  },
+  {
+   "n": 12,
+   "file": "12_view_files.png",
+   "title": "8. Results Files",
+   "text": ""
+  }
+ ],
+ "errors": []
+}
