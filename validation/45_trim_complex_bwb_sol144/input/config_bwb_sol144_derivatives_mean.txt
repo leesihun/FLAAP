@@ -1,0 +1,18 @@
+% N2A BWB stability and control derivatives (rigid, restrained, unrestrained), direct static solution of the FE model
+model            trim
+mode             derivatives
+title            N2A BWB derivatives (SOL 144 comparison)
+structure        nastran
+structure_file   bwb_saero_trim.bdf
+aero_deck        bwb_saero_trim.bdf
+aero_deck_trim   1
+units            in_lbf_s
+rigid_body_axes  plunge, pitch
+rigid_modes      true
+nmodes           10
+unsupported_cards ignore
+mach             0.789
+velocity         232.8
+density          0.3816579257652447
+nastran_laminate_shear mean
+output_dir       ../output/derivatives_mean

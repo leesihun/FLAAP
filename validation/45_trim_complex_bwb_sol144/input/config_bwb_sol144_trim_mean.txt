@@ -1,0 +1,21 @@
+% N2A BWB static aeroelastic trim vs Simcenter Nastran SOL 144 (pyNastran models/bwb), 2.5 g symmetric pull-up
+% Mach 0.789, q = 1.5 psi (velocity 232.8 m/s and the density that gives the deck's q), 40 elastic modes + 2 rigid
+model            trim
+mode             static
+title            N2A BWB trim 2.5 g (SOL 144 comparison)
+structure        nastran
+structure_file   bwb_saero_trim.bdf
+aero_deck        bwb_saero_trim.bdf
+aero_deck_trim   1
+units            in_lbf_s
+rigid_body_axes  plunge, pitch
+rigid_modes      true
+nmodes           40
+unsupported_cards ignore
+mach             0.789
+nz               2.5
+velocity         232.8
+density          0.3816579257652447
+% transverse shear of the PCOMP sandwiches: energy = MSC Nastran Reference Guide ch. 4 formula (sensitivity run: mean)
+nastran_laminate_shear mean
+output_dir       ../output/trim_mean

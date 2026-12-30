@@ -1,0 +1,23 @@
+% FLAAP config - HA144A forward-swept-wing airplane with canard, level 1-g trim, TRIM 2 (M 0.9, q 1200 psf)
+% Input origin: configs/trim/ex15/ha144a.bdf (copied verbatim; written from MSC Nastran 2023.1 Aeroelastic Analysis
+% User's Guide Listing 7-1 by the now-missing validation/fsw_airplane/ha144a_trim.py --write-deck).
+% Keys below are those of the GUI run output/studio_gui_20261210_T_2_TRIM1200_125446/config_resolved.txt
+% (title, units, velocity, aero_deck_trim as run), with paths made local and output_dir moved to ../output/trim2_q1200.
+% Reference: input/reference_msc_nastran_ha144a.txt (guide Listing 7-2, TRIM 2, q = 1200 psf).
+model            trim
+mode             static
+title            HA144A SOL144 TRIM 2 - q 1200 psf
+structure        nastran
+structure_file   ha144a.bdf
+units            ft_slug_s
+aero_deck        ha144a.bdf
+rigid_body_axes  plunge, pitch
+rigid_modes      true
+mach             0.9
+density          1.225
+velocity         306.27801      # q = 57456.3 Pa = 1200 psf (TRIM 2)
+aero_deck_trim   2
+animation        false
+plots            true
+verbose          true
+output_dir       ../output/trim2_q1200

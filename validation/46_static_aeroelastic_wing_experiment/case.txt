@@ -1,0 +1,36 @@
+number          46
+folder          46_static_aeroelastic_wing_experiment
+capability      "정적 공탄성 응답: 유연 날개의 양력과 끝 처짐"
+analysis        aero
+regime          subsonic
+complexity      simple
+level           experiment
+reference       "TU Delft Open Jet Facility 풍동 시험, 날개 Delft-Pazy (NACA 0018 직사각, 18.3 m/s, Re 약 122 000). 4TU.ResearchData 10.4121/17817476.v1 (CC0)의 저울 양력, 스팬 방향 cl 분포(PIV 순환), 처짐 측정, FEM 덱. 논문 AIAA 2022-1344 (Delft2022.pdf), Delft.pdf (2023). 저울 불확도는 논문 Table 4: 5도 +-0.17 N (+-4.1 %), 10도 +-0.10 N (+-1.3 %)."
+config          input/config_delft_pazy_alpha5.txt
+deck            46_static_aeroelastic_wing_experiment.pptx
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "기본 설정(날개 뿌리 거울상)에서는 양력이 저울보다 5도 +22.0 %, 10도 +25.6 % 크다. 뿌리 거울상을 빼면 (뿌리 자유) +2.0 % (저울 불확도 +-4.1 % 안)와 +5.1 %로 줄지만, 실제 뿌리는 둘 사이라 어느 쪽도 정확한 모델이 아니다. 뿌리 경계가 가장 큰 원인 후보이나 극단 모델이어서 확인된 것은 아니다. 팁 처짐은 거울상 -2.8 % / +1.4 %, 뿌리 자유 -9.5 % / -5.4 %이며, 데이터셋의 FEM 덱 자체가 측정 처짐보다 -16 % 작아(뻣뻣함) 그 원인은 모른다. 거울상의 -2.8 %는 양력 과대와 뻣뻣한 구조가 상쇄된 우연이다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "정적 양력"  "받음각 5도, 뿌리 거울상(기본 설정)"  N  5.0179  4.1126  22.01  "input/reference_data/Balance_Case1_N.txt (저울), output/comparison.txt"
+  "정적 양력"  "받음각 5도, 뿌리 자유"  N  4.1971  4.1126  2.05  "Balance_Case1_N.txt (저울), output/comparison.txt"
+  "정적 양력"  "받음각 10도, 뿌리 거울상(기본 설정)"  N  9.833  7.8282  25.61  "input/reference_data/Balance_Case2_N.txt (저울), output/comparison.txt"
+  "정적 양력"  "받음각 10도, 뿌리 자유"  N  8.2275  7.8282  5.10  "Balance_Case2_N.txt (저울), output/comparison.txt"
+  "팁 처짐"  "받음각 5도, 뿌리 거울상"  mm  45.28  46.56  -2.76  "input/reference_data/Deflect_Case1_mm.txt 마지막 값"
+  "팁 처짐"  "받음각 5도, 뿌리 자유"  mm  42.14  46.56  -9.48  "Deflect_Case1_mm.txt 마지막 값"
+  "팁 처짐"  "받음각 10도, 뿌리 거울상"  mm  88.86  87.61  1.43  "input/reference_data/Deflect_Case2_mm.txt 마지막 값"
+  "팁 처짐"  "받음각 10도, 뿌리 자유"  mm  82.84  87.61  -5.44  "Deflect_Case2_mm.txt 마지막 값"
+  "팁 처짐"  "5도, 데이터셋 FEM 덱에 측정 cl 하중 (구조 입력 시험)"  mm  39.12  46.56  -16.0  "output/deck_check.txt, Deflect_Case1_mm.txt"
+  "팁 처짐"  "10도, 데이터셋 FEM 덱에 측정 cl 하중 (구조 입력 시험)"  mm  73.04  87.61  -16.6  "output/deck_check.txt, Deflect_Case2_mm.txt"
+end
+
+table causes
+  item  gap  cause  status
+  "양력 과대 (거울상 기본 설정)"  "+22 % (5도), +25.6 % (10도)"  "뿌리 경계가 가장 큰 후보이다. 거울상을 빼면 5도 간격이 +2.0 %로 닫히고 스팬 cl 분포 rms 가 0.113에서 0.034로 줄지만, 완전 반사판(거울상)과 판 없음(자유 뿌리)은 둘 다 극단 모델이고 실제 분할판은 그 사이라 확인된 원인이라고 쓰지 않는다. 판 틈과 경계층 두께 자료가 없다."  candidate
+  "밀도 가정, 열린 제트 간섭, 영각 영점"  "-"  "밀도 +-2 %는 양력을 같은 비율만 움직이고, 열린 제트 간섭은 약 0.06도, 영각 영점 오프셋은 5도와 10도에서 필요한 각이 같아야 하는데 0.78도 / 2.37도로 달라 원인이 아니다."  confirmed
+  "자유 뿌리의 남은 양력 차이 (10도 +5.1 %)"  "+5.1 %"  "남은 부분이 점성에 의한 양력 기울기 감소 때문인지는 시험하지 못했다. 2차원 극곡선 보정은 오히려 +35.4 %로 나빠졌다."  unknown
+  "FEM 덱이 측정보다 뻣뻣함 (팁 처짐)"  "-16 %"  "덱 자체가 정적으로 약 16 %, 진동수 기준으로 약 6 % 뻣뻣하다. 뿌리 고정의 유연성, 표피의 하중 분담, 팁 로드, 하중 가정, 측정 기준점이 후보로 나열되지만 시험하지 못했고 원인은 모른다. 강성을 측정 처짐에 맞춰 조정하지 않았다."  unknown
+  "FEM 덱을 보로 환산한 오차"  "-"  "환산 보가 덱보다 3.4 % 더 유연해 (덱 -16.0 %, 보 -13.1 %) 환산 오류는 원인이 아님이 시험으로 확인되었다."  confirmed
+end

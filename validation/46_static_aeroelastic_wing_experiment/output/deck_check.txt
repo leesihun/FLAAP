@@ -1,0 +1,19 @@
+# FEM deck of the dataset (FLAAP nastran_fe, linear) under the measured cl vs converted beam vs measured tip
+# load: measured cl * q * c at x = 25.75 mm, q = 205.12 Pa, lumped to the 14 nodes of the deck's own LOAD 3
+
+table tip_deflection
+  case  alpha_deg  load_N  deck_tip_mm  beam_tip_mm  measured_mm  deck_vs_measured_pct  beam_vs_measured_pct  beam_vs_deck_pct  deck_twist_deg
+  1  5  4.0174  39.12  40.47  46.56  -16.0  -13.1  +3.4  0.241
+  2  10  7.4910  73.04  75.54  87.61  -16.6  -13.8  +3.4  0.449
+end
+deck LOAD 3 as written in the deck: sum 7.4899 N, tip 67.47 mm (own distribution; the case-2 balance is 7.8282 N, LPT lift 7.49 N)
+
+table frequencies  (published: Delft2022.pdf Table 2, 'With Oralight skin', p.7)
+  mode  deck_FLAAP_Hz  published_FEM_Hz  published_GVT_Hz  FLAAP_vs_pubFEM_pct  FLAAP_vs_GVT_pct
+  1  3.294  3.3  3.2  -0.2  +2.9
+  2  22.063  21.9  22.5  +0.7  -1.9
+  3  30.567  28.1  29.5  +8.8  +3.6
+  4  63.419  63.1  65.0  +0.5  -2.4
+  5  101.260  105.9  119.7  -4.4  -15.4
+end
+deck mass 0.2630 (deck units MN-MM: kg); first bending: (f_deck/f_GVT)^2 = 1.060 -> stiffness-to-mass ratio of the deck vs the measured wing

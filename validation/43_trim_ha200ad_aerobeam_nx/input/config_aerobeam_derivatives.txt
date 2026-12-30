@@ -1,0 +1,15 @@
+% pyNastran models/aerobeam (MSC aerobeam example): SOL 144-type TRIM 1 (M 0.9, q 1200 psf, 6 g pull-up)
+model            trim
+mode             derivatives
+title aerobeam derivatives
+structure        nastran
+structure_file   aerobeam_sym.bdf
+units            ft_slug_s
+aero_deck        aerobeam_sym.bdf
+rigid_body_axes  plunge, pitch
+rigid_modes      true
+unsupported_cards ignore
+mach             0.9
+density          1.225
+velocity         306.28         # q = 1200 psf = 57456 Pa
+output_dir       ../output/run_aerobeam_derivatives

@@ -1,0 +1,25 @@
+% Reference (level: other code) - MSC Nastran SOL 144 example HA144D, FSW airplane with fin, steady-roll trim, M 0.9, q 1200 psf
+% Source file : validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1.pdf
+%               MSC Nastran 2023.1 Aeroelastic Analysis User's Guide, Listing 7-17, PDF page 310
+%               (table AEROELASTIC TRIM VARIABLES, MACH 0.9, Q 1200), values copied verbatim (rad, ROLL = nondimensional rate)
+% Trim set (input/ha144d.bdf, TRIM 1): AILERON 0.436332 rad, YAW 0, symmetric states free per AESTAT; this is the
+% steady-roll condition (FLAAP config input/config_ha144d_trim1.txt, rigid_body_axes lateral, roll, yaw).
+case_id             41_trim_steady_roll_ha144d_sol144
+mach                0.9
+q_psf               1200
+
+SIDES_rad           -1.823546E-02
+ROLL_nondim         2.600432E-01
+AILERON_rad         4.363320E-01
+RUDDER_rad          2.058725E-02
+
+% FLAAP result already on disk (benchmark run; nothing recomputed in this folder):
+%   output/bench_ha144d_trim1_rudder/results.txt lines 109-113 (summary.trim_state.*):
+%     rudder 0.02057208   beta -0.01857746   roll_rate 0.2603025   aileron 0.436332
+%   Differences (FLAAP - Nastran) / |Nastran|, computed here: rudder -0.074 %, roll rate +0.100 %, beta (SIDES) -1.88 %
+%   The same rows are in output/benchmark_summary.txt lines 123-125 (reference column rounded: 0.0205873, 0.260043, -0.0182355).
+% Caveats
+%  - input/ha144d.bdf (configs/trim/ex16) was written from the guide's listing by a script no longer in the tree.
+%  - Single operating point; level other code; the symmetric "derivatives" config (config_ha144d_derivs.txt, guide Listings
+%    7-14 / 7-15) is in the folder as a secondary check (benchmark_summary.txt lines 120-122: CY_yaw_rate +0.10 %, Cl_aileron +0.08 %, Cn_beta -0.00 %).
+%  - Variable naming: guide SIDES = FLAAP beta, ROLL = roll_rate (nondimensional pb/2V); mapping taken from the benchmark_summary rows.

@@ -1,0 +1,26 @@
+number          40
+folder          40_trim_static_ha144a_sol144
+capability      "정적 트림: 1 g 수평 비행의 받음각과 승강타"
+analysis        trim
+regime          subsonic
+complexity      complex
+level           other code
+reference       MSC Nastran 2023.1 Aeroelastic Analysis User's Guide, Example HA144A (SOL 144), Listing 7-2: 트림 변수 (PDF 235, 243쪽), 안정 · 조종 미계수와 힌지 모멘트 (PDF 233 ~ 235쪽)
+config          input/config_ha144a_trim1_q40.txt
+deck            40_trim_static_ha144a_sol144.pptx
+grade           good
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        전진익 + 카나드 비행기 (Mach 0.9)의 1 g 트림에서 q 40 psf의 받음각 9.6955°와 승강타 28.2091°는 MSC Nastran SOL 144의 9.6939° / 28.2157°와 0.02 % 안에서 같고, q 1200 psf는 받음각 +1.8 % (0.0014°, 기준값이 0.079°로 작아서 크게 보임)와 승강타 −0.6 %이며, restrained 미계수와 힌지 모멘트도 0.1 % 안이다. 비교 대상은 실험이 아니라 다른 해석 프로그램이고, 덱은 가이드 목록에서 옮겨 적은 것이다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "트림 받음각"  "q 40 psf, M 0.9, 1 g"  deg  9.695502  9.693930  0.02  "Listing 7-2, TRIM 1, ANGLEA 1.691910E-01 rad (PDF 235쪽)"
+  "트림 승강타 각"  "q 40 psf, M 0.9, 1 g"  deg  28.20912  28.215691  -0.02  "Listing 7-2, TRIM 1, ELEV 4.924567E-01 rad (PDF 235쪽)"
+  "트림 받음각"  "q 1200 psf, M 0.9, 1 g"  deg  0.0800863  0.078668  1.80  "Listing 7-2, TRIM 2, ANGLEA 1.373015E-03 rad (PDF 243쪽)"
+  "트림 승강타 각"  "q 1200 psf, M 0.9, 1 g"  deg  1.100406  1.107238  -0.62  "Listing 7-2, TRIM 2, ELEV 1.932495E-02 rad (PDF 243쪽)"
+  "승강타 힌지 모멘트"  "q 40 psf, 트림 상태 (N m를 lbf ft로 1.3558179로 환산)"  "lbf ft"  2544.281  2544.685  -0.02  "Listing 7-2, TRIM 1, ELEV 힌지 모멘트 (PDF 235쪽)"
+  "CL_alpha (restrained)"  "q 40 psf"  "1/rad"  5.102470  5.103213  -0.01  "Listing 7-2 미계수 표, ANGLEA의 CZ (PDF 233쪽)"
+  "Cm_alpha (restrained)"  "q 40 psf"  "1/rad"  -2.888286  -2.889137  0.03  "Listing 7-2 미계수 표, ANGLEA의 CMY (PDF 233쪽)"
+  "CL_elev (restrained)"  "q 40 psf"  "1/rad"  0.2535719  0.2537563  -0.07  "Listing 7-2 미계수 표, ELEV의 CZ (PDF 234쪽)"
+  "Cm_elev (restrained)"  "q 40 psf"  "1/rad"  0.5668018  0.5666561  0.03  "Listing 7-2 미계수 표, ELEV의 CMY (PDF 234쪽)"
+end

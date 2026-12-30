@@ -1,0 +1,18 @@
+% Delft-Pazy wing, static aeroelastic response at 5 deg geometric angle of attack (VLM + large-deflection beam)
+% Wing: NACA 0018 planform c = 0.09885 m, half span 0.54984 m, 18.3 m/s, assumed density 1.225 kg/m3 (not reported
+% in the paper). Bending / torsion stiffness and elastic axis from the FEM deck of the dataset (stiffness_from_fem.json).
+model aero
+mode steady
+surface1 wing, 0, 0, 0, 0.09885, 0, 0.54984, 0, 0.09885, 6, 48
+symmetry symmetric
+mach 0
+alpha 5
+velocity 18.3
+density 1.225
+elastica_ei 2.0232105147333113
+elastica_gj 3.4281626253144597
+elastica_ea 0.39945234256707457
+% sensitivity only: 2-D NACA 0018 Re 150 000 (Timmer 2008) free-transition curve, NOT the Re 122 000 of the test
+elastica_alpha_cl -11.58, -0.97811, -11.07, -0.96538, -10.578, -0.95123, -10.068, -0.93637, -9.0655, -0.90241, -8.0634, -0.86634, -7.0429, -0.81964, -6.0405, -0.76162, -5.0746, -0.66293, -4.0543, -0.51118, -3.0521, -0.32653, -2.0314, -0.18362, -1.0293, -0.0867, -0.00876, -0.00109, 0.99343, 0.08629, 1.9958, 0.18498, 3.0163, 0.31091, 4.0185, 0.49309, 5.0388, 0.66252, 6.0411, 0.77289, 7.0433, 0.83622, 8.0638, 0.87937, 8.5558, 0.89599, 9.066, 0.91297, 9.5762, 0.92854, 10.068, 0.9434, 10.579, 0.96038, 11.089, 0.97382, 11.581, 0.98797
+plots false
+output_dir ../output/alpha5_timmer

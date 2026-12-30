@@ -1,0 +1,11 @@
+# Delft-Pazy static response: FLAAP (VLM + elastica, no polar) against the measurements
+# reference: input/reference_data (4TU dataset 10.4121/17817476.v1, CC0); balance = first value of Balance_Case*_N.txt
+
+table comparison
+  alpha_deg  model  lift_N  balance_N  lift_diff_pct  tip_mm  tip_measured_mm  tip_diff_pct  dcl_root20pct  dcl_rest  rms_dcl
+  5  attached_VLM_image_plane  5.0179  4.1126  +22.01  45.28  46.56  -2.76  +0.1903  +0.0642  0.1133
+  10  attached_VLM_image_plane  9.8330  7.8282  +25.61  88.86  87.61  +1.43  +0.4121  +0.1707  0.2587
+  5  timmer150k_polar  5.5670  4.1126  +35.36  49.04  46.56  +5.34  +0.2581  +0.1092  0.1642
+  5  attached_VLM_free_root  4.1971  4.1126  +2.05  42.14  46.56  -9.48  -0.0116  +0.0239  0.0339
+  10  attached_VLM_free_root  8.2275  7.8282  +5.10  82.84  87.61  -5.44  +0.0096  +0.0914  0.1053
+end

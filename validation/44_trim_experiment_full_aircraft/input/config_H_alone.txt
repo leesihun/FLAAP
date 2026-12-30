@@ -1,0 +1,19 @@
+% FLAAP config - NACA TN 2381 model (H_alone): stability derivatives of the rigid model; see ../README.md
+model trim
+mode derivatives
+title TN2381 W CM
+structure nastran
+structure_file tn2381_CM.bdf
+units si
+nmodes 1
+rigid_modes true
+rigid_body_axes plunge, pitch
+rigid_body_ref 0.50800, 0.0, 0.0
+symmetry symmetric
+x_ref 0.50800
+mach 0.13
+density 1.225
+velocity 44.2
+plots false
+surface1 tail, 0.905227, 0.0, 0.088519, 0.127787, 1.122473, 0.204470, 0.088519, 0.076683, 6, 12
+output_dir ../output/H_alone

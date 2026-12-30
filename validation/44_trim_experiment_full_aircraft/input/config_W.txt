@@ -1,0 +1,19 @@
+% FLAAP config - NACA TN 2381 model (W): stability derivatives of the rigid model; see ../README.md
+model trim
+mode derivatives
+title TN2381 W 
+structure nastran
+structure_file tn2381_notail.bdf
+units si
+nmodes 1
+rigid_modes true
+rigid_body_axes plunge, pitch
+rigid_body_ref 0.50800, 0.0, 0.0
+symmetry symmetric
+x_ref 0.50800
+mach 0.13
+density 1.225
+velocity 44.2
+plots false
+surface1 wing, 0.227076, 0.0, 0.0, 0.285750, 0.712851, 0.457200, 0.0, 0.171450, 8, 12
+output_dir ../output/W

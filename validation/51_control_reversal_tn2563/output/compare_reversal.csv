@@ -1,0 +1,13 @@
+wing,aileron,flaap_qR_psf,flaap_qD_psf,reported_V_mph,reported_q_psf,diff_pct
+straight,0.2,45.973,71.6295,136,47.3069,-2.81964
+straight,0.4,46.9572,71.6295,140,50.1306,-6.33014
+straight,0.6,48.0785,71.6295,,,
+straight,0.8,49.0681,71.6295,,,
+straight,0.95,49.5281,71.6295,,,
+swept,0.2,33.4975,none,125,39.9638,-16.1805
+swept,0.4,56.5976,none,,,
+swept,0.6,none (before divergence or out of sweep),none,,,
+swept,0.8,none (before divergence or out of sweep),none,,,
+swept,0.95,none (before divergence or out of sweep),none,,,
+swept,0.2_inboard,86.4254,none,,,
+swept,0.4_inboard,none (before divergence or out of sweep),none,,,

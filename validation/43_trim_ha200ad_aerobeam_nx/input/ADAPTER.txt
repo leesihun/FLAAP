@@ -1,0 +1,9 @@
+TRIM 1: removed URDD2 URDD4 URDD6 SIDES YAW ROLL (antisymmetric variables of a symmetric half model, all fixed 0)
+source: aerobeam.bdf (pyNastran models/aero/aerobeam), everything else unchanged
+AESTAT 511-516 (SIDES YAW ROLL URDD2 URDD4 URDD6) removed: antisymmetric variables of the symmetric half model
+AEROS SYMXZ = 1 added (the deck gets the symmetry from the case control line aesymxz = symmetric, which FLAAP does not read)
+Fin removed (CAERO1 3100, SPLINE2 3100, SET1 3100, AESURF RUDDER, AELIST 3000, RUDDER entries on TRIM): a centreline fin carries no load in symmetric motion and FLAAP refuses it (singular AIC)
+DMI W2GJ / FA2J rows 56 -> 40 (fin boxes 41-56 dropped; the 0.1 deg jig twist is on wing rows 9-40, unchanged)
+Case control: only SUBCASE 1 kept (SPC 101 symmetric BC, SUPORT 201); FLAAP reads one case control
+aerobeam_anti.bdf (TRIM 3, subsonic roll): AEROS SYMXZ = -1, only SUBCASE 3 kept (SPC 1 antisymmetric BC), AESTAT 501-504 removed,
+  TRIM 3 reduced to AILERON 0.174533 YAW URDD2 URDD4 URDD6 ELEV fixed (free: SIDES, ROLL, RUDDER, as in the f06), TRIM 1/2 removed

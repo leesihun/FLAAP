@@ -1,0 +1,37 @@
+number          45
+folder          45_trim_complex_bwb_sol144
+capability      "정적 트림: 셸 FE 구조의 전익기"
+analysis        trim
+regime          transonic
+complexity      complex
+level           other code
+reference       "Simcenter Nastran 2306 SOL 144 의 보관된 출력(f06)과 입력 덱: pyNastran 저장소의 N2A BWB 모델 (input/SOURCE.md). 시험이 아니라 다른 해석 코드이며, 이 폴더에서 NX는 실행하지 않았고 모든 기준값은 f06에서 그대로 옮겼다 (input/reference_nx_sol144.txt, f06 줄 번호 표기). NX가 정답이라는 보장은 없다."
+config          input/config_bwb_sol144_trim.txt
+deck            45_trim_complex_bwb_sol144.pptx
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        "받음각 -0.6 %, 플랩 힌지 모멘트 +0.4 %, 트림 CL +1.0 %, 박스 dCp 상대 L2 1.1 %, 강체 미분 6개 0.00 %로 NX SOL 144와 일치하지만, 트림 플랩각은 NX 26.02 deg 대비 21.51 deg로 -17.3 % 작다. 원인은 플랩 효율의 탄성 손실 (비구속 tflap CL 미분 +17.3 %)이며, 단일 파라미터 변경으로 닫히지 않아 원인은 모른다 (FLAAP 결함, 이론 한계, 입력 부족 중 어느 것인지 구분하지 못함). 기준이 다른 코드이므로 NX가 정답이라는 보장은 없다."
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "트림 받음각"  "Mach 0.789, q 1.5 psi, 2.5 g"  deg  5.965808  6.00039  -0.58  "NX SOL 144 f06 줄 610-614, 635 (PAGE 23)"
+  "트림 플랩각 (크기, 부호는 둘 다 -)"  "Mach 0.789, q 1.5 psi, 2.5 g"  deg  21.50871  26.0197  -17.34  "NX SOL 144 f06 줄 610-614 (TFLAP -4.541439E-01 rad)"
+  "플랩 힌지 모멘트"  "Mach 0.789, q 1.5 psi, 2.5 g"  "N m"  189803.9  188997.6  0.43  "NX SOL 144 f06 줄 623 (1.672770E+06 lbf in), 단위 환산"
+  "트림 CL"  "구조 모니터 기준"  "-"  0.2563957  0.2539398  0.97  "NX SOL 144 f06 줄 652-653, 675-676 (PAGE 24)"
+  "CL_alpha (탄성 비구속)"  "미분, 10모드"  "1/rad"  3.979615  3.960996  0.47  "NX SOL 144 f06 줄 481-530 (PAGE 17-18) ANGLEA CZ, 탄성 비구속 열"
+  "|Cm_alpha| (탄성 비구속)"  "미분, 10모드"  "1/rad"  30.93787  30.89539  0.14  "NX SOL 144 f06 줄 481-530 ANGLEA CMY"
+  "CL_pitch_rate (탄성 비구속)"  "미분, 10모드"  "1/rad"  78.77032  77.58674  1.53  "NX SOL 144 f06 줄 481-530 PITCH CZ"
+  "|Cm_pitch_rate| (탄성 비구속)"  "미분, 10모드"  "1/rad"  639.3116  631.4225  1.25  "NX SOL 144 f06 줄 481-530 PITCH CMY"
+  "CL_tflap (탄성 비구속)"  "미분, 10모드"  "1/rad"  0.4184124  0.3566317  17.32  "NX SOL 144 f06 줄 481-530 TFLAP CZ"
+  "|Cm_tflap| (탄성 비구속)"  "미분, 10모드"  "1/rad"  4.042658  3.453463  17.06  "NX SOL 144 f06 줄 481-530 TFLAP CMY"
+  "CL_tflap (강체, 비스플라인)"  "미분"  "1/rad"  0.5446103  0.5446103  0.00  "NX SOL 144 f06 줄 481-530 TFLAP CZ, 강체 비스플라인 열"
+end
+
+table causes
+  item  gap  cause  status
+  "플랩 효율의 탄성 손실 (트림 플랩각)"  "-17.3 %"  "NX의 비구속 플랩 CL 미분은 강체의 65.5 %, FLAAP은 76.8 %이다. 트림 플랩각은 이 미분에 거의 반비례하고 Cm_tflap/CL_tflap는 두 코드가 같으므로 (-9.66 와 -9.68) 간격은 플랩 효율에서만 온다. 원인은 모른다: 후보 몇 가지를 하나씩 시험했으나 어느 것도 간격을 닫지 못했다."  unknown
+  "횡전단 강성 식"  "-"  "샌드위치 PCOMP의 횡전단 식은 MSC 참고서 식과 독립 계산이 9개 적층에서 1.2 % 이내로 일치해 식 오류가 아니다. 기본값을 mean 에서 energy 로 바꿔 플랩각 오차를 -41.7 %에서 -17.3 %로 줄였으나 남은 간격은 닫히지 않는다."  confirmed
+  "단일 파라미터 변경"  "-"  "횡전단, 막-굽힘 연성, drill, 막/굽힘 강성, 플랩 요소 강성, 날개 강성을 하나씩 바꿔 보았다. 일치시키려면 횡전단을 x 0.25 정도로 줄여야 하는데 이때 alpha CL 이 NX에서 +3.2 % 더 멀어진다. 한 가지 물리 변경으로는 닫히지 않는다."  confirmed
+  "NX의 강체 스플라인 손실"  "-"  "NX 에는 2.3 ~ 2.9 %의 스플라인 손실이 있고 FLAAP에는 없다. 이를 보정해도 CL_tflap 은 약 0.406 (+13.9 %)로 남아 간격을 설명하지 못한다."  confirmed
+  "요소 정의와 재료 처리의 차이"  "-"  "NX QUAD4 (DKT/MID4 처리)와 FLAAP MITC4/QM6의 차이가 플랩 3점 스플라인 집중 하중에서 크게 나타나는지, NX의 PCOMP/MAT1 처리 (코어 E = 325, G = 125 000 은 서로 모순되는 값)가 다른지는 시험하지 못했다. NX 변위, GPFORCE 출력이 이 f06 에 없어 요소 수준 비교를 할 수 없다."  unknown
+end

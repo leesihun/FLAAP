@@ -1,0 +1,23 @@
+% FLAAP config - NACA TN 2563 swept wing, 0.4 span aileron: roll damping Cl_p, aileron derivative Cl_delta
+% (rigid / flexible restrained) versus speed on the free-free full-span spar model; the steady
+% helix angle pb/2V per degree of aileron is -Cl_delta / Cl_p (zero rolling moment).
+model        trim
+mode         derivatives
+title        sensitivity parallel: swept spar parallel to the quarter-chord line (45 deg) - swept 0.4 derivatives
+structure    nastran
+structure_file  spar_parallel_swept_free.bdf
+units        si
+symmetry     none
+spline_scope surface
+nmodes       24
+rigid_modes  true
+rigid_body_axes roll
+surface1     wing_r, 0.0000000, 0.0, 0.0, 0.2102069, 0.6385034, 0.6096000, 0.0, 0.0945931, 10, 40
+surface2     wing_l, 0.6385034, -0.6096000, 0.0, 0.0945931, 0.0000000, 0.0, 0.0, 0.2102069, 10, 40
+control1     aileron, wing_r, 0.7, 0.6000, 1.0000
+control2     aileron, wing_l, 0.7, 0.0000, 0.4000, 1.0, antisym
+mach         0.0
+density      1.225
+velocity     48.4268
+velocities   2, 68.49, 13
+output_dir   ../../output/sens_parallel_derivatives_swept_0.4

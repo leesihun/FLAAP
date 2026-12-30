@@ -1,0 +1,41 @@
+% Reference (level: other code) - MSC Nastran SOL 144 example HA144A, FSW airplane in level flight, M 0.9
+% Source file : validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1.pdf
+%               MSC Nastran 2023.1 Aeroelastic Analysis User's Guide, Listing 7-2 "Output for FSW Airplane in Level Flight"
+%               TRIM 1 (q = 40 psf): PDF page 235 (printed guide p. 221), table AEROELASTIC TRIM VARIABLES
+%               TRIM 2 (q = 1200 psf): PDF page 243 (printed guide p. 229), same table
+%               text copies of those pages: validation/gui_2026-12-10/sources/msc_aeroelastic_2023_1_p235.txt, _p243.txt
+% Values are the printed Nastran numbers (radians), copied verbatim; the degree conversion is deg = rad * 180/pi.
+% Trim set (Listing 7-1 TRIM cards, in input/ha144a.bdf): PITCH 0, URDD3 -1 (1 g), ANGLEA and ELEV free.
+case_id             40_trim_static_ha144a_sol144
+mach                0.9
+
+trim1.q_psf         40
+trim1.ANGLEA_rad    1.691910E-01
+trim1.ELEV_rad      4.924567E-01
+trim1.ANGLEA_deg    9.693930
+trim1.ELEV_deg      28.215691
+
+trim2.q_psf         1200
+trim2.ANGLEA_rad    1.373015E-03
+trim2.ELEV_rad      1.932495E-02
+trim2.ANGLEA_deg    0.078668
+trim2.ELEV_deg      1.107238
+
+% FLAAP result already on disk (GUI run 2026-12-10, nothing recomputed in this folder):
+%   trim1: output/studio_gui_20261210_T_2_TRIM40_125418/results.txt   summary.alpha_deg 9.695502, summary.elev_deg 28.20912
+%   trim2: output/studio_gui_20261210_T_2_TRIM1200_125446/results.txt summary.alpha_deg 0.0800863, summary.elev_deg 1.100406
+%   (both runs were made with studio_runs/*/run_*.txt that no longer sits in the tree; config_resolved.txt in each run
+%    folder holds the keys, the deck is configs/trim/ex15/ha144a.bdf)
+% Differences (FLAAP - Nastran), computed here from the numbers above:
+%   q 40   alpha +0.001572 deg (+0.016 %)   elevator -0.006571 deg (-0.023 %)
+%   q 1200 alpha +0.001418 deg (+1.80 % of a 0.079 deg value)   elevator -0.006832 deg (-0.617 %)
+% The same differences are in validation/gui_2026-12-10/comparisons.json (key "ha144a") and README.md of that folder.
+%
+% Caveats
+%  - input/ha144a.bdf is NOT the original MSC deck file; it was written from the guide's Listing 7-1 by a script that is
+%    no longer in the tree (validation/fsw_airplane/). Transcription errors cannot be excluded; agreement of the trim
+%    values is the check.
+%  - Nastran's run and FLAAP use the same deck topology but different solvers (FLAAP: own beam FE, DLM, spline); the trim
+%    agreement says nothing about the restrained / inertial derivatives (README.md lines 366 / 398: restrained 0.35 % (q 40)
+%    and 2-5 % (q 1200), inertial URDD3/URDD5 4-7 % / 20-24 % low, open) nor about M 1.3 (TRIM 3, elevator -10 %).
+%  - Reference level: other code (MSC Nastran), no experiment. Not a validation by experiment.

@@ -1,0 +1,134 @@
+Preflight: PASSED (0 errors, 0 warnings, 5 notices)
+NOTICES: 5 (use --show-defaults or --explain-config to expand)
+== FLAAP tsd/steady: ONERA M6 test 2308 - TSD steady M 0.8395 alpha 3.06
+[stage 1/3] Aerodynamic mesh
+  bref = 0.323 m (auto: MAC / 2 of the wing surface(s) wing; give bref to override)
+lifting surfaces (one side; AR of the panel with its mirror image, symmetry symmetric):
+  surface         span [m]  area [m2]     AR  taper  LE/c4/TE sweep [deg]  dihedral  MAC [m] (x_le, y)        incid./twist root/tip [deg]
+  wing               1.196      0.753    3.8  0.562   30.00/ 26.73/ 15.76      0.00   0.6459 (0.3131, 0.5422)  0 / 0 / 0
+[stage 2/3] Transonic mean flow
+TSD section at span fraction 0: onera_d_airfoil.dat, max t/c 0.0979, max camber 0.0000
+TSD section at span fraction 1: onera_d_airfoil.dat, max t/c 0.0979, max camber 0.0000
+  TSD lifting it  1: |R|/|R0| = 2.293e-01  lam = 1.000  supersonic upper/lower = 1231/0  (23.2 s)
+  TSD lifting it  2: |R|/|R0| = 1.507e-02  lam = 1.000  supersonic upper/lower = 2186/0  (44.1 s)
+  TSD lifting it  3: |R|/|R0| = 7.382e-03  lam = 1.000  supersonic upper/lower = 2161/0  (68.7 s)
+  TSD lifting it  4: |R|/|R0| = 5.588e-03  lam = 1.000  supersonic upper/lower = 2193/0  (95.5 s)
+  TSD lifting it  5: |R|/|R0| = 2.471e-03  lam = 1.000  supersonic upper/lower = 2209/0  (126.0 s)
+  TSD lifting it  6: |R|/|R0| = 1.947e-03  lam = 1.000  supersonic upper/lower = 2207/0  (145.1 s)
+  TSD lifting it  7: |R|/|R0| = 1.194e-03  lam = 0.500  supersonic upper/lower = 2209/0  (170.9 s)
+  TSD lifting it  8: |R|/|R0| = 5.975e-04  lam = 0.500  supersonic upper/lower = 2209/0  (195.0 s)
+  TSD lifting it  9: |R|/|R0| = 2.989e-04  lam = 0.500  supersonic upper/lower = 2208/0  (222.0 s)
+  TSD lifting it 10: |R|/|R0| = 2.616e-04  lam = 0.125  supersonic upper/lower = 2208/0  (250.5 s)
+  TSD lifting it 11: |R|/|R0| = 1.747e-03  lam = 0.031  supersonic upper/lower = 2207/0  (274.1 s)
+  TSD lifting it 12: |R|/|R0| = 1.317e-03  lam = 0.500  supersonic upper/lower = 2209/0  (293.0 s)
+  TSD lifting it 13: |R|/|R0| = 6.594e-04  lam = 0.500  supersonic upper/lower = 2209/0  (313.1 s)
+  TSD lifting it 14: |R|/|R0| = 3.299e-04  lam = 0.500  supersonic upper/lower = 2208/0  (330.9 s)
+  TSD lifting it 15: |R|/|R0| = 2.887e-04  lam = 0.125  supersonic upper/lower = 2208/0  (347.6 s)
+  TSD lifting it 16: |R|/|R0| = 2.706e-04  lam = 0.062  supersonic upper/lower = 2208/0  (363.6 s)
+  TSD lifting it 17: |R|/|R0| = 2.622e-04  lam = 0.031  supersonic upper/lower = 2208/0  (380.7 s)
+  TSD lifting it 18: |R|/|R0| = 1.747e-03  lam = 0.031  supersonic upper/lower = 2207/0  (397.5 s)
+  TSD lifting it 19: |R|/|R0| = 1.318e-03  lam = 0.500  supersonic upper/lower = 2209/0  (412.5 s)
+  TSD lifting it 20: |R|/|R0| = 6.595e-04  lam = 0.500  supersonic upper/lower = 2209/0  (432.3 s)
+  TSD lifting it 21: |R|/|R0| = 3.300e-04  lam = 0.500  supersonic upper/lower = 2208/0  (447.7 s)
+  TSD lifting it 22: |R|/|R0| = 2.887e-04  lam = 0.125  supersonic upper/lower = 2208/0  (466.6 s)
+  TSD lifting it 23: |R|/|R0| = 2.707e-04  lam = 0.062  supersonic upper/lower = 2208/0  (485.5 s)
+  TSD lifting it 24: |R|/|R0| = 2.622e-04  lam = 0.031  supersonic upper/lower = 2208/0  (504.8 s)
+  TSD lifting it 25: |R|/|R0| = 1.747e-03  lam = 0.031  supersonic upper/lower = 2207/0  (524.7 s)
+  TSD lifting it 26: |R|/|R0| = 1.724e-05  lam = 1.000  supersonic upper/lower = 2207/0  (543.5 s)
+  TSD lifting it 27: |R|/|R0| = 1.770e-09  lam = 1.000  supersonic upper/lower = 2207/0  (562.1 s)
+  TSD lifting it 28: |R|/|R0| = 3.901e-13  lam = 1.000  supersonic upper/lower = 2207/0  (580.8 s)
+  TSD lifting it 29: |R|/|R0| = 2.176e-05  lam = 1.000  supersonic upper/lower = 2209/0  (597.5 s)
+  TSD lifting it 30: |R|/|R0| = 2.662e-09  lam = 1.000  supersonic upper/lower = 2209/0  (616.8 s)
+  TSD lifting it 31: |R|/|R0| = 4.052e-13  lam = 1.000  supersonic upper/lower = 2209/0  (635.2 s)
+  TSD lifting: sonic switch cycle, 2 point(s) held at their converged switch (re-switched residual 1.96e-03)
+  TSD: the sampled thickness slopes have a nonzero net source. Check section closure and compare tsd_conservative_thickness true with tsd_flux_scheme eo on a refined grid.
+TSD mean flow: sonic switch cycle at the shock, 2 point(s) held at the switch the flow converged under (the unsteady linearisation uses the same switches)
+TSD lifting steady alpha = 3.06 deg: CL = 0.2607, 31 iterations, converged True, supersonic points upper/lower 2209/0, root shock x/c upper 0.695 lower nan (635.3 s)
+TSD lifting mean flow: M = 0.8395, alpha = 3.06 deg, CL = 0.2607, Cp* = -0.3491
+      y        cl     x_s/c upper  dCp_s   x_s/c lower  dCp_s
+    0.0000    0.2462       0.695   0.310         nan   0.000
+    0.0772    0.2536       0.654   0.314         nan   0.000
+    0.1544    0.2607       0.613   0.281         nan   0.000
+    0.2315    0.2673       0.592   0.237         nan   0.000
+    0.3087    0.2732       0.551   0.273         nan   0.000
+    0.3859    0.2783       0.531   0.227         nan   0.000
+    0.4631    0.2824       0.510   0.175         nan   0.000
+    0.5403    0.2851       0.490   0.127         nan   0.000
+    0.6174    0.2861       0.469   0.091         nan   0.000
+    0.6946    0.2849       0.531   0.063         nan   0.000
+    0.7718    0.2808       0.531   0.067         nan   0.000
+    0.8490    0.2728       0.510   0.064         nan   0.000
+    0.9262    0.2594       0.469   0.051         nan   0.000
+    1.0033    0.2380         nan   0.000         nan   0.000
+    1.0805    0.2041         nan   0.000         nan   0.000
+    1.1577    0.1458       0.141   0.096         nan   0.000
+[stage 3/3] Writing results
+== ok in 637.78 s -> C:\Users\Lee\Desktop\Huni\FLAAP\validation\47_steady_pressure_tsd_wing_tm4227\output\onera_m6_M08395_a306
+status                                     ok
+elapsed_s                                  637.78
+summary.n_boxes                            96
+summary.geometry.wing.span                 1.1963
+summary.geometry.wing.area                 0.7529632
+summary.geometry.wing.aspect_ratio         3.801338
+summary.geometry.wing.aspect_ratio_basis   panel and mirror image
+summary.geometry.wing.taper                0.5620052
+summary.geometry.wing.sweep_le_deg         29.99985
+summary.geometry.wing.sweep_c4_deg         26.729
+summary.geometry.wing.sweep_te_deg         15.76369
+summary.geometry.wing.dihedral_deg         0.0
+summary.geometry.wing.mac                  0.6459063
+summary.geometry.wing.x_mac_le             0.3130616
+summary.geometry.wing.y_mac                0.5422418
+summary.geometry.wing.incidence_deg        0.0
+summary.geometry.wing.twist_root_deg       0.0
+summary.geometry.wing.twist_tip_deg        0.0
+summary.tsd_sections                       0 onera_d_airfoil.dat 1 onera_d_airfoil.dat
+summary.tsd_section_eta                    0.0, 1.0
+summary.tsd_section_tc_max                 0.09785902, 0.09785902
+summary.tsd_section_camber_max             0.0, 0.0
+summary.tsd_section_removed_incidence_deg  0.0, 0.0
+summary.tsd_edge_quadrature                false
+summary.tsd_coefficients                   classic
+summary.tsd_flux_scheme                    murman
+summary.tsd_conservative_thickness         false
+summary.tsd_thickness_source_integral      -0.021608871319880884
+summary.tsd_mean_converged                 true
+summary.tsd_mean_iterations                31
+summary.tsd_mean_residual                  4.05206e-13
+summary.tsd_sonic_switches_held            2
+summary.converged                          true
+summary.alpha_deg                          [3.06]
+summary.CL                                 [0.260741]
+summary.n_supersonic                       2209
+summary.n_supersonic_lower                 0
+summary.cp_min                             -0.7572668
+summary.cp_star                            -0.3491019
+summary.shock_upper_root                   [0.6950719]
+summary.shock_lower_root                   [none]
+summary.camber                             sections
+summary.thickness                          sections
+summary.model.total_mass.value             none
+summary.model.total_mass.unit              kg
+summary.model.total_mass.source            none
+summary.model.total_mass.reason            needs rigid_body_axes with rigid-body modes in the structure (a free-free model); the clamped or restrained model has no rigid-body mass properties
+summary.model.cg.value                     none
+summary.model.cg.unit                      m
+summary.model.cg.source                    none
+summary.model.cg.reason                    needs rigid_body_axes with rigid-body modes in the structure (a free-free model); the clamped or restrained model has no rigid-body mass properties
+summary.model.inertia_pitch.value          none
+summary.model.inertia_pitch.unit           kg m^2
+summary.model.inertia_pitch.source         none
+summary.model.inertia_pitch.reason         needs rigid_body_axes with rigid-body modes in the structure (a free-free model); the clamped or restrained model has no rigid-body mass properties
+summary.model.inertia_roll.value           none
+summary.model.inertia_roll.unit            kg m^2
+summary.model.inertia_roll.source          none
+summary.model.inertia_roll.reason          needs rigid_body_axes with rigid-body modes in the structure (a free-free model); the clamped or restrained model has no rigid-body mass properties
+summary.model.n_rigid_modes.value          none
+summary.model.n_rigid_modes.unit           -
+summary.model.n_rigid_modes.source         none
+summary.model.n_rigid_modes.reason         the case has no modal model
+summary.model.n_elastic_modes.value        none
+summary.model.n_elastic_modes.unit         -
+summary.model.n_elastic_modes.source       none
+% 22 more result lines are in results.txt
+% full results: C:\Users\Lee\Desktop\Huni\FLAAP\validation\47_steady_pressure_tsd_wing_tm4227\output\onera_m6_M08395_a306\results.txt

@@ -1,0 +1,20 @@
+number          42
+folder          42_trim_complex_dc3_sol144
+capability      "정적 트림: 유연 수송기의 하중배수별 받음각"
+analysis        trim
+regime          subsonic
+complexity      complex
+level           other code
+reference       MSC Nastran SOL 144 (유연 항공기 트림 받음각)과 DLR Loads Kernel 결과. DLR Loads Kernel 공개 튜토리얼의 그림 alpha_trim.png에서 눈으로 옮겨 적은 값이며, Carvalho 2024 학위논문 Table 5.1.1에 같은 값이 인용되어 있다. 시험 자료는 아니다.
+config          input/config_dc3_trim_nz1.txt
+deck            42_trim_complex_dc3_sol144.pptx
+grade           good
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        DC-3 (질량 구성 M3) 70 m/s, Mach 0.2057의 유연 트림 받음각은 n_z 1, -1, 2.5에서 FLAAP 1.625, -8.849, 9.481 deg로 Nastran SOL 144 값 1.639, -8.845, 9.502 deg와 -0.014, -0.004, -0.021 deg (-0.8, -0.05, -0.2 %) 차이이다. 기준값은 그림에서 옮겨 적은 것이라 소수 셋째 자리 이하는 보장되지 않는다. Nastran deck은 저장소에 없다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "유연 트림 받음각"  "n_z 1, 70 m/s, M 0.2057"  deg  1.625375  1.639  -0.83  "Loads Kernel 튜토리얼 alpha_trim.png, MSC Nastran SOL 144 (그림에서 옮겨 적음)"
+  "유연 트림 받음각"  "n_z -1, 70 m/s, M 0.2057"  deg  -8.849114  -8.845  -0.05  "같은 그림, MSC Nastran SOL 144"
+  "유연 트림 받음각"  "n_z 2.5, 70 m/s, M 0.2057"  deg  9.481241  9.502  -0.22  "같은 그림, MSC Nastran SOL 144"
+end

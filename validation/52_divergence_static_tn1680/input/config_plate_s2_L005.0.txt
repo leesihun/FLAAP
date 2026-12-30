@@ -1,0 +1,18 @@
+% NACA TN 1680 Series 2, -Lambda 5.0 deg: tilted rectangular plate (CQUAD4 8 x 48), root edge clamped perpendicular to the axis, + DLM
+% E, nu from Table I (EI)r, (GJ)r; density 2768.0 kg/m^3 assumed (not in the report; no effect on q_D).
+model trim
+mode divergence
+title TN1680 S2 -5.0 plate+DLM
+structure nastran
+structure_file decks/plate_s2_L005.0.bdf
+units si
+symmetry symmetric
+surface1 root_tri, 0.0, 0.0, 0.0, 0.0, -0.000775, 0.008855, 0.0, 0.101988, 16, 3
+surface2 body, -0.000775, 0.008855, 0.0, 0.101988, -0.053130, 0.607280, 0.0, 0.101988, 16, 62
+surface3 tip_tri, -0.053130, 0.607280, 0.0, 0.101988, 0.048083, 0.616135, 0.0, 0.0, 16, 3
+bref 0.050800
+nmodes 16
+mach 0
+density 1.225
+plots false
+output_dir ../output/plate_s2_L005.0

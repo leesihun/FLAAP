@@ -1,0 +1,33 @@
+number          50
+folder          50_divergence_static_nasa_tp1685
+capability      "정적 발산: 전진익 평판 (고정 장치의 유연성 포함)"
+analysis        divergence
+regime          subsonic
+complexity      simple
+level           experiment
+reference       NASA TP-1685, Ricketts and Doggett (1980), 저속 풍동 시험 (알루미늄 평판 날개 4개의 발산 동압, Fig. 7-8 PDF pp.32-33). 고유진동수는 Table I (PDF p.25)
+config          input/config_a4_sweep_m15_springonly_divergence_8x16.txt
+deck            50_divergence_static_nasa_tp1685.pptx
+grade           usable
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        루트에 회전 스프링 (clamp_spring 3991.7, 후퇴각 0인 두 모델의 측정 고유진동수에 맞춤)을 넣은 모델의 발산 동압은 시험과 -5.0 ~ +5.1 % (평균 절대 차이 3.9 %)이고, 완전 고정 모델은 +4.9 ~ +14.5 % (평균 10.5 %)이다. 재료 E 71 GPa는 가정값이다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "발산 동압"  "A4 -15도, 루트 스프링 (clamp_spring 3991.7)"  kPa  3.039026  3.20  -5.03  "NASA TP-1685 Fig. 7 (PDF p.32), 그림에서 읽음 (불확실 약 0.05 kPa)"
+  "발산 동압"  "A4 -30도, 루트 스프링 (clamp_spring 3991.7)"  kPa  1.672026  1.60  4.50  "NASA TP-1685 Fig. 7 (PDF p.32), 그림에서 읽음 (불확실 약 0.05 kPa)"
+  "발산 동압"  "A8 -15도, 루트 스프링 (clamp_spring 3991.7)"  kPa  2.525367  2.50  1.01  "NASA TP-1685 Fig. 8 (PDF p.33), 그림에서 읽음 (불확실 약 0.05 kPa)"
+  "발산 동압"  "A8 -30도, 루트 스프링 (clamp_spring 3991.7)"  kPa  1.261548  1.20  5.13  "NASA TP-1685 Fig. 8 (PDF p.33), 그림에서 읽음 (그림 값 1.1 ~ 1.2)"
+  "발산 동압"  "A4 -15도, 루트 완전 고정"  kPa  3.357057  3.20  4.91  "NASA TP-1685 Fig. 7 (PDF p.32)"
+  "발산 동압"  "A4 -30도, 루트 완전 고정"  kPa  1.832323  1.60  14.52  "NASA TP-1685 Fig. 7 (PDF p.32)"
+  "발산 동압"  "A8 -15도, 루트 완전 고정"  kPa  2.738266  2.50  9.53  "NASA TP-1685 Fig. 8 (PDF p.33)"
+  "발산 동압"  "A8 -30도, 루트 완전 고정"  kPa  1.35558  1.20  12.97  "NASA TP-1685 Fig. 8 (PDF p.33)"
+end
+
+table causes
+  item  gap  cause  status
+  "루트 완전 고정 (스프링 없음)"  "+4.9 ~ +14.5 %"  "완전 고정은 실제 고정 장치보다 단단해 발산 동압이 높게 나온다. 측정 고유진동수도 첫 모드가 +6 ~ +7 % 높게 나오고, 스프링을 넣으면 보정한 모델의 고유진동수 오차 (RMS)가 1.4 %가 되며 발산 동압의 평균 차이가 10.5 %에서 3.9 %로 줄었다. 보고서의 자체 계산 경계도 시험보다 +8 ~ +19 % 높다 (그림에서 읽은 값)."  candidate
+  "스프링 모델, A4 -15도"  "-5.0 %"  "시험점의 그림 읽기 불확실성이 +-0.05 kPa (+-1.6 %)이라 -5 %는 그것만으로 설명되지 않는다. 원인을 확인하지 못했다."  unknown
+  "스프링 모델, A8 -30도"  "+5.1 %"  "시험점이 그림에서 1.1 ~ 1.2 kPa로 읽혀 기준 자체가 8 % 흔들린다. 1.11로 읽으면 차이는 +13.7 %이다."  candidate
+  "E와 스프링을 함께 맞춘 모델 (참고, config *_rootfit_*)"  "-3.2 ~ +8.8 %"  "E를 74.6 GPa로 올리면 AR 8 모델의 셋째 모드 고유진동수가 +4 ~ +6 % 높게 남고 발산 동압이 다시 시험보다 높아진다."  candidate
+end

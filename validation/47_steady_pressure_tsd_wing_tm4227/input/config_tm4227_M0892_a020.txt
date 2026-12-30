@@ -1,0 +1,20 @@
+% FLAAP config - TSD steady pressure on the NASA TM-4227 thin semispan wing (5 % NACA 64A-105), M 0.892, alpha 0.20 deg
+% Experiment: Chu & Lawing, NASA TM-4227 (1990), Langley 0.3-m TCT, Fig. 10(c) (pdf p. 84): Re 3.76e6 on the mean
+% geometric chord, corrected M 0.892 and alpha 0.20 deg (caption; Table VI pdf p. 32 gives 0.891 / 0.200).
+% Planform: Fig. 2 (pdf p. 34) corner points in inches, root at the 0.5 in fairing (Y = 0.5) moved to y = 0:
+%   root LE (3.783, 0.5) -> (0, 0); tip LE (6.265, 3.254) -> (2.482, 2.754); root chord 5.697, tip chord 1.814 in.
+%   x 0.0254 to metres. LE sweep 42 deg, TE sweep -27 deg. The fairing itself is not modelled (root = mirror plane).
+% Section: Table I theoretical coordinates (pdf p. 8-9), the same section along the whole span, no twist.
+% Grid: 48 chordwise x 16 spanwise wing points (the grid study is in output/grid_study.txt).
+model          tsd
+mode           steady
+title          TM-4227 thin wing - TSD steady M 0.892 alpha 0.20
+symmetry       symmetric
+%              name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1       wing, 0.0, 0.0, 0.0, 0.1447038, 0.0630428, 0.0699516, 0.0, 0.0460756, 12, 8
+mach           0.892
+alpha          0.20
+tsd_sections   0 naca64a105_tm4227_table1.dat 1 naca64a105_tm4227_table1.dat
+tsd_nx         48
+tsd_ny         16
+output_dir     ../output/tm4227_M0892_a020

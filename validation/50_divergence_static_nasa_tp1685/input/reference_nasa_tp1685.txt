@@ -1,0 +1,51 @@
+% Reference (level: experiment) - NASA TP-1685, Ricketts & Doggett, "Wind-tunnel experiments on divergence of forward-swept wings" (1980),
+% measured divergence dynamic pressure of clamped plate wings (semispan 0.508 m, 2.29 mm aluminium plate).
+% Where the numbers were copied from (the NASA report itself is NOT in the repo, so the values are NOT re-checked against it):
+%   output/bench_nasa_div_A4_m15/script.log lines 39-52, section "2. Static divergence dynamic pressure q_D [kPa] (DLM k = 0, M = 0, 8 x 16 boxes)",
+%   column "exp" (log of the validation script validation/nasa_tp1685/nasa_divergence_flutter.py, which is no longer in the tree);
+%   the same four values are the reference column of output/benchmark_summary.txt lines 126-129 (rows nasa_div_A4_m15 ... nasa_div_A8_m30,
+%   tol_basis note "NASA TP-1685 measured divergence dynamic pressure (log section 2)").
+% The measured values carry only 2-3 significant digits in that log.
+case_id            50_divergence_static_nasa_tp1685
+unit               kPa
+table divergence
+  aspect_ratio  sweep_deg  q_div_exp_kPa  q_div_flaap_kPa  err_pct_log  input_config
+  4  -15  3.20  3.36  +4.9   config_a4_sweep_m15_divergence_8x16.txt
+  4  -30  1.60  1.83  +14.5  config_a4_sweep_m30_divergence_8x16.txt
+  8  -15  2.50  2.74  +9.5   config_a8_sweep_m15_divergence_8x16.txt
+  8  -30  1.20  1.36  +13.0  config_a8_sweep_m30_divergence_8x16.txt
+end
+% Columns q_div_flaap_kPa / err_pct_log are the log's own columns (script.log lines 43/46/49/52).
+% FLAAP results already on disk (Studio replays 2026-11-29; nothing recomputed in this folder), summary.q_divergence in Pa:
+%   output/studio_nasa_tp1685_a4_sweep_15_trim_8x16 does not exist; the A4 -15 8x16 run is output/studio_nasa_tp1685_divergence_sweep15/results.txt line 22: 3357.057 (V 74.03317 m/s)
+%   output/studio_nasa_tp1685_a4_sweep_30_trim_8x16/results.txt line 22: 1832.323
+%   output/studio_nasa_tp1685_a8_sweep_15_trim_8x16/results.txt line 22: 2738.266
+%   output/studio_nasa_tp1685_a8_sweep_30_trim_8x16/results.txt line 22: 1355.58
+% Errors recomputed here (FLAAP - exp)/exp: +4.91 %, +14.52 %, +9.53 %, +12.97 %.
+% Mesh sensitivity of A4 -15 (script.log lines 66-75): 4x8 3.264, 8x16 3.357, 12x24 3.400 kPa (output/studio_nasa_tp1685_a4_sweep_15_trim_4x8 / _12x24 give 3263.687 / 3400.15 Pa).
+%
+% Caveats
+%  - Young's modulus 71 GPa is an assumption (not in the report; README.md line 392 says so), so the 5-15 % over-prediction is not a clean test of
+%    the aerodynamics; the frequencies of the same wings are +0.8 ... +8.6 % vs measured (script.log section 1).
+%  - Linear steady DLM at k = 0, M = 0; the error is consistently positive (divergence q over-predicted), as stated in README.md line 392.
+%  - Control reversal is NOT covered: no experiment for it exists in the repo.
+%  - This folder is an input match; a "validated" label would need the error and the tolerance to be accepted and the report values re-read.
+%
+% ---- Update 2026-12-16: the NASA report is now in the repo tree (as a download, not copied into the case) ----
+%   NASA TP-1685, Ricketts and Doggett (1980): validation/research/run_2026-12-16/reversal/dl_tp1685/tp1685.pdf
+%   URL: https://ntrs.nasa.gov/api/citations/19800020786/downloads/19800020786.pdf
+%   SHA-256: 6ee53745cc6db3037b61b86dd0cb33314365812c7f56ffa4876b41330f333968
+%   Measured and SPAR-calculated frequencies of the seven plates: Table I, PDF p. 25 (report p. 23).
+%   Measured divergence points and the report's own calculated boundaries: Fig. 7 (AR 4, PDF p. 32) and Fig. 8 (AR 8, PDF p. 33).
+%   Re-reading of the triangles in Fig. 7/8 at 2.5x zoom (reading uncertainty about +/-0.05 kPa): A4 -15: 3.2, A4 -30: 1.6, A8 -15: 2.5 (2.47), A8 -30: 1.1 to 1.2 (1.11 read, log value 1.20).
+%   The "exp" column above (3.20 / 1.60 / 2.50 / 1.20) is kept: it agrees with the figure within the reading uncertainty, except A8 -30 where the figure reads 1.1 to 1.2.
+%   The report's own calculated divergence boundary (read at -15 and -30 deg, uncertainty about +/-0.15 kPa): A4 about 3.7 and 1.9, A8 about 2.7 and 1.4 kPa.
+%   Not in the report: E, density, the root fixture stiffness (TP-1685 says only that the plates are clamped on a fixture outside the tunnel wall boundary layer).
+table divergence_rootfit
+  % q_div in kPa; FLAAP variants (this folder, output/<id>_rootfit, output/<id>_springonly)
+  aspect_ratio  sweep_deg  q_div_exp_kPa  flaap_baseline  flaap_springonly  flaap_rootfit
+  4  -15  3.20  3.357  3.039  3.097
+  4  -30  1.60  1.832  1.672  1.711
+  8  -15  2.50  2.738  2.525  2.602
+  8  -30  1.20  1.356  1.262  1.305
+end

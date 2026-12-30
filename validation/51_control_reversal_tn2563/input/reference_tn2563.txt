@@ -1,0 +1,47 @@
+% Reference (level: experiment, wind tunnel) - NACA TN 2563, Cole and Ganzer, "Wind-tunnel investigation of rolling performance of
+% straight and 45 deg swept flexible wings with various ailerons" (1951). PDF in the repo:
+%   validation/research/benchmark_search_R3/A3/NACA.pdf   (46 PDF pages; "PDF p." below is the PDF page, report page = PDF page - 1)
+% Where each number comes from (look at the page image, not the OCR text):
+%   geometry (S = 2 ft^2, b = 4 ft, AR 8, taper 0.45, 0.3 c ailerons, spar 0.38 c, e = 0.13 c)  PDF pp. 5-8, Fig. 1-4 (PDF pp. 22-24)
+%   stiffness EI(y), GJ(y)                         Fig. 10, PDF p. 30 (digitised: input/fig10_digitised_stiffness.csv, rel_unc 3-15 %)
+%   static deflection / twist of the finished wings  Table II, PDF p. 20 (values are typed in tn2563.py: TABLE_II)
+%   measured rolling moment per deg aileron (wing held)  Fig. 18 (PDF p. 38) and Fig. 19 (PDF p. 39)
+%   measured roll damping Cl_p                        Fig. 22 (PDF p. 42)
+%   measured helix angle pb/2V per deg aileron        Fig. 23-25 (PDF pp. 43-45)
+%   reversal speeds 136 / 140 / 125 mph               text, PDF p. 10 ("about 136 mph (0.2-span), about 140 mph (0.4-span)", swept: only 125 mph for the 0.2-span aileron)
+%   theory values (Pearson ref. 4, Cole's theory)     text and tables, PDF pp. 12-14 (not measurements)
+% All digitised numbers are readings of printed curves/markers; the reading uncertainty of every row is in
+% reference_digitised_experiment.csv (column reading_unc: 0.00003-0.00015 for Cl and pb/2V, 0.01 for Cl_p).
+% The test air density is NOT stated in the report. q is the quantity plotted; speeds in mph are converted with the
+% sea-level standard density 0.002378 slug/ft^3 (FLAAP configs use 1.225 kg/m^3; q is what is compared).
+case_id        51_control_reversal_tn2563
+unit_q         psf (1 psf = 47.88026 Pa)
+table reversal_reported
+  wing      aileron   V_mph   q_psf_at_std_density
+  straight  0.2       136     47.31
+  straight  0.4       140     50.13
+  swept     0.2       125     39.96
+end
+table table_II_static_test
+  % 1 lbf at eta = 0.966 (deflection, in) / 1 lbf-in torque at the tip (twist, deg), measured on the finished wings
+  wing      quantity  eta     value
+  straight  defl_in   0.259   0.043
+  straight  defl_in   0.5     0.240
+  straight  defl_in   0.707   0.589
+  straight  defl_in   0.866   0.981
+  straight  defl_in   0.966   1.379
+  straight  twist_deg 0.259   0.073
+  straight  twist_deg 0.5     0.270
+  straight  twist_deg 0.707   0.751
+  straight  twist_deg 0.866   1.309
+  straight  twist_deg 1.0     2.24
+  swept     defl_in   0.259   0.064
+  swept     defl_in   0.5     0.435
+  swept     defl_in   0.707   1.089
+  swept     defl_in   0.866   1.893
+  swept     defl_in   0.966   2.484
+  swept     twist_deg 0.5     0.252
+  swept     twist_deg 0.707   0.615
+  swept     twist_deg 0.866   1.148
+  swept     twist_deg 1.0     1.85
+end

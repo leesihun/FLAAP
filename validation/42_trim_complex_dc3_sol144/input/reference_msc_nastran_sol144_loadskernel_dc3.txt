@@ -1,0 +1,22 @@
+% Reference (level: other code) - trim angle of attack of the DC-3 model, MSC Nastran SOL 144 vs DLR Loads Kernel
+% Source: validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/images/alpha_trim.png (copied here as
+%   reference_alpha_trim_loadskernel_tutorial.png), caption "Trim cases alpha_trim results for the final modified model, for M3",
+%   used in doc/tutorials/trim.ipynb section "Results" (same folder, trim.ipynb).
+% The values below are TRANSCRIBED BY EYE from that PNG (the table exists only as an image in the repo); re-read against the image before use.
+% Conditions: TAS 70 m/s, FL000, mass M3, nz as listed (jcl_dc3_trim.py). Loads Kernel is a modal analysis with 71 modes (converged, per trim.ipynb);
+% Nastran SOL144 sets the wing-root elastic deformation to zero and Loads Kernel's elastic incidence was subtracted for the flexible column (trim.ipynb).
+case_id             42_trim_complex_dc3_sol144
+unit                deg
+table alpha_trim
+  nz     loadskernel_rigid  loadskernel_flexible  nastran_sol144_rigid  nastran_sol144_flexible
+  1.0    1.275              1.614                 1.271                 1.639
+  -1.0   -8.656             -8.823                -8.626                -8.845
+  2.5    8.732              9.517                 8.694                 9.502
+end
+% Text statements in trim.ipynb (verbatim sense): flexible vs rigid level-flight alpha differs by 26.6 % (Loads Kernel);
+%   flexibility lift contribution -5.22 % at nz 1 (lift_flex.png); pull-up wing-tip elastic displacement U_flex,Z = 1.55 m, tip twist -1.98 deg.
+% Nastran vs Loads Kernel differences from the table (computed here): rigid nz 1 +0.004 deg, flexible nz 1 -0.025 deg, flexible nz 2.5 +0.015 deg.
+% FLAAP result (2026-12-14, input/config_dc3_trim_nz*.txt, output/run_dc3_trim_nz*): flexible alpha 1.625 / -8.849 / 9.481 deg at nz 1 / -1 / 2.5
+%   vs nastran_sol144_flexible: -0.014 / -0.004 / -0.021 deg. FLAAP uses 21 elastic modes (Loads Kernel 71). No rigid FLAAP column (static trim needs nmodes >= 1).
+% Caveats: the Nastran SOL144 deck that produced the right-hand columns is not in the repo (only the numbers in the figure); the reference is a tutorial figure,
+%   not a certified result. The first reference for a FLAAP trim on DC3 would be the Nastran SOL144 columns.

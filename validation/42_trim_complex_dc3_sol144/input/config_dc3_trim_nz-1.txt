@@ -1,0 +1,17 @@
+% DC-3 (DLR Loads Kernel public model) 1 g level-flight trim, TAS 70 m/s, FL000, mass M3 (jcl_dc3_trim.py CC.M3.OVCFL000.level)
+model            trim
+mode             static
+title            DC3 M3 level-flight trim nz -1
+structure        nastran
+structure_file  ../../input_reselection_2026-12-11/derived/DC3_M3_structure.bdf
+aero_deck        dc3_aero_trim.bdf
+aero_deck_trim   2
+units            si
+nmodes           21
+rigid_modes      true
+rigid_body_axes  plunge, pitch
+mach             0.2057
+density          1.225
+velocity         70.0
+unsupported_cards error
+output_dir      ../output/run_dc3_trim_nz-1

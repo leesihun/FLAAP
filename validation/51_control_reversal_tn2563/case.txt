@@ -1,0 +1,34 @@
+number          51
+folder          51_control_reversal_tn2563
+capability      "조종면 효율과 역전: 보조익 롤 모멘트"
+analysis        reversal
+regime          subsonic
+complexity      simple
+level           experiment
+reference       NACA TN 2563, Cole and Ganzer (1951), 풍동 시험 (직선 날개와 45도 후퇴 날개, 굽힘-비틀림이 유연한 날개)
+config          input/config_control_straight_0.4.txt
+deck            51_control_reversal_tn2563.pptx
+figure          output/figures/compare_straight.png
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        직선 날개 역전 동압은 시험과 -2.8 % (0.2 폭), -6.3 % (0.4 폭)로 가깝고 0.4 폭 효율 감쇠는 +3 ~ +9 % (q = 40 psf는 -7.1 %)이지만, 후퇴 날개 0.2 폭 역전 동압은 -16.2 %로 크게 낮다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "역전 동압"  "직선 날개, 바깥 20 % 폭 aileron"  psf  45.973  47.3069  -2.82  "TN 2563 PDF p.10 (136 mph를 표준 밀도로 환산)"
+  "역전 동압"  "직선 날개, 바깥 40 % 폭 aileron"  psf  46.9572  50.1306  -6.33  "TN 2563 PDF p.10 (140 mph를 표준 밀도로 환산)"
+  "역전 동압"  "후퇴 날개, 바깥 20 % 폭 aileron"  psf  33.4975  39.9638  -16.18  "TN 2563 PDF p.10 (125 mph를 표준 밀도로 환산)"
+  "aileron 효율 Cl/deg"  "직선 날개 0.4 폭, q = 10 psf"  1/deg  0.00466167  0.004273  9.10  "TN 2563 Fig. 18-19 (PDF pp.38-39, 그림에서 읽음, 불확실 0.00003)"
+  "aileron 효율 Cl/deg"  "직선 날개 0.4 폭, q = 20 psf"  1/deg  0.00406449  0.003806  6.79  "TN 2563 Fig. 18-19 (PDF pp.38-39, 그림에서 읽음, 불확실 0.00003)"
+  "aileron 효율 Cl/deg"  "직선 날개 0.4 폭, q = 25 psf"  1/deg  0.00366828  0.003463  5.93  "TN 2563 Fig. 18-19 (PDF pp.38-39, 그림에서 읽음, 불확실 0.00003)"
+  "aileron 효율 Cl/deg"  "직선 날개 0.4 폭, q = 30 psf"  1/deg  0.00317523  0.002944  7.85  "TN 2563 Fig. 18-19 (PDF pp.38-39, 그림에서 읽음, 불확실 0.00003)"
+  "aileron 효율 Cl/deg"  "직선 날개 0.4 폭, q = 35 psf"  1/deg  0.002547  0.002468  3.20  "TN 2563 Fig. 18-19 (PDF pp.38-39, 그림에서 읽음, 불확실 0.00003)"
+  "aileron 효율 Cl/deg"  "직선 날개 0.4 폭, q = 40 psf"  1/deg  0.00171559  0.001847  -7.11  "TN 2563 Fig. 18-19 (PDF pp.38-39, 그림에서 읽음, 불확실 0.00003)"
+end
+
+table causes
+  item  gap  cause  status
+  "직선 날개 0.4 폭 역전 동압"  "-6.3 %"  "시험 보고서가 '약 140 mph'로만 적고 시험 공기 밀도도 없어서, 속도를 표준 밀도로 환산한 기준값 자체의 불확실성이 격차 크기와 같다 (속도 ±2 mph만으로 ±2.9 %). 시험 밀도를 0.0023 slug/ft3로 가정하면 격차는 -3.2 %로 줄어든다."  candidate
+  "직선 날개 0.4 폭 aileron 효율 +6 ~ +9 %"  "+3 ~ +9 %"  "저동압(강체에 가까운) 값에서 이미 보고서 이론보다 +4.5 ~ +7.1 % 높다. FLAAP의 DLM에는 flap 점성 효율 감소가 없다 (보고서는 0.64, 박익 이론은 0.661로 비 0.968)."  candidate
+  "후퇴 날개 0.2 폭 역전 동압"  "-16.2 %"  "효율이 0에 가까운 구간이라 역전 위치가 아주 민감하다. 강성이나 스파 위치를 바꾼 어떤 변형도 격차를 3 %p 이상 줄이지 못했다. 보고서도 후퇴 날개의 역전이 명확하지 않다고 적고 125 mph는 읽은 값이다. 보고서 자신의 이론도 이 날개의 같은 aileron에서 실험과 -19 % 어긋난다."  unknown
+end

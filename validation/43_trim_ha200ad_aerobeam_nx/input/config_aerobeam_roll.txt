@@ -1,0 +1,16 @@
+% pyNastran models/aerobeam (MSC aerobeam example): SOL 144-type TRIM 1 (M 0.9, q 1200 psf, 6 g pull-up)
+model            trim
+mode             static
+title            aerobeam TRIM 3 (subsonic roll, antisymmetric half model)
+structure        nastran
+structure_file   aerobeam_anti.bdf
+units            ft_slug_s
+aero_deck        aerobeam_anti.bdf
+aero_deck_trim  3
+rigid_body_axes roll, lateral, yaw
+rigid_modes      true
+unsupported_cards ignore
+mach             0.9
+density          1.225
+velocity         306.28         # q = 1200 psf = 57456 Pa
+output_dir       ../output/run_aerobeam_roll

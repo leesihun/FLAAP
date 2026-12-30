@@ -1,0 +1,25 @@
+% FLAAP config - NACA TN 2381 model (WFH_LM_tail1div): stability derivatives of the rigid model; see ../README.md
+model trim
+mode derivatives
+title TN2381 WFH LM
+structure nastran
+structure_file tn2381_LM.bdf
+units si
+nmodes 1
+rigid_modes true
+rigid_body_axes plunge, pitch
+rigid_body_ref 0.50800, 0.0, 0.0
+symmetry symmetric
+x_ref 0.50800
+mach 0.13
+density 1.225
+velocity 44.2
+plots false
+surface1 wing, 0.308038, 0.076200, 0.0, 0.266700, 0.712851, 0.457200, 0.0, 0.171450, 8, 12
+surface2 tail, 0.807188, 0.0, 0.000000, 0.127787, 1.024434, 0.204470, 0.000000, 0.076683, 4, 6
+span_spacing2 tail, 0.0000000, 0.1863354, 0.3726708, 0.5279503, 0.6832298, 0.8385093, 1.0000000
+aero_method zona6
+body_carry auto
+body1 fuselage, 0.0, 0.0, 0.0, 1.01600, 0.07620, ogive
+body_sections1 circle, 0.00000, 0.00000, 0.02540, 0.00758, 0.05080, 0.01475, 0.10160, 0.02783, 0.17780, 0.04442, 0.25400, 0.05747, 0.35560, 0.06948, 0.43180, 0.07452, 0.50800, 0.07620, 0.58420, 0.07452, 0.66040, 0.06948, 0.76200, 0.05747, 0.83820, 0.04442, 0.91440, 0.02783, 0.96520, 0.01475, 0.99060, 0.00758, 1.01600, 0.00000
+output_dir ../output/WFH_LM_tail1div

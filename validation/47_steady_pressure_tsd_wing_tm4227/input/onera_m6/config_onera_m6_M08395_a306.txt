@@ -1,0 +1,20 @@
+% FLAAP config - TSD steady pressure on the ONERA M6 wing, test 2308: M 0.8395, alpha 3.06 deg, Re 11.72e6
+% Experiment: Schmitt & Charpin, AGARD-AR-138 (1979) Table B1-14 (page20.pdf), digital copy ONERAb114.tec of the
+% NASA NPARC archive; no wall corrections (AR-138 B1-5, section 6.2).
+% Planform (page01.pdf B1 2.1, page38.pdf Fig. B1-1): root chord 0.8059 m, semispan 1.1963 m, LE sweep 30 deg,
+% taper 0.562 -> tip chord 0.45292 m, tip LE x = 1.1963 tan 30 deg = 0.69068 m; no twist.
+% Section: ONERA D, 9.8 % thick, symmetric (airfoil.txt, AR-138 Table B1-1), the same along the span.
+% TSD is a small-disturbance theory: 9.8 % thickness and the strong outboard shock of this test are outside the
+% range where it is accurate (see README).
+model          tsd
+mode           steady
+title          ONERA M6 test 2308 - TSD steady M 0.8395 alpha 3.06
+symmetry       symmetric
+%              name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1       wing, 0.0, 0.0, 0.0, 0.8059, 0.69068, 1.1963, 0.0, 0.45292, 12, 8
+mach           0.8395
+alpha          3.06
+tsd_sections   0 onera_d_airfoil.dat 1 onera_d_airfoil.dat
+tsd_nx         48
+tsd_ny         16
+output_dir     ../../output/onera_m6_M08395_a306

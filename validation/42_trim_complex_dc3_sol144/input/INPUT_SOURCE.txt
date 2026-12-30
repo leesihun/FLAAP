@@ -1,0 +1,14 @@
+% Input (public, not modified): DLR LoadsKernel DC-3 model, mass configuration M3, commit f7d90f147bce2492683b00fdadc3c007f15f09bd
+%   https://github.com/DLR-AE/LoadsKernel/tree/f7d90f147bce2492683b00fdadc3c007f15f09bd/doc/tutorials/DC3_model
+% Local copy (166 public files, hashes in validation/input_reselection_2026-12-11/download_manifest.json):
+%   validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/DC3_model/   (fem/, aero/*.CAERO1/.AESURF/.AELIST, w2gj_list.DMI_merge, efcs/, JCLs/)
+% Original trim set-up: jcl_dc3_trim.py (copied here): TAS 70 m/s, FL000, mass M3, aero key VC (DLM), cases CC.M3.OVCFL000.level (nz 1),
+%   .pushdown (nz -1), .pullup (nz 2.5), all p = q = r = 0.
+% FLAAP side: there is NO FLAAP config for the DC3 aerodynamics / trim. Only the structure was imported and checked
+%   (validation/input_reselection_2026-12-11/configs/config_DC3-M3-modal.txt: Nastran SOL103 BDF via derived/DC3_M3_structure.bdf, MGG/KGG/GM against the
+%   public HDF5 matrices, relative Frobenius 1.087e-16 / 3.141e-16 / 0). The aero panels, W2GJ, spline set-up and control surface connection were
+%   never run in FLAAP. This folder therefore holds the input match and the reference only.
+% Update 2026-12-13/14: dc3_aero_trim.bdf (assembled by the FLAAP team from the public CAERO1/AELIST/AESURF/spline files; TRIM cards written by
+%   the FLAAP team) and the config_dc3_trim_*.txt configs now run the three trims in FLAAP.
+% 2026-12-14: FLAAP now reads URDDi along the AEROS RCSID axes (as Nastran does). RCSID 0 is z up, so the TRIM URDD3 values were changed to the
+%   Nastran convention (TRIM 1 +1.0, 2 -1.0, 3 +2.5). Results are unchanged (validation/research/run_2026-12-14/fix_urdd3/FIX_REPORT.md).

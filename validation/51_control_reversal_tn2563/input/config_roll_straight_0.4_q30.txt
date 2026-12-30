@@ -1,0 +1,23 @@
+% FLAAP config - NACA TN 2563 straight wing, 0.4 span aileron: steady roll (trim static, free roll rate, aileron fixed at 1 deg) at q = 30 psf, free-free full-span model.
+% pb/2V = roll_rate * (b/2)/V per deg of aileron, to compare with -Cl_delta/Cl_p of config_derivatives_straight_0.4.txt.
+model        trim
+mode         static
+title        TN 2563 straight wing, 0.4 aileron - steady roll (free roll rate, aileron 1 deg) at q = 30 psf
+structure    nastran
+structure_file  spar_straight_free.bdf
+units        si
+symmetry     none
+spline_scope surface
+nmodes       24
+trim_free    roll_rate
+trim_fixed   aileron, 1.0
+rigid_modes  true
+rigid_body_axes roll
+surface1     wing_r, 0.0000000, 0.0, 0.0, 0.2102069, 0.0289034, 0.6096000, 0.0, 0.0945931, 10, 40
+surface2     wing_l, 0.0289034, -0.6096000, 0.0, 0.0945931, 0.0000000, 0.0, 0.0, 0.2102069, 10, 40
+control1     aileron, wing_r, 0.7, 0.6000, 1.0000
+control2     aileron, wing_l, 0.7, 0.0000, 0.4000, 1.0, antisym
+mach         0.0
+density      1.225
+velocity     48.4268
+output_dir   ../output/roll_straight_0.4_q30

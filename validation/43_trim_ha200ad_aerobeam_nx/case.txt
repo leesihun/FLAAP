@@ -1,0 +1,39 @@
+number          43
+folder          43_trim_ha200ad_aerobeam_nx
+capability      "정적 트림과 안정 미계수: 펄업과 롤"
+analysis        trim
+regime          subsonic
+complexity      complex
+level           other code
+reference       NX Nastran 8.5 SOL 144 / 200 결과 (pyNastran 저장소의 aerobeam.f06, MSC HA200AD 예제, 설계 주기 1; input/reference_aerobeam_nx_f06.txt에 f06 줄 번호). 다른 해석 코드이며 시험 자료는 아니다.
+config          input/config_aerobeam_pullup.txt
+deck            43_trim_ha200ad_aerobeam_nx.pptx
+grade           good
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        Mach 0.9, q 1200 psf의 전진익 + 카나드 항공기에서 6 g 펄업 트림 받음각은 FLAAP 1.417 deg로 NX 1.385 deg보다 +2.3 %, 엘리베이터 5.048 deg는 5.081 deg보다 -0.7 %이고, 롤(에일러론 10 deg)의 pb/2V는 +0.07 %, 러더는 -0.1 %, 옆미끄럼은 -0.5 % 차이이다. 강체·구속·비구속 안정 미계수 12개는 모두 NX와 0.6 % 안이다. 가장 큰 차이(펄업 받음각)는 NX 자신의 트림과 미계수 표 사이 불일치로 설명되는 후보가 있으나 확인된 것은 아니다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "펄업 트림 받음각"  "n_z 6, M 0.9, q 1200 psf"  deg  1.416908  1.385139  2.29  "NX f06 줄 688 (설계 주기 1)"
+  "펄업 트림 엘리베이터"  "n_z 6, M 0.9, q 1200 psf"  deg  5.047685  5.081304  -0.66  "NX f06 줄 692 (8.868548E-02 rad)"
+  "롤 pb/2V"  "에일러론 10 deg, M 0.9"  -  0.1090977  0.1090191  0.07  "NX f06 줄 1129"
+  "롤 러더"  "에일러론 10 deg, M 0.9"  deg  0.4763992  0.477081  -0.14  "NX f06 줄 1158 (8.326637E-03 rad)"
+  "롤 옆미끄럼"  "에일러론 10 deg, M 0.9"  deg  -0.4694196  -0.467041  -0.51  "NX f06 줄 1127"
+  "강체 CL_alpha"  "M 0.9"  1/rad  2.535488  2.535487  0.00  "NX f06 줄 446-470"
+  "강체 Cm_alpha"  "M 0.9"  1/rad  -1.435466  -1.435465  0.00  "NX f06 줄 446-470"
+  "강체 CL_q"  "M 0.9"  1/rad  6.037143  6.037141  0.00  "NX f06 줄 446-470"
+  "강체 Cm_q"  "M 0.9"  1/rad  -4.976999  -4.976997  0.00  "NX f06 줄 446-470"
+  "구속 탄성 CL_alpha"  "M 0.9"  1/rad  2.953609  2.960280  -0.23  "NX f06 줄 446-470"
+  "구속 탄성 Cm_alpha"  "M 0.9"  1/rad  -1.667509  -1.676985  0.57  "NX f06 줄 446-470"
+  "구속 탄성 CL_q"  "M 0.9"  1/rad  6.034922  6.041092  -0.10  "NX f06 줄 446-470"
+  "구속 탄성 Cm_q"  "M 0.9"  1/rad  -4.900533  -4.912075  0.23  "NX f06 줄 446-470"
+  "비구속 탄성 CL_alpha"  "M 0.9"  1/rad  3.517634  3.525197  -0.21  "NX f06 줄 446-470"
+  "비구속 탄성 Cm_alpha"  "M 0.9"  1/rad  -2.064409  -2.074703  0.50  "NX f06 줄 446-470"
+  "비구속 탄성 CL_q"  "M 0.9"  1/rad  7.524452  7.530925  -0.09  "NX f06 줄 446-470"
+  "비구속 탄성 Cm_q"  "M 0.9"  1/rad  -5.929948  -5.942733  0.22  "NX f06 줄 446-470"
+end
+
+table causes
+  item  gap  cause  status
+  "펄업 받음각"  "+2.3 %"  "NX 자신의 트림과 NX 자신의 비구속 미계수 표가 트림 상태의 CL에서 1.2 % 어긋난다. NX 미계수와 FLAAP 질량으로 트림을 풀면 1.4075 deg이고 FLAAP는 이 값에서 +0.8 %이다 (README, validation/research/run_2026-12-14/fix_trim/FIX_REPORT.md). 5 % 아래라 별도 확인은 하지 않았다."  candidate
+end

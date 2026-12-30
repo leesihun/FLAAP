@@ -1,0 +1,43 @@
+% Reference: Simcenter Nastran 2306.5000 SOL 144 archived output of the pyNastran N2A BWB model
+% (input/bwb_saero_trim.f06; deck input/bwb_saero_trim.bdf + bwb_geom.blk; provenance in input/SOURCE.md).
+% Level: other code (not an experiment). NX was not run here; every number below is copied from the f06.
+% Units: lbf, in, s (psi). Half model (AEROS SYMXZ 1). TRIM 1: Mach 0.789, q 1.5 psi, PITCH 0, URDD3 2.5, URDD5 0.
+kind          reference
+source        input/bwb_saero_trim.f06
+level         other code
+
+% f06 lines 610-614, "AEROELASTIC TRIM VARIABLES" (PAGE 23)
+trim.alpha_rad          1.047265E-01
+trim.alpha_deg          6.000390E+00        % f06 line 635 "ANGLE OF ATTACK"
+trim.tflap_rad         -4.541439E-01
+trim.tflap_deg        -26.0197              % = -4.541439E-01 rad * 180/pi (computed)
+trim.hinge_moment_lbf_in  1.672770E+06      % f06 line 623
+
+% f06 lines 481-530, "NON-DIMENSIONAL STABILITY AND CONTROL DERIVATIVE COEFFICIENTS" (PAGE 17-18), per rad
+% rigid unsplined / rigid splined / elastic restrained / elastic unrestrained
+deriv.ANGLEA.CZ   3.818543E+00   3.732117E+00  -1.957005E-01   3.960996E+00
+deriv.ANGLEA.CMY -2.940275E+01  -2.868879E+01   1.824203E+00  -3.089539E+01
+deriv.PITCH.CZ    7.604772E+01   7.370462E+01   9.645222E+00   7.758674E+01
+deriv.PITCH.CMY  -6.133650E+02  -5.940112E+02  -9.262667E+01  -6.314225E+02
+deriv.TFLAP.CZ    5.446103E-01   5.287380E-01   3.273239E-01   3.566317E-01
+deriv.TFLAP.CMY  -5.280177E+00  -5.149053E+00  -3.120622E+00  -3.453463E+00
+% the 'elastic restrained' column is not usable: the SUPORT warning 3035 (f06 line 446) says the support
+% does not hold the rigid body motion; its ANGLEA CZ has the opposite sign of the rigid one.
+
+% f06 lines 545-550, hinge moment derivatives (PAGE 19), lbf in per rad
+hinge.ANGLEA   -1.182591E+06   1.878529E+05  -3.780457E+06
+hinge.TFLAP    -5.072132E+06  -2.845695E+06  -3.332897E+06
+% columns: rigid, elastic restrained, elastic unrestrained
+
+% f06 lines 652-653 and 675-676, total vehicle CZ / CL at the trim point
+monitor.structural.CL  1.499028E-01  1.040371E-01  2.539398E-01
+monitor.aerodynamic.CL 1.517355E-01  1.072189E-01  2.589544E-01
+% columns: rigid air, restrained increment, balance (f06 PAGE 24)
+
+% grid point weight (f06 lines 379-400, PAGE 14): mass 1.126151E+05 lbm, cg x 8.661351E+02 in
+gpwg.mass_lbm      1.126151E+05
+gpwg.cg_x_in       8.661351E+02
+gpwg.cg_y_in       1.506179E+02
+gpwg.cg_z_in       2.396737E+01
+
+% pressure coefficients of the 225 aero boxes: reference_nx_sol144_pressure.txt (f06 lines 701-1044)

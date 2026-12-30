@@ -1,0 +1,12 @@
+kind          grid_study
+title         "TSD grid convergence, TM-4227 wing, M 0.896, alpha 5.30 deg (consistency, not validation)"
+note          "cn_eta = integral (Cp_lower - Cp_upper) d(x/c) over the experiment's taps; max_dcp_vs_main (48 x 16) over x/c 0.05 - 0.95 at the three stations"
+
+table grids
+  tsd_nx  tsd_ny  CL  shock_eta028  shock_eta062  cn_eta028  cn_eta062  cn_eta091  max_dcp_vs_main
+  24  8  0.2657  0.5607  0.5202  0.1886  0.2095  0.1531  0.1461
+  48  16  0.2594  0.5513  0.5103  0.2027  0.2196  0.1609  0.0000
+  72  16  0.2604  0.5481  0.5069  0.2080  0.2346  0.1622  0.0534
+  48  24  0.2563  0.5308  0.4897  0.2010  0.2156  0.1548  0.0268
+  96  24  0.2578  0.5465  0.5052  0.2061  0.2320  0.1576  0.0781
+end

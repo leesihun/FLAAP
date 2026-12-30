@@ -1,0 +1,37 @@
+number          44
+folder          44_trim_experiment_full_aircraft
+capability      "강체 전기체의 양력, 피칭 모멘트와 꼬리 기여"
+analysis        trim
+regime          subsonic
+complexity      complex
+level           experiment
+reference       NACA TN 2381, Lichtenstein, Langley 안정성 풍동 시험 (45도 후퇴익 - 동체 - 수평꼬리 강체 모델, M 0.13)
+config          input/config_WFH_LM.txt
+deck            44_trim_experiment_full_aircraft.pptx
+grade           limited
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        양력 기울기는 시험과 −2.7 ~ +4.2 % (읽기 불확도 안)이고 정적 여유는 +1.6 %이지만, 꼬리의 안정 기여는 꼬리 위치 9곳에서 +3 ~ +20 %로 FLAAP의 꼬리가 더 효과적이다. 시험 모델이 강체라 트림의 공력 절반만 검증했고 트림 받음각, 승강타 각, 탄성 트림은 비교하지 못했다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "양력 기울기 CL_alpha"  "날개 W"  1/deg  0.0563  0.054  4.26  "TN 2381 그림 5 (인쇄 p.21, 그림에서 읽음, 불확도 0.004)"
+  "양력 기울기 CL_alpha"  "날개+동체 W+F"  1/deg  0.0575  0.057  0.93  "TN 2381 그림 5 (인쇄 p.21, 그림에서 읽음, 불확도 0.004)"
+  "양력 기울기 CL_alpha"  "W+F+V+H, 꼬리 LM"  1/deg  0.0642  0.066  -2.67  "TN 2381 그림 5 (인쇄 p.21, 그림에서 읽음, 불확도 0.004)"
+  "-Cm_alpha"  "W+F+V+H, 꼬리 LM"  1/deg  0.01135  0.0115  -1.28  "TN 2381 그림 5 (인쇄 p.21, 그림에서 읽음, 불확도 0.002)"
+  "정적 여유 -Cm_a/CL_a"  "W+F+V+H, 꼬리 LM"  c  0.1767  0.174  1.58  "TN 2381 그림 5 (인쇄 p.21)"
+  "꼬리 안정 기여 -(dCm_alpha)_H"  "꼬리 위치 LF"  1/deg  0.01007  0.0094  7.14  "TN 2381 그림 8a (인쇄 p.26, 불확도 0.0005)"
+  "꼬리 안정 기여 -(dCm_alpha)_H"  "꼬리 위치 LM"  1/deg  0.01101  0.0095  15.94  "TN 2381 그림 8a (인쇄 p.26, 불확도 0.0005)"
+  "꼬리 안정 기여 -(dCm_alpha)_H"  "꼬리 위치 LR"  1/deg  0.01192  0.0103  15.71  "TN 2381 그림 8a (인쇄 p.26, 불확도 0.0005)"
+  "꼬리 안정 기여 -(dCm_alpha)_H"  "꼬리 위치 CF"  1/deg  0.01380  0.013  6.16  "TN 2381 그림 8a (인쇄 p.26, 불확도 0.0005)"
+  "꼬리 안정 기여 -(dCm_alpha)_H"  "꼬리 위치 CM"  1/deg  0.01510  0.0138  9.44  "TN 2381 그림 8a (인쇄 p.26, 불확도 0.0005)"
+  "꼬리 안정 기여 -(dCm_alpha)_H"  "꼬리 위치 CR"  1/deg  0.01629  0.0136  19.78  "TN 2381 그림 8a (인쇄 p.26, 불확도 0.0005)"
+  "꼬리 안정 기여 -(dCm_alpha)_H"  "꼬리 위치 UF"  1/deg  0.01808  0.0163  10.94  "TN 2381 그림 8a (인쇄 p.26, 불확도 0.0005)"
+  "꼬리 안정 기여 -(dCm_alpha)_H"  "꼬리 위치 UM"  1/deg  0.01936  0.0181  6.97  "TN 2381 그림 8a (인쇄 p.26, 불확도 0.0005)"
+  "꼬리 안정 기여 -(dCm_alpha)_H"  "꼬리 위치 UR"  1/deg  0.02071  0.0201  3.05  "TN 2381 그림 8a (인쇄 p.26, 불확도 0.0005)"
+end
+
+table causes
+  item  gap  cause  status
+  "꼬리 안정 기여 (dCm_alpha)_H"  "+3 ~ +20 %"  "FLAAP의 꼬리가 시험보다 3 ~ 20 % 더 효과적이다 (CR +20 %, LM과 LR +16 %): 내림흐름 dε/dα가 FLAAP 0.30 ~ 0.44, 시험 0.32 ~ 0.52. 꼬리 단독 양력 기울기 (+4 %)는 차이의 일부만 설명하고 꼬리 격자 (LM에서 1.0 % 이내)는 영향이 없었다."  candidate
+  "꼬리 기여 차이의 원인 후보"  "-"  "평면 후류와 비점성 가정: 동체 후류 / 경계층 속 꼬리의 효율 저하, 말려 올라가는 후류, 날개-동체 접합부와 꼬리의 점성 간섭이 반영되지 않는다. 아직 시험하지 않았다."  candidate
+end

@@ -1,0 +1,22 @@
+% FLAAP config - TN 2563 straight wing, 0.4 span aileron, FULL span restrained model (check of the antisymmetric half model)
+model        trim
+mode         control
+title        TN 2563 straight wing 0.4 aileron, full span
+structure    nastran
+structure_file  spar_straight_full.bdf
+units        si
+symmetry     none
+spline_scope surface
+nmodes       24
+surface1     wing_r, 0.0000000, 0.0, 0.0, 0.2102069, 0.0289034, 0.6096000, 0.0, 0.0945931, 10, 40
+surface2     wing_l, 0.0289034, -0.6096000, 0.0, 0.0945931, 0.0000000, 0.0, 0.0, 0.2102069, 10, 40
+control1     aileron, wing_r, 0.7, 0.6000, 1.0000
+control2     aileron, wing_l, 0.7, 0.0000, 0.4000, 1.0, antisym
+control      aileron
+effectiveness_output roll
+amplitude_deg 1.0
+mach         0.0
+density      1.225
+velocities   2, 68.49, 59
+velocity     48.4268
+output_dir   ../output/control_straight_0.4_fullspan

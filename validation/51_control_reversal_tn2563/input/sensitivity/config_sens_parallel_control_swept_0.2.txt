@@ -1,0 +1,21 @@
+% FLAAP config - NACA TN 2563 swept wing, 0.2 span 0.3c aileron: control effectiveness and reversal
+% (restrained half wing, antisymmetric aero = aileron roll). Spar EI, GJ: digitised design curves (Fig. 10)
+% times one constant each so that Table II static deflection / twist are reproduced (calibration.json).
+model        trim
+mode         control
+title        sensitivity parallel: swept spar parallel to the quarter-chord line (45 deg) - swept 0.2 control
+structure    nastran
+structure_file  spar_parallel_swept.bdf
+units        si
+symmetry     antisymmetric
+nmodes       16
+surface1     wing, 0.0000000, 0.0, 0.0, 0.2102069, 0.6385034, 0.6096000, 0.0, 0.0945931, 10, 40
+control1     aileron, wing, 0.7, 0.8000, 1.0000
+control      aileron
+effectiveness_output roll
+amplitude_deg 1.0
+mach         0.0
+density      1.225
+velocities   2, 92.73, 111
+velocity     48.4268
+output_dir   ../../output/sens_parallel_control_swept_0.2

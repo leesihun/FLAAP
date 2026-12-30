@@ -1,0 +1,100 @@
+# --- wing image in the root plane: symmetric ---
+# Diagnosis: angle that the attached VLM needs to carry the measured spanwise cl (diagnosis only, no fit enters FLAAP)
+# geo = geometric angle + FLAAP elastic twist; required = angle for which the VLM gives the measured cl (same wake / induced flow);
+# missing = geo - required; ratio = required / geo.  A zero-angle offset gives the same 'missing' at 5 and 10 deg,
+# a lift-slope loss gives a constant 'ratio'.
+
+table diagnosis_5deg_symmetric
+  eta  cl_measured  cl_FLAAP  geo_deg  required_deg  missing_deg  ratio
+  0.010  0.1812  0.4993  5.007  -5.233  10.240  -1.045
+  0.073  0.3134  0.4999  5.050  4.182  0.867  0.828
+  0.135  0.3420  0.5006  5.089  3.566  1.523  0.701
+  0.198  0.3619  0.5008  5.125  3.644  1.481  0.711
+  0.260  0.3866  0.5005  5.159  4.359  0.799  0.845
+  0.323  0.3965  0.4993  5.189  4.280  0.908  0.825
+  0.385  0.4041  0.4971  5.216  4.356  0.861  0.835
+  0.448  0.4113  0.4936  5.241  4.589  0.652  0.876
+  0.510  0.4125  0.4884  5.262  4.626  0.636  0.879
+  0.573  0.4081  0.4810  5.281  4.522  0.759  0.856
+  0.635  0.4032  0.4707  5.296  4.657  0.639  0.879
+  0.698  0.3914  0.4561  5.309  4.531  0.778  0.853
+  0.760  0.3754  0.4351  5.319  4.388  0.931  0.825
+  0.823  0.3585  0.4040  5.326  4.750  0.576  0.892
+  0.885  0.3210  0.3552  5.331  4.409  0.923  0.827
+  0.948  0.2762  0.2688  5.334  5.037  0.297  0.944
+end
+mean_5deg_symmetric  (0.25<eta<0.8)  missing 0.777 deg   ratio 0.852
+lift_FLAAP_5deg_symmetric 5.0179 N   lift_integral_of_measured_cl 3.9784 N
+
+table diagnosis_10deg_symmetric
+  eta  cl_measured  cl_FLAAP  geo_deg  required_deg  missing_deg  ratio
+  0.010  0.4526  0.9958  10.014  -0.404  10.419  -0.040
+  0.073  0.5413  0.9967  10.098  4.234  5.864  0.419
+  0.135  0.6361  0.9972  10.176  6.881  3.294  0.676
+  0.198  0.7002  0.9966  10.248  8.071  2.177  0.788
+  0.260  0.7307  0.9946  10.314  8.144  2.170  0.790
+  0.323  0.7487  0.9909  10.374  8.290  2.083  0.799
+  0.385  0.7557  0.9851  10.428  8.213  2.215  0.788
+  0.448  0.7597  0.9769  10.476  8.514  1.962  0.813
+  0.510  0.7487  0.9655  10.518  8.200  2.318  0.780
+  0.573  0.7317  0.9500  10.555  7.724  2.830  0.732
+  0.635  0.7237  0.9288  10.585  7.987  2.599  0.754
+  0.698  0.7119  0.8993  10.611  8.095  2.516  0.763
+  0.760  0.6940  0.8576  10.630  8.069  2.562  0.759
+  0.823  0.6769  0.7961  10.645  8.886  1.758  0.835
+  0.885  0.6295  0.6996  10.654  9.297  1.357  0.873
+  0.948  0.5360  0.5293  10.659  10.110  0.548  0.949
+end
+mean_10deg_symmetric  (0.25<eta<0.8)  missing 2.372 deg   ratio 0.774
+lift_FLAAP_10deg_symmetric 9.8330 N   lift_integral_of_measured_cl 7.4062 N
+
+# --- wing image in the root plane: none ---
+# Diagnosis: angle that the attached VLM needs to carry the measured spanwise cl (diagnosis only, no fit enters FLAAP)
+# geo = geometric angle + FLAAP elastic twist; required = angle for which the VLM gives the measured cl (same wake / induced flow);
+# missing = geo - required; ratio = required / geo.  A zero-angle offset gives the same 'missing' at 5 and 10 deg,
+# a lift-slope loss gives a constant 'ratio'.
+
+table diagnosis_5deg_none
+  eta  cl_measured  cl_FLAAP  geo_deg  required_deg  missing_deg  ratio
+  0.010  0.1812  0.1411  5.006  8.228  -3.221  1.643
+  0.073  0.3134  0.2816  5.044  6.462  -1.418  1.281
+  0.135  0.3420  0.3469  5.080  4.712  0.367  0.928
+  0.198  0.3619  0.3857  5.113  4.381  0.732  0.857
+  0.260  0.3866  0.4107  5.144  4.892  0.251  0.951
+  0.323  0.3965  0.4273  5.172  4.685  0.487  0.906
+  0.385  0.4041  0.4380  5.198  4.677  0.521  0.900
+  0.448  0.4113  0.4443  5.221  4.853  0.368  0.929
+  0.510  0.4125  0.4467  5.241  4.846  0.395  0.925
+  0.573  0.4081  0.4454  5.259  4.709  0.550  0.895
+  0.635  0.4032  0.4400  5.274  4.819  0.455  0.914
+  0.698  0.3914  0.4296  5.286  4.672  0.614  0.884
+  0.760  0.3754  0.4124  5.296  4.512  0.783  0.852
+  0.823  0.3585  0.3849  5.303  4.862  0.441  0.917
+  0.885  0.3210  0.3397  5.307  4.509  0.798  0.850
+  0.948  0.2762  0.2579  5.310  5.130  0.180  0.966
+end
+mean_5deg_none  (0.25<eta<0.8)  missing 0.506 deg   ratio 0.903
+lift_FLAAP_5deg_none 4.1971 N   lift_integral_of_measured_cl 3.9784 N
+
+table diagnosis_10deg_none
+  eta  cl_measured  cl_FLAAP  geo_deg  required_deg  missing_deg  ratio
+  0.010  0.4526  0.2815  10.013  30.346  -20.334  3.031
+  0.073  0.5413  0.5615  10.087  8.514  1.573  0.844
+  0.135  0.6361  0.6909  10.158  9.081  1.077  0.894
+  0.198  0.7002  0.7674  10.223  9.485  0.738  0.928
+  0.260  0.7307  0.8161  10.285  9.150  1.134  0.890
+  0.323  0.7487  0.8479  10.341  9.055  1.286  0.876
+  0.385  0.7557  0.8681  10.391  8.817  1.574  0.849
+  0.448  0.7597  0.8796  10.437  9.008  1.429  0.863
+  0.510  0.7487  0.8835  10.477  8.612  1.865  0.822
+  0.573  0.7317  0.8802  10.512  8.073  2.439  0.768
+  0.635  0.7237  0.8690  10.541  8.288  2.253  0.786
+  0.698  0.7119  0.8481  10.566  8.359  2.207  0.791
+  0.760  0.6940  0.8139  10.585  8.302  2.282  0.784
+  0.823  0.6769  0.7594  10.598  9.096  1.502  0.858
+  0.885  0.6295  0.6701  10.607  9.487  1.120  0.894
+  0.948  0.5360  0.5087  10.612  10.286  0.326  0.969
+end
+mean_10deg_none  (0.25<eta<0.8)  missing 1.862 deg   ratio 0.822
+lift_FLAAP_10deg_none 8.2275 N   lift_integral_of_measured_cl 7.4062 N
+

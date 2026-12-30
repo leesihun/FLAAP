@@ -1,0 +1,37 @@
+% FLAAP vs Simcenter Nastran 2306 SOL 144 (archived f06), N2A BWB half model, Mach 0.789, q 1.5 psi, 2.5 g, PITCH 0
+% reference level: other code (not experiment).  diff % = 100 (FLAAP / NX - 1)
+
+TRIM (40 elastic modes + plunge + pitch)
+quantity                                     NX         mean     energy  parabolic   (mean %) (energy %)
+alpha [deg]                              6.0004       5.9233     5.9658     5.9696     -1.28%     -0.58%  (parabolic -0.51%)
+flap angle [deg]                         -26.02      -15.178    -21.509    -22.072    -41.67%    -17.34%  (parabolic -15.17%)
+flap hinge moment [N m]                1.89e+05   1.8968e+05  1.898e+05 1.8981e+05     +0.36%     +0.43%  (parabolic +0.43%)
+CL at trim                         NX structural 0.25394 / aerodynamic 0.25895 (f06 balance column) ; FLAAP CL_trim energy 0.2564 (+0.97% / -0.99%)
+
+PRESSURE COEFFICIENT dCp per box at the trim point (225 boxes, area weighted), FLAAP vs NX
+  mean       all (225 boxes) rel L2 1.1% ; flap (15 boxes) rel L2 0.3% ; rest (210 boxes) rel L2 1.2%
+  energy     all (225 boxes) rel L2 1.1% ; flap (15 boxes) rel L2 0.4% ; rest (210 boxes) rel L2 1.1%
+  parabolic  all (225 boxes) rel L2 1.1% ; flap (15 boxes) rel L2 0.4% ; rest (210 boxes) rel L2 1.1%
+
+DERIVATIVES per rad (direct static solve of the FE, 10 modes, rigid-body modes plunge+pitch; elastic unrestrained = NX 4th column)
+derivative       column             NX      energy      diff        mean      diff   parabolic      diff
+alpha CL         rigid(unspl)      3.8185      3.8185    +0.00%      3.8185    +0.00%      3.8185    +0.00%
+alpha CL         unrestrained       3.961      3.9796    +0.47%      3.8191    -3.58%      3.9908    +0.75%
+alpha Cm         rigid(unspl)     -29.403     -29.403    -0.00%     -29.403    -0.00%     -29.403    -0.00%
+alpha Cm         unrestrained     -30.895     -30.938    +0.14%     -29.368    -4.94%     -31.047    +0.49%
+pitch_rate CL    rigid(unspl)      76.048      76.048    -0.00%      76.048    -0.00%      76.048    -0.00%
+pitch_rate CL    unrestrained      77.587       78.77    +1.53%      75.885    -2.19%      78.972    +1.79%
+pitch_rate Cm    rigid(unspl)     -613.37     -613.36    -0.00%     -613.36    -0.00%     -613.36    -0.00%
+pitch_rate Cm    unrestrained     -631.42     -639.31    +1.25%     -611.09    -3.22%     -641.28    +1.56%
+tflap CL         rigid(unspl)     0.54461     0.54461    -0.00%     0.54461    -0.00%     0.54461    -0.00%
+tflap CL         unrestrained     0.35663     0.41841   +17.32%     0.51962   +45.70%     0.41142   +15.36%
+tflap Cm         rigid(unspl)     -5.2802     -5.2802    -0.00%     -5.2802    -0.00%     -5.2802    -0.00%
+tflap Cm         unrestrained     -3.4535     -4.0427   +17.06%     -5.0346   +45.78%     -3.9741   +15.08%
+
+rigid splined NX column (not reproduced: FLAAP has no splining loss): tflap CL 0.52874, alpha CL 3.7321  (NX splined / unsplined: 0.971, 0.977)
+
+Ratios that decide the trim flap angle
+  energy    Cm_tflap/CL_tflap = -9.662 ; Cm_alpha/CL_alpha = -7.774
+  mean      Cm_tflap/CL_tflap = -9.689 ; Cm_alpha/CL_alpha = -7.690
+  parabolic Cm_tflap/CL_tflap = -9.660 ; Cm_alpha/CL_alpha = -7.780
+  NX        Cm_tflap/CL_tflap = -9.684 ; Cm_alpha/CL_alpha = -7.800

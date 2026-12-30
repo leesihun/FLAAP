@@ -1,0 +1,25 @@
+number          41
+folder          41_trim_steady_roll_ha144d_sol144
+capability      "정적 트림: 정상 롤"
+analysis        trim
+regime          subsonic
+complexity      complex
+level           other code
+reference       MSC Nastran 2023.1 Aeroelastic Analysis User's Guide, Example HA144D (SOL 144), Listing 7-17: 트림 변수 (PDF 310쪽), 옆방향 안정 · 조종 미계수 (PDF 309쪽)
+config          input/config_ha144d_trim1.txt
+deck            41_trim_steady_roll_ha144d_sol144.pptx
+grade           good
+% good: every headline quantity within 5 %; usable: within 15 % and trends right; limited: larger gap or only part comparable
+headline        전진익 + 카나드 + 수직꼬리 비행기 (Mach 0.9, q 1200 psf)의 정상 롤 트림 (보조익 25° 고정)에서 방향타 1.1787°는 MSC Nastran SOL 144의 1.1796°와 −0.07 %, 롤 각속도 pb/2V는 +0.10 %, 옆미끄럼각은 −1.9 % (−1.064° 대 −1.045°)이고, 미계수는 강체 열이 같고 restrained 열은 1.8 % 안이다. 옆미끄럼각 차이는 restrained roll_rate와 aileron 미계수의 작은 차이에서 나오는 것이 대수적으로 확인됐다. 비교 대상은 실험이 아니라 다른 해석 프로그램이고, 덱은 가이드 목록에서 옮겨 적은 것이다.
+
+table compare
+  quantity  condition  unit  flaap  reference  diff_pct  source
+  "방향타 (RUDDER)"  "M 0.9, q 1200 psf, 보조익 25° 고정"  rad  0.02057208  0.02058725  -0.07  "Listing 7-17, AEROELASTIC TRIM VARIABLES (PDF 310쪽)"
+  "롤 각속도 pb/2V (ROLL)"  "같은 조건"  "-"  0.2603025  0.2600432  0.10  "Listing 7-17, ROLL (PDF 310쪽)"
+  "옆미끄럼각 (SIDES)"  "같은 조건"  rad  -0.01857746  -0.01823546  -1.88  "Listing 7-17, SIDES (PDF 310쪽)"
+  "CY_beta (restrained)"  "q 1200 psf"  "1/rad"  -0.669410  -0.669750  0.05  "Listing 7-17 미계수 표, SIDES의 CY (PDF 309쪽)"
+  "Cn_beta (restrained)"  "q 1200 psf"  "1/rad"  0.242413  0.242540  -0.05  "Listing 7-17 미계수 표, SIDES의 CMZ (PDF 309쪽)"
+  "Cl_aileron (restrained)"  "q 1200 psf"  "1/rad"  0.299042  0.299337  -0.10  "Listing 7-17 미계수 표, AILERON의 CMX (PDF 309쪽)"
+  "CY_roll_rate (restrained)"  "q 1200 psf"  "1/rad"  0.118853  0.120962  -1.74  "Listing 7-17 미계수 표, ROLL의 CY (PDF 309쪽)"
+  "Cn_roll_rate (restrained)"  "q 1200 psf"  "1/rad"  -0.039791  -0.040538  1.84  "Listing 7-17 미계수 표, ROLL의 CMZ (PDF 309쪽)"
+end

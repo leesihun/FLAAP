@@ -1,0 +1,21 @@
+% Reference (level: other code, NX Nastran 8.5 SOL 144/200) - file input/original_aerobeam.f06 (pyNastran models/aerobeam)
+% Model: MSC Handbook for Aeroelastic Analysis example HA200AD, 30 deg FSW + canard + fin, half-span bar model, M 0.9, q 1200 psf
+case_id  43_trim_ha200ad_aerobeam_nx
+table trim_subcase1_pullout   % f06 lines 688, 692, 723
+  quantity   value       unit
+  alpha      1.385139    deg
+  elev       8.868548E-02  rad
+end
+table trim_subcase3_roll      % f06 lines 1127, 1129, 1134, 1158
+  quantity   value        unit
+  beta       -0.467041    deg
+  roll_pb2V  1.090191E-01 -
+  rudder     8.326637E-03 rad
+end
+table derivatives_subcase1    % f06 lines 446-470 (CZ = -CL)
+  quantity      rigid_unsplined  elastic_restrained  elastic_unrestrained
+  CL_alpha      2.535487         2.960280            3.525197
+  Cm_alpha      -1.435465        -1.676985           -2.074703
+  CL_q          6.037141         6.041092            7.530925
+  Cm_q          -4.976997        -4.912075           -5.942733
+end

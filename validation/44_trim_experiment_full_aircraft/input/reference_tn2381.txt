@@ -1,0 +1,79 @@
+% Reference values for validation case 44 (stability of a wing-fuselage-tail model, wind-tunnel experiment).
+% Source: NACA TN 2381, Lichtenstein, "Effects of horizontal-tail position ... on the static longitudinal stability ... of a
+%   45 deg sweptback wing-fuselage-tail model" (Langley stability tunnel).   NTRS 19930087864
+%   URL https://ntrs.nasa.gov/api/citations/19930087864/downloads/19930087864.pdf
+%   Local copy (not in the repository): validation/research/run_2026-12-16/full_exp/trim/tn2381/tn2381.pdf
+%   SHA-256 4aadbb04dc98b42dc89d172625e2f6af51f9fa1abc37b8a9b29b724f18e2590b
+% The scan was rendered with PyMuPDF and read from the PNG.  Page numbers: printed page numbers where stated, otherwise PDF page.
+% Values marked "read from figure" carry the stated reading uncertainty.
+% LIMITS OF THIS REFERENCE: rigid wind-tunnel model, tail incidence 0 only (no elevator, no incidence change), M 0.13,
+%   Re 0.71e6; no stiffness data -> it validates the AERODYNAMIC half of a trim analysis only (CL_alpha, Cm_alpha, downwash,
+%   neutral point), not the aeroelastic half.
+
+kind reference
+source "NACA TN 2381"
+
+% ---- test conditions (PDF p.6) ----
+dynamic_pressure_psf   24.9
+mach                   0.13
+reynolds_mac           0.71e6
+moment_reference       quarter chord of the wing mean aerodynamic chord (x = 20 in from the fuselage nose)
+
+% ---- Table I (printed p.13) and Figs. 2, 3 ----
+table table_I_geometry
+item                          value      unit
+fuselage_length               40.0       in
+fuselage_fineness_ratio       6.67       -
+fuselage_max_diameter         6.0        in       (circular-arc profile, max at mid length; Fig. 2)
+wing_aspect_ratio             4.0        -
+wing_taper_ratio              0.6        -
+wing_quarter_chord_sweep      45         deg
+wing_airfoil                  NACA_65A008 -
+wing_area                     324        in2
+wing_span                     36         in
+wing_mac                      9.19       in
+wing_root_chord_LE_x          8.94       in       (Fig. 2; consistent: c/4 of the m.a.c. at x = 20 in)
+htail_aspect_ratio            4.0        -
+htail_taper_ratio             0.6        -
+htail_quarter_chord_sweep     45         deg
+htail_area                    64.8       in2      (0.2 S_W)
+htail_span                    16.10      in
+vtail_aspect_ratio            1.0        -
+vtail_area                    48.6       in2
+vtail_span                    6.97       in
+end
+
+% tail length ratio l / c_W, from the quarter chord of the wing m.a.c. to that of the tail m.a.c. (Table I); heights above the
+% fuselage axis (Fig. 3): lower 0, centre 0.50 b_V = 3.49 in, upper 0.93 b_V = 6.48 in
+table tail_length_ratio
+height  F      M      R
+upper   2.42   2.58   2.75
+center  2.07   2.24   2.40
+lower   1.66   1.82   1.98
+end
+
+% ---- Fig. 8a (printed p.26): tail contribution (Delta Cm_alpha)_H per degree at alpha = 0, wing on; read from figure, +-0.0005 ----
+table fig8a_dCm_alpha_H_per_deg
+position  l_over_c  value
+LF        1.66      -0.0094
+LM        1.82      -0.0095
+LR        1.98      -0.0103
+CF        2.07      -0.0130
+CM        2.24      -0.0138
+CR        2.40      -0.0136
+UF        2.42      -0.0163
+UM        2.58      -0.0181
+UR        2.75      -0.0201
+end
+% wing off, lower tail, l/c about 1.8: -0.0193 (read from figure)
+% Downwash parameter d(eps)/d(alpha) (text, PDF p.10): from about 0.50 (lower) to about 0.35 (upper); the dashed lines of Fig. 8
+% use (Delta Cm_alpha)_H = -a_H (S_H / S_W) (l / c_W) (1 - d eps / d alpha) with a_H = 0.054 per degree, the wing-alone value.
+
+% ---- Fig. 5 (printed p.21): straight-flow characteristics, CL and Cm against alpha; read from figure ----
+% reading uncertainty: CL +-0.02, Cm +-0.01, slopes over -2.5 .. 6 deg +-0.004 per deg (CL) and +-0.002 per deg (Cm)
+table fig5_slopes_per_deg
+configuration            CL_alpha  Cm_alpha
+W                        0.054     0.000
+W+F                      0.057     0.000
+W+F+V+H_LM               0.066     -0.0115
+end

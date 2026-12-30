@@ -1,0 +1,22 @@
+% FLAAP config - stability derivatives of a free-flying aircraft read from a Nastran SOL 144 run deck: the
+% forward-swept-wing / canard airplane of MSC Nastran example HA144A (Aeroelastic Analysis User's Guide,
+% Listing 7-1, guide pp. 207-214), TRIM 1: M 0.9, q = 40 psf.
+% ha144a.bdf is written by validation/fsw_airplane/ha144a_trim.py --write-deck (fixed 8-column cards).
+% structure: FLAAP solves the deck's beam / RBAR / CONM2 model itself (SPC = 1 from the case control).
+% aero_deck: CAERO1 / PAERO1 panels, SPLINE2 beam splines (SET1 grids, CORD2R axes), AESURF ELEV with its
+% CORD2R hinge frame and AELIST boxes, DMI W2GJ (0.1 deg wing incidence), AEROS reference values (c 10 ft,
+% b 40 ft, S 200 ft^2, moments about the RCSID origin x = 15 ft) and XZ symmetry.  Monitor cards are listed
+% in the log as skipped.  Compare the restrained / unrestrained derivatives with Listing 7-2.
+model            trim
+mode             derivatives
+title            HA144A FSW airplane from its Nastran deck - derivatives at M 0.9, q 40 psf
+structure        nastran
+structure_file   ha144a.bdf
+units            ft_slug_s
+aero_deck        ha144a.bdf
+rigid_body_axes  plunge, pitch
+rigid_modes      true
+mach             0.9
+density          1.225
+velocity         55.91846       # q = 1915.21 Pa = 40 psf (TRIM 1)
+output_dir       ../output/derivs_q40

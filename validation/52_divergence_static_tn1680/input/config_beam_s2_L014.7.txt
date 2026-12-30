@@ -1,0 +1,27 @@
+% NACA TN 1680 Series 2, -Lambda 14.7 deg: beam on the elastic axis (Table I (EI)r, (GJ)r) + DLM, k = 0, Mach 0;
+% root edge perpendicular to the axis, root-edge midpoint = beam root; aero on the tilted rectangle (3 streamwise strips)
+% Reference: input/reference_tn1680.txt (TN 1680 Table I, report p. 22).
+model trim
+mode divergence
+title TN1680 S2 -14.7 beam+DLM
+structure beam
+beam_span 0.609600
+beam_chord 0.105038
+beam_ea 0.5
+beam_ei 9.470388e+00
+beam_gj 1.429168e+01
+beam_mass 6.978918e-01
+beam_inertia 6.006940e-04
+beam_sweep -14.7
+nelem 40
+nmodes 12
+struct_translate -0.003382, 0.012891, 0.0
+symmetry symmetric
+surface1 root_tri, 0.0, 0.0, 0.0, 0.0, -0.006764, 0.025782, 0.0, 0.105038, 16, 3
+surface2 body, -0.006764, 0.025782, 0.0, 0.105038, -0.154691, 0.589646, 0.0, 0.105038, 16, 59
+surface3 tip_tri, -0.154691, 0.589646, 0.0, 0.105038, -0.056416, 0.615428, 0.0, 0.0, 16, 3
+bref 0.050800
+mach 0
+density 1.225
+plots false
+output_dir ../output/beam_s2_L014.7

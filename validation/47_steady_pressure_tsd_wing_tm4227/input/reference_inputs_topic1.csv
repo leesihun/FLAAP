@@ -1,0 +1,59 @@
+source,quantity,value,unit,source_file,pdf_page,printed_page,table_or_figure,note
+TM-4227,root chord,5.70,in,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,4,2,text 'Model',Fig. 2 gives 5.697
+TM-4227,root chord (figure),5.697,in,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,34,32,Figure 2,"root LE (3.783, 0.5), root TE (9.480, 0.5) in model axes X, Y"
+TM-4227,tip chord,1.81,in,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,4,2,text 'Model',"Fig. 2 gives 1.814; tip LE (6.265, 3.254), tip TE (8.078, 3.256)"
+TM-4227,leading-edge sweep,42,deg,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,4,2,text 'Model'; Figure 2,swept back
+TM-4227,trailing-edge sweep,-27,deg,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,4,2,text 'Model'; Figure 2,trailing edge swept FORWARD 27 deg
+TM-4227,semispan b/2,2.76,in,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,3,1,Symbols,Fig. 2 gives 2.754 from the 0.5 in fairing to the tip
+TM-4227,aspect ratio,1.47,-,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,4,2,text 'Model',
+TM-4227,planform area,10.343,in^2,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,4,2,text 'Model',
+TM-4227,mean geometric chord,3.76,in,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,3,1,Symbols,Reynolds number reference length
+TM-4227,airfoil,NACA 64A-105 (5 % thick),-,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,4,2,text 'Model'; Tables I and II,"theoretical ordinates Table I pdf p8-9, measured ordinates Table II from pdf p10"
+TM-4227,root offset from tunnel wall,0.5,in,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,4,2,text 'Model'; Figure 2; Table III,"aerodynamic fairing (glove) between wing and wall, measured glove coordinates Table III"
+TM-4227,pressure stations 2y/b,0.28; 0.62; 0.91,-,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,4,2,text 'Model'; Table IV(a),87 orifices
+TM-4227,test gas,"nitrogen (cryogenic), real-gas data reduction (Beattie-Bridgeman)",-,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,6,4,Data Reduction,
+TM-4227,transition,free (no trips),-,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,3,1,Summary,
+TM-4227,test section,"13 x 13 in adaptive wall (2-D section), model spans 25 % of tunnel width",-,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,5,3,Procedures,"residual wall corrections dM, dalpha in Table VI"
+TM-4227,Fig 10(c) M nominal / corrected,0.900 / 0.891,-,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,32,30,Table VI,caption of Fig. 10(c) (pdf p84) prints M = 0.892
+TM-4227,Fig 10(c) alpha nominal / corrected,-0.020 / 0.200,deg,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,32,30,Table VI,"dalpha_abs 0.220, dM -0.009"
+TM-4227,Fig 10(d) M nominal / corrected,0.901 / 0.907,-,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,32,30,Table VI,dM +0.006; asterisk: two or more wall-adaptation iterations
+TM-4227,Fig 10(d) alpha nominal / corrected,2.020 / 2.040,deg,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,32,30,Table VI,dalpha_abs 0.020
+TM-4227,Fig 10(e) M nominal / corrected,0.901 / 0.896,-,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,32,30,Table VI,dM -0.005; asterisk
+TM-4227,Fig 10(e) alpha nominal / corrected,5.030 / 5.290,deg,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,32,30,Table VI,caption of Fig. 10(e) (pdf p88) prints 5.30
+TM-4227,Reynolds number of Fig 10,3.76e6,-,NASA_TM4227_Chu_Lawing_1990_thin_semispan_wing_ntrs19930020260.pdf,86,84,Figure 10(d) caption,based on mean geometric chord
+ONERA M6,aspect ratio,3.8,-,onera_m6_nparc/page01.pdf,1,B1,2.1 Wing data,
+ONERA M6,leading-edge sweep,30,deg,onera_m6_nparc/page01.pdf,1,B1,2.1.3,
+ONERA M6,trailing-edge sweep,15.8,deg,onera_m6_nparc/page01.pdf,1,B1,2.1.3,
+ONERA M6,taper ratio,0.562,-,onera_m6_nparc/page01.pdf,1,B1,2.1.5,Fig. B1-1 prints 0.56
+ONERA M6,twist,none,-,onera_m6_nparc/page01.pdf,1,B1,2.1.6,
+ONERA M6,mean aerodynamic chord,0.64607,m,onera_m6_nparc/page01.pdf,1,B1,2.1,
+ONERA M6,semispan b,1.1963,m,onera_m6_nparc/page01.pdf,1,B1,2.1.8,Fig. B1-1: b = 1196.3 mm
+ONERA M6,root chord,805.9,mm,onera_m6_nparc/page38.pdf,1,B1-38,Figure B1-1,
+ONERA M6,quarter-chord sweep,26.7,deg,onera_m6_nparc/page38.pdf,1,B1-38,Figure B1-1,
+ONERA M6,section,"ONERA D symmetric, defined normal to the generator at 40.18 % chord; conical lofting",-,onera_m6_nparc/page01.pdf,1,B1,2.1.10-2.1.11,coordinates: Table B1-1 (page07.pdf) and airfoil.txt (NPARC ASCII copy)
+ONERA M6,pressure stations y/b,0.20; 0.44; 0.65; 0.80; 0.90; 0.95; 0.99,-,onera_m6_nparc/page38.pdf,1,B1-38,Figure B1-1,"23/11 taps upper/lower at stations 1-4, 31/14 at 5-7"
+ONERA M6,test 2308 Mach,0.8395,-,onera_m6_nparc/page20.pdf,1,B1-20,Table B1-14,
+ONERA M6,test 2308 alpha,3.06,deg,onera_m6_nparc/page20.pdf,1,B1-20,Table B1-14,
+ONERA M6,test 2308 Reynolds number,11.72e6,-,onera_m6_nparc/page20.pdf,1,B1-20,Table B1-14,based on MAC 0.64607 m (m6wing.html)
+ONERA M6,data set conditions,M 0.70/0.84/0.88/0.92 x alpha 0-6 deg (tables T2-T31),-,onera_m6_nparc/page056.pdf,1,B1-5,6.3.3 matrix,only test 2308 (T14) is in the NPARC files
+ONERA M6,wall interference corrections,none,-,onera_m6_nparc/page056.pdf,1,B1-5,6.2,
+ONERA M6,sign of NPARC .ex files,second column is -Cp,-,onera_m6_nparc/cp1u.ex,,,line 4,cp1u.ex x=0.03525 gives +1.069; ONERAb114.tec and Table B1-14 give Cp = -1.069
+clipped delta,airfoil,"circular arc, t/c = 0.06",-,NASA_TP2594_Hess_Cazier_Wynne_1986_clipped_delta_ntrs19880019511.pdf,39,37,Figure 1,
+clipped delta,leading-edge sweep,50.4,deg,NASA_TP2594_Hess_Cazier_Wynne_1986_clipped_delta_ntrs19880019511.pdf,39,37,Figure 1,
+clipped delta,span (semispan model),45.08,in,NASA_TP2594_Hess_Cazier_Wynne_1986_clipped_delta_ntrs19880019511.pdf,39,37,Figure 1,
+clipped delta,root chord,63.55,in,NASA_TP2594_Hess_Cazier_Wynne_1986_clipped_delta_ntrs19880019511.pdf,39,37,Figure 1,
+clipped delta,tip chord,9.03,in,NASA_TP2594_Hess_Cazier_Wynne_1986_clipped_delta_ntrs19880019511.pdf,39,37,Figure 1,
+clipped delta,area,1635.88,in^2,NASA_TP2594_Hess_Cazier_Wynne_1986_clipped_delta_ntrs19880019511.pdf,39,37,Figure 1,
+clipped delta,panel aspect ratio,1.242,-,NASA_TP2594_Hess_Cazier_Wynne_1986_clipped_delta_ntrs19880019511.pdf,39,37,Figure 1,
+clipped delta,taper ratio,0.1421,-,NASA_TP2594_Hess_Cazier_Wynne_1986_clipped_delta_ntrs19880019511.pdf,39,37,Figure 1,
+clipped delta,pitch axis,65.22 % root chord,-,NASA_TP2594_Hess_Cazier_Wynne_1986_clipped_delta_ntrs19880019511.pdf,5,3,Model,
+clipped delta,chords A-E y/S,0.332; 0.541; 0.587; 0.694; 0.851,-,NASA_TP2594_Hess_Cazier_Wynne_1986_clipped_delta_ntrs19880019511.pdf,17,15,Table I,"text (pdf p5-6) gives 33.7, 54.6, 59.0, 69.8, 85.6 % span; local chords 45.42, 34.05, 31.55, 25.73, 17.13 in"
+clipped delta,test medium,Freon-12 (not stated as gamma),-,NASA_TP2594_Hess_Cazier_Wynne_1986_clipped_delta_ntrs19880019511.pdf,3,1,Introduction,Reynolds number about 10e6 on mean chord
+clipped delta,leading-edge vortex onset,about 3 deg,deg,NASA_TP2594_Hess_Cazier_Wynne_1986_clipped_delta_ntrs19880019511.pdf,8,6,Steady Pressures,sharp leading edge; vortex affects forward transducers
+clipped delta,TSD comparison,"inviscid small-disturbance code (ref. 7, Mason et al. / Bailey-Ballhaus) vs experiment, M 0.90, alpha 1-4.5 deg",-,NASA_TP2594_Hess_Cazier_Wynne_1986_clipped_delta_ntrs19880019511.pdf,48,46,Figure 12,figure only; agreement good up to alpha = 3 deg
+Wing C,aspect ratio / LE sweep / taper,2.6 / 45 deg / 0.3,-,NASA_TM86683_Keener_1985_WingC_ntrs19860003836.pdf,34,29,Figure 1,
+Wing C,semispan,0.90,m,NASA_TM86683_Keener_1985_WingC_ntrs19860003836.pdf,10,5,Model Description,
+Wing C,thickness root / tip,6 % / 10 %,-,NASA_TM86683_Keener_1985_WingC_ntrs19860003836.pdf,9,4,Wing Design,"supercritical sections, ordinates in Table 1 (pdf p30)"
+Wing C,design Mach / alpha / CL,0.85 / 5 deg / about 0.5,-,NASA_TM86683_Keener_1985_WingC_ntrs19860003836.pdf,9,4,Wing Design,local separation in outer 30 % span at design point
+Wing C,pressure stations eta,0.1; 0.3; 0.5; 0.7; 0.9,-,NASA_TM86683_Keener_1985_WingC_ntrs19860003836.pdf,11,6,Instrumentation,229 orifices
+Wing C,test range,"M 0.25-0.96 at alpha 5 deg, Re 3.4e6-10e6",-,NASA_TM86683_Keener_1985_WingC_ntrs19860003836.pdf,6,1,Summary,Table 3 (pdf p33) lists the runs; tabulations only as microfiche scans (pdf p35-540)

@@ -1,0 +1,27 @@
+% NACA TN 1680 Series 3, -Lambda 15.5 deg: parallelogram plate 5 x 30 x 0.125 in (FE 24 x 36), only 5 in of the wall line, centred on the elastic-axis point, is clamped (clamp_range; the length is an assumption, not in the report); DLM Mach 0, k = 0.
+% E, nu from Table I (EI)r, (GJ)r. Reference: input/reference_tn1680.txt (Table I, report p. 22).
+model trim
+mode divergence
+title TN1680 S3 -15.5 part5
+structure plate
+plate_root_le 0.0, 0.0, 0.0
+plate_root_chord 0.131793
+plate_tip_le -0.203636, 0.734286, 0.0
+plate_tip_chord 0.131793
+plate_nchord 24
+plate_nspan 36
+thickness 0.003175
+material custom
+young 7.252269e+10
+poisson 0.31188
+material_density 2768.0
+clamp y, 0
+clamp_range 0.002397, 0.129397
+nmodes 16
+symmetry symmetric
+surface1 wing, 0.0, 0.0, 0.0, 0.131793, -0.203636, 0.734286, 0.0, 0.131793, 24, 48
+bref 0.063500
+mach 0
+density 1.225
+plots false
+output_dir ../output/part5_s3_L015.5

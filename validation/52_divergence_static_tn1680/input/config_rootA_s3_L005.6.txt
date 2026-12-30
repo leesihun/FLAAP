@@ -1,0 +1,24 @@
+% NACA TN 1680 Series 3, -Lambda 5.6 deg: beam on the elastic axis (Table I (EI)r, (GJ)r) clamped at the report's Root A + DLM
+% on the parallelogram wing (root on the wall, tip streamwise). Reference: input/reference_tn1680.txt (Table I, report p. 22).
+model trim
+mode divergence
+title TN1680 S3 -5.6 Root A
+structure beam
+beam_span 0.762000
+beam_chord 0.127609
+beam_ea 0.5
+beam_ei 2.456561e+01
+beam_gj 3.745108e+01
+beam_mass 1.116127e+00
+beam_inertia 1.501105e-03
+beam_sweep -5.6
+nelem 40
+nmodes 12
+struct_translate 0.000000, 0.000000, 0.0
+symmetry symmetric
+surface1 wing, 0.0, 0.0, 0.0, 0.127609, -0.074358, 0.758363, 0.0, 0.127609, 24, 48
+bref 0.063500
+mach 0
+density 1.225
+plots false
+output_dir ../output/rootA_s3_L005.6

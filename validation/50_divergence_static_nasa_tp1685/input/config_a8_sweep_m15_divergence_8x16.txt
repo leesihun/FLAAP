@@ -1,0 +1,28 @@
+% FLAAP config - static divergence of a forward-swept clamped plate wing, NASA TP-1685 model A = 8, sweep -15 deg
+% (semispan 0.508 m, chord 0.127 m, thickness 2.29 mm, aluminium E = 71 GPa assumed, nu 0.33, rho 2700; 8 x 16 structure + DLM boxes).
+% Origin: keys copied from the GUI run output/studio_nasa_tp1685_a8_sweep_15_trim_8x16/config_resolved.txt
+% (2026-11-29, Studio replay of the validation script validation/nasa_tp1685/nasa_divergence_flutter.py, which is no longer in the tree);
+% the plate geometry is given inline, no external structure file. output_dir moved to ../output/a8_sweep_m15.
+% Reference: input/reference_nasa_tp1685.txt (measured divergence q).
+model             trim
+mode              divergence
+title             NASA TP-1685 A8, sweep -15 deg, divergence
+structure         plate
+plate_root_le     0, 0, 0
+plate_root_chord  0.127
+plate_tip_le      -0.136118, 0.508, 0
+plate_tip_chord   0.127
+thickness         0.00229
+material          custom
+clamp             y, 0
+young             7.1e+10
+poisson           0.33
+material_density 2700
+nmodes            6
+plate_nchord      8
+plate_nspan       16
+symmetry          symmetric
+mach              0
+density           1.225
+surface1          plate, 0, 0, 0, 0.127, -0.136118, 0.508, 0, 0.127, 8, 16
+output_dir        ../output/a8_sweep_m15

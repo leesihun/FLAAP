@@ -1,0 +1,108 @@
+Preflight: PASSED (0 errors, 0 warnings, 7 notices)
+NOTICES: 7 (use --show-defaults or --explain-config to expand)
+== FLAAP tsd/steady: TM-4227 thin wing - TSD steady M 0.892 alpha 0.20
+[stage 1/3] Aerodynamic mesh
+  bref = 0.05194 m (auto: MAC / 2 of the wing surface(s) wing; give bref to override)
+lifting surfaces (one side; AR of the panel with its mirror image, symmetry symmetric):
+  surface         span [m]  area [m2]     AR  taper  LE/c4/TE sweep [deg]  dihedral  MAC [m] (x_le, y)        incid./twist root/tip [deg]
+  wing             0.06995   0.006673   1.47  0.318   42.03/ 28.76/-26.96      0.00   0.1039 (0.02609, 0.02895)  0 / 0 / 0
+[stage 2/3] Transonic mean flow
+TSD section at span fraction 0: naca64a105_tm4227_table1.dat, max t/c 0.0500, max camber 0.0055
+section file naca64a105_tm4227_table1.dat: chord line inclined by -0.000 deg, removed; enter it as twist / incidence
+TSD section at span fraction 1: naca64a105_tm4227_table1.dat, max t/c 0.0500, max camber 0.0055
+section file naca64a105_tm4227_table1.dat: chord line inclined by -0.000 deg, removed; enter it as twist / incidence
+  TSD lifting it  1: |R|/|R0| = 6.062e-02  lam = 1.000  supersonic upper/lower = 68/0  (14.3 s)
+  TSD lifting it  2: |R|/|R0| = 2.037e-03  lam = 1.000  supersonic upper/lower = 497/0  (29.3 s)
+  TSD lifting it  3: |R|/|R0| = 1.689e-04  lam = 1.000  supersonic upper/lower = 514/0  (48.4 s)
+  TSD lifting it  4: |R|/|R0| = 1.259e-06  lam = 1.000  supersonic upper/lower = 515/0  (67.3 s)
+  TSD lifting it  5: |R|/|R0| = 3.324e-11  lam = 1.000  supersonic upper/lower = 515/0  (87.7 s)
+  TSD: the sampled thickness slopes have a nonzero net source. Check section closure and compare tsd_conservative_thickness true with tsd_flux_scheme eo on a refined grid.
+TSD lifting steady alpha = 0.2 deg: CL = 0.0555, 5 iterations, converged True, supersonic points upper/lower 515/0, root shock x/c upper 0.551 lower nan (87.7 s)
+TSD lifting mean flow: M = 0.892, alpha = 0.2 deg, CL = 0.0555, Cp* = -0.2140
+      y        cl     x_s/c upper  dCp_s   x_s/c lower  dCp_s
+    0.0000    0.0507       0.551   0.075         nan   0.000
+    0.0045    0.0521       0.531   0.073         nan   0.000
+    0.0090    0.0534       0.531   0.070         nan   0.000
+    0.0135    0.0547       0.531   0.070         nan   0.000
+    0.0181    0.0559       0.531   0.069         nan   0.000
+    0.0226    0.0570       0.531   0.068         nan   0.000
+    0.0271    0.0580       0.510   0.065         nan   0.000
+    0.0316    0.0589       0.510   0.062         nan   0.000
+    0.0361    0.0596       0.510   0.058         nan   0.000
+    0.0406    0.0600       0.510   0.054         nan   0.000
+    0.0451    0.0601       0.490   0.060         nan   0.000
+    0.0496    0.0595       0.490   0.055         nan   0.000
+    0.0542    0.0581       0.490   0.053         nan   0.000
+    0.0587    0.0552         nan   0.000         nan   0.000
+    0.0632    0.0494         nan   0.000         nan   0.000
+    0.0677    0.0370         nan   0.000         nan   0.000
+[stage 3/3] Writing results
+== ok in 90.55 s -> C:\Users\Lee\Desktop\Huni\FLAAP\validation\47_steady_pressure_tsd_wing_tm4227\output\tm4227_M0892_a020
+status                                     ok
+elapsed_s                                  90.55
+summary.n_boxes                            96
+summary.geometry.wing.span                 0.0699516
+summary.geometry.wing.area                 0.006672662
+summary.geometry.wing.aspect_ratio         1.466649
+summary.geometry.wing.aspect_ratio_basis   panel and mirror image
+summary.geometry.wing.taper                0.3184132
+summary.geometry.wing.sweep_le_deg         42.02627
+summary.geometry.wing.sweep_c4_deg         28.75566
+summary.geometry.wing.sweep_te_deg         -26.9631
+summary.geometry.wing.dihedral_deg         0.0
+summary.geometry.wing.mac                  0.1038878
+summary.geometry.wing.x_mac_le             0.02608947
+summary.geometry.wing.y_mac                0.02894859
+summary.geometry.wing.incidence_deg        0.0
+summary.geometry.wing.twist_root_deg       0.0
+summary.geometry.wing.twist_tip_deg        0.0
+summary.tsd_sections                       0 naca64a105_tm4227_table1.dat 1 naca64a105_tm4227_table1.dat
+summary.tsd_section_eta                    0.0, 1.0
+summary.tsd_section_tc_max                 0.05000091, 0.05000091
+summary.tsd_section_camber_max             0.00551305, 0.00551305
+summary.tsd_section_removed_incidence_deg  -0.0002864789, -0.0002864789
+summary.tsd_edge_quadrature                false
+summary.tsd_coefficients                   classic
+summary.tsd_flux_scheme                    murman
+summary.tsd_conservative_thickness         false
+summary.tsd_thickness_source_integral      -0.001998489682460066
+summary.tsd_mean_converged                 true
+summary.tsd_mean_iterations                5
+summary.tsd_mean_residual                  3.324484e-11
+summary.tsd_sonic_switches_held            0
+summary.converged                          true
+summary.alpha_deg                          [0.2]
+summary.CL                                 [0.05547765]
+summary.n_supersonic                       515
+summary.n_supersonic_lower                 0
+summary.cp_min                             -0.2845166
+summary.cp_star                            -0.2140099
+summary.shock_upper_root                   [0.5513347]
+summary.shock_lower_root                   [none]
+summary.camber                             sections
+summary.thickness                          sections
+summary.model.total_mass.value             none
+summary.model.total_mass.unit              kg
+summary.model.total_mass.source            none
+summary.model.total_mass.reason            needs rigid_body_axes with rigid-body modes in the structure (a free-free model); the clamped or restrained model has no rigid-body mass properties
+summary.model.cg.value                     none
+summary.model.cg.unit                      m
+summary.model.cg.source                    none
+summary.model.cg.reason                    needs rigid_body_axes with rigid-body modes in the structure (a free-free model); the clamped or restrained model has no rigid-body mass properties
+summary.model.inertia_pitch.value          none
+summary.model.inertia_pitch.unit           kg m^2
+summary.model.inertia_pitch.source         none
+summary.model.inertia_pitch.reason         needs rigid_body_axes with rigid-body modes in the structure (a free-free model); the clamped or restrained model has no rigid-body mass properties
+summary.model.inertia_roll.value           none
+summary.model.inertia_roll.unit            kg m^2
+summary.model.inertia_roll.source          none
+summary.model.inertia_roll.reason          needs rigid_body_axes with rigid-body modes in the structure (a free-free model); the clamped or restrained model has no rigid-body mass properties
+summary.model.n_rigid_modes.value          none
+summary.model.n_rigid_modes.unit           -
+summary.model.n_rigid_modes.source         none
+summary.model.n_rigid_modes.reason         the case has no modal model
+summary.model.n_elastic_modes.value        none
+summary.model.n_elastic_modes.unit         -
+summary.model.n_elastic_modes.source       none
+% 22 more result lines are in results.txt
+% full results: C:\Users\Lee\Desktop\Huni\FLAAP\validation\47_steady_pressure_tsd_wing_tm4227\output\tm4227_M0892_a020\results.txt
