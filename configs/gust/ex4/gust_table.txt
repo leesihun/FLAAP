@@ -1,0 +1,11 @@
+% FLAAP gust profile table: w_g(t) in m/s (gust_shape table, gust_profile_file).  The values are multiplied by
+% gust_velocity when it is given (default 1: the table is in m/s).  Linear between the points, zero before and
+% after.  A sharp-edged rise over 0.05 s followed by a decay over 0.5 s (a gust "kick", not a CS-25 shape).
+abscissa time
+table gust
+      t     w_g
+      0.0   0.0
+      0.05  8.0
+      0.30  4.0
+      0.55  0.0
+end

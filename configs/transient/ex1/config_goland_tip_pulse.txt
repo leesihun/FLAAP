@@ -1,0 +1,22 @@
+% FLAAP config - transient response to a prescribed nodal force (counterpart of ZAERO ELOADS /
+% MSC Nastran SOL 146 DAREA + TLOAD): half-sine force pulse at the wing tip, in flight
+model           transient
+mode            force
+title           Goland wing - 20 kN half-sine tip force pulse (50 ms) at 100 m/s
+structure       goland
+symmetry        symmetric    # half model: the same load acts on the mirror image
+nmodes          6
+damping         0.02
+mach            0.0
+kmax            2.0
+nk              20
+nlag            4
+velocity        100.0
+altitude        0.0
+% loadN: field=value items; node = structural node id (21 = wing tip), dof fx|fy|fz|mx|my|mz
+load1           node=21 dof=fz shape=half_sine amp=20000 t0=0.0 dur=0.05 name=tip_pulse
+t_end           1.0
+response_nodes  11           # mid-span node as well (the loaded node is always written)
+station1        root, 0.0, 0.05, 0.0, 0.0, 1.0, 0.0
+station2        mid, 0.0, 3.048, 0.0, 0.0, 1.0, 0.0
+output_dir      ../../../output/transient_goland_tip_pulse

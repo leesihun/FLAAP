@@ -1,0 +1,32 @@
+% FLAAP config - worst gust of each load with the control law in the loop (matched filter)
+% The wing and control system of configs/ase/ex7.  For each load of the two stations: the gust history of the design
+% turbulence intensity that makes it largest while the control law works, the other loads at that moment, the flap
+% deflection and rate, and the largest load with fixed controls.  The same gust is run again with the deflection and
+% rate limits of the actuator.
+model               ase
+mode                matched_filter
+title               Goland + flap - worst gust of each load with the control law
+structure           goland
+symmetry            symmetric
+nmodes              4
+damping             0.02
+nchord              8
+nspan               12
+kmax                2.0
+nk                  17
+density             1.225
+control1            flap, goland, 0.75, 0.5, 0.8333
+hinge_static_moment 0.6689        # [kg m] about the hinge, c.g. aft
+hinge_inertia       0.2548        # [kg m^2] about the hinge
+station1            root, 0.0, 0.01, 0.0, 0.0, 1.0, 0.0
+station2            mid, 0.0, 3.048, 0.0, 0.0, 1.0, 0.0
+actuator1           flap, 2, 20.0, 0.7
+sensor1             root_bending, load, station=root, comp=mx, method=mdm
+sensor2             tip_acc, acc, at=0.6035, 5.79, 0.0, dir=0, 0, 1     # [m/s^2] +z up
+feedback_gains      -2.0e-6, 0.0                                       # flap_cmd = K [root_bending, tip_acc]
+actuator_limit      15.0          # [deg]
+actuator_rate_limit 60.0          # [deg/s]
+velocity            100
+velocities          40, 250, 106
+matched_loads       root.Mx, root.My, mid.Mx
+output_dir          ../../../output/ase_goland_matched_filter

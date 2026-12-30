@@ -1,0 +1,19 @@
+% FLAAP config - laminar heating of a blunted 15-degree cone in a Mach 10.6 wind tunnel at 10 degrees incidence:
+% a body alone, its contour given point by point (x and radius from the nose), a cold wall at 300 K and the
+% static pressure and temperature of the tunnel in place of an altitude. The case is that of Cleary, NASA TN
+% D-5450 (1969), table III(b): at 10 degrees the windward ray comes out 16 % high just behind the nose and up to
+% 25 % low at the end of the cone.
+model        aero
+mode         heating
+title        Blunted 15 deg cone at Mach 10.6 - laminar aerodynamic heating
+symmetry     symmetric
+body1        cone, 0.0, 0.0, 0.0, 0.5588, 0.17117, ogive
+body_sections1  profile 0.00000 0.00000 0.00017 0.00304 0.00066 0.00605 0.00148 0.00898 0.00262 0.01181 0.00405 0.01449 0.00577 0.01701 0.00776 0.01932 0.00998 0.02140 0.01242 0.02323 0.01504 0.02478 0.01781 0.02604 0.02071 0.02699 0.55880 0.17117
+mach         10.6
+alpha        10.0
+freestream_pressure     132.1
+freestream_temperature  47.3
+heating_flow laminar
+heating_wall given
+wall_temperature 300.0
+output_dir   ../../../output/aero_heating_sphere_cone

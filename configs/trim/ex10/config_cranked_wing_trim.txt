@@ -1,0 +1,32 @@
+% FLAAP config - general static trim of a free-flying cranked flexible flying wing with a jig twist table and
+% camber.  The structure is a free-free aluminium shell of two panels joined at the crank (gmsh, cranked_wing.geo);
+% the aero model has one surface per panel, chained at the crank (one reference wing: S, c_ref and span are of
+% both panels).  Jig shape: piecewise-linear twist tables (eta:deg pairs) per panel, continuous at the crank,
+% and NACA mean lines (2412 inboard, 2412 -> 0012 outboard).  The plunge and pitch equations (lift = n_z W,
+% pitching moment = 0 about the c.g. found from the rigid-body modes) are solved for alpha and the elevon; the
+% jig normalwash and the deformation it causes are in both.
+model        trim
+mode         static
+title        Cranked flying wing - jig twist table + camber - n_z trim
+structure    gmsh
+structure_file  cranked_wing.geo
+thickness    0.004
+material     aluminum
+clamp        none                 # free-free shell: its rigid-body modes give plunge and pitch
+symmetry     symmetric            # half model
+nmodes       9
+rigid_body_axes  plunge, pitch    # trim equations Fz, My
+surface1     inboard, 0.0, 0.0, 0.0, 0.60, 0.15, 0.65, 0.0, 0.40, 8, 7
+surface2     outboard, 0.15, 0.65, 0.0, 0.40, 0.45, 1.10, 0.0, 0.20, 8, 6
+control1     elevon, outboard, 0.75, 0.2, 0.95
+twist1       inboard, 0:1.0, 0.5:0.6, 1:0.0           # jig twist [deg] vs eta of the panel
+twist2       outboard, 0:0.0, 0.4:-1.0, 1:-3.0
+airfoil1     inboard, naca2412
+airfoil2     outboard, naca2412, naca0012
+trim_free    alpha, elevon        # solved: incidence, elevon [deg]
+nz           2.0
+velocity     35.0
+density      1.225
+mach         0.0
+span_stations 10
+output_dir   ../../../output/trim_cranked_wing

@@ -1,0 +1,18 @@
+% ------------------------------------------------------------------------------
+%  Elastic aircraft, free to plunge and pitch, in discrete vertical gusts
+%  The same aircraft as config_rigid_aircraft_gust.txt with all its modes and the
+%  gust lengths and gust speeds of 14 CFR / CS 25.341(a).
+% ------------------------------------------------------------------------------
+title           Elastic aircraft in discrete vertical gusts
+
+model           gust
+mode            discrete
+structure       demo_aircraft
+
+mach            0.0
+velocity        100.0
+density         1.225
+
+kmax            1.0               # largest reduced frequency of the GAF table (default 2.0)
+nlag            8                 # aerodynamic lag terms of the rational-function approximation (default 4)
+output_dir      ../../../output/gust_elastic_aircraft

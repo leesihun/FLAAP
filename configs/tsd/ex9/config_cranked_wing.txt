@@ -1,0 +1,20 @@
+% FLAAP config - TSD lifting mean flow of a cranked wing (two panels, kink at 36 % of the half span) at M 0.80
+% The surface rows are joined into one TSD half wing: the root of each panel lies on the tip of the panel inboard of
+% it, all in one plane.  The TSD grid has a node on the kink.  Twist and incidence belong to their own panel;
+% tsd_sections uses the span fraction of the whole half wing.
+% Result: CL 0.245; the upper-surface shock moves from 48 % chord near y = 0.6 m to 20 % at the tip.
+model          tsd
+mode           steady
+title          Cranked wing - TSD M 0.80
+symmetry       symmetric
+%              name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1       inner, 0.0, 0.0, 0.0, 1.60, 1.0, 0.8, 0.0, 0.80, 8, 5
+surface2       outer, 1.0, 0.8, 0.0, 0.80, 1.6, 2.2, 0.0, 0.40, 8, 8
+twist2         outer, 0.0, -2.0          # washout from the kink to the tip
+mach           0.80
+tsd_sections   0 naca0012 0.3636 naca0010 1 naca0010
+tsd_ny         12
+alpha          3.0
+tsd_flux_scheme eo
+tsd_conservative_thickness true
+output_dir     ../../../output/tsd_cranked_wing

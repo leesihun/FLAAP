@@ -105,6 +105,34 @@ def transform_from_values(v: dict) -> Transform:
     return Transform(mir, rots, t)
 
 
+def transform_from_matrix(Q, translate=(0.0, 0.0, 0.0)) -> Transform:
+    """:class:`Transform` with ``x' = Q x + translate`` for a proper rotation ``Q`` (det +1): the rotation is
+    written as at most three axis rotations (one when ``Q`` turns about a single axis)."""
+    Q = np.asarray(Q, float)
+    if not np.allclose(Q @ Q.T, np.eye(3), atol=1e-9) or np.linalg.det(Q) < 0:
+        raise ValueError("transform_from_matrix: Q must be a proper rotation (orthonormal, det +1)")
+    rots: list[tuple[str, float]] = []
+    if not np.allclose(Q, np.eye(3), atol=1e-12):
+        for ax, i in AXES.items():                                       # single-axis rotation
+            j, k = (i + 1) % 3, (i + 2) % 3
+            deg = float(np.degrees(np.arctan2(Q[k, j], Q[j, j])))
+            if np.allclose(rotation_matrix(ax, deg), Q, atol=1e-9):
+                rots = [(ax, deg)]
+                break
+        else:                                                            # Q = Rz(a) Ry(b) Rx(c)
+            b = float(np.degrees(np.arcsin(np.clip(-Q[2, 0], -1.0, 1.0))))
+            if abs(abs(Q[2, 0]) - 1.0) < 1e-12:                         # gimbal lock: c = 0
+                a, c = float(np.degrees(np.arctan2(-Q[0, 1], Q[1, 1]))), 0.0
+            else:
+                a = float(np.degrees(np.arctan2(Q[1, 0], Q[0, 0])))
+                c = float(np.degrees(np.arctan2(Q[2, 1], Q[2, 2])))
+            rots = [(ax, d) for ax, d in (("x", c), ("y", b), ("z", a)) if abs(d) > 1e-12]
+    T = Transform(None, rots, tuple(float(x) for x in translate))
+    if not np.allclose(T.matrix, Q, atol=1e-9):
+        raise ValueError("transform_from_matrix: rotation decomposition failed")
+    return T
+
+
 # ---------------------------------------------------------------------------------- nodes / modes
 def transform_points(P, T: Transform) -> np.ndarray:
     P = np.asarray(P, float)
@@ -150,11 +178,12 @@ def transform_surface(s, T: Transform):
     r = transform_points(s.root_le, T)
     t = transform_points(s.tip_le, T)
     rc, tc = s.root_chord, s.tip_chord
-    ctrls = [ControlSurface(c.name, c.hinge, tuple(c.eta), c.antisymmetric) for c in s.control_surfaces]
+    ctrls = [ControlSurface(c.name, c.hinge, tuple(c.eta), c.antisymmetric, c.gain) for c in s.control_surfaces]
     swapped = bool(t[1] < r[1] - 1e-12)
     if swapped:                                          # span now runs towards -y: swap root and tip
         r, t, rc, tc = t, r, tc, rc
-        ctrls = [ControlSurface(c.name, c.hinge, (1.0 - c.eta[1], 1.0 - c.eta[0]), c.antisymmetric) for c in ctrls]
+        ctrls = [ControlSurface(c.name, c.hinge, (1.0 - c.eta[1], 1.0 - c.eta[0]), c.antisymmetric, c.gain)
+                 for c in ctrls]
     span_sp = s.span_spacing
     if swapped and not (isinstance(span_sp, str) and span_sp in ("linear", "cosine")):
         from ..geometry import _spacing

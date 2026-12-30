@@ -1,0 +1,36 @@
+% FLAAP config - whirl flutter of a propeller on the elastic Goland wing (rotor on the elastic airframe)
+% A 3-bladed windmilling propeller (R 1.0 m, 1800 rpm) on a nacelle at mid-span: the nacelle hangs on pitch and yaw
+% mount springs (relative tilt DOFs about a pivot at the elastic-axis node 11), the hub is 1.5 m ahead of the pivot.
+% whirl_coupling compare runs three PK sweeps on the same system (4 wing modes + 2 mount DOFs):
+%   rotor   - rotor aero + gyroscopics, no wing GAF (classical whirl flutter with the wing as a flexible mount)
+%   wing    - wing GAF (DLM) + gyroscopics, no rotor aerodynamics (wing flutter with the nacelle mass)
+%   coupled - both (the answer)
+% No experimental or independent-code reference for this configuration: illustrative / consistency case.
+model                  whirl
+mode                   airframe
+title                  Goland wing + propeller nacelle - whirl flutter
+structure              goland
+symmetry               symmetric        # half model: the mirrored propeller turns in the opposite sense
+nmodes                 4
+damping                0.0
+mach                   0.0
+nchord                 6
+nspan                  12
+kmax                   2.0
+nk                     20
+density                1.225
+velocities             60, 260, 101     # start, stop, count [m/s]
+whirl_coupling         compare          # rotor_aero_only, wing_aero_only and full
+% rotor data (fields not on the rotor1 line)
+rotor_blades           3
+rotor_radius           1.0
+rotor_chord            0.10
+rotor_root_cutout      0.2
+rotor_twist_deg        -20.0
+rotor_rpm              1800.0           # sign = sense of rotation about the thrust axis (-x)
+rotor_polar_inertia    2.0
+rotor_thrust           0.0              # windmilling (collective trimmed to zero thrust)
+rotor_inflow           momentum
+% nacelle on node 11 (y = 3.048 m); hub 1.5 m ahead of the pivot; rotor mass and nacelle not in the beam model
+rotor1                 name=prop node=11 hub=-1.5,0,0 in_model=false mass=20 mount=6.0e4,6.0e4 mount_inertia=10,10,2 nacelle_mass=25 nacelle_cg=-0.6,0,0 mount_damping=0.01
+output_dir             ../../../output/whirl_goland_nacelle

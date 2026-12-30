@@ -1,0 +1,32 @@
+% FLAAP config - wing with a section thickness and a tip tank at Mach 1.5
+% The wing and the tank of config_wing_tiptank_through_mach1.txt, at 35 km.  thickness_section gives the wing a
+% biconvex section: the pressures of the wing boxes get the second-order factors of the local thickness slope, in the
+% presence of the tank.  The panels around the tank follow the wing pressures; the tank itself stays linear.
+% The study runs the flat wing (thickness ratio near zero) and sections of 3 % and 6 %, with the same structure.
+% Result, flutter speed: 474 m/s flat, 438 m/s with 3 %, 408 m/s with 6 % (without the tank 548, 501, 462 m/s).
+% The runs are at Mach 1.5; the flutter points of the thick sections lie below that Mach number (see the warning).
+% An example of the feature, not a validation case: there is no measurement of this wing.
+model        flutter
+mode         pk
+title        Plate wing with 6 % section + tip tank at Mach 1.5 - PK flutter
+structure      nastran
+structure_file ../ex36/wing_tiptank.bdf
+units          si
+nmodes       6
+damping      0.0
+symmetry     symmetric
+surface1     wing, 0.0, 0.0, 0.0, 0.5, 0.0, 1.5, 0.0, 0.5, 10, 20
+bref         0.25
+mach         1.5
+altitude     35000
+aero_method  zona7
+thickness_section biconvex, 0.06
+body1        tiptank, -0.2, 1.5, 0.0, 0.9, 0.06, ellipsoid, nearest   # name, x_nose, y, z, length, radius, shape, attach
+body_n_axial 24
+body_n_circ  12
+kmax         2.0
+nk           12
+velocities   20, 900, 177      # start, stop, count [m/s]
+study_key    thickness_section:2
+study_values 0.0001, 0.03, 0.06
+output_dir   ../../../output/flutter_wing_thick_tiptank_mach15

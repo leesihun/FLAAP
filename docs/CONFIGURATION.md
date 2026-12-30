@@ -63,10 +63,36 @@ route raises `CFG-KEY-001` with a spelling suggestion (a warning, an error under
 | CFG-DEP-001 | an optional Python module the route needs is not installed (gmsh) |
 | CFG-CONFLICT-001 | contradictory keys (e.g. `density` and `altitude`) |
 | CFG-RANGE-001/002 | non-positive or out-of-range numbers |
-| CFG-TSD-001 | TSD validity (Mach window, single surface, subsonic) |
+| CFG-TSD-001 | TSD validity (one half wing: a single surface or adjoining flat panels that share their edges) |
+| CFG-TSD-021 | `tsd_le_refine` is too large for the number of chordwise points (error; the hint gives the largest value) |
+| CFG-TSD-022 | notice: a transonic mean flow at 2 deg or more on equal chordwise cells, or a swept wing without the swept-flow terms |
+| CFG-TSD-023 | warning: Murman-Cole switching on a wing with little sweep from Mach 0.965 up, where it often does not converge |
 | CFG-DEFAULT-001..003 | notice: a default value was applied |
+| CFG-STUDY-001 | parameter study: a setting or a value that cannot be used (error) |
+| CFG-STUDY-002 | parameter study: runs whose values the case refuses; they are left out (warning; an error when no run is left) |
+| CFG-STUDY-003 | parameter study: a warning that only some of the runs give, with the values that cause it |
+| CFG-STUDY-004 | notice: how many of the runs of a large parameter study were checked before the start |
 
 Warnings marked *strict* become errors under `--strict`.
+
+## Parameter study
+
+Any case that runs can be repeated for several values of one or two of its settings. Add the study keys to the config:
+
+```text
+study_key         thickness             # the setting to change
+study_values      0.002, 0.003, 0.004   # its values
+study_key2        plate_tip_le:x        # optional: a second setting, every combination is run
+study_values2     0:0.5:6               # from:to:how many (6 values from 0 to 0.5)
+```
+
+- A setting is a config key, one number of a list key (`velocities:3` by place, `plate_tip_le:x` by name) or one
+  entry of a named list or indexed row (`deflections:aileron`, `surface1:tip_chord`).
+- The values may be numbers, words of a choice key (`aero_method`: `dlm, zona7`) or files (`structure_file`).
+- The study writes the results of all runs side by side to `study.txt`, and each run is a full result folder in
+  `cases/` ([OUTPUT_FORMAT.md](OUTPUT_FORMAT.md)). A run that fails or is refused does not stop the others.
+- Runs that share the lifting surfaces, Mach number and reduced frequencies use the same aerodynamic matrices.
+- Example: `configs/flutter/ex42/config_plate_study.txt`. In Studio the study is a card of the Run step.
 
 ## Structure sources (`structure`)
 
@@ -77,11 +103,11 @@ Warnings marked *strict* become errors under `--strict`.
 | agard445 | AGARD 445.6 weakened model 3, orthotropic MITC4 plate | `experimental_frequencies` optional |
 | demo_aircraft | free-free flexible demo aircraft (wing + tail, rigid-body modes) | - |
 | plate | trapezoidal plate FE from planform + material | `plate_*`, `thickness`, `material` |
-| nastran | MSC/NX Nastran SOL 103 `.f06` | `structure_file`, `surface1`, `bref` |
+| nastran | MSC/NX Nastran SOL 103 `.f06`, or a bulk / run deck (`.bdf` `.dat` `.nas`) whose shell FE model FLAAP solves | `structure_file`, `surface1`, `bref` |
 | ansys | ANSYS modal export (see `docs/OUTPUT_FORMAT.md`) | `structure_file`, `surface1`, `bref` |
 | openradioss | OpenRadioss starter deck (`*_0000.rad`) -> FE model -> modes | `structure_file`, `surface1`, `bref` |
 | openradioss_eig | Radioss `/EIG` modes: `anim_to_vtk` files `<run>A001.vtk ...` (folder, one file or engine listing) | `structure_file`; optional `bulk_file` (starter deck), `mode_files`, `frequency_file`, `radioss_units` |
-| calculix | CalculiX `*FREQUENCY` results: ASCII `.frd` (DISP blocks, VALUE = Hz, unit modal mass) + optional `.dat` eigenvalue table | `structure_file`; optional `frequency_file` (`.dat`), `length_scale` / `mass_scale` (ccx has no unit system) |
+| calculix | CalculiX `*FREQUENCY` results: ASCII `.frd` (DISP blocks, VALUE = Hz, unit modal mass) + optional `.dat` eigenvalue table | `structure_file`; optional `frequency_file` (`.dat`), `bulk_file` (input deck `.inp`: needed for shells/beams unless the step writes `*NODE FILE, OUTPUT=2D` - maps ccx's 3-D-expanded nodes onto the deck nodes, clamped nodes from `*BOUNDARY`), `length_scale` / `mass_scale` (ccx has no unit system) |
 | gmsh | gmsh mesher: `.geo` script (meshed with its own sizes / transfinite / Recombine), existing `.msh`, or STEP/IGES/BREP -> tri3/quad4 shells or tet4/tet10/hex8 solids -> clamped modes | `structure_file`, `thickness` (shells), material keys; `clamp_group` (physical group), `mesh_size`, `mesh_order`, `recombine`, `mesh_dim`, `mesh_algorithm`, `group_thickness`, `mesh_save` |
 | geometry / stl | STL / STEP / IGES geometry + material -> shell or tetra FE -> modes | `structure_file`, material keys |
 | legacy | original Fortran FLAAP deck folder (`LEE_input.txt`, `M_K.txt`, ...) | `structure_file` (folder) |
@@ -96,22 +122,59 @@ Materials: `aluminum` (71 GPa, 0.33, 2700 kg/m^3), `steel` (210 GPa, 0.30, 7850)
 | pattern | values |
 |---|---|
 | `surfaceN` | name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan |
-| `controlN` | name, surface_name, hinge, eta0, eta1 |
-| `stationN` | name, px, py, pz, ax, ay, az |
+| `controlN` | name, surface_name, hinge, eta0, eta1 [, gain] [, antisym] (hinge: chord fraction in [0, 1), 0 = all-moving; eta0 < eta1: span fractions in [0, 1]) |
+| `control_linkN` | name, control, gain [, control, gain, ...] (one input moving existing controls, e.g. imported Nastran ruddervators as pitch) |
+| `stationN` | name, px, py, pz, ax, ay, az [, surface name prefix, ...] |
+| `bodyN` | name, x_nose, y, z, length, radius [, shape ellipsoid\|ogive\|cylinder [, attach grid id \| nearest]] (aero_method auto, zona6, sonic or zona7; attach: the body moves rigidly with that structural grid - store, pylon, tip tank; without it the body follows the structural nodes inside it, or stays fixed with < 4; on a half model an off-centre body is mirrored) |
+| `incidenceN` | surface, deg (rigid incidence about the surface span axis; + = LE up) |
+| `twistN` | surface, root deg, tip deg [, ...] (linear; or surface, eta:deg, eta:deg ... piecewise linear; streamwise sections; + = LE up so washout is tip < root) |
+| `airfoilN` | surface, root mean line [, tip mean line] (flat \| nacaMPXX \| nacaMP \| file of x/c z/c; linear in eta) |
+| `twist_axisN` | surface, streamwise\|normal [, axis chord fraction] (normal: theta_streamwise = theta_normal cos(Lambda_axis) with Lambda_axis the sweep of the axis at that chord fraction; default 0.25) |
+| `thickness_sectionN` | surface, section [, value ...] (section as thickness_section; append ', tip, section' for a different tip section, linear in eta) |
+| `chord_spacingN` | surface, d0 [, d1, ..., dn] [, tip, d0, ..., dn] (chordwise box division lines of that surfaceN as fractions 0 ... 1 (percent when the last is 100) or one word linear \| cosine \| sine; nchord + 1 values; after 'tip' a different division at the tip, joined to the root one by straight lines) |
+| `span_spacingN` | surface, d0 [, d1, ..., dn] (spanwise box division lines, nspan + 1 fractions 0 ... 1 or linear \| cosine \| sine) |
+| `attachN` | grid, surface [, surface ...] (these surfaces move rigidly with that structural grid, no spline: ZAERO ATTACH; none instead of a grid = these surfaces are at rest, such as a fixed root fairing; names may use * and ?) |
+| `spline_axisN` | surface, ax, ay, az (beam spline of that surface along this axis - 1 0 0 for a chordwise launcher rail - needs mode shapes with rotations) |
+| `body_sectionsN` | kind, value [, ...] (section table of bodyN, or a file holding it: profile x r ... \| circle x r ... \| ellipse x dy dz ry rz ... \| points n x y1..yn z1..zn ...; x from the nose of bodyN, offsets from its axis y, z; with body_method slender, zona7 and sonic the force follows the apparent mass of the polygon of the points - 24 points or more for a round contour) |
+| `body_gridsN` | grid [, grid ...] (structural grids of the body spline of bodyN instead of the nodes inside it; one grid = rigid attach; 'a, thru, b' ranges; none = the body is at rest) |
+| `body_flowN` | inlet=<mass-flow ratio 0 to 1> [, area=<capture area>] [, x=<inlet>] [, exit=<exhaust>] [, base_cp=<Cp>] [, base_area=<area>] (air that flows through bodyN, positions from its nose: its lateral momentum loads the body, 2 x ratio x area x incidence at the inlet in steady flow; defaults: section at the inlet, x 0, rear end. base_cp: pressure on the blunt base, a drag in a trim with surge) |
+| `variationN` | kind, values [, ...]: mode_frequency, MODE, hz\|factor, v1, v2, ... \| mode_mass, MODE, f1, f2, ... \| point_mass, x, y, z, m1, m2, ... [kg] \| damping, g\|zeta, v1, v2, ... \| density, rho1, rho2, ... (MODE = 1-based structural mode number; two variations give a grid) |
+| `asym_massN` | x, y, z, mass [, Ixx, Iyy, Izz]: a mass on one side of the aircraft only (y > 0 right, y < 0 left), at its centre of gravity [m], mass [kg], moments of inertia about its centre of gravity [kg m^2]. The model is a half model (symmetry symmetric or antisymmetric); the symmetric and the antisymmetric modes are solved together, coupled by this mass |
+| `aero_derivativeN` | field=value ... [fields: variable=alpha\|beta\|pitch_rate\|roll_rate\|yaw_rate\|<control name>\|zero; lift=, side=, pitch=, roll=, yaw= (one or more: the derivatives of CL, CY, Cm, Cl, Cn of the complete rigid aircraft); drag= (CD, only for the force along the flight path in a static trim, rigid_body_axes surge); per=rad\|deg (angles; default rad)]. Rates are q c/2V, p b/2V, r b/2V; beta is wind from the right, roll right wing down, yaw nose right, pitch nose up; zero gives the coefficients at zero incidence |
+| `applied_forceN` | field=value ... [fields: name=label (a trim variable name); node=ID \| at=x,y,z (nearest node); dof=fx\|fy\|fz\|mx\|my\|mz \| dir=dx,dy,dz (force direction) \| mdir=mx,my,mz (moment axis); amp=F [N or N m] (not given when the name is listed in trim_free: its magnitude is solved)] |
+| `control_scheduleN` | control, variable, x1, deg1, x2, deg2 [, ...] (piecewise linear, held at the ends; variable: alpha [deg] \| mach \| q [Pa] \| eas [m/s]) |
+| `flight_caseN` | field=value ... [fields: name=label; the speed: velocity=V [m/s TAS], eas=V [m/s EAS] or mach=M with an altitude; nz=n; altitude=h [m] or density=rho; pitch_rate, roll_rate, yaw_rate [deg/s]; pitch_accel, roll_accel, yaw_accel [deg/s^2]; ny; nx (needs rigid_body_axes surge); beta [deg]] |
+| `commandN` | field=value ... [fields: control=NAME (control surface; ase: or force effector); shape=step\|pulse\|half_sine\|triangle\|one_minus_cos\|ramp\|table; amp=A [deg, positive trailing edge down; force effector: N or N m]; t0=start [s]; dur=duration [s]; table: points=t1,deg1,t2,deg2,... (amp then scales the angles); name=label.  Rows of the same control add up; the actuator, if given, acts on every command] |
+| `nonlinearN` | type location [field=value ...] ... type: freeplay (gap=, offset=) \| bilinear (gap=, inner= = stiffness inside / k) \| preloaded (gap=, preload=) \| cubic (k3= [N m/rad^3 or N/m^3], scale= typical amplitude) \| table (table=x1,f1,x2,f2,... joined by straight lines, end slopes continued) \| damper (c= and / or c2=; its spring stays linear and may be zero); location: control=NAME (a hinge_dof control; rotation) \| node=ID [node2=ID] comp=1..6 (relative displacement of one DOF of grid node and grid node2, or of node to ground; the DOF of a Nastran deck is in the deck's basic axes) \| celas=EID (the CELAS1 / CELAS2 of a Nastran deck: grids, component and stiffness are read from the deck); gap, offset, preload, scale, table x and initial are in deg for rotations (control, comp 4-6) and in m for translations; k = outer stiffness [N m/rad or N/m] (default: the nominal stiffness), knom = linear stiffness already contained in the plant (control: from hinge_frequency; celas: from the deck; node: 0), friction = dry friction [N m or N] in parallel with the law (every type): a Coulomb slider of this limit behind a spring kstick [N m/rad or N/m] (default: the outer stiffness), so the element sticks up to the deflection friction / kstick and then slips with a hysteresis loop (freeplay gap=0 friction=... is a linear spring with friction), c = viscous damping [N m s/rad or N s/m] and c2 = quadratic (hydraulic) damping [N m s^2/rad^2 or N s^2/m^2] of the element, every type: the force c v + c2 v \|v\| at the rate v, added to the damping of the model, initial = initial deflection of the element (nonlinear flutter only; default 3 x the characteristic scale), steady = load the element carries in steady flight [N m or N] (time response only; default 0), name= label |
+| `loadN` | field=value ... [fields: node=ID \| at=x,y,z (nearest node); dof=fx\|fy\|fz\|mx\|my\|mz \| dir=dx,dy,dz (force direction) \| mdir=mx,my,mz (moment axis); shape=step\|pulse\|half_sine\|triangle\|one_minus_cos\|ramp\|table; amp=A [N or N m]; t0=start [s]; dur=duration [s]; table: points=t1,f1,t2,f2,... or col=K (force column K of load_file); name=label.  Mode frequency: amp is the amplitude (constant, or the factor of the table points=f1,a1,f2,a2,... / col=K of load_file, f in Hz), t0 a time delay [s] (phase -w t0), phase=P [deg]; instead of a force: control=NAME (rotation of a control surface, amp in deg) or node=ID motion=ux\|uy\|uz\|rx\|ry\|rz (prescribed displacement [m, rad] of that DOF)] |
+| `storeN` | field=value ... [fields: node=ID \| at=x,y,z (attachment node); mass=m [kg]; cg=dx,dy,dz (c.g. offset from the node [m]); inertia=Ixx,Iyy,Izz[,Ixy,Ixz,Iyz] about the store c.g. [kg m^2]; t_release=T [s]; in_model=true\|false; name=label] |
+| `actuatorN` | control (or effectorN name) [, order, f_hz [, zeta [, tau]]] ... (order 1: tau = 1/(2 pi f_hz) unless given; order 2: f_hz, zeta (default actuator_frequency, actuator_damping); order 3: second order x 1/(tau s + 1), tau required) or control, tf, num=b0,b1,..., den=a0,a1,... (descending powers of s, strictly proper). The command input is <control>_cmd [rad], of an effector <name>_cmd [N or N m] |
+| `sensorN` | name, kind [, field=value ...] ... kinds: disp \| rate \| acc at=x,y,z [dir=dx,dy,dz \| dir=normal (default 0,0,1; normal = local surface normal: dihedral, fin, any attitude)] [method=spline\|node] = displacement / velocity / acceleration of the point along dir (spline: the aero-surface normal displacement evaluated at the point through the structural spline, incl. control rotation; the direction must be within 26 deg of the surface normal (\|n.dir\| >= 0.9), use dir=normal otherwise; node: nearest structural node, translation + rotation x lever, plus the control rotation when the point lies on a control surface); node=ID in place of at=: the motion of that structural grid itself (no control rotation); rot \| rot_rate \| rot_acc at=x,y,z [axis=ax,ay,az (default 0,1,0)] = rotation of the surface at the point about the unit axis (right-hand rule; axis 0,1,0 = nose-up pitch about the y axis, a swept or streamwise gyro axis is given by its direction) [rad, rad/s, rad/s^2]; load station=NAME [comp=fz\|mx\|my (default mx)] [method=mdm\|fsm\|aero] = stationN load (station axes); modal \| modal_rate \| modal_acc mode=N (1-based); control \| control_rate \| control_acc control=NAME = control deflection (rad, TE down); signal signal=NAME = any plant output; every kind: gain=G (sensitivity) |
+| `elementN` | name, type [, field=value ...] in=..., out=... ... types: tf num=,den= \| gain k= (row-major n_out x n_in) \| pid kp=,ki=,kd=,tau= \| leadlag k=,fz=,fp= [Hz] \| lowpass f= [Hz] order=1\|2 zeta= \| notch f= [Hz] zeta_num=,zeta_den= \| washout f= [Hz] \| sum in=+a,-b \| delay t= [s] order= (Pade) \| ss file= (or the ss_file key) prefix= (.npz, .op4 or FLAAP txt); out defaults to the element name; out=<control>_cmd drives that actuator. Nonlinear types, in the units of the signal: limit max= (or lo=,hi=) rate= [per s] \| deadband width= \| table x=,y= [extend=yes] \| scale x=,f= [extend=yes] in=a,z (a times f(z)) \| product k= in=a,b; every one: slope= gain in linear analyses (default: slope at zero, deadband 1). gla, response, force and matched_filter march them in time |
+| `scheduleN` | target, v\|q\|rho, x1, f1 [, x2, f2 ...] (element outputs x f(V [m/s], q [Pa] or air density [kg/m3]), linear, held outside) |
+| `effectorN` | field=value ... [fields: name=label; node=ID \| at=x,y,z (nearest node); dof=fx\|fy\|fz\|mx\|my\|mz \| dir=dx,dy,dz (force direction) \| mdir=mx,my,mz (moment axis); amp=weight (default 1); or modal=p1,p2,... (generalized load on each structural mode, in place of the node)]. The actuator output times the weight is the force [N] or moment [N m]; rows with the same name act together (a jet over several nodes, the two end moments of a piezo patch). The command input is <name>_cmd |
+| `rotorN` | field=value ... [fields: node=ID \| at=x,y,z (nearest structural node); axis=dx,dy,dz (thrust / shaft axis, default -1,0,0 = flight direction); hub=dx,dy,dz (hub offset from the node [m], default 0); radius, blades, chord, root_cutout, twist [deg], lift_slope, cd0, cl_max, n_radial, n_azimuth; rpm (sign = sense of rotation about axis); polar_inertia I_p [kg m^2]; in_model=true\|false (rotor mass / inertia already in the structural model, default true without a mount); mass [kg] and diametral_inertia I_d [kg m^2, default I_p/2] when in_model=false; thrust=N (trim, default rotor_thrust, else rotor_torque, else 0 = zero thrust, which is not windmilling) \| torque=N m (trim to the shaft torque; torque=0 = windmilling) \| collective=deg; inflow=momentum\|frozen\|none; section aerodynamics aero=blade_element\|houbolt_reed\|theodorsen_lag, lift_slope_correction=none\|aspect_ratio\|<factor>, compressibility=none\|prandtl_glauert, sound_speed [m/s], unsteady=quasi_steady\|theodorsen\|theodorsen_phase (meaning as the rotor_aero ... rotor_unsteady keys); nacelle mount (relative tilt DOFs about the pivot): mount=k_pitch,k_yaw [N m/rad], pivot=dx,dy,dz (from the node, default 0), mount_inertia=I_pitch,I_yaw[,I_axial] (nacelle without rotor, about the pivot), mount_damping=zeta (default 0.01), nacelle_mass=m, nacelle_cg=dx,dy,dz (from the pivot); name=label]; fields not given take the rotor_* keys |
+| `wing_modeN` | field=value ... [fields: mass= generalised mass [kg or kg m^2 per unit q]; stiffness= generalised stiffness (or frequency= uncoupled frequency [Hz]); damping= viscous damping [stiffness units x s] or zeta= damping ratio (frequency= and zeta= refer to mass= alone, without the pylon and rotor); translation=dx,dy,dz [m] and rotation=rx,ry,rz [rad] of the wing reference point per unit modal coordinate (default 0); name=label] |
 
-`hinge` is the chord fraction of the hinge line, `eta0/eta1` the span fractions of the control surface. Stations define load-recovery cuts (point + axis).
+`hinge` is the chord fraction of the hinge line, `eta0/eta1` the span fractions of the control surface. Stations define load-recovery cuts (point + axis): the load is that of everything beyond the cut. Surface names after the axis limit the air load to those surfaces; the inertia is that of every grid beyond the cut.
 
 ## Keys common to every route
 
 | key | type | default | description |
 |---|---|---|---|
-| `model` | str |  | analysis route (modal, aero, flutter, gust, trim, maneuver, tsd, uvlm, freeplay, ase) |
-| `mode` | str |  | operation inside the route |
-| `title` | str |  | case title (keeps case) |
-| `output_dir` | path |  | output directory (default output/<config name>) |
-| `plots` | bool | `true` | write PNG figures |
-| `verbose` | bool | `true` | print progress |
-| `output_json` | bool |  | also write every result file as JSON (default: text only) |
+| `model` | str |  | Kind of analysis to run. |
+| `mode` | str |  | Which calculation of the chosen analysis to run. |
+| `title` | str |  | Free-text name of the case; it appears in the results. |
+| `output_dir` | path |  | output directory (default output/<config name>). |
+| `plots` | bool | `true` | Write figures (PNG) of the results. |
+| `verbose` | bool | `true` | Print progress messages while running. |
+| `output_json` | bool |  | Also write every result file as JSON, not only as text. |
+| `export` | list |  | post-processing / matrix files written to <output>/export/: vtk, tecplot, unv, op4, mat, npz, nastran_aero (or all); default none. |
+| `study_key` | str |  | Setting that is varied: the case is run once for each of its values. A config key (mach), one value of a list (velocities:2) or one field of a row (surface1:tip_chord). Config syntax: `study_key mach   # or velocities:2, surface1:tip_chord` |
+| `study_values` | any |  | Values of the varied setting, separated by commas. a:b:n stands for n evenly spaced values from a to b, for example 0.5:0.9:5. Config syntax: `study_values 0.5, 0.6, 0.7   # or 0.5:0.7:3` |
+| `study_key2` | str |  | Second setting to vary (optional). Every combination of the two is run. Config syntax: `study_key2 altitude` |
+| `study_values2` | any |  | Values of the second setting, written like the values of the first. Config syntax: `study_values2 0, 5000` |
+| `study_outputs` | any |  | Results to compare, as named in results.txt under summary (flutter_pk.velocity). Leave empty for the main results of the analysis. Config syntax: `study_outputs flutter_pk.velocity, flutter_pk.freq_hz` |
 
 Results are written as key-value text files (`results.txt`, `modes.txt`, `flutter_*.txt`, ...); see [OUTPUT_FORMAT.md](OUTPUT_FORMAT.md). `output_json true` also writes the JSON versions.
 
@@ -122,191 +185,569 @@ Structural modal model (presets, plate FE, Nastran/ANSYS/OpenRadioss import, STL
 | mode | description |
 |---|---|
 | `analysis` | frequencies, generalized masses and mode shapes |
+| `correlation` | ground vibration test against the model: MAC matrix, mode pairs, frequency errors, agreement per test point |
+| `update` | model updating: fit stiffness, mass or thickness parameters to the measured frequencies (least squares, modes followed by their MAC) |
+| `static` | structure-only static solution of a Nastran bulk / run deck under its own loads (FORCE, MOMENT, GRAV, LOAD; the SUBCASE's LOAD and SPC): displacements and element stresses |
 
 | key | type | default | description |
 |---|---|---|---|
-| `structure` | str | `goland` | goland \| goland_ctrl \| agard445 \| demo_aircraft \| plate \| nastran \| ansys \| openradioss \| openradioss_eig \| calculix \| geometry \| stl \| gmsh \| legacy |
-| `structure_file` | path |  | modal result file: .f06 (nastran), ANSYS modal text, OpenRadioss starter deck, Radioss /EIG mode VTK folder / <run>A001.vtk / engine listing (openradioss_eig), CalculiX *FREQUENCY .frd (calculix), STL/STEP (geometry), gmsh .geo/.msh/STEP (gmsh), legacy input directory |
-| `bulk_file` | path |  | Nastran bulk file with GRID cards (if not echoed in the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses) |
-| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing) |
-| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd) |
-| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI) |
-| `nmodes` | int | `4` | number of structural modes |
-| `damping` | float | `0` | modal damping ratio zeta |
-| `length_scale` | float | `1` | multiply coordinates (e.g. 0.0254 for inch -> m) |
-| `mass_scale` | float | `1` | multiply generalized masses |
-| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones |
-| `nelem` | int |  | Goland beam elements |
-| `plate_root_le` | vec |  | plate root leading edge x, y, z |
-| `plate_root_chord` | float |  | plate root chord |
-| `plate_tip_le` | vec |  | plate tip leading edge x, y, z |
-| `plate_tip_chord` | float |  | plate tip chord |
-| `plate_nchord` | int | `8` | plate FE elements chordwise |
-| `plate_nspan` | int | `12` | plate FE elements spanwise |
-| `thickness` | float | `0.002` | plate / shell thickness [m] |
-| `material` | str | `aluminum` | aluminum \| steel \| titanium \| cfrp_quasi \| custom |
-| `young` | float |  | Young's modulus [Pa] |
-| `poisson` | float |  | Poisson ratio |
-| `material_density` | float |  | material density [kg/m^3] |
-| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none |
-| `fe_type` | str | `shell` | geometry FE: shell (midsurface) \| solid (tetra) |
-| `mesh_size` | float |  | target FE element size [m] for geometry meshing |
-| `element` | str |  | solid element for geometry FE: tet10 \| tet4 |
-| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp) |
-| `mesh_order` | int |  | gmsh: element order 1 (tri3/quad4/tet4/hex8) \| 2 (tet10) |
-| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll) |
-| `mesh_dim` | int |  | gmsh: mesh dimension 2 (shells) \| 3 (solids); default: highest entity dimension |
-| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads) |
-| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... |
-| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config) |
-| `mach` | float | `0` | free-stream Mach number |
-| `bref` | float |  | reference semi-chord b [m] (k = w b / V) |
-| `symmetry` | str | `symmetric` | none \| symmetric \| antisymmetric (about y = 0) |
-| `kmax` | float | `2` | largest reduced frequency in the GAF table |
-| `nk` | int | `20` | number of reduced frequencies |
-| `k_list` | list |  | explicit reduced frequency list |
-| `spline` | str | `auto` | ips \| tps \| rbf \| beam \| legacy |
-| `aero_method` | str | `dlm` | dlm \| tsd \| uvlm (linearised UVLM, M = 0) \| machbox \| piston (supersonic, M > 1) |
-| `machbox_nx` | int |  | Mach box: boxes along the root chord (default 60) |
-| `piston_order` | int |  | piston theory: 1 (4/M) or Van Dyke 2nd order (default 2) |
-| `wake_chords` | float |  | UVLM: wake length in reference chords (default 30) |
-| `tsd_thickness` | str |  | TSD mean flow thickness: flat \| naca65a004 \| nacaMPXX (thickness XX %) \| biconvexXX |
-| `tsd_camber` | str |  | TSD mean flow camber line: flat \| nacaMPXX / nacaMP (NACA 4-digit mean line, e.g. naca2412) |
-| `tsd_alpha` | float |  | TSD mean flow angle of attack [deg]: nonlinear lifting mean flow for the GAFs / flutter (default 0 = symmetric thickness flow) |
-| `nchord` | int |  | default chordwise boxes for preset surfaces |
-| `nspan` | int |  | default spanwise boxes for preset surfaces |
+| `structure` | str | `goland` | How the structural model is obtained: a built-in model, a finite-element model solved here, or the modal results of another program. |
+| `structure_file` | path |  | File that holds the structural model: modal results of another program, a finite-element deck solved here, a CAD or mesh file. |
+| `bulk_file` | path |  | Nastran bulk data with the GRID cards when the .f06 has no bulk data echo (ECHO = NONE): .bdf / .dat, or an .f06 of the same FE model with the echo (default: a bulk file with the same name next to the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses); calculix: the ccx input deck .inp - maps 3-D-expanded shell/beam .frd nodes onto the deck nodes, gives the shell mesh for auto aero and the *BOUNDARY-clamped nodes; nastran_pch / nastran_op2: bulk data with the GRIDs (default: same name next to the .pch / .op2; an OP2 with GEOM1 needs none); abaqus: the flat .inp of the run (default: same name next to the .dat). |
+| `subcase` | int |  | nastran / nastran_pch / nastran_op2: SOL 103 SUBCASE id to read when the file holds several (default: the first); modal mode static: the SUBCASE whose LOAD and SPC sets are solved. |
+| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing). |
+| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd); nastran_pch / nastran_op2: the .f06 of the run for the generalized masses (default: the .f06 next to it). |
+| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI). |
+| `nmodes` | int |  | Number of structural modes used. Left empty: every mode in the file (4 for built-in models and models solved here). |
+| `rigid_modes` | bool |  | Keep the rigid-body modes of a free-free model in front of the elastic ones, for free-flying flutter and body-freedom analysis. |
+| `unsupported_cards` | str |  | What to do with deck cards that change stiffness, mass or constraints but are not modelled by the built-in finite-element solver. Choices: `error` = Stop and name the cards the finite-element model does not handle; `ignore` = Solve without them and warn (the result is then not the deck's model). |
+| `nastran_laminate_shear` | str |  | Transverse shear stiffness for PCOMP and PCOMPG bulk data. Choices: `mean` = Thickness-weighted shear stiffness times 5/6 (much too stiff for sandwich laminates); `energy` = Integrate complementary shear energy under independent unit bending gradients (MSC Nastran Reference Guide ch. 4 formula; default); `parabolic` = Integrate shear energy with a parabolic stress profile through the stack. |
+| `nastran_corner_thickness` | str |  | How the corner thicknesses of a shell element enter the finite-element model. Choices: `mean` = Constant element thickness equal to the mean of the corner thicknesses (stiffness; the mass of a quad follows the corner thicknesses); `interp` = Interpolate the corner thicknesses to the integration points. |
+| `nastran_dampers` | str |  | Whether the viscous damper elements of the deck (CDAMP1, CDAMP2, CVISC, PBUSH B) enter the flutter and response analyses as a full modal damping matrix, added to the damping ratio. Choices: `include` = Use the deck's viscous dampers (CDAMP1, CDAMP2, CVISC, PBUSH B) as a modal damping matrix; `ignore` = Leave the deck's dampers out (only the modal damping ratio applies). |
+| `nastran_reduction` | str |  | Whether the modes come from the full model or from the analysis set of the deck's ASET / OMIT cards. The reduction raises the frequencies a little; use it to repeat a Nastran run that had these cards. Choices: `none` = Modes of the full model, without the reduction cards; `guyan` = Reduce the modes to the analysis set of the ASET / OMIT cards (static condensation), as Nastran does. |
+| `spc_set` | int |  | The SPC set of the deck to apply, when it is not the one its case control selects. A half-model deck can hold a symmetric and an antisymmetric set: one run uses each. |
+| `rigid_body_axes` | list |  | Rigid-body motions (plunge, pitch, roll, surge, lateral, yaw) built from the rigid modes of a free-free model; needed for trim and free-aircraft analyses. |
+| `rigid_body_ref` | vec |  | rigid_body_axes reference point x, y, z [m] (pitch axis; default: the CG found from the rigid modes). |
+| `rigid_hz` | float |  | Modes below this frequency [Hz] count as rigid-body modes. |
+| `rigid_body_shapes` | str |  | How the rigid-body mode shapes are formed. Choices: `ideal` = Exact rigid-body motion; `modes` = Combination of the imported rigid-body modes. |
+| `damping` | float | `0` | Modal damping ratio (fraction of critical) applied to every mode. |
+| `allow_negative_damping` | bool |  | Accept a negative damping ratio (a destabilising damping, for a sensitivity study). |
+| `units` | str |  | Unit system of the structure file; it sets the length and mass scale to convert to SI. Choices: `si` = metre, kilogram, second; `mm_tonne_s` = millimetre, tonne, second; `mm_kg_s` = millimetre, kilogram, second; `cm_g_s` = centimetre, gram, second; `in_lbf_s` = inch, pound-force, second (mass in lbf s^2/in); `ft_slug_s` = foot, slug, second. |
+| `length_scale` | float | `1` | Factor that multiplies the coordinates to give metres (for example 0.0254 for inches); normally set through the unit system. |
+| `mass_scale` | float | `1` | Factor that multiplies the generalized masses to give kilograms; normally set through the unit system. |
+| `struct_mirror` | str |  | Mirror the structure about a coordinate plane before anything else is applied. Choices: `none` = Keep the structure as given; `x` = Mirror about the plane normal to x (front to back); `y` = Mirror about the plane normal to y (left to right); `z` = Mirror about the plane normal to z (up to down). |
+| `struct_rotate` | list |  | Rotate the structure about a coordinate axis by an angle in degrees (right-hand rule), after the mirror. Config syntax: `struct_rotate z, 90  (pairs may be chained: z, 90, x, 180)` |
+| `struct_translate` | vec |  | Shift the structure by dx, dy, dz [m], after scaling, mirror and rotation. |
+| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones. |
+| `measured_frequencies` | list |  | measured (ground vibration test) frequencies that replace the computed ones: mode number, Hz pairs, e.g. '1, 9.60, 2, 38.17'; mode numbers of the modal analysis (model modal). Mode shapes and generalized masses stay, so the modal stiffness follows the test; modes not listed keep the computed value. Static solutions of the FE model itself (element stresses, restrained trim) keep the model's stiffness. Config syntax: `measured_frequencies 1, 9.60, 2, 38.17   # mode, Hz, mode, Hz, ...` |
+| `fe_factors` | list |  | structure nastran with a bulk / run deck only: factors on properties of the deck, applied before the modes are solved (the file is not changed): kind:number, factor pairs, e.g. 'E:1, 1.05, T:3, 0.97'. Kinds: E stiffness and RHO density of a material (MID); T thickness of a shell / shear panel / laminate (PID); A, I, J section of a bar / beam / rod (PID); K spring or bushing (property id, CELAS2: element id); M mass and inertia of a CONM2 (EID). Config syntax: `fe_factors E:1, 1.05, T:3, 0.97` |
+| `nelem` | int |  | structure goland / goland_ctrl / beam only: number of finite elements of the beam model (mesh refinement of the preset; default 20). |
+| `beam_span` | float |  | Length of the cantilever beam from the root along the elastic axis [m]. No default. |
+| `beam_chord` | float |  | Chord of the rectangular aerodynamic planform [m]; the leading edge is at x = 0. No default. |
+| `beam_ei` | float |  | Bending stiffness EI of the beam [N m^2]. No default. |
+| `beam_gj` | float |  | Torsional stiffness GJ of the beam [N m^2]. No default. |
+| `beam_mass` | float |  | Mass per unit length of the beam [kg/m]. No default. |
+| `beam_inertia` | float |  | Pitch inertia per unit length about the elastic axis [kg m]. It must be larger than the mass per length times the squared distance between the centre of gravity and the elastic axis. No default. |
+| `beam_ea` | float |  | Position of the elastic axis as a fraction of the chord behind the leading edge (0 to 1). No default. |
+| `beam_cg` | float |  | Position of the centre of gravity as a fraction of the chord behind the leading edge (0 to 1). Without it the centre of gravity lies on the elastic axis. Left empty: on the elastic axis (no offset). |
+| `beam_sweep` | float |  | structure goland / goland_ctrl / beam only: sweep of the beam's elastic axis [deg], positive aft (default 0).  The beam (Goland: length 6.096 m, Goland section properties normal to the axis; beam: beam_span) and the planform are sheared together: streamwise chord kept, semispan span cos(sweep).  Bending slope beta and twist theta about the axis give the streamwise section rotation theta cos(sweep) - beta sin(sweep) (wash-out aft, wash-in forward: flutter vs divergence). |
+| `plate_root_le` | vec |  | plate root leading edge x, y, z [m]. |
+| `plate_root_chord` | float |  | plate root chord [m]. |
+| `plate_tip_le` | vec |  | plate tip leading edge x, y, z [m]. |
+| `plate_tip_chord` | float |  | plate tip chord [m]. |
+| `plate_nchord` | int | `8` | plate FE elements chordwise. |
+| `plate_nspan` | int | `12` | plate FE elements spanwise. |
+| `thickness` | float | `0.002` | Plate or shell thickness [m]. |
+| `material` | str | `aluminum` | Material of the plate or shell. Choices: `aluminum` = Aluminium alloy; `steel` = Steel; `titanium` = Titanium alloy; `cfrp_quasi` = Quasi-isotropic carbon-fibre laminate; `custom` = Give modulus, Poisson ratio and density. |
+| `young` | float |  | Young's modulus of a custom material [Pa]. |
+| `poisson` | float |  | Poisson ratio of a custom material. |
+| `material_density` | float |  | Density of a custom material [kg/m^3]. |
+| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none. |
+| `clamp_range` | list |  | plate: clamp only the part of the clamp line between two coordinates [m] along it: 'lo, hi' (a partial root fixture; the rest of the root edge is free). |
+| `clamp_spring` | float |  | plate: rotational stiffness of the root fixture [N m/rad per metre of clamp line] for the rotation normal to the clamp line (a compliant fixture); unset = rigid clamp. |
+| `plate_supports` | list |  | plate: support of each edge instead of clamp: pairs of edge (root, tip, le, te or all) and support (free, clamped or simple = deflection held, rotations free), e.g. 'all simple' or 'root clamped, te simple'; an edge not named is free. |
+| `fe_type` | str | `shell` | Kind of finite elements generated from the geometry. Choices: `shell` = Shell elements on the mid-surface; `solid` = Solid tetrahedra. |
+| `mesh_size` | float |  | Target size of the finite elements [m]. Empty: chosen from the size of the geometry. |
+| `element` | str |  | Solid element used for a solid mesh. Choices: `tet10` = Ten-node tetrahedra (quadratic); `tet4` = Four-node tetrahedra (linear, stiff in bending). |
+| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp). |
+| `mesh_order` | int |  | Order of the generated elements. Choices: `1` = Linear elements; `2` = Quadratic elements. Left empty: as in the file. |
+| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll). |
+| `mesh_dim` | int |  | Dimension of the mesh to generate. Choices: `2` = Surface mesh (shells); `3` = Volume mesh (solids). Left empty: the highest dimension in the file. |
+| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads). |
+| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... Config syntax: `group_thickness Skin, 0.003, Spar, 0.005  (group name, thickness [m])` |
+| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config). |
+| `modal_mass` | any |  | Generalized masses of the imported modes: taken from the file when it has them, otherwise 1 (the shapes are then taken as mass-normalised) with a warning. Config syntax: `modal_mass 1.0, 1.0, 1.0  (or: unit, or: file)` |
+| `elastic_min_hz` | float |  | Modes below this frequency [Hz] are rigid-body modes and are dropped unless rigid-body modes are kept. |
+| `unv_cs_matrix` | str |  | How the 3 x 3 coordinate-system matrices of a universal file are stored. Choices: `rows` = Rows are the local x, y, z axes in global coordinates; `columns` = The transpose. Left empty: only needed when the file has rotated coordinate systems. |
+| `mass_matrix_file` | path |  | Structural mass matrix of the finite element run that gave the modes. With it the station loads include the inertia of the structure (net loads). Accepted: Nastran OUTPUT4 with MGG or MGH, DMIG cards, or an Abaqus mass matrix. Same units as the structure file. Config syntax: `mass_matrix_file mgg.op4` |
+| `mass_matrix_name` | str |  | Which matrix to use when the file holds several. Empty: MGG, then MGH, else the only one. Config syntax: `mass_matrix_name MGG` |
+| `modal_matrices_file` | path |  | Generalized mass, stiffness and damping matrices (Nastran SMHH, SKHH, SBHH as OUTPUT4 or DMI), one row and column per mode of the structure file. Each one given replaces the values that came with the modes, for example after a change of fuel or stores. Config syntax: `modal_matrices_file smhh.op4` |
+| `mode_stress_file` | path |  | Element stresses of each mode, from the program that gave the modes: a Nastran .f06 with STRESS or FORCE output, DMI cards, or a text table. With it element stresses can be computed for imported modes. Config syntax: `mode_stress_file modes.f06` |
+| `op2_backend` | str |  | Reader used for Nastran OP2 files. Choices: `auto` = Native reader, the pyNastran package for variants it does not read; `native` = Native reader only; `pynastran` = pyNastran package. |
+| `tsd_panel_loads` | bool |  | Move the TSD pressure onto the aerodynamic panels so that force, moment and modal work are kept. |
+| `tsd_increment` | str |  | Names of the surfaces of a panel-method (DLM / ZONA6) case that get the difference between a TSD solution with thickness and one without, for example wing or wing,tail:naca0006. Join the panels of a cranked wing with a plus sign: inner+outer. Wings with dihedral and vertical tails work too; draw each surface from its root to its tip. |
+| `tsd_beta` | float |  | Sideslip of the steady transonic flow [deg], positive with the wind from the right. It loads a vertical tail and wings with dihedral. Full-span models only. |
+| `tsd_interaction` | bool |  | Solve the pressure of the corrected surfaces together with the other surfaces and bodies. Needed for full-span and antisymmetric models. |
+| `tsd_interaction_rank` | int |  | Largest number of coupling shapes kept per surface. All of them when empty. |
+| `mach` | float | `0` | Free-stream Mach number. |
+| `bref` | float |  | Reference semi-chord [m] (half the mean aerodynamic chord); it only scales the reduced frequency, so flutter speeds do not depend on it as long as the largest reduced frequency still covers the frequencies of interest. Left empty: half the mean aerodynamic chord of the lifting surfaces. |
+| `symmetry` | str | `none` | Symmetry condition of the model about the y = 0 plane. Choices: `none` = Full model: the whole wing or aircraft is modelled; `symmetric` = Half model, mirrored about the y = 0 plane: pitch, plunge, symmetric gusts and flap motions; `antisymmetric` = Half model with the opposite mirror: roll, aileron and lateral motions. |
+| `ground_height` | float |  | Height [m] of the plane z = 0 of the model above flat ground (an image of the aircraft below the ground is added). Free air when empty. |
+| `control_hinge_axis` | str |  | How a control-surface deflection is applied to the lifting surface. Choices: `streamwise` = The streamwise slope change equals the deflection angle; `hinge` = Rotation about the swept hinge line. |
+| `kmax` | float | `2` | Largest reduced frequency of the aerodynamic table. |
+| `nk` | int | `20` | Number of reduced-frequency points of the aerodynamic table. |
+| `k_list` | list |  | Explicit list of reduced frequencies of the aerodynamic table. Config syntax: `k_list 0, 0.1, 0.2` |
+| `spline` | str | `auto` | How structural displacements are interpolated onto the aerodynamic boxes. Choices: `auto` = Chosen from the structure model; `ips` = Infinite-plate spline of the structural nodes over the aerodynamic boxes; `fps` = Finite-plate spline: like the infinite plate, with free edges, so the wing curls less beyond the outer structural nodes (tip, leading and trailing edge); `tps` = The same function as ips (thin plate); the name of METH TPS in a Nastran deck; `rbf` = The same function as ips (radial basis functions with the thin-plate kernel); `beam` = Beam spline along the elastic axis of a stick model; `legacy` = Inverse-distance four-corner interpolation of the original Fortran program; `volume` = Three-dimensional spline: one interpolation for wings, fins, winglets and T-tails together. Left empty: chosen from the structure model. |
+| `spline_scope` | str |  | Whether one spline covers all lifting surfaces or one spline per surface. Choices: `global` = One spline over all lifting surfaces; `surface` = One spline per lifting surface, on the structural nodes lying on that panel (multi-panel, canted or vertical surfaces). Left empty: one per surface when every surface has its own structural nodes, else one for all. |
+| `spline_parts` | str |  | Whether a flap or aileron that hangs on a hinge line of the finite element model gets its own spline. Choices: `separate` = A flap or aileron that hangs on the wing by springs or hinge links gets its own spline; `joined` = One spline over the wing and the flap; the slope jump at the hinge is smeared. |
+| `spline_tol` | float |  | Largest distance of a node from the panel plane, as a fraction of the mean chord. |
+| `spline_nodes` | int |  | Largest number of structural nodes used per surface. |
+| `align_controls` | bool |  | Move the box edges of surfaces that have controls onto the hinge line and the control ends (the box counts may change by a few boxes). |
+| `align_wakes` | str |  | Whether a surface behind another one gets its span divisions from the wake of the front surface (the number of boxes may change). Choices: `auto` = Box edges follow the wake of the surface in front where a trailing vortex would pass close to the middle of a box; `yes` = Box edges always follow the wake of the surface in front; `no` = Keep the span divisions as given; a warning names the surfaces whose load is not reliable. |
+| `spline_bulk` | path |  | spline_scope surface + structure nastran: Nastran bulk file (or ZAERO deck: SPLINE1/2 + PANLST + SET1 / SETADD + ATTACH) whose SPLINE1/2/4 + SET1 cards give the structural grids of each surface; a surface whose name ends in the CAERO1 / CAERO7 id uses exactly those grids (>= 3, not on a line): the id is the digits after the last '_' (bl15_78001), or the trailing digits of a name without '_' (caero1001).  Several splines on one panel keep their box ranges, and ATTACH boxes move rigidly with their grid, when the surface has the panel's box counts. |
+| `aero_method` | str | `auto` | Aerodynamic theory used for the unsteady forces. Choices: `auto` = Chosen from the model and the Mach number: wing-body panels with a fuselage below Mach 1, flat-surface DLM otherwise, sonic panels at Mach 1 exactly, supersonic panels above Mach 1 (both with the bodies); `dlm` = Doublet-lattice method on flat lifting surfaces, Mach below 1; `zona6` = Wing-body panel method: DLM wings and three-dimensional body panels, Mach below 1; `tsd` = Transonic small-disturbance aerodynamics (shocks and thickness), Mach below 1; `uvlm` = Linearised unsteady vortex-lattice method, Mach 0; `machbox` = Mach-box method, supersonic; `piston` = Piston theory, high supersonic Mach numbers; `zona7` = Supersonic constant-pressure panels for interfering, non-coplanar surfaces and bodies, Mach above 1; `sonic` = The same panels with the linear theory of Mach 1 exactly, for thin wings (no shocks, no thickness); `strip` = Strip theory: two-dimensional Theodorsen forces on each spanwise strip of boxes, Mach below 1. No tip loss, no downwash of one surface on another, no sweep effect. Left empty: chosen from the model and the Mach number. |
+| `mode_symmetry` | str |  | Which modes of a full-span structure to keep when the aerodynamic model is a symmetric or antisymmetric half model. Choices: `auto` = Keep only the modes whose parity about y = 0 matches the symmetry condition; `sym` = Keep only the symmetric modes; `anti` = Keep only the antisymmetric modes; `all` = Keep every mode. Left empty: the modes matching the symmetry condition. |
+| `body_auto` | bool |  | Turn the generated fuselage plates into one closed three-dimensional body fitted to the fuselage nodes. |
+| `body_n_axial` | int |  | Axial panel rows of each body. |
+| `body_n_circ` | int |  | Panels around each body section (half as many on a symmetric half model). |
+| `machbox_nx` | int |  | Number of Mach boxes along the root chord. |
+| `zona7_control` | str |  | Chord fraction at which the supersonic panels satisfy the boundary condition. Suggestions: `auto` = Chosen per strip from the leading-edge Mach number (or a chord fraction in (0, 1]). Left empty: chosen from the leading-edge Mach number. |
+| `piston_sides` | int |  | 2 for a wing with flow on both faces, 1 for a panel with flow on one face (first and second order only). |
+| `piston_order` | int |  | Order of piston theory (1, 2 or 3; 3 includes section thickness). Nastran CAERO5 NTHRY 0 / 1 / 2 = order 3 with piston / van_dyke / van_dyke_sweep coefficients; the CAERO5 cards of an aero deck set them. |
+| `piston_coefficients` | str |  | Pressure-coefficient set of third-order piston theory (Nastran CAERO5 NTHRY 0 = piston, 1 = van_dyke, 2 = van_dyke_sweep). Choices: `piston` = Classical piston-theory pressure coefficients, independent of sweep (Nastran CAERO5 NTHRY 0); `van_dyke` = Van Dyke second-order coefficients without sweep correction (NTHRY 1); `van_dyke_sweep` = Van Dyke second-order coefficients with the sweep correction of each box (NTHRY 2). |
+| `thickness_section` | list |  | Airfoil thickness shape of every lifting surface for the supersonic panel method and third-order piston theory; flat (no thickness) when empty. The word deck takes it from the PAFOIL7 cards of a ZAERO deck. Body plates stay flat; bodies keep the linear theory. Config syntax: `thickness_section naca65a004  (or: biconvex, 0.04 \| wedge, 0.04 \| bevel, 0.04, 0.2 \| a file of x/c, z/c \| deck)` |
+| `thickness_alpha` | float |  | Mean incidence of the third-order thickness term [deg]. |
+| `thickness_sweep` | str |  | How the section thickness is related to the sweep of the boxes. Choices: `normal` = Two-dimensional thickness relation in the plane normal to the box sweep line; `streamwise` = Free-stream Mach number and streamwise slope. |
+| `wake_chords` | float |  | Wake length in reference chords. |
+| `strip_theodorsen` | str |  | Lift-deficiency function of the strips: Theodorsen's exact function or the Jones approximation. Choices: `exact` = Theodorsen's function computed exactly; `jones` = W. P. Jones' two-term approximation of Theodorsen's function (as MSC Nastran example HA145D). |
+| `tsd_thickness` | str |  | Section thickness of the transonic mean flow. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name, a bi-convex section or a section file). |
+| `tsd_camber` | str |  | Camber line of the transonic mean flow. Suggestions: `flat` = No camber (or a NACA mean line or a section file). |
+| `tsd_sections` | str |  | Airfoil sections of the transonic mean flow at span stations, as pairs of span fraction (0 at the root, 1 at the tip) and section (a section file or a NACA name); they are blended linearly in between. Gives thickness and camber, so the thickness profile and the camber line are not given as well. The word deck takes the sections from the PAFOIL7 cards of a ZAERO deck. |
+| `tsd_mean_file` | path |  | Text file with the steady flow around the whole configuration from a CFD run: a line 'mach 0.85', a line with the column names x y z cp, then the points. The transonic unsteady pressures are computed about this flow, so its shocks and its interference are used. Sections, angle of attack and boundary layer are part of the file and are not given. A PLOT3D solution file (Q) can be given instead, together with its grid file. |
+| `tsd_mean_grid` | path |  | Grid file of a PLOT3D solution. Text, Fortran unformatted and C binary files, single or multi block, with or without IBLANK are recognised. Leave it empty for a text file of points. |
+| `tsd_mean_axes` | str |  | Which axis of the CFD file points along x (aft), y (right) and z (up) of this model. For a CFD model with y up: x -z y. |
+| `tsd_mean_scale` | float |  | Length of one unit of the CFD file [m]: 0.001 for millimetres, 0.0254 for inches. |
+| `tsd_mean_shift` | vec |  | Position of the origin of the CFD file in this model, x, y, z [m]. |
+| `tsd_alpha` | float |  | Mean incidence of the transonic flow [deg]. |
+| `nchord` | int |  | Number of chordwise aerodynamic boxes of the automatic surface. |
+| `nspan` | int |  | Number of spanwise aerodynamic boxes of the automatic surface. |
+| `tsd_reynolds` | float |  | Adds a turbulent boundary layer and wake at this Reynolds number: the shock moves forward and gets weaker, the lift drops a little. Leave it empty for inviscid flow. |
+| `tsd_reynolds_length` | float |  | Length the Reynolds number is based on [m]. The root chord when empty. |
+| `tsd_transition` | float |  | Fraction of the chord where the boundary layer turns turbulent (the trip strip in a test). 0.05 when empty. |
+| `tsd_static_q` | float |  | The wing bends and twists under its own lift at this dynamic pressure [Pa]; the transonic flow is then solved on that shape. Use the pressure of the flutter point or of the flight condition. Leave it empty for the rigid shape. |
+| `tsd_edge_quadrature` | bool |  | Include the short intervals at the leading and trailing edge when the unsteady TSD pressure is integrated. |
+| `tsd_coefficients` | str |  | Set of coefficients in the transonic small-disturbance equation. Choices: `classic` = Classic small-disturbance equation; `ames` = Modified equation with the swept-flow terms, NASA Ames coefficients; `nlr` = Modified equation with the swept-flow terms, NLR coefficients. For swept wings with shocks. |
+| `tsd_flux_scheme` | str |  | How the streamwise flux switches between subsonic and supersonic flow. The forced pitch needs Engquist-Osher; it also converges close to Mach 1, where Murman-Cole may not. Choices: `murman` = Murman-Cole type switching; `eo` = Engquist-Osher splitting (smooth switching at the sonic line). |
+| `tsd_conservative_thickness` | bool |  | Integrate the thickness flux over the cell faces, the nose included. |
+| `tsd_gamma` | float |  | Ratio of specific heats of the test gas: 1.4 for air, lower for heavy gases of wind tunnels (default 1.4). |
+| `tsd_far_growth` | float |  | largest cell growth ratio of the stretched TSD far-field grid (> 1): the outboard, normal, upstream and downstream point counts are raised until it holds, so a large far field (high aspect ratio) keeps resolved outer cells. Default: the point counts as given. |
+| `tsd_far_cell` | float |  | largest outer cell of the stretched TSD far-field grid in root chords (default 1.5; 0 = no limit): the point counts are raised until the last cell is that small. The default leaves the default-size domain (aspect ratio up to about 3) as it is and fixes high-aspect-ratio wings, whose 20-chord normal extent otherwise ends in 4-chord cells (flat plate, aspect ratio 20, k = 0.6: 49 % -> 1.5 % against the doublet lattice). |
+| `tsd_section2d` | bool |  | true two-dimensional TSD section: a rectangular unswept strip closed by a symmetry wall at both span ends (tsd_ny points across it, GAFs integrate over its width); the flow is independent of y (default false). |
+| `tsd_nx` | int |  | TSD grid points chordwise on the wing (default 24). |
+| `tsd_le_refine` | float |  | how many times finer the TSD chordwise grid is at the leading edge than on average (default 1: equal cells); the cells grow by 15 % each up to one common size, the number of points stays tsd_nx. For thin round noses at incidence, whose suction peak equal cells miss. |
+| `tsd_ny` | int |  | TSD grid points spanwise on the half wing (default 10). |
+| `tsd_nz` | int |  | TSD grid points normal to the wing (default 22). |
+| `tsd_n_up` | int |  | TSD upstream grid points (default 12). |
+| `tsd_n_down` | int |  | TSD downstream grid points (default 14). |
+| `tsd_n_out` | int |  | TSD outboard grid points (default 10). |
+| `tsd_x_up` | float |  | TSD upstream extent in root chords (default 4). |
+| `tsd_x_down` | float |  | TSD downstream extent in root chords (default 6). |
+| `tsd_y_out` | float |  | TSD outboard extent beyond the tip in root chords (default max(3, 1.5 semispan/chord)). |
+| `tsd_z_top` | float |  | TSD normal far-field distance in root chords (default max(3, 2 semispan/chord)). |
+| `tsd_tol` | float |  | TSD steady relative residual tolerance (default 1e-9). |
+| `tsd_maxiter` | int |  | TSD steady Newton iteration limit (default 40). |
+| `tsd_ptc` | bool |  | TSD pseudo-transient recovery when Newton fails (default true). |
+| `tsd_ptc_maxiter` | int |  | TSD recovery iteration limit (default 150). |
+| `tsd_pml` | bool |  | TSD absorbing far-field layer for nonzero frequency (default true). |
+| `tsd_pml_frac` | float |  | Share of the outer flow domain taken by the absorbing layer (between 0 and 1). |
+| `tsd_pml_sigma` | float |  | Strength of the absorbing layer that keeps outgoing waves from being reflected. |
+| `gaf_save` | path |  | Save the aerodynamic (GAF) tables of this run to a file for reuse. |
+| `gaf_file` | path |  | Read the aerodynamic (GAF) tables from this file instead of computing them. |
+| `gaf_mach_interp` | str |  | What to do when the stored tables do not hold the requested Mach number. Choices: `none` = Error when the stored tables do not hold the Mach number; `linear` = Interpolate linearly in Mach between the two bracketing stored Mach numbers. |
+| `qhh_file` | path |  | Nastran generalized aerodynamic matrices as the GAF table: OUTPUT4 file, binary (dense / sparse / BIGMAT, either byte order) or formatted dense, with QHH001, QHH002 ... (one nm x nm matrix per k; Q0000001 ... when nk > 999) and optional QHG001 ... (gust column), or one QHHL / QHH of nm x nm*nk (k blocks side by side, qhh_k_list order; Nastran's MKAERO1 order for one Mach). Q per unit dynamic pressure, k = omega bref / V: bref = REFC / 2. The OUTPUT4 reader is checked against Nastran-written files; the QHH block layout against FLAAP's own export only. Same models as gaf_file (default: not used). |
+| `qhh_k_list` | list |  | qhh_file: reduced frequencies of the QHH matrices in file order, k = omega bref / V with the bref of this config (required with qhh_file). Config syntax: `qhh_k_list 0.0, 0.05, 0.1, 0.2` |
+| `qhh_mach` | float |  | qhh_file: Mach number of the QHH matrices; must equal mach (default: mach). |
+| `gaf_replace_file` | path |  | your own generalized aerodynamic matrices in place of the computed ones; what the file does not hold stays computed. One file or several, separated by commas: OUTPUT4 (binary or text) or DMI cards with the names of ZAERO (QHHS0102 = symmetric, Mach number 1, reduced frequency 2; A = antisymmetric) or of Nastran (QHH002), QHH = modes x modes, QHC = modes x control surfaces, QHG = gust; or a text table gaf with the columns mach k row column re im for single entries (row / column: number of the mode, or the name of a control surface, or gust). Generalized force = q Q eta, exp(+iwt), k = omega bref / V, controls per radian, gust per w_g / V at the gust reference point; modes and units of the structure file. Pressures and loads found from them stay computed (default: not used). Config syntax: `gaf_replace_file qhc.op4` |
+| `gaf_replace_k` | list |  | gaf_replace_file with matrix names: the reduced frequencies of the numbers 1, 2, ... in the names (ZAERO puts k = 0 first when its list has no zero). Config syntax: `gaf_replace_k 0, 0.1, 0.3` |
+| `gaf_replace_mach` | list |  | gaf_replace_file with matrix names: the Mach numbers of the numbers 1, 2, ... in the names (default: number 1 is the Mach number of the run). Config syntax: `gaf_replace_mach 0.6, 0.8` |
+| `aero_cache` | path |  | directory of an on-disk aerodynamic cache (relative to the config; auto / true / on = aero_cache next to output_dir): DLM influence matrices D(k) keyed by aero mesh, symmetry, Mach and bref, and GAF tables of sonic / zona7 / machbox / piston / tsd keyed by aero mesh, mode shapes, modal model, Mach, bref, k list and every aero key; a changed input gives a new key, so nothing stale is reused (default: no cache). |
+| `aic_correction` | str |  | How the aerodynamic influence matrix is corrected to a target steady loading. Choices: `none` = No correction; `pressure` = Scale the pressure coefficients to the target loading; `downwash` = Scale the downwash to the target loading; `additive` = Carry the steady increment unchanged to every frequency. |
+| `aic_correction_source` | str |  | Where the target loading of the correction comes from. Choices: `file` = Target loading read from a file; `tsd` = Target loading from the transonic steady solution of the planform. |
+| `aic_correction_file` | path |  | AIC-correction target file (kind aic_correction_target): table boxes (mach, box, dcp_alpha) and/or table strips (mach, surface, eta or y, cl_alpha, x_cp or cm_alpha) per unit of aic_correction_motion: per radian of the angle of attack, sideslip or control deflection, or per unit generalized coordinate of a mode; key alpha_deg a = the values are those at a degrees, key amplitude q = at the amplitude q of the motion; rows of several Mach numbers allowed, the set at mach is used. |
+| `aic_correction_motion` | str |  | The motion that gives the loading in the target file. Left empty: pitch (angle of attack). |
+| `aic_correction_modes` | str |  | The motions whose aerodynamics are corrected. Left empty: every motion. |
+| `aic_correction_level` | str |  | How closely the corrected loading follows the target. Choices: `box` = Every box matches its target pressure exactly; `strip` = Fit the sectional lift slope and centre of pressure of each strip. |
+| `aic_correction_min` | float |  | lower limit of the correction factors W (default 0.2); factors at a limit are reported in aic_correction.txt and as a warning. |
+| `aic_correction_max` | float |  | upper limit of the correction factors W (default 5). |
+| `aic_correction_thickness` | str |  | Section thickness of the transonic target solution. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name or a bi-convex section). |
+| `aic_correction_tsd_grid` | list |  | aic_correction_source tsd: TSD grid points chordwise, spanwise, normal on the wing (default 24, 10, 22, as tsd_nx / tsd_ny / tsd_nz). |
+| `aic_correction_unsteady` | str |  | Whether the correction factors depend on frequency. Choices: `none` = Real factors from the steady target, the same at every frequency; `linear` = Complex factors fitted to an unsteady target, linear in frequency. |
+| `aic_correction_k_list` | list |  | aic_correction_unsteady linear with aic_correction_source tsd: reduced frequencies k = omega bref / V of the TSD harmonic target, increasing, >= 0 (required there). Config syntax: `aic_correction_k_list 0.0, 0.05, 0.1, 0.2` |
+| `aero_derivative_area` | float |  | Wing area S that the given stability derivatives were divided by, of the complete aircraft [m^2]. Empty: the reference area of this run. |
+| `aero_derivative_chord` | float |  | Chord c of the given pitching moments and pitch-rate derivatives [m]. Empty: the reference chord of this run. |
+| `aero_derivative_span` | float |  | Span b, tip to tip, of the given rolling and yawing moments and of the roll- and yaw-rate derivatives [m]. Empty: the reference span of this run. |
+| `aero_derivative_point` | list |  | Point x, y, z [m] about which the given moments were measured. Empty: the reference point of this run. Config syntax: `aero_derivative_point 3.2, 0, 0.1` |
+| `body_method` | str |  | How the bodies are modelled: potential flow (panels or line doublets) or slender-body theory (a pointed nose carries the lift, a cylinder behind it none). Choices: `zona6` = Potential flow: closed body of source panels below Mach 1 (no net lift on a closed body), line doublets on the body axis from Mach 1 up; `slender` = Slender-body theory: lift where the section area grows (a pointed nose, none on a cylinder), no Mach correction; below Mach 1 no wing-body interaction. |
+| `body_thickness` | str |  | Above Mach 1 with ZONA7: whether the lift of the bodies includes the flow that their thickness makes (shock-expansion method). It adds lift behind the nose of a long body; use it from Mach 3 up. Choices: `off` = Linear theory: the better choice below Mach 3. Above, too little lift on a long cylinder behind a nose; `shock_expansion` = Second-order shock-expansion method: lift of the thick body behind its bow shock (round bodies, from Mach 3). |
+| `body_caps` | str |  | Whether a blunt body end is closed by flat panels. Choices: `auto` = Built-in body shapes and radius profiles closed at a blunt end; section tables open (ZAERO SEGMESH); `yes` = Close every blunt body end with flat panels; `no` = Leave every body end open. |
+| `body_wake` | str |  | What the flow does behind the blunt rear end of a body (a store or missile with a cut-off tail, an engine nozzle). Needs no change for bodies with a pointed tail. Choices: `none` = No wake: the flow closes behind the body, so a blunt base loses most of the lift of the nose; `tube` = The flow separates at the base edge and leaves it as a tube (ZAERO PBODY7 wake). |
+| `body_carry_load` | bool |  | Slender-body bodies: put the load of the carry-through wing boxes on the body (the lift the wing carries over to the body); off keeps only the continued circulation. |
+| `body_carry` | str |  | Add the part of a wing inside the body when its root is at the body side, so the wing lift is carried across the body. Choices: `none` = Lifting surfaces as given; `auto` = Add the carry-through surface inside the body for a wing whose root sits at the body side. |
+| `grid_force_balance` | bool |  | Write the grid point forces and reactions of the elastic modes in the units of the deck (structure read from a Nastran bulk deck). |
+| `test_modes_file` | path |  | File with the measured modes: universal file .unv / .uff of the test system, FLAAP modes.txt, Nastran .pch / .op2, Abaqus .dat or ZAERO .fre. Needs the test points, the frequencies and the shapes. Config syntax: `test_modes_file gvt.unv` |
+| `test_modes_select` | list |  | Numbers of the test modes to use, counted from 1 in the order of the file (default: all). Config syntax: `test_modes_select 1, 2, 4` |
+| `test_length_scale` | float |  | Metres per length unit of the test file, e.g. 0.001 for mm (default: the unit written in the file, else metres). Config syntax: `test_length_scale 0.001   # mm` |
+| `test_rotate` | list |  | Turns the test geometry into the axes of the model: axis, degrees, e.g. 'z, 90'; pairs may be chained. The measured motion turns with it. Config syntax: `test_rotate z, 90` |
+| `test_translate` | vec |  | Shifts the test geometry by dx, dy, dz [m], after the rotation. Config syntax: `test_translate 0, 1.5, 0` |
+| `test_max_distance` | float |  | Largest allowed distance [m] between a test point and the nearest node of the model; the run stops when a point is farther away (default: no limit, only a warning). Config syntax: `test_max_distance 0.05` |
+| `min_mac` | float | `0.5` | Smallest shape agreement (MAC, 0 to 1) at which a test mode and a computed mode count as the same mode. Config syntax: `min_mac 0.5` |
+| `mac_dofs` | str | `measured` | Directions in the MAC: measured (default: every direction the test file has; rotations too when it carries rx, ry, rz and the model has them, weighted by the size of the test geometry) or translations. Choices: `measured` = Every direction the test file has, rotations included when the file and the model have them; `translations` = Translations only (the classic test MAC). Config syntax: `mac_dofs measured` |
+| `degenerate_tol` | float | `0.0001` | Relative frequency spread below which test modes (and model modes) form a group of equal frequency; such groups are paired as subspaces (principal angles), any basis of the group being a valid set of modes. 0 turns it off. Config syntax: `degenerate_tol 1e-4` |
+| `update_parameters` | list |  | What may be changed to fit the test. Beam: beam_ei, beam_gj, beam_mass, beam_inertia, beam_ea, beam_cg. Plate or meshed geometry: young, thickness, material_density, poisson (plate also clamp_spring). Nastran deck: kind:number, e.g. E:1 (material stiffness), T:3 (shell thickness), K:20 (spring); kinds E, RHO, T, A, I, J, K, M. Use fewer parameters than measured modes. Config syntax: `update_parameters beam_ei, beam_gj` |
+| `update_max_change` | float | `0.5` | Largest change of a parameter as a fraction: 0.5 allows values between 1/1.5 and 1.5 times the start value. Config syntax: `update_max_change 0.5` |
+| `update_mac_weight` | float | `0` | Weight of the mode-shape agreement beside the frequency errors. 0 fits the frequencies only. Config syntax: `update_mac_weight 0.1` |
+| `update_regularization` | float | `0.01` | How strongly the fit holds on to the start values. 0.01 treats a parameter change of 100 % like a frequency error of 1 %; raise it when the values run away. Config syntax: `update_regularization 0.01` |
+| `load_set` | int |  | mode static: load set id of the deck to apply (FORCE / MOMENT / GRAV cards, or a LOAD combination); default: the LOAD of the SUBCASE given by subcase (the first one). Config syntax: `load_set 1` |
 
 ## Route `aero`
 
-Unsteady aerodynamics: DLM (or TSD) generalized aerodynamic forces and pressures.
+Static aerodynamics of the rigid planform with the steady vortex-lattice method (VLM): load case alpha + control deflections (+ camber) -> CL, CDi (Trefftz plane), CD, Cm, roll, lift / drag / moments, span load, dCp; derivatives per degree; optional incidence sweep and drag polar.
 
 | mode | description |
 |---|---|
-| `gaf` | GAF table Q(k), gust column and dCp per mode |
-| `steady` | steady (k = 0) pressures per mode / unit incidence |
+| `steady` | steady VLM: load case (alpha, deflections), CL / CDi / CD / Cm / roll, forces, span load, derivatives, alpha sweep (alphas) |
+| `heating` | aerodynamic heating at Mach 1.2 and above: heat flux, film coefficient, recovery and wall temperature on both sides of the lifting surfaces and on the bodies (shock-expansion or tangent cone edge flow, integral boundary layer along streamlines) |
 
 | key | type | default | description |
 |---|---|---|---|
-| `structure` | str | `goland` | goland \| goland_ctrl \| agard445 \| demo_aircraft \| plate \| nastran \| ansys \| openradioss \| openradioss_eig \| calculix \| geometry \| stl \| gmsh \| legacy |
-| `structure_file` | path |  | modal result file: .f06 (nastran), ANSYS modal text, OpenRadioss starter deck, Radioss /EIG mode VTK folder / <run>A001.vtk / engine listing (openradioss_eig), CalculiX *FREQUENCY .frd (calculix), STL/STEP (geometry), gmsh .geo/.msh/STEP (gmsh), legacy input directory |
-| `bulk_file` | path |  | Nastran bulk file with GRID cards (if not echoed in the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses) |
-| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing) |
-| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd) |
-| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI) |
-| `nmodes` | int | `4` | number of structural modes |
-| `damping` | float | `0` | modal damping ratio zeta |
-| `length_scale` | float | `1` | multiply coordinates (e.g. 0.0254 for inch -> m) |
-| `mass_scale` | float | `1` | multiply generalized masses |
-| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones |
-| `nelem` | int |  | Goland beam elements |
-| `plate_root_le` | vec |  | plate root leading edge x, y, z |
-| `plate_root_chord` | float |  | plate root chord |
-| `plate_tip_le` | vec |  | plate tip leading edge x, y, z |
-| `plate_tip_chord` | float |  | plate tip chord |
-| `plate_nchord` | int | `8` | plate FE elements chordwise |
-| `plate_nspan` | int | `12` | plate FE elements spanwise |
-| `thickness` | float | `0.002` | plate / shell thickness [m] |
-| `material` | str | `aluminum` | aluminum \| steel \| titanium \| cfrp_quasi \| custom |
-| `young` | float |  | Young's modulus [Pa] |
-| `poisson` | float |  | Poisson ratio |
-| `material_density` | float |  | material density [kg/m^3] |
-| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none |
-| `fe_type` | str | `shell` | geometry FE: shell (midsurface) \| solid (tetra) |
-| `mesh_size` | float |  | target FE element size [m] for geometry meshing |
-| `element` | str |  | solid element for geometry FE: tet10 \| tet4 |
-| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp) |
-| `mesh_order` | int |  | gmsh: element order 1 (tri3/quad4/tet4/hex8) \| 2 (tet10) |
-| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll) |
-| `mesh_dim` | int |  | gmsh: mesh dimension 2 (shells) \| 3 (solids); default: highest entity dimension |
-| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads) |
-| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... |
-| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config) |
-| `mach` | float | `0` | free-stream Mach number |
-| `bref` | float |  | reference semi-chord b [m] (k = w b / V) |
-| `symmetry` | str | `symmetric` | none \| symmetric \| antisymmetric (about y = 0) |
-| `kmax` | float | `2` | largest reduced frequency in the GAF table |
-| `nk` | int | `20` | number of reduced frequencies |
-| `k_list` | list |  | explicit reduced frequency list |
-| `spline` | str | `auto` | ips \| tps \| rbf \| beam \| legacy |
-| `aero_method` | str | `dlm` | dlm \| tsd \| uvlm (linearised UVLM, M = 0) \| machbox \| piston (supersonic, M > 1) |
-| `machbox_nx` | int |  | Mach box: boxes along the root chord (default 60) |
-| `piston_order` | int |  | piston theory: 1 (4/M) or Van Dyke 2nd order (default 2) |
-| `wake_chords` | float |  | UVLM: wake length in reference chords (default 30) |
-| `tsd_thickness` | str |  | TSD mean flow thickness: flat \| naca65a004 \| nacaMPXX (thickness XX %) \| biconvexXX |
-| `tsd_camber` | str |  | TSD mean flow camber line: flat \| nacaMPXX / nacaMP (NACA 4-digit mean line, e.g. naca2412) |
-| `tsd_alpha` | float |  | TSD mean flow angle of attack [deg]: nonlinear lifting mean flow for the GAFs / flutter (default 0 = symmetric thickness flow) |
-| `nchord` | int |  | default chordwise boxes for preset surfaces |
-| `nspan` | int |  | default spanwise boxes for preset surfaces |
+| `structure` | str | `goland` | How the structural model is obtained: a built-in model, a finite-element model solved here, or the modal results of another program. |
+| `structure_file` | path |  | File that holds the structural model: modal results of another program, a finite-element deck solved here, a CAD or mesh file. |
+| `bulk_file` | path |  | Nastran bulk data with the GRID cards when the .f06 has no bulk data echo (ECHO = NONE): .bdf / .dat, or an .f06 of the same FE model with the echo (default: a bulk file with the same name next to the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses); calculix: the ccx input deck .inp - maps 3-D-expanded shell/beam .frd nodes onto the deck nodes, gives the shell mesh for auto aero and the *BOUNDARY-clamped nodes; nastran_pch / nastran_op2: bulk data with the GRIDs (default: same name next to the .pch / .op2; an OP2 with GEOM1 needs none); abaqus: the flat .inp of the run (default: same name next to the .dat). |
+| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing). |
+| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd); nastran_pch / nastran_op2: the .f06 of the run for the generalized masses (default: the .f06 next to it). |
+| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI). |
+| `unsupported_cards` | str |  | What to do with deck cards that change stiffness, mass or constraints but are not modelled by the built-in finite-element solver. Choices: `error` = Stop and name the cards the finite-element model does not handle; `ignore` = Solve without them and warn (the result is then not the deck's model). |
+| `nastran_laminate_shear` | str |  | Transverse shear stiffness for PCOMP and PCOMPG bulk data. Choices: `mean` = Thickness-weighted shear stiffness times 5/6 (much too stiff for sandwich laminates); `energy` = Integrate complementary shear energy under independent unit bending gradients (MSC Nastran Reference Guide ch. 4 formula; default); `parabolic` = Integrate shear energy with a parabolic stress profile through the stack. |
+| `nastran_corner_thickness` | str |  | How the corner thicknesses of a shell element enter the finite-element model. Choices: `mean` = Constant element thickness equal to the mean of the corner thicknesses (stiffness; the mass of a quad follows the corner thicknesses); `interp` = Interpolate the corner thicknesses to the integration points. |
+| `nastran_dampers` | str |  | Whether the viscous damper elements of the deck (CDAMP1, CDAMP2, CVISC, PBUSH B) enter the flutter and response analyses as a full modal damping matrix, added to the damping ratio. Choices: `include` = Use the deck's viscous dampers (CDAMP1, CDAMP2, CVISC, PBUSH B) as a modal damping matrix; `ignore` = Leave the deck's dampers out (only the modal damping ratio applies). |
+| `nastran_reduction` | str |  | Whether the modes come from the full model or from the analysis set of the deck's ASET / OMIT cards. The reduction raises the frequencies a little; use it to repeat a Nastran run that had these cards. Choices: `none` = Modes of the full model, without the reduction cards; `guyan` = Reduce the modes to the analysis set of the ASET / OMIT cards (static condensation), as Nastran does. |
+| `spc_set` | int |  | The SPC set of the deck to apply, when it is not the one its case control selects. A half-model deck can hold a symmetric and an antisymmetric set: one run uses each. |
+| `units` | str |  | Unit system of the structure file; it sets the length and mass scale to convert to SI. Choices: `si` = metre, kilogram, second; `mm_tonne_s` = millimetre, tonne, second; `mm_kg_s` = millimetre, kilogram, second; `cm_g_s` = centimetre, gram, second; `in_lbf_s` = inch, pound-force, second (mass in lbf s^2/in); `ft_slug_s` = foot, slug, second. |
+| `length_scale` | float | `1` | Factor that multiplies the coordinates to give metres (for example 0.0254 for inches); normally set through the unit system. |
+| `struct_mirror` | str |  | Mirror the structure about a coordinate plane before anything else is applied. Choices: `none` = Keep the structure as given; `x` = Mirror about the plane normal to x (front to back); `y` = Mirror about the plane normal to y (left to right); `z` = Mirror about the plane normal to z (up to down). |
+| `struct_rotate` | list |  | Rotate the structure about a coordinate axis by an angle in degrees (right-hand rule), after the mirror. Config syntax: `struct_rotate z, 90  (pairs may be chained: z, 90, x, 180)` |
+| `struct_translate` | vec |  | Shift the structure by dx, dy, dz [m], after scaling, mirror and rotation. |
+| `beam_span` | float |  | Length of the cantilever beam from the root along the elastic axis [m]. No default. |
+| `beam_chord` | float |  | Chord of the rectangular aerodynamic planform [m]; the leading edge is at x = 0. No default. |
+| `beam_ei` | float |  | Bending stiffness EI of the beam [N m^2]. No default. |
+| `beam_gj` | float |  | Torsional stiffness GJ of the beam [N m^2]. No default. |
+| `beam_mass` | float |  | Mass per unit length of the beam [kg/m]. No default. |
+| `beam_inertia` | float |  | Pitch inertia per unit length about the elastic axis [kg m]. It must be larger than the mass per length times the squared distance between the centre of gravity and the elastic axis. No default. |
+| `beam_ea` | float |  | Position of the elastic axis as a fraction of the chord behind the leading edge (0 to 1). No default. |
+| `beam_cg` | float |  | Position of the centre of gravity as a fraction of the chord behind the leading edge (0 to 1). Without it the centre of gravity lies on the elastic axis. Left empty: on the elastic axis (no offset). |
+| `beam_sweep` | float |  | structure goland / goland_ctrl / beam only: sweep of the beam's elastic axis [deg], positive aft (default 0).  The beam (Goland: length 6.096 m, Goland section properties normal to the axis; beam: beam_span) and the planform are sheared together: streamwise chord kept, semispan span cos(sweep).  Bending slope beta and twist theta about the axis give the streamwise section rotation theta cos(sweep) - beta sin(sweep) (wash-out aft, wash-in forward: flutter vs divergence). |
+| `plate_root_le` | vec |  | plate root leading edge x, y, z [m]. |
+| `plate_root_chord` | float |  | plate root chord [m]. |
+| `plate_tip_le` | vec |  | plate tip leading edge x, y, z [m]. |
+| `plate_tip_chord` | float |  | plate tip chord [m]. |
+| `plate_nchord` | int | `8` | plate FE elements chordwise. |
+| `plate_nspan` | int | `12` | plate FE elements spanwise. |
+| `thickness` | float | `0.002` | Plate or shell thickness [m]. |
+| `material` | str | `aluminum` | Material of the plate or shell. Choices: `aluminum` = Aluminium alloy; `steel` = Steel; `titanium` = Titanium alloy; `cfrp_quasi` = Quasi-isotropic carbon-fibre laminate; `custom` = Give modulus, Poisson ratio and density. |
+| `young` | float |  | Young's modulus of a custom material [Pa]. |
+| `poisson` | float |  | Poisson ratio of a custom material. |
+| `material_density` | float |  | Density of a custom material [kg/m^3]. |
+| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none. |
+| `clamp_range` | list |  | plate: clamp only the part of the clamp line between two coordinates [m] along it: 'lo, hi' (a partial root fixture; the rest of the root edge is free). |
+| `clamp_spring` | float |  | plate: rotational stiffness of the root fixture [N m/rad per metre of clamp line] for the rotation normal to the clamp line (a compliant fixture); unset = rigid clamp. |
+| `plate_supports` | list |  | plate: support of each edge instead of clamp: pairs of edge (root, tip, le, te or all) and support (free, clamped or simple = deflection held, rotations free), e.g. 'all simple' or 'root clamped, te simple'; an edge not named is free. |
+| `fe_type` | str | `shell` | Kind of finite elements generated from the geometry. Choices: `shell` = Shell elements on the mid-surface; `solid` = Solid tetrahedra. |
+| `mesh_size` | float |  | Target size of the finite elements [m]. Empty: chosen from the size of the geometry. |
+| `element` | str |  | Solid element used for a solid mesh. Choices: `tet10` = Ten-node tetrahedra (quadratic); `tet4` = Four-node tetrahedra (linear, stiff in bending). |
+| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp). |
+| `mesh_order` | int |  | Order of the generated elements. Choices: `1` = Linear elements; `2` = Quadratic elements. Left empty: as in the file. |
+| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll). |
+| `mesh_dim` | int |  | Dimension of the mesh to generate. Choices: `2` = Surface mesh (shells); `3` = Volume mesh (solids). Left empty: the highest dimension in the file. |
+| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads). |
+| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... Config syntax: `group_thickness Skin, 0.003, Spar, 0.005  (group name, thickness [m])` |
+| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config). |
+| `modal_mass` | any |  | Generalized masses of the imported modes: taken from the file when it has them, otherwise 1 (the shapes are then taken as mass-normalised) with a warning. Config syntax: `modal_mass 1.0, 1.0, 1.0  (or: unit, or: file)` |
+| `elastic_min_hz` | float |  | Modes below this frequency [Hz] are rigid-body modes and are dropped unless rigid-body modes are kept. |
+| `unv_cs_matrix` | str |  | How the 3 x 3 coordinate-system matrices of a universal file are stored. Choices: `rows` = Rows are the local x, y, z axes in global coordinates; `columns` = The transpose. Left empty: only needed when the file has rotated coordinate systems. |
+| `mass_matrix_file` | path |  | Structural mass matrix of the finite element run that gave the modes. With it the station loads include the inertia of the structure (net loads). Accepted: Nastran OUTPUT4 with MGG or MGH, DMIG cards, or an Abaqus mass matrix. Same units as the structure file. Config syntax: `mass_matrix_file mgg.op4` |
+| `mass_matrix_name` | str |  | Which matrix to use when the file holds several. Empty: MGG, then MGH, else the only one. Config syntax: `mass_matrix_name MGG` |
+| `modal_matrices_file` | path |  | Generalized mass, stiffness and damping matrices (Nastran SMHH, SKHH, SBHH as OUTPUT4 or DMI), one row and column per mode of the structure file. Each one given replaces the values that came with the modes, for example after a change of fuel or stores. Config syntax: `modal_matrices_file smhh.op4` |
+| `mode_stress_file` | path |  | Element stresses of each mode, from the program that gave the modes: a Nastran .f06 with STRESS or FORCE output, DMI cards, or a text table. With it element stresses can be computed for imported modes. Config syntax: `mode_stress_file modes.f06` |
+| `op2_backend` | str |  | Reader used for Nastran OP2 files. Choices: `auto` = Native reader, the pyNastran package for variants it does not read; `native` = Native reader only; `pynastran` = pyNastran package. |
+| `mach` | float | `0` | Free-stream Mach number. |
+| `symmetry` | str | `none` | Symmetry condition of the model about the y = 0 plane. Choices: `none` = Full model: the whole wing or aircraft is modelled; `symmetric` = Half model, mirrored about the y = 0 plane: pitch, plunge, symmetric gusts and flap motions; `antisymmetric` = Half model with the opposite mirror: roll, aileron and lateral motions. |
+| `ground_height` | float |  | Height [m] of the plane z = 0 of the model above flat ground (an image of the aircraft below the ground is added). Free air when empty. |
+| `control_hinge_axis` | str |  | How a control-surface deflection is applied to the lifting surface. Choices: `streamwise` = The streamwise slope change equals the deflection angle; `hinge` = Rotation about the swept hinge line. |
+| `align_controls` | bool |  | Move the box edges of surfaces that have controls onto the hinge line and the control ends (the box counts may change by a few boxes). |
+| `align_wakes` | str |  | Whether a surface behind another one gets its span divisions from the wake of the front surface (the number of boxes may change). Choices: `auto` = Box edges follow the wake of the surface in front where a trailing vortex would pass close to the middle of a box; `yes` = Box edges always follow the wake of the surface in front; `no` = Keep the span divisions as given; a warning names the surfaces whose load is not reliable. |
+| `nchord` | int |  | Number of chordwise aerodynamic boxes of the automatic surface. |
+| `nspan` | int |  | Number of spanwise aerodynamic boxes of the automatic surface. |
+| `body_n_axial` | int |  | Axial panel rows of each body. |
+| `body_n_circ` | int |  | Panels around each body section (half as many on a symmetric half model). |
+| `elastica_ei` | float |  | Bending stiffness [N m^2] of the wing, constant along the span. With it the wing bends under its own air loads (large deflection, half wing clamped at the root). Rigid wing when empty. |
+| `elastica_gj` | float |  | Torsional stiffness [N m^2], constant along the span: the wing also twists. Bending only when empty. |
+| `elastica_ea` | float |  | Elastic axis as a fraction of the local chord from the leading edge (0 to 1). |
+| `elastica_alpha_cl` | list |  | Measured section lift curve: pairs of angle from zero lift [deg] and CL. Use this or the CL pairs, not both. |
+| `elastica_polar` | list |  | Measured section lift for the wing: pairs of attached-flow CL and measured CL, in rising order and through 0, 0. A section outside the pairs stops the run. |
+| `elastica_mass` | float |  | Mass per length [kg/m] on the elastic axis, for the step response in time. |
+| `elastica_inertia` | float |  | Mass moment of inertia per length about the elastic axis [kg m], for the step response in time. |
+| `elastica_duration` | float |  | Length [s] of the response from rest to the suddenly applied air load; it needs the mass and the inertia. Static shape only when empty. |
+| `elastica_steps` | int |  | Number of output intervals of the step response. |
+| `elastica_damping` | float |  | Damping of the step response proportional to the mass [1/s]. |
+| `elastica_lag` | float |  | First-order lag [s] of the section lift correction in the step response; it needs the CL pairs. |
+| `alpha` | float | `0` | Rigid incidence of the load case [deg]. |
+| `alphas` | list |  | Incidence sweep of the load case [deg]: lift, drag and moment against incidence. Config syntax: `alphas -2, 10, 7` |
+| `deflections` | list |  | Control-surface deflections of the load case [deg], positive trailing edge down (a deck control: about its hinge axis). The names refer to the controls defined in the case. Config syntax: `deflections aileron, 5, flap, 10` |
+| `airfoil` | str |  | Mean line of the lifting surfaces that have no section of their own (flat plate when empty). Suggestions: `flat` = Flat plate (no camber) (or the name of a file with the mean line). Left empty: flat plate unless a surface has its own camber line. |
+| `cd0` | float |  | Section profile drag coefficient, added to the induced drag. |
+| `velocity` | float |  | Free-stream speed [m/s]; with it the load case also gives forces and moments. |
+| `density` | float |  | Air density [kg/m^3]; takes the place of the altitude. |
+| `altitude` | float |  | Altitude in the standard atmosphere, or in the atmosphere table when one is given [m]. |
+| `x_ref` | float |  | Moment reference point, x coordinate [m]. Left empty: a quarter of the mean chord behind the root leading edge. |
+| `heating_flow` | str | `turbulent` | mode heating: state of the boundary layer: turbulent (from the leading edge or nose), laminar, or transition (laminar up to transition_reynolds). Choices: `laminar` = Laminar everywhere; `turbulent` = Turbulent from the leading edge or nose: the higher heating; `transition` = Laminar first, turbulent past the transition Reynolds number. Config syntax: `heating_flow turbulent` |
+| `transition_reynolds` | float | `500000` | heating_flow transition: Reynolds number of the local edge flow and the running length where the layer turns turbulent. Config syntax: `transition_reynolds 5e5` |
+| `heating_wall` | str | `given` | mode heating: wall temperature: given (wall_temperature) or radiation (each point where the heat taken up equals the heat radiated, emissivity). Choices: `given` = One temperature for the whole surface; `radiation` = Each point heats up until it radiates what it takes up. Config syntax: `heating_wall radiation` |
+| `wall_temperature` | float | `300` | heating_wall given: wall temperature [K]. Config syntax: `wall_temperature 300` |
+| `emissivity` | float | `0.8` | heating_wall radiation: emissivity of the wall, 0 to 1. Config syntax: `emissivity 0.8` |
+| `leading_edge_radius` | list |  | mode heating: nose radius of the leading edges normal to the edge [m], one value or name, value per surface: adds the heating of the attachment line (Fay-Riddell); default: from a round-nosed thickness_section. Config syntax: `leading_edge_radius wing, 0.005` |
+| `freestream_pressure` | float |  | mode heating: static pressure of the free stream [Pa], with freestream_temperature: wind tunnel conditions instead of altitude. Config syntax: `freestream_pressure 132` |
+| `freestream_temperature` | float |  | mode heating: static temperature of the free stream [K]. Config syntax: `freestream_temperature 47` |
+| `isa_delta_temp` | float |  | Temperature offset from the standard atmosphere [K]. |
+| `thickness_section` | list |  | Airfoil thickness shape of every lifting surface for the supersonic panel method and third-order piston theory; flat (no thickness) when empty. The word deck takes it from the PAFOIL7 cards of a ZAERO deck. Body plates stay flat; bodies keep the linear theory. Config syntax: `thickness_section naca65a004  (or: biconvex, 0.04 \| wedge, 0.04 \| bevel, 0.04, 0.2 \| a file of x/c, z/c \| deck)` |
+| `atmosphere_file` | path |  | Air of the altitudes from a file instead of the standard atmosphere: one line per altitude with altitude [m], speed of sound [m/s], density [kg/m^3] and temperature [K], or a ZAERO deck with one ATMOS card. Values between the rows are interpolated: give a row at every altitude where the temperature gradient changes (11 km in the standard atmosphere). |
 
 ## Route `flutter`
 
-Flutter: PK, K (V-g) and p (state-space) methods with automatic identification.
+Flutter: PK, K (V-g), p (state-space) and g (damping perturbation) methods with automatic identification; mode gaf writes the unsteady aerodynamics (DLM / ZONA6 / ZONA7 / TSD / Mach box / piston GAF table Q(k)) without a solution.
 
 | mode | description |
 |---|---|
 | `pk` | PK method |
 | `k` | K method (V-g) |
 | `p` | p method on a Roger RFA state space |
+| `g` | g method (damping perturbation, Chen 2000): first-order-accurate damping, also finds aerodynamic lag roots (divergence) |
 | `all` | run the methods listed in 'methods' |
+| `gaf` | GAF table Q(k), gust column and dCp per mode only (the aerodynamics the flutter solution uses) |
+| `uq` | Monte-Carlo flutter speed / frequency distribution under random modal stiffness / frequency scatter (DLM, PK on the velocities grid per sample) |
 
 | key | type | default | description |
 |---|---|---|---|
-| `structure` | str | `goland` | goland \| goland_ctrl \| agard445 \| demo_aircraft \| plate \| nastran \| ansys \| openradioss \| openradioss_eig \| calculix \| geometry \| stl \| gmsh \| legacy |
-| `structure_file` | path |  | modal result file: .f06 (nastran), ANSYS modal text, OpenRadioss starter deck, Radioss /EIG mode VTK folder / <run>A001.vtk / engine listing (openradioss_eig), CalculiX *FREQUENCY .frd (calculix), STL/STEP (geometry), gmsh .geo/.msh/STEP (gmsh), legacy input directory |
-| `bulk_file` | path |  | Nastran bulk file with GRID cards (if not echoed in the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses) |
-| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing) |
-| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd) |
-| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI) |
-| `nmodes` | int | `4` | number of structural modes |
-| `damping` | float | `0` | modal damping ratio zeta |
-| `length_scale` | float | `1` | multiply coordinates (e.g. 0.0254 for inch -> m) |
-| `mass_scale` | float | `1` | multiply generalized masses |
-| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones |
-| `nelem` | int |  | Goland beam elements |
-| `plate_root_le` | vec |  | plate root leading edge x, y, z |
-| `plate_root_chord` | float |  | plate root chord |
-| `plate_tip_le` | vec |  | plate tip leading edge x, y, z |
-| `plate_tip_chord` | float |  | plate tip chord |
-| `plate_nchord` | int | `8` | plate FE elements chordwise |
-| `plate_nspan` | int | `12` | plate FE elements spanwise |
-| `thickness` | float | `0.002` | plate / shell thickness [m] |
-| `material` | str | `aluminum` | aluminum \| steel \| titanium \| cfrp_quasi \| custom |
-| `young` | float |  | Young's modulus [Pa] |
-| `poisson` | float |  | Poisson ratio |
-| `material_density` | float |  | material density [kg/m^3] |
-| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none |
-| `fe_type` | str | `shell` | geometry FE: shell (midsurface) \| solid (tetra) |
-| `mesh_size` | float |  | target FE element size [m] for geometry meshing |
-| `element` | str |  | solid element for geometry FE: tet10 \| tet4 |
-| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp) |
-| `mesh_order` | int |  | gmsh: element order 1 (tri3/quad4/tet4/hex8) \| 2 (tet10) |
-| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll) |
-| `mesh_dim` | int |  | gmsh: mesh dimension 2 (shells) \| 3 (solids); default: highest entity dimension |
-| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads) |
-| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... |
-| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config) |
-| `mach` | float | `0` | free-stream Mach number |
-| `bref` | float |  | reference semi-chord b [m] (k = w b / V) |
-| `symmetry` | str | `symmetric` | none \| symmetric \| antisymmetric (about y = 0) |
-| `kmax` | float | `2` | largest reduced frequency in the GAF table |
-| `nk` | int | `20` | number of reduced frequencies |
-| `k_list` | list |  | explicit reduced frequency list |
-| `spline` | str | `auto` | ips \| tps \| rbf \| beam \| legacy |
-| `aero_method` | str | `dlm` | dlm \| tsd \| uvlm (linearised UVLM, M = 0) \| machbox \| piston (supersonic, M > 1) |
-| `machbox_nx` | int |  | Mach box: boxes along the root chord (default 60) |
-| `piston_order` | int |  | piston theory: 1 (4/M) or Van Dyke 2nd order (default 2) |
-| `wake_chords` | float |  | UVLM: wake length in reference chords (default 30) |
-| `tsd_thickness` | str |  | TSD mean flow thickness: flat \| naca65a004 \| nacaMPXX (thickness XX %) \| biconvexXX |
-| `tsd_camber` | str |  | TSD mean flow camber line: flat \| nacaMPXX / nacaMP (NACA 4-digit mean line, e.g. naca2412) |
-| `tsd_alpha` | float |  | TSD mean flow angle of attack [deg]: nonlinear lifting mean flow for the GAFs / flutter (default 0 = symmetric thickness flow) |
-| `nchord` | int |  | default chordwise boxes for preset surfaces |
-| `nspan` | int |  | default spanwise boxes for preset surfaces |
-| `density` | float |  | air density [kg/m^3] (overrides altitude) |
-| `altitude` | float |  | ISA altitude [m] |
-| `velocities` | list | `10, 300, 146` | velocity sweep start, stop, count [m/s] |
-| `velocity` | float |  | analysis velocity [m/s] |
-| `nlag` | int | `4` | Roger RFA lag terms |
-| `methods` | list | `pk, k, p` | flutter methods for mode 'all': pk, k, p |
+| `structure` | str | `goland` | How the structural model is obtained: a built-in model, a finite-element model solved here, or the modal results of another program. |
+| `structure_file` | path |  | File that holds the structural model: modal results of another program, a finite-element deck solved here, a CAD or mesh file. |
+| `bulk_file` | path |  | Nastran bulk data with the GRID cards when the .f06 has no bulk data echo (ECHO = NONE): .bdf / .dat, or an .f06 of the same FE model with the echo (default: a bulk file with the same name next to the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses); calculix: the ccx input deck .inp - maps 3-D-expanded shell/beam .frd nodes onto the deck nodes, gives the shell mesh for auto aero and the *BOUNDARY-clamped nodes; nastran_pch / nastran_op2: bulk data with the GRIDs (default: same name next to the .pch / .op2; an OP2 with GEOM1 needs none); abaqus: the flat .inp of the run (default: same name next to the .dat). |
+| `subcase` | int |  | nastran / nastran_pch / nastran_op2: SOL 103 SUBCASE id to read when the file holds several (default: the first); modal mode static: the SUBCASE whose LOAD and SPC sets are solved. |
+| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing). |
+| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd); nastran_pch / nastran_op2: the .f06 of the run for the generalized masses (default: the .f06 next to it). |
+| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI). |
+| `nmodes` | int |  | Number of structural modes used. Left empty: every mode in the file (4 for built-in models and models solved here). |
+| `rigid_modes` | bool |  | Keep the rigid-body modes of a free-free model in front of the elastic ones, for free-flying flutter and body-freedom analysis. |
+| `unsupported_cards` | str |  | What to do with deck cards that change stiffness, mass or constraints but are not modelled by the built-in finite-element solver. Choices: `error` = Stop and name the cards the finite-element model does not handle; `ignore` = Solve without them and warn (the result is then not the deck's model). |
+| `nastran_laminate_shear` | str |  | Transverse shear stiffness for PCOMP and PCOMPG bulk data. Choices: `mean` = Thickness-weighted shear stiffness times 5/6 (much too stiff for sandwich laminates); `energy` = Integrate complementary shear energy under independent unit bending gradients (MSC Nastran Reference Guide ch. 4 formula; default); `parabolic` = Integrate shear energy with a parabolic stress profile through the stack. |
+| `nastran_corner_thickness` | str |  | How the corner thicknesses of a shell element enter the finite-element model. Choices: `mean` = Constant element thickness equal to the mean of the corner thicknesses (stiffness; the mass of a quad follows the corner thicknesses); `interp` = Interpolate the corner thicknesses to the integration points. |
+| `nastran_dampers` | str |  | Whether the viscous damper elements of the deck (CDAMP1, CDAMP2, CVISC, PBUSH B) enter the flutter and response analyses as a full modal damping matrix, added to the damping ratio. Choices: `include` = Use the deck's viscous dampers (CDAMP1, CDAMP2, CVISC, PBUSH B) as a modal damping matrix; `ignore` = Leave the deck's dampers out (only the modal damping ratio applies). |
+| `nastran_reduction` | str |  | Whether the modes come from the full model or from the analysis set of the deck's ASET / OMIT cards. The reduction raises the frequencies a little; use it to repeat a Nastran run that had these cards. Choices: `none` = Modes of the full model, without the reduction cards; `guyan` = Reduce the modes to the analysis set of the ASET / OMIT cards (static condensation), as Nastran does. |
+| `spc_set` | int |  | The SPC set of the deck to apply, when it is not the one its case control selects. A half-model deck can hold a symmetric and an antisymmetric set: one run uses each. |
+| `rigid_body_axes` | list |  | Rigid-body motions (plunge, pitch, roll, surge, lateral, yaw) built from the rigid modes of a free-free model; needed for trim and free-aircraft analyses. |
+| `rigid_body_ref` | vec |  | rigid_body_axes reference point x, y, z [m] (pitch axis; default: the CG found from the rigid modes). |
+| `rigid_hz` | float |  | Modes below this frequency [Hz] count as rigid-body modes. |
+| `rigid_body_shapes` | str |  | How the rigid-body mode shapes are formed. Choices: `ideal` = Exact rigid-body motion; `modes` = Combination of the imported rigid-body modes. |
+| `damping` | float | `0` | Modal damping ratio (fraction of critical) applied to every mode. |
+| `allow_negative_damping` | bool |  | Accept a negative damping ratio (a destabilising damping, for a sensitivity study). |
+| `units` | str |  | Unit system of the structure file; it sets the length and mass scale to convert to SI. Choices: `si` = metre, kilogram, second; `mm_tonne_s` = millimetre, tonne, second; `mm_kg_s` = millimetre, kilogram, second; `cm_g_s` = centimetre, gram, second; `in_lbf_s` = inch, pound-force, second (mass in lbf s^2/in); `ft_slug_s` = foot, slug, second. |
+| `length_scale` | float | `1` | Factor that multiplies the coordinates to give metres (for example 0.0254 for inches); normally set through the unit system. |
+| `mass_scale` | float | `1` | Factor that multiplies the generalized masses to give kilograms; normally set through the unit system. |
+| `struct_mirror` | str |  | Mirror the structure about a coordinate plane before anything else is applied. Choices: `none` = Keep the structure as given; `x` = Mirror about the plane normal to x (front to back); `y` = Mirror about the plane normal to y (left to right); `z` = Mirror about the plane normal to z (up to down). |
+| `struct_rotate` | list |  | Rotate the structure about a coordinate axis by an angle in degrees (right-hand rule), after the mirror. Config syntax: `struct_rotate z, 90  (pairs may be chained: z, 90, x, 180)` |
+| `struct_translate` | vec |  | Shift the structure by dx, dy, dz [m], after scaling, mirror and rotation. |
+| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones. |
+| `measured_frequencies` | list |  | measured (ground vibration test) frequencies that replace the computed ones: mode number, Hz pairs, e.g. '1, 9.60, 2, 38.17'; mode numbers of the modal analysis (model modal). Mode shapes and generalized masses stay, so the modal stiffness follows the test; modes not listed keep the computed value. Static solutions of the FE model itself (element stresses, restrained trim) keep the model's stiffness. Config syntax: `measured_frequencies 1, 9.60, 2, 38.17   # mode, Hz, mode, Hz, ...` |
+| `fe_factors` | list |  | structure nastran with a bulk / run deck only: factors on properties of the deck, applied before the modes are solved (the file is not changed): kind:number, factor pairs, e.g. 'E:1, 1.05, T:3, 0.97'. Kinds: E stiffness and RHO density of a material (MID); T thickness of a shell / shear panel / laminate (PID); A, I, J section of a bar / beam / rod (PID); K spring or bushing (property id, CELAS2: element id); M mass and inertia of a CONM2 (EID). Config syntax: `fe_factors E:1, 1.05, T:3, 0.97` |
+| `nelem` | int |  | structure goland / goland_ctrl / beam only: number of finite elements of the beam model (mesh refinement of the preset; default 20). |
+| `beam_span` | float |  | Length of the cantilever beam from the root along the elastic axis [m]. No default. |
+| `beam_chord` | float |  | Chord of the rectangular aerodynamic planform [m]; the leading edge is at x = 0. No default. |
+| `beam_ei` | float |  | Bending stiffness EI of the beam [N m^2]. No default. |
+| `beam_gj` | float |  | Torsional stiffness GJ of the beam [N m^2]. No default. |
+| `beam_mass` | float |  | Mass per unit length of the beam [kg/m]. No default. |
+| `beam_inertia` | float |  | Pitch inertia per unit length about the elastic axis [kg m]. It must be larger than the mass per length times the squared distance between the centre of gravity and the elastic axis. No default. |
+| `beam_ea` | float |  | Position of the elastic axis as a fraction of the chord behind the leading edge (0 to 1). No default. |
+| `beam_cg` | float |  | Position of the centre of gravity as a fraction of the chord behind the leading edge (0 to 1). Without it the centre of gravity lies on the elastic axis. Left empty: on the elastic axis (no offset). |
+| `beam_sweep` | float |  | structure goland / goland_ctrl / beam only: sweep of the beam's elastic axis [deg], positive aft (default 0).  The beam (Goland: length 6.096 m, Goland section properties normal to the axis; beam: beam_span) and the planform are sheared together: streamwise chord kept, semispan span cos(sweep).  Bending slope beta and twist theta about the axis give the streamwise section rotation theta cos(sweep) - beta sin(sweep) (wash-out aft, wash-in forward: flutter vs divergence). |
+| `plate_root_le` | vec |  | plate root leading edge x, y, z [m]. |
+| `plate_root_chord` | float |  | plate root chord [m]. |
+| `plate_tip_le` | vec |  | plate tip leading edge x, y, z [m]. |
+| `plate_tip_chord` | float |  | plate tip chord [m]. |
+| `plate_nchord` | int | `8` | plate FE elements chordwise. |
+| `plate_nspan` | int | `12` | plate FE elements spanwise. |
+| `thickness` | float | `0.002` | Plate or shell thickness [m]. |
+| `material` | str | `aluminum` | Material of the plate or shell. Choices: `aluminum` = Aluminium alloy; `steel` = Steel; `titanium` = Titanium alloy; `cfrp_quasi` = Quasi-isotropic carbon-fibre laminate; `custom` = Give modulus, Poisson ratio and density. |
+| `young` | float |  | Young's modulus of a custom material [Pa]. |
+| `poisson` | float |  | Poisson ratio of a custom material. |
+| `material_density` | float |  | Density of a custom material [kg/m^3]. |
+| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none. |
+| `clamp_range` | list |  | plate: clamp only the part of the clamp line between two coordinates [m] along it: 'lo, hi' (a partial root fixture; the rest of the root edge is free). |
+| `clamp_spring` | float |  | plate: rotational stiffness of the root fixture [N m/rad per metre of clamp line] for the rotation normal to the clamp line (a compliant fixture); unset = rigid clamp. |
+| `plate_supports` | list |  | plate: support of each edge instead of clamp: pairs of edge (root, tip, le, te or all) and support (free, clamped or simple = deflection held, rotations free), e.g. 'all simple' or 'root clamped, te simple'; an edge not named is free. |
+| `fe_type` | str | `shell` | Kind of finite elements generated from the geometry. Choices: `shell` = Shell elements on the mid-surface; `solid` = Solid tetrahedra. |
+| `mesh_size` | float |  | Target size of the finite elements [m]. Empty: chosen from the size of the geometry. |
+| `element` | str |  | Solid element used for a solid mesh. Choices: `tet10` = Ten-node tetrahedra (quadratic); `tet4` = Four-node tetrahedra (linear, stiff in bending). |
+| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp). |
+| `mesh_order` | int |  | Order of the generated elements. Choices: `1` = Linear elements; `2` = Quadratic elements. Left empty: as in the file. |
+| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll). |
+| `mesh_dim` | int |  | Dimension of the mesh to generate. Choices: `2` = Surface mesh (shells); `3` = Volume mesh (solids). Left empty: the highest dimension in the file. |
+| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads). |
+| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... Config syntax: `group_thickness Skin, 0.003, Spar, 0.005  (group name, thickness [m])` |
+| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config). |
+| `modal_mass` | any |  | Generalized masses of the imported modes: taken from the file when it has them, otherwise 1 (the shapes are then taken as mass-normalised) with a warning. Config syntax: `modal_mass 1.0, 1.0, 1.0  (or: unit, or: file)` |
+| `elastic_min_hz` | float |  | Modes below this frequency [Hz] are rigid-body modes and are dropped unless rigid-body modes are kept. |
+| `unv_cs_matrix` | str |  | How the 3 x 3 coordinate-system matrices of a universal file are stored. Choices: `rows` = Rows are the local x, y, z axes in global coordinates; `columns` = The transpose. Left empty: only needed when the file has rotated coordinate systems. |
+| `mass_matrix_file` | path |  | Structural mass matrix of the finite element run that gave the modes. With it the station loads include the inertia of the structure (net loads). Accepted: Nastran OUTPUT4 with MGG or MGH, DMIG cards, or an Abaqus mass matrix. Same units as the structure file. Config syntax: `mass_matrix_file mgg.op4` |
+| `mass_matrix_name` | str |  | Which matrix to use when the file holds several. Empty: MGG, then MGH, else the only one. Config syntax: `mass_matrix_name MGG` |
+| `modal_matrices_file` | path |  | Generalized mass, stiffness and damping matrices (Nastran SMHH, SKHH, SBHH as OUTPUT4 or DMI), one row and column per mode of the structure file. Each one given replaces the values that came with the modes, for example after a change of fuel or stores. Config syntax: `modal_matrices_file smhh.op4` |
+| `mode_stress_file` | path |  | Element stresses of each mode, from the program that gave the modes: a Nastran .f06 with STRESS or FORCE output, DMI cards, or a text table. With it element stresses can be computed for imported modes. Config syntax: `mode_stress_file modes.f06` |
+| `op2_backend` | str |  | Reader used for Nastran OP2 files. Choices: `auto` = Native reader, the pyNastran package for variants it does not read; `native` = Native reader only; `pynastran` = pyNastran package. |
+| `tsd_panel_loads` | bool |  | Move the TSD pressure onto the aerodynamic panels so that force, moment and modal work are kept. |
+| `tsd_increment` | str |  | Names of the surfaces of a panel-method (DLM / ZONA6) case that get the difference between a TSD solution with thickness and one without, for example wing or wing,tail:naca0006. Join the panels of a cranked wing with a plus sign: inner+outer. Wings with dihedral and vertical tails work too; draw each surface from its root to its tip. |
+| `tsd_beta` | float |  | Sideslip of the steady transonic flow [deg], positive with the wind from the right. It loads a vertical tail and wings with dihedral. Full-span models only. |
+| `tsd_interaction` | bool |  | Solve the pressure of the corrected surfaces together with the other surfaces and bodies. Needed for full-span and antisymmetric models. |
+| `tsd_interaction_rank` | int |  | Largest number of coupling shapes kept per surface. All of them when empty. |
+| `mach` | float | `0` | Free-stream Mach number. |
+| `bref` | float |  | Reference semi-chord [m] (half the mean aerodynamic chord); it only scales the reduced frequency, so flutter speeds do not depend on it as long as the largest reduced frequency still covers the frequencies of interest. Left empty: half the mean aerodynamic chord of the lifting surfaces. |
+| `symmetry` | str | `none` | Symmetry condition of the model about the y = 0 plane. Choices: `none` = Full model: the whole wing or aircraft is modelled; `symmetric` = Half model, mirrored about the y = 0 plane: pitch, plunge, symmetric gusts and flap motions; `antisymmetric` = Half model with the opposite mirror: roll, aileron and lateral motions. |
+| `ground_height` | float |  | Height [m] of the plane z = 0 of the model above flat ground (an image of the aircraft below the ground is added). Free air when empty. |
+| `control_hinge_axis` | str |  | How a control-surface deflection is applied to the lifting surface. Choices: `streamwise` = The streamwise slope change equals the deflection angle; `hinge` = Rotation about the swept hinge line. |
+| `kmax` | float | `2` | Largest reduced frequency of the aerodynamic table. |
+| `nk` | int | `20` | Number of reduced-frequency points of the aerodynamic table. |
+| `k_list` | list |  | Explicit list of reduced frequencies of the aerodynamic table. Config syntax: `k_list 0, 0.1, 0.2` |
+| `spline` | str | `auto` | How structural displacements are interpolated onto the aerodynamic boxes. Choices: `auto` = Chosen from the structure model; `ips` = Infinite-plate spline of the structural nodes over the aerodynamic boxes; `fps` = Finite-plate spline: like the infinite plate, with free edges, so the wing curls less beyond the outer structural nodes (tip, leading and trailing edge); `tps` = The same function as ips (thin plate); the name of METH TPS in a Nastran deck; `rbf` = The same function as ips (radial basis functions with the thin-plate kernel); `beam` = Beam spline along the elastic axis of a stick model; `legacy` = Inverse-distance four-corner interpolation of the original Fortran program; `volume` = Three-dimensional spline: one interpolation for wings, fins, winglets and T-tails together. Left empty: chosen from the structure model. |
+| `spline_scope` | str |  | Whether one spline covers all lifting surfaces or one spline per surface. Choices: `global` = One spline over all lifting surfaces; `surface` = One spline per lifting surface, on the structural nodes lying on that panel (multi-panel, canted or vertical surfaces). Left empty: one per surface when every surface has its own structural nodes, else one for all. |
+| `spline_parts` | str |  | Whether a flap or aileron that hangs on a hinge line of the finite element model gets its own spline. Choices: `separate` = A flap or aileron that hangs on the wing by springs or hinge links gets its own spline; `joined` = One spline over the wing and the flap; the slope jump at the hinge is smeared. |
+| `spline_tol` | float |  | Largest distance of a node from the panel plane, as a fraction of the mean chord. |
+| `spline_nodes` | int |  | Largest number of structural nodes used per surface. |
+| `align_controls` | bool |  | Move the box edges of surfaces that have controls onto the hinge line and the control ends (the box counts may change by a few boxes). |
+| `align_wakes` | str |  | Whether a surface behind another one gets its span divisions from the wake of the front surface (the number of boxes may change). Choices: `auto` = Box edges follow the wake of the surface in front where a trailing vortex would pass close to the middle of a box; `yes` = Box edges always follow the wake of the surface in front; `no` = Keep the span divisions as given; a warning names the surfaces whose load is not reliable. |
+| `spline_bulk` | path |  | spline_scope surface + structure nastran: Nastran bulk file (or ZAERO deck: SPLINE1/2 + PANLST + SET1 / SETADD + ATTACH) whose SPLINE1/2/4 + SET1 cards give the structural grids of each surface; a surface whose name ends in the CAERO1 / CAERO7 id uses exactly those grids (>= 3, not on a line): the id is the digits after the last '_' (bl15_78001), or the trailing digits of a name without '_' (caero1001).  Several splines on one panel keep their box ranges, and ATTACH boxes move rigidly with their grid, when the surface has the panel's box counts. |
+| `aero_method` | str | `auto` | Aerodynamic theory used for the unsteady forces. Choices: `auto` = Chosen from the model and the Mach number: wing-body panels with a fuselage below Mach 1, flat-surface DLM otherwise, sonic panels at Mach 1 exactly, supersonic panels above Mach 1 (both with the bodies); `dlm` = Doublet-lattice method on flat lifting surfaces, Mach below 1; `zona6` = Wing-body panel method: DLM wings and three-dimensional body panels, Mach below 1; `tsd` = Transonic small-disturbance aerodynamics (shocks and thickness), Mach below 1; `uvlm` = Linearised unsteady vortex-lattice method, Mach 0; `machbox` = Mach-box method, supersonic; `piston` = Piston theory, high supersonic Mach numbers; `zona7` = Supersonic constant-pressure panels for interfering, non-coplanar surfaces and bodies, Mach above 1; `sonic` = The same panels with the linear theory of Mach 1 exactly, for thin wings (no shocks, no thickness); `strip` = Strip theory: two-dimensional Theodorsen forces on each spanwise strip of boxes, Mach below 1. No tip loss, no downwash of one surface on another, no sweep effect. Left empty: chosen from the model and the Mach number. |
+| `mode_symmetry` | str |  | Which modes of a full-span structure to keep when the aerodynamic model is a symmetric or antisymmetric half model. Choices: `auto` = Keep only the modes whose parity about y = 0 matches the symmetry condition; `sym` = Keep only the symmetric modes; `anti` = Keep only the antisymmetric modes; `all` = Keep every mode. Left empty: the modes matching the symmetry condition. |
+| `body_auto` | bool |  | Turn the generated fuselage plates into one closed three-dimensional body fitted to the fuselage nodes. |
+| `body_n_axial` | int |  | Axial panel rows of each body. |
+| `body_n_circ` | int |  | Panels around each body section (half as many on a symmetric half model). |
+| `machbox_nx` | int |  | Number of Mach boxes along the root chord. |
+| `zona7_control` | str |  | Chord fraction at which the supersonic panels satisfy the boundary condition. Suggestions: `auto` = Chosen per strip from the leading-edge Mach number (or a chord fraction in (0, 1]). Left empty: chosen from the leading-edge Mach number. |
+| `piston_sides` | int |  | 2 for a wing with flow on both faces, 1 for a panel with flow on one face (first and second order only). |
+| `piston_order` | int |  | Order of piston theory (1, 2 or 3; 3 includes section thickness). Nastran CAERO5 NTHRY 0 / 1 / 2 = order 3 with piston / van_dyke / van_dyke_sweep coefficients; the CAERO5 cards of an aero deck set them. |
+| `piston_coefficients` | str |  | Pressure-coefficient set of third-order piston theory (Nastran CAERO5 NTHRY 0 = piston, 1 = van_dyke, 2 = van_dyke_sweep). Choices: `piston` = Classical piston-theory pressure coefficients, independent of sweep (Nastran CAERO5 NTHRY 0); `van_dyke` = Van Dyke second-order coefficients without sweep correction (NTHRY 1); `van_dyke_sweep` = Van Dyke second-order coefficients with the sweep correction of each box (NTHRY 2). |
+| `thickness_section` | list |  | Airfoil thickness shape of every lifting surface for the supersonic panel method and third-order piston theory; flat (no thickness) when empty. The word deck takes it from the PAFOIL7 cards of a ZAERO deck. Body plates stay flat; bodies keep the linear theory. Config syntax: `thickness_section naca65a004  (or: biconvex, 0.04 \| wedge, 0.04 \| bevel, 0.04, 0.2 \| a file of x/c, z/c \| deck)` |
+| `thickness_alpha` | float |  | Mean incidence of the third-order thickness term [deg]. |
+| `thickness_sweep` | str |  | How the section thickness is related to the sweep of the boxes. Choices: `normal` = Two-dimensional thickness relation in the plane normal to the box sweep line; `streamwise` = Free-stream Mach number and streamwise slope. |
+| `wake_chords` | float |  | Wake length in reference chords. |
+| `strip_theodorsen` | str |  | Lift-deficiency function of the strips: Theodorsen's exact function or the Jones approximation. Choices: `exact` = Theodorsen's function computed exactly; `jones` = W. P. Jones' two-term approximation of Theodorsen's function (as MSC Nastran example HA145D). |
+| `tsd_thickness` | str |  | Section thickness of the transonic mean flow. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name, a bi-convex section or a section file). |
+| `tsd_camber` | str |  | Camber line of the transonic mean flow. Suggestions: `flat` = No camber (or a NACA mean line or a section file). |
+| `tsd_sections` | str |  | Airfoil sections of the transonic mean flow at span stations, as pairs of span fraction (0 at the root, 1 at the tip) and section (a section file or a NACA name); they are blended linearly in between. Gives thickness and camber, so the thickness profile and the camber line are not given as well. The word deck takes the sections from the PAFOIL7 cards of a ZAERO deck. |
+| `tsd_mean_file` | path |  | Text file with the steady flow around the whole configuration from a CFD run: a line 'mach 0.85', a line with the column names x y z cp, then the points. The transonic unsteady pressures are computed about this flow, so its shocks and its interference are used. Sections, angle of attack and boundary layer are part of the file and are not given. A PLOT3D solution file (Q) can be given instead, together with its grid file. |
+| `tsd_mean_grid` | path |  | Grid file of a PLOT3D solution. Text, Fortran unformatted and C binary files, single or multi block, with or without IBLANK are recognised. Leave it empty for a text file of points. |
+| `tsd_mean_axes` | str |  | Which axis of the CFD file points along x (aft), y (right) and z (up) of this model. For a CFD model with y up: x -z y. |
+| `tsd_mean_scale` | float |  | Length of one unit of the CFD file [m]: 0.001 for millimetres, 0.0254 for inches. |
+| `tsd_mean_shift` | vec |  | Position of the origin of the CFD file in this model, x, y, z [m]. |
+| `tsd_alpha` | float |  | Mean incidence of the transonic flow [deg]. |
+| `nchord` | int |  | Number of chordwise aerodynamic boxes of the automatic surface. |
+| `nspan` | int |  | Number of spanwise aerodynamic boxes of the automatic surface. |
+| `tsd_reynolds` | float |  | Adds a turbulent boundary layer and wake at this Reynolds number: the shock moves forward and gets weaker, the lift drops a little. Leave it empty for inviscid flow. |
+| `tsd_reynolds_length` | float |  | Length the Reynolds number is based on [m]. The root chord when empty. |
+| `tsd_transition` | float |  | Fraction of the chord where the boundary layer turns turbulent (the trip strip in a test). 0.05 when empty. |
+| `tsd_static_q` | float |  | The wing bends and twists under its own lift at this dynamic pressure [Pa]; the transonic flow is then solved on that shape. Use the pressure of the flutter point or of the flight condition. Leave it empty for the rigid shape. |
+| `tsd_edge_quadrature` | bool |  | Include the short intervals at the leading and trailing edge when the unsteady TSD pressure is integrated. |
+| `tsd_coefficients` | str |  | Set of coefficients in the transonic small-disturbance equation. Choices: `classic` = Classic small-disturbance equation; `ames` = Modified equation with the swept-flow terms, NASA Ames coefficients; `nlr` = Modified equation with the swept-flow terms, NLR coefficients. For swept wings with shocks. |
+| `tsd_flux_scheme` | str |  | How the streamwise flux switches between subsonic and supersonic flow. The forced pitch needs Engquist-Osher; it also converges close to Mach 1, where Murman-Cole may not. Choices: `murman` = Murman-Cole type switching; `eo` = Engquist-Osher splitting (smooth switching at the sonic line). |
+| `tsd_conservative_thickness` | bool |  | Integrate the thickness flux over the cell faces, the nose included. |
+| `tsd_gamma` | float |  | Ratio of specific heats of the test gas: 1.4 for air, lower for heavy gases of wind tunnels (default 1.4). |
+| `tsd_far_growth` | float |  | largest cell growth ratio of the stretched TSD far-field grid (> 1): the outboard, normal, upstream and downstream point counts are raised until it holds, so a large far field (high aspect ratio) keeps resolved outer cells. Default: the point counts as given. |
+| `tsd_far_cell` | float |  | largest outer cell of the stretched TSD far-field grid in root chords (default 1.5; 0 = no limit): the point counts are raised until the last cell is that small. The default leaves the default-size domain (aspect ratio up to about 3) as it is and fixes high-aspect-ratio wings, whose 20-chord normal extent otherwise ends in 4-chord cells (flat plate, aspect ratio 20, k = 0.6: 49 % -> 1.5 % against the doublet lattice). |
+| `tsd_section2d` | bool |  | true two-dimensional TSD section: a rectangular unswept strip closed by a symmetry wall at both span ends (tsd_ny points across it, GAFs integrate over its width); the flow is independent of y (default false). |
+| `tsd_nx` | int |  | TSD grid points chordwise on the wing (default 24). |
+| `tsd_le_refine` | float |  | how many times finer the TSD chordwise grid is at the leading edge than on average (default 1: equal cells); the cells grow by 15 % each up to one common size, the number of points stays tsd_nx. For thin round noses at incidence, whose suction peak equal cells miss. |
+| `tsd_ny` | int |  | TSD grid points spanwise on the half wing (default 10). |
+| `tsd_nz` | int |  | TSD grid points normal to the wing (default 22). |
+| `tsd_n_up` | int |  | TSD upstream grid points (default 12). |
+| `tsd_n_down` | int |  | TSD downstream grid points (default 14). |
+| `tsd_n_out` | int |  | TSD outboard grid points (default 10). |
+| `tsd_x_up` | float |  | TSD upstream extent in root chords (default 4). |
+| `tsd_x_down` | float |  | TSD downstream extent in root chords (default 6). |
+| `tsd_y_out` | float |  | TSD outboard extent beyond the tip in root chords (default max(3, 1.5 semispan/chord)). |
+| `tsd_z_top` | float |  | TSD normal far-field distance in root chords (default max(3, 2 semispan/chord)). |
+| `tsd_tol` | float |  | TSD steady relative residual tolerance (default 1e-9). |
+| `tsd_maxiter` | int |  | TSD steady Newton iteration limit (default 40). |
+| `tsd_ptc` | bool |  | TSD pseudo-transient recovery when Newton fails (default true). |
+| `tsd_ptc_maxiter` | int |  | TSD recovery iteration limit (default 150). |
+| `tsd_pml` | bool |  | TSD absorbing far-field layer for nonzero frequency (default true). |
+| `tsd_pml_frac` | float |  | Share of the outer flow domain taken by the absorbing layer (between 0 and 1). |
+| `tsd_pml_sigma` | float |  | Strength of the absorbing layer that keeps outgoing waves from being reflected. |
+| `gaf_save` | path |  | Save the aerodynamic (GAF) tables of this run to a file for reuse. |
+| `gaf_file` | path |  | Read the aerodynamic (GAF) tables from this file instead of computing them. |
+| `gaf_mach_interp` | str |  | What to do when the stored tables do not hold the requested Mach number. Choices: `none` = Error when the stored tables do not hold the Mach number; `linear` = Interpolate linearly in Mach between the two bracketing stored Mach numbers. |
+| `qhh_file` | path |  | Nastran generalized aerodynamic matrices as the GAF table: OUTPUT4 file, binary (dense / sparse / BIGMAT, either byte order) or formatted dense, with QHH001, QHH002 ... (one nm x nm matrix per k; Q0000001 ... when nk > 999) and optional QHG001 ... (gust column), or one QHHL / QHH of nm x nm*nk (k blocks side by side, qhh_k_list order; Nastran's MKAERO1 order for one Mach). Q per unit dynamic pressure, k = omega bref / V: bref = REFC / 2. The OUTPUT4 reader is checked against Nastran-written files; the QHH block layout against FLAAP's own export only. Same models as gaf_file (default: not used). |
+| `qhh_k_list` | list |  | qhh_file: reduced frequencies of the QHH matrices in file order, k = omega bref / V with the bref of this config (required with qhh_file). Config syntax: `qhh_k_list 0.0, 0.05, 0.1, 0.2` |
+| `qhh_mach` | float |  | qhh_file: Mach number of the QHH matrices; must equal mach (default: mach). |
+| `gaf_replace_file` | path |  | your own generalized aerodynamic matrices in place of the computed ones; what the file does not hold stays computed. One file or several, separated by commas: OUTPUT4 (binary or text) or DMI cards with the names of ZAERO (QHHS0102 = symmetric, Mach number 1, reduced frequency 2; A = antisymmetric) or of Nastran (QHH002), QHH = modes x modes, QHC = modes x control surfaces, QHG = gust; or a text table gaf with the columns mach k row column re im for single entries (row / column: number of the mode, or the name of a control surface, or gust). Generalized force = q Q eta, exp(+iwt), k = omega bref / V, controls per radian, gust per w_g / V at the gust reference point; modes and units of the structure file. Pressures and loads found from them stay computed (default: not used). Config syntax: `gaf_replace_file qhc.op4` |
+| `gaf_replace_k` | list |  | gaf_replace_file with matrix names: the reduced frequencies of the numbers 1, 2, ... in the names (ZAERO puts k = 0 first when its list has no zero). Config syntax: `gaf_replace_k 0, 0.1, 0.3` |
+| `gaf_replace_mach` | list |  | gaf_replace_file with matrix names: the Mach numbers of the numbers 1, 2, ... in the names (default: number 1 is the Mach number of the run). Config syntax: `gaf_replace_mach 0.6, 0.8` |
+| `aero_cache` | path |  | directory of an on-disk aerodynamic cache (relative to the config; auto / true / on = aero_cache next to output_dir): DLM influence matrices D(k) keyed by aero mesh, symmetry, Mach and bref, and GAF tables of sonic / zona7 / machbox / piston / tsd keyed by aero mesh, mode shapes, modal model, Mach, bref, k list and every aero key; a changed input gives a new key, so nothing stale is reused (default: no cache). |
+| `aic_correction` | str |  | How the aerodynamic influence matrix is corrected to a target steady loading. Choices: `none` = No correction; `pressure` = Scale the pressure coefficients to the target loading; `downwash` = Scale the downwash to the target loading; `additive` = Carry the steady increment unchanged to every frequency. |
+| `aic_correction_source` | str |  | Where the target loading of the correction comes from. Choices: `file` = Target loading read from a file; `tsd` = Target loading from the transonic steady solution of the planform. |
+| `aic_correction_file` | path |  | AIC-correction target file (kind aic_correction_target): table boxes (mach, box, dcp_alpha) and/or table strips (mach, surface, eta or y, cl_alpha, x_cp or cm_alpha) per unit of aic_correction_motion: per radian of the angle of attack, sideslip or control deflection, or per unit generalized coordinate of a mode; key alpha_deg a = the values are those at a degrees, key amplitude q = at the amplitude q of the motion; rows of several Mach numbers allowed, the set at mach is used. |
+| `aic_correction_motion` | str |  | The motion that gives the loading in the target file. Left empty: pitch (angle of attack). |
+| `aic_correction_modes` | str |  | The motions whose aerodynamics are corrected. Left empty: every motion. |
+| `aic_correction_level` | str |  | How closely the corrected loading follows the target. Choices: `box` = Every box matches its target pressure exactly; `strip` = Fit the sectional lift slope and centre of pressure of each strip. |
+| `aic_correction_min` | float |  | lower limit of the correction factors W (default 0.2); factors at a limit are reported in aic_correction.txt and as a warning. |
+| `aic_correction_max` | float |  | upper limit of the correction factors W (default 5). |
+| `aic_correction_thickness` | str |  | Section thickness of the transonic target solution. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name or a bi-convex section). |
+| `aic_correction_tsd_grid` | list |  | aic_correction_source tsd: TSD grid points chordwise, spanwise, normal on the wing (default 24, 10, 22, as tsd_nx / tsd_ny / tsd_nz). |
+| `aic_correction_unsteady` | str |  | Whether the correction factors depend on frequency. Choices: `none` = Real factors from the steady target, the same at every frequency; `linear` = Complex factors fitted to an unsteady target, linear in frequency. |
+| `aic_correction_k_list` | list |  | aic_correction_unsteady linear with aic_correction_source tsd: reduced frequencies k = omega bref / V of the TSD harmonic target, increasing, >= 0 (required there). Config syntax: `aic_correction_k_list 0.0, 0.05, 0.1, 0.2` |
+| `aero_derivative_area` | float |  | Wing area S that the given stability derivatives were divided by, of the complete aircraft [m^2]. Empty: the reference area of this run. |
+| `aero_derivative_chord` | float |  | Chord c of the given pitching moments and pitch-rate derivatives [m]. Empty: the reference chord of this run. |
+| `aero_derivative_span` | float |  | Span b, tip to tip, of the given rolling and yawing moments and of the roll- and yaw-rate derivatives [m]. Empty: the reference span of this run. |
+| `aero_derivative_point` | list |  | Point x, y, z [m] about which the given moments were measured. Empty: the reference point of this run. Config syntax: `aero_derivative_point 3.2, 0, 0.1` |
+| `body_method` | str |  | How the bodies are modelled: potential flow (panels or line doublets) or slender-body theory (a pointed nose carries the lift, a cylinder behind it none). Choices: `zona6` = Potential flow: closed body of source panels below Mach 1 (no net lift on a closed body), line doublets on the body axis from Mach 1 up; `slender` = Slender-body theory: lift where the section area grows (a pointed nose, none on a cylinder), no Mach correction; below Mach 1 no wing-body interaction. |
+| `body_thickness` | str |  | Above Mach 1 with ZONA7: whether the lift of the bodies includes the flow that their thickness makes (shock-expansion method). It adds lift behind the nose of a long body; use it from Mach 3 up. Choices: `off` = Linear theory: the better choice below Mach 3. Above, too little lift on a long cylinder behind a nose; `shock_expansion` = Second-order shock-expansion method: lift of the thick body behind its bow shock (round bodies, from Mach 3). |
+| `body_caps` | str |  | Whether a blunt body end is closed by flat panels. Choices: `auto` = Built-in body shapes and radius profiles closed at a blunt end; section tables open (ZAERO SEGMESH); `yes` = Close every blunt body end with flat panels; `no` = Leave every body end open. |
+| `body_wake` | str |  | What the flow does behind the blunt rear end of a body (a store or missile with a cut-off tail, an engine nozzle). Needs no change for bodies with a pointed tail. Choices: `none` = No wake: the flow closes behind the body, so a blunt base loses most of the lift of the nose; `tube` = The flow separates at the base edge and leaves it as a tube (ZAERO PBODY7 wake). |
+| `body_carry_load` | bool |  | Slender-body bodies: put the load of the carry-through wing boxes on the body (the lift the wing carries over to the body); off keeps only the continued circulation. |
+| `body_carry` | str |  | Add the part of a wing inside the body when its root is at the body side, so the wing lift is carried across the body. Choices: `none` = Lifting surfaces as given; `auto` = Add the carry-through surface inside the body for a wing whose root sits at the body side. |
+| `speed_of_sound` | float |  | Measured speed of sound [m/s], for a wind-tunnel gas. The speed and the Mach number are compared with it. From the altitude when empty. |
+| `density` | float |  | Air density [kg/m^3]; takes the place of the altitude. |
+| `altitude` | float |  | Altitude in the standard atmosphere, or in the atmosphere table when one is given [m]. |
+| `velocities` | list | `10, 300, 146` | Flight-speed sweep: first speed, last speed and number of speeds [m/s]. Config syntax: `velocities 10, 300, 146` |
+| `velocity` | float |  | Flight speed [m/s]. |
+| `nlag` | int | `4` | Number of Roger lag terms of the rational approximation of the aerodynamics. |
+| `methods` | list | `pk, k, p` | Flutter solution methods to run side by side. |
+| `weak_crossing_g` | float |  | A branch whose damping stays this close to the structural value over the whole sweep is flagged as a weak crossing, for sensitivity review. |
+| `hinge_dof` | list |  | Control surfaces whose rotation is an elastic degree of freedom with its own hinge stiffness; their hinge moment and inertia then couple to the wing modes. The names refer to the controls defined in the case. Config syntax: `hinge_dof aileron, flap  (or: all)` |
+| `hinge_frequency` | list |  | Uncoupled hinge frequency of each hinged control [Hz]. The names refer to the controls defined in the case. |
+| `hinge_stiffness` | list |  | Hinge (actuator) rotational stiffness of each hinged control [N m/rad], instead of a frequency. The names refer to the controls defined in the case. |
+| `control_mass` | list |  | Mass of each hinged control surface [kg] (of the modelled half on a symmetric model), spread over its boxes. The names refer to the controls defined in the case. |
+| `hinge_inertia` | list |  | Inertia of each hinged control about its hinge [kg m^2]; alone it means a mass-balanced control. The names refer to the controls defined in the case. |
+| `hinge_static_moment` | list |  | Static moment of each control about its hinge [kg m], centre of gravity aft positive. The names refer to the controls defined in the case. |
+| `hinge_damping` | list |  | Viscous damping ratio of each hinge. The names refer to the controls defined in the case. |
+| `animation` | bool | `true` | write figures/anim_*.gif of the deformed structure (needs plots and Pillow). |
+| `sweep` | str |  | Which quantity the flutter solution is swept over. Choices: `speed` = Sweep the flight speed at a fixed density; `altitude` = Sweep the altitude at a fixed Mach number (speed matched to the altitude); `mach` = Sweep the Mach number, finding the matching altitude of each; `pairs` = Use speed and density (or altitude) pairs. |
+| `altitudes` | list |  | Altitude sweep: first altitude, last altitude and number of altitudes [m]. Config syntax: `altitudes 0, 11000, 45` |
+| `mach_list` | list |  | Mach numbers for the flutter boundary versus Mach. Config syntax: `mach_list 0.5, 0.68, 0.9` |
+| `mach_densities` | list |  | Air densities of the Mach numbers [kg/m^3], one per Mach number. Config syntax: `mach_densities 0.39, 0.19, 0.09` |
+| `zona7_fixed_cylinder` | list |  | Rigid cylinder standing still beside the wing, such as a tunnel fuselage (experimental): start x, axis z, radius, length [m], panels along and around it. |
+| `refine_matched_mach` | bool |  | In a Mach sweep, compute the aerodynamics again at the Mach number between the two points where flutter speed and Mach number match. |
+| `matched_alt_range` | list |  | Altitude range [m] searched for the point where speed matches Mach number and altitude. Config syntax: `matched_alt_range -1000, 20000` |
+| `sweep_pairs` | list |  | Speed [m/s] and density or altitude pairs, solved in the order given. Config syntax: `sweep_pairs 100, 1.0, 150, 0.9` |
+| `pair_type` | str |  | Whether the second value of each pair is a density or an altitude. Choices: `density` = The second value of each pair is a density; `altitude` = The second value of each pair is an altitude. |
+| `isa_delta_temp` | float |  | Temperature offset from the standard atmosphere [K]. |
+| `design_speed` | float |  | Design dive speed as equivalent airspeed [m/s], for the flutter margin check. |
+| `margin_factor` | float |  | Required flutter-speed margin on the design speed. |
+| `damping_levels` | list |  | Structural damping levels g at which the flutter speed is read off the damping curves. Config syntax: `damping_levels 0, 0.01, 0.02` |
+| `mode_damping` | list |  | Damping of each structural mode (one value per mode, or one for all); replaces the single damping ratio. Config syntax: `mode_damping 0.02, 0.02, 0.03` |
+| `damping_table` | list |  | Damping against frequency: frequency [Hz] and damping value pairs, interpolated at each mode's frequency. Config syntax: `damping_table 5 0.01, 50 0.03` |
+| `damping_type` | str |  | Which kind of damping the per-mode damping and the damping table give. Choices: `g` = Structural damping g (stiffness proportional, K (1 + i g)); `zeta` = Viscous damping ratio (fraction of critical). Left empty: structural damping g. |
+| `modes_select` | list |  | Mode numbers (counted from 1) to keep in the solution; the others are left out. Only the rigid-body modes: a rigid aircraft. Config syntax: `modes_select 1, 2, 4` |
+| `modes_omit` | list |  | Mode numbers (counted from 1) to leave out of the solution. Config syntax: `modes_omit 3` |
+| `participation` | bool |  | Report the participation of each mode in the flutter or divergence motion. |
+| `sensitivity` | bool |  | Compute the sensitivities of flutter speed and frequency to mass, frequency and damping of each mode. |
+| `sensitivity_fd` | str |  | How the analytic sensitivities are checked. Choices: `newton` = Central differences of the re-solved flutter point; `sweep` = Re-run of the speed sweep per step (slow); `none` = No finite-difference check. |
+| `asym_other_half` | path |  | Only for a store on one side, and only when the structure file is one half of an aircraft that is free to move: the config file of the same half model with the other symmetry. A structure of the whole aircraft or a wing clamped at the root does not need it. Config syntax: `asym_other_half config_antisymmetric.txt` |
+| `rfa_lag_opt` | bool |  | Optimise the lag roots of the rational approximation instead of using the default lags. |
+| `aero_deck` | path |  | trim (every mode), gust, maneuver, transient, flutter, ase (general plant) + structure nastran: Nastran SOL 144 / 145 / 146 deck whose aero cards define the aero model (flaap.io.nastran_aero): CAERO1 / PAERO1 / AEFACT panels, SPLINE1 (surface) / SPLINE2 (beam) / SPLINE4 (surface spline on an AELIST, METH IPS / TPS / FPS / RIS) / SPLINE5 (beam on an AELIST, modelled as the SPLINE2 beam spline: an approximation) / SPLINE6 (finite surface, modelled as a finite plate that follows the grid displacements and rotations) / SPLINE7 (finite beam, modelled as the SPLINE2 beam spline) + SET1 / SPLINE3 (constraint equations of single boxes, or of the points of a CAERO3), CAERO2 / PAERO2 bodies (-> bodyN bodies of the aero method: source panels below Mach 1, line doublets from Mach 1 up; their SPLINE grids -> body_gridsN), CAERO4 / PAERO4 strips with aero_method strip, CAERO5 / PAERO5 with piston (thickness integrals, mean incidence and NTHRY of the cards), CAERO3 / PAERO3 with machbox / zona7 / sonic; their control surfaces too (CAOC of PAERO4 / PAERO5, turned by SPLINE3 COMP 6; NCTRL 1 / 2 of PAERO3, moved by the points of LISTC1 / LISTC2), AESURF / AELIST controls, AELINK (by TRIM id / ALWAYS; u_D + C u_I = 0; several independents or ANGLEA, SIDES and rates with aero_deck_trim), GUST X0 (gust_x0 deck), ZAERO input deck (AEROZ / CAERO7 / BODY7 cards; flaap.io.zaero_deck): ACOORD, CAERO7 / PAFOIL7 camber (its thickness with thickness_section deck / tsd_sections deck), BODY7 / SEGMESH, PANLST1 / 2 / 3, SPLINE1 / 2 / 3 / 0, ATTACH, AESURFZ, AESLINK, TRIM / TRIMVAR; structure_file is then the .f06 or bulk deck of the FE model; AERO / AEROS reference values (S, c, b, moment reference RCSID -> rigid_body_ref, REFC / 2 -> bref unless given, SYMXZ -> symmetry; with SYMXZ not 0 the config may choose symmetry symmetric or antisymmetric), DMI W2GJ jig incidence; a rotated AERO / AEROS ACSID puts the case in that aero frame (the structure is moved with it); the TRIM / AESTAT cards are logged as the equivalent FLAAP keys.  The structure is the deck itself or the .f06 of its eigenvalue run (+ bulk_file for the GRIDs); the SET1 grids are looked up in it by id.  Replaces surfaceN / auto planforms and the spline keys.  Aero cards FLAAP does not model stop the run (unsupported_cards ignore to run without them); output / monitor cards are listed as skipped; the FLUTTER card is read on request (aero_deck_flutter), so are the ZAERO ASE control system (aero_deck_ase, route ase) and GLOADS / CGUST (aero_deck_gloads, route gust), without that key Mach, density and the velocities are the config's; MONPNT1 + AECOMP / AECOMPL are computed as monitor outputs by the gust, maneuver and trim routes (key monitor_points). |
+| `aero_deck_flutter` | str |  | number of a FLUTTER card of the aero_deck (or of the structure deck), or auto (the one of the case control, or the only one): Mach number, density or altitude, speeds, reduced frequencies (six or more), modal damping, number of modes and omitted modes come from the deck and need not be given.  ZAERO: FLUTTER with FIXMDEN / FIXMACH / FIXMATM / FIXHATM, MKAEROZ, ATMOS, TABDMP1, SET1 (units of the cards).  Nastran: FLUTTER (K, KE, PK, PKNL, PKS, PKNLS) with FLFACT, AERO RHOREF, MKAERO1, SDAMP, PARAM LMODES (units of the deck, key units).  The points of the deck are kept and the gaps between them divided (about 100 steps); speeds that are not evenly spaced become sweep pairs.  A value given in the config replaces that of the deck; the solution method is the config's mode. |
+| `fsi_omega_alpha` | float |  | mach_list: reference circular frequency omega_alpha [rad/s] of the flutter speed index FSI = V_f / (b omega_alpha sqrt(mu)) and of omega_f / omega_alpha, written per Mach to curves_machlist_<method>.txt with a figure (AGARD 445.6: 239.3, Yates 1987) (default: no FSI). |
+| `fsi_mass_density` | float |  | mach_list with fsi_omega_alpha: structural mass per reference volume [kg/m^3] of the model analysed, mu = fsi_mass_density / rho at the density of each boundary (AGARD 445.6: panel mass / frustum volume) (required with fsi_omega_alpha). |
+| `fsi_b` | float |  | mach_list with fsi_omega_alpha: reference semichord b [m] of the flutter speed index (AGARD 445.6: root semichord 0.2794) (default bref). |
+| `uq_samples` | int | `100` | How many random structures to analyse (1 to 2000, typically 100). Each one is a full flutter solution, so the run time grows in proportion. Config syntax: `uq_samples 100` |
+| `uq_seed` | int | `0` | Starting number of the random generator (0 or larger). The same seed gives the same samples, so a run can be repeated exactly. Config syntax: `uq_seed 1` |
+| `uq_stiffness_cov` | float | `0.02` | Random spread of the whole structure's stiffness as a fraction of the nominal value (0.02 = 2 %, typically 0.01 to 0.05); one factor applies to all modes. Use 0 to switch it off, but then give a frequency scatter. Config syntax: `uq_stiffness_cov 0.02   # 2 % scatter of the stiffness` |
+| `uq_frequency_cov` | float | `0` | Extra random spread of each mode's natural frequency, drawn separately per mode, as a fraction of the nominal value (0.01 = 1 %, typically 0.01 to 0.05). 0 means none. Config syntax: `uq_frequency_cov 0.01   # 1 % scatter of each mode frequency` |
+| `atmosphere_file` | path |  | Air of the altitudes from a file instead of the standard atmosphere: one line per altitude with altitude [m], speed of sound [m/s], density [kg/m^3] and temperature [K], or a ZAERO deck with one ATMOS card. Values between the rows are interpolated: give a row at every altitude where the temperature gradient changes (11 km in the standard atmosphere). |
 
 ## Route `gust`
 
@@ -314,226 +755,761 @@ Gust loads on the Roger-RFA state space (CS-25 1-cos, von Karman turbulence).
 
 | mode | description |
 |---|---|
-| `discrete` | 1-cos gust envelope over gradient lengths |
-| `continuous` | von Karman PSD, A-bar, N0 |
+| `discrete` | 1-cos gust envelope over gradient lengths, spanwise load envelope, deformation animation |
+| `continuous` | von Karman PSD, A-bar, N0, spanwise design loads A-bar U_sigma, animation of a random turbulence realisation |
+| `matched_filter` | worst gust of each load by matched filter theory: the gust history of design turbulence energy that gives the largest load, its peak U_sigma A-bar and the loads that act at that time |
 
-Required keys: `discrete`: velocity; `continuous`: velocity
+Required keys: `discrete`: velocity; `continuous`: velocity; `matched_filter`: velocity
 
 | key | type | default | description |
 |---|---|---|---|
-| `structure` | str | `goland` | goland \| goland_ctrl \| agard445 \| demo_aircraft \| plate \| nastran \| ansys \| openradioss \| openradioss_eig \| calculix \| geometry \| stl \| gmsh \| legacy |
-| `structure_file` | path |  | modal result file: .f06 (nastran), ANSYS modal text, OpenRadioss starter deck, Radioss /EIG mode VTK folder / <run>A001.vtk / engine listing (openradioss_eig), CalculiX *FREQUENCY .frd (calculix), STL/STEP (geometry), gmsh .geo/.msh/STEP (gmsh), legacy input directory |
-| `bulk_file` | path |  | Nastran bulk file with GRID cards (if not echoed in the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses) |
-| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing) |
-| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd) |
-| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI) |
-| `nmodes` | int | `4` | number of structural modes |
-| `damping` | float | `0` | modal damping ratio zeta |
-| `length_scale` | float | `1` | multiply coordinates (e.g. 0.0254 for inch -> m) |
-| `mass_scale` | float | `1` | multiply generalized masses |
-| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones |
-| `nelem` | int |  | Goland beam elements |
-| `plate_root_le` | vec |  | plate root leading edge x, y, z |
-| `plate_root_chord` | float |  | plate root chord |
-| `plate_tip_le` | vec |  | plate tip leading edge x, y, z |
-| `plate_tip_chord` | float |  | plate tip chord |
-| `plate_nchord` | int | `8` | plate FE elements chordwise |
-| `plate_nspan` | int | `12` | plate FE elements spanwise |
-| `thickness` | float | `0.002` | plate / shell thickness [m] |
-| `material` | str | `aluminum` | aluminum \| steel \| titanium \| cfrp_quasi \| custom |
-| `young` | float |  | Young's modulus [Pa] |
-| `poisson` | float |  | Poisson ratio |
-| `material_density` | float |  | material density [kg/m^3] |
-| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none |
-| `fe_type` | str | `shell` | geometry FE: shell (midsurface) \| solid (tetra) |
-| `mesh_size` | float |  | target FE element size [m] for geometry meshing |
-| `element` | str |  | solid element for geometry FE: tet10 \| tet4 |
-| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp) |
-| `mesh_order` | int |  | gmsh: element order 1 (tri3/quad4/tet4/hex8) \| 2 (tet10) |
-| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll) |
-| `mesh_dim` | int |  | gmsh: mesh dimension 2 (shells) \| 3 (solids); default: highest entity dimension |
-| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads) |
-| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... |
-| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config) |
-| `mach` | float | `0` | free-stream Mach number |
-| `bref` | float |  | reference semi-chord b [m] (k = w b / V) |
-| `symmetry` | str | `symmetric` | none \| symmetric \| antisymmetric (about y = 0) |
-| `kmax` | float | `2` | largest reduced frequency in the GAF table |
-| `nk` | int | `20` | number of reduced frequencies |
-| `k_list` | list |  | explicit reduced frequency list |
-| `spline` | str | `auto` | ips \| tps \| rbf \| beam \| legacy |
-| `aero_method` | str | `dlm` | dlm \| tsd \| uvlm (linearised UVLM, M = 0) \| machbox \| piston (supersonic, M > 1) |
-| `machbox_nx` | int |  | Mach box: boxes along the root chord (default 60) |
-| `piston_order` | int |  | piston theory: 1 (4/M) or Van Dyke 2nd order (default 2) |
-| `wake_chords` | float |  | UVLM: wake length in reference chords (default 30) |
-| `tsd_thickness` | str |  | TSD mean flow thickness: flat \| naca65a004 \| nacaMPXX (thickness XX %) \| biconvexXX |
-| `tsd_camber` | str |  | TSD mean flow camber line: flat \| nacaMPXX / nacaMP (NACA 4-digit mean line, e.g. naca2412) |
-| `tsd_alpha` | float |  | TSD mean flow angle of attack [deg]: nonlinear lifting mean flow for the GAFs / flutter (default 0 = symmetric thickness flow) |
-| `nchord` | int |  | default chordwise boxes for preset surfaces |
-| `nspan` | int |  | default spanwise boxes for preset surfaces |
-| `density` | float |  | air density [kg/m^3] (overrides altitude) |
-| `altitude` | float |  | ISA altitude [m] |
-| `velocities` | list |  | velocity sweep start, stop, count [m/s] |
-| `velocity` | float |  | analysis velocity [m/s] |
-| `nlag` | int | `4` | Roger RFA lag terms |
-| `methods` | list |  | flutter methods for mode 'all': pk, k, p |
-| `gust_gradients` | list |  | gust gradient sweep H start, stop, count [m] |
-| `fg` | float | `1` | CS-25 flight profile alleviation factor |
-| `turbulence_length` | float | `762` | von Karman scale length [m] |
+| `structure` | str | `goland` | How the structural model is obtained: a built-in model, a finite-element model solved here, or the modal results of another program. |
+| `structure_file` | path |  | File that holds the structural model: modal results of another program, a finite-element deck solved here, a CAD or mesh file. |
+| `bulk_file` | path |  | Nastran bulk data with the GRID cards when the .f06 has no bulk data echo (ECHO = NONE): .bdf / .dat, or an .f06 of the same FE model with the echo (default: a bulk file with the same name next to the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses); calculix: the ccx input deck .inp - maps 3-D-expanded shell/beam .frd nodes onto the deck nodes, gives the shell mesh for auto aero and the *BOUNDARY-clamped nodes; nastran_pch / nastran_op2: bulk data with the GRIDs (default: same name next to the .pch / .op2; an OP2 with GEOM1 needs none); abaqus: the flat .inp of the run (default: same name next to the .dat). |
+| `subcase` | int |  | nastran / nastran_pch / nastran_op2: SOL 103 SUBCASE id to read when the file holds several (default: the first); modal mode static: the SUBCASE whose LOAD and SPC sets are solved. |
+| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing). |
+| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd); nastran_pch / nastran_op2: the .f06 of the run for the generalized masses (default: the .f06 next to it). |
+| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI). |
+| `nmodes` | int |  | Number of structural modes used. Left empty: every mode in the file (4 for built-in models and models solved here). |
+| `rigid_modes` | bool |  | Keep the rigid-body modes of a free-free model in front of the elastic ones, for free-flying flutter and body-freedom analysis. |
+| `unsupported_cards` | str |  | What to do with deck cards that change stiffness, mass or constraints but are not modelled by the built-in finite-element solver. Choices: `error` = Stop and name the cards the finite-element model does not handle; `ignore` = Solve without them and warn (the result is then not the deck's model). |
+| `nastran_laminate_shear` | str |  | Transverse shear stiffness for PCOMP and PCOMPG bulk data. Choices: `mean` = Thickness-weighted shear stiffness times 5/6 (much too stiff for sandwich laminates); `energy` = Integrate complementary shear energy under independent unit bending gradients (MSC Nastran Reference Guide ch. 4 formula; default); `parabolic` = Integrate shear energy with a parabolic stress profile through the stack. |
+| `nastran_corner_thickness` | str |  | How the corner thicknesses of a shell element enter the finite-element model. Choices: `mean` = Constant element thickness equal to the mean of the corner thicknesses (stiffness; the mass of a quad follows the corner thicknesses); `interp` = Interpolate the corner thicknesses to the integration points. |
+| `nastran_dampers` | str |  | Whether the viscous damper elements of the deck (CDAMP1, CDAMP2, CVISC, PBUSH B) enter the flutter and response analyses as a full modal damping matrix, added to the damping ratio. Choices: `include` = Use the deck's viscous dampers (CDAMP1, CDAMP2, CVISC, PBUSH B) as a modal damping matrix; `ignore` = Leave the deck's dampers out (only the modal damping ratio applies). |
+| `nastran_reduction` | str |  | Whether the modes come from the full model or from the analysis set of the deck's ASET / OMIT cards. The reduction raises the frequencies a little; use it to repeat a Nastran run that had these cards. Choices: `none` = Modes of the full model, without the reduction cards; `guyan` = Reduce the modes to the analysis set of the ASET / OMIT cards (static condensation), as Nastran does. |
+| `spc_set` | int |  | The SPC set of the deck to apply, when it is not the one its case control selects. A half-model deck can hold a symmetric and an antisymmetric set: one run uses each. |
+| `rigid_body_axes` | list |  | Rigid-body motions (plunge, pitch, roll, surge, lateral, yaw) built from the rigid modes of a free-free model; needed for trim and free-aircraft analyses. |
+| `rigid_body_ref` | vec |  | rigid_body_axes reference point x, y, z [m] (pitch axis; default: the CG found from the rigid modes). |
+| `rigid_hz` | float |  | Modes below this frequency [Hz] count as rigid-body modes. |
+| `rigid_body_shapes` | str |  | How the rigid-body mode shapes are formed. Choices: `ideal` = Exact rigid-body motion; `modes` = Combination of the imported rigid-body modes. |
+| `damping` | float | `0` | Modal damping ratio (fraction of critical) applied to every mode. |
+| `allow_negative_damping` | bool |  | Accept a negative damping ratio (a destabilising damping, for a sensitivity study). |
+| `units` | str |  | Unit system of the structure file; it sets the length and mass scale to convert to SI. Choices: `si` = metre, kilogram, second; `mm_tonne_s` = millimetre, tonne, second; `mm_kg_s` = millimetre, kilogram, second; `cm_g_s` = centimetre, gram, second; `in_lbf_s` = inch, pound-force, second (mass in lbf s^2/in); `ft_slug_s` = foot, slug, second. |
+| `length_scale` | float | `1` | Factor that multiplies the coordinates to give metres (for example 0.0254 for inches); normally set through the unit system. |
+| `mass_scale` | float | `1` | Factor that multiplies the generalized masses to give kilograms; normally set through the unit system. |
+| `struct_mirror` | str |  | Mirror the structure about a coordinate plane before anything else is applied. Choices: `none` = Keep the structure as given; `x` = Mirror about the plane normal to x (front to back); `y` = Mirror about the plane normal to y (left to right); `z` = Mirror about the plane normal to z (up to down). |
+| `struct_rotate` | list |  | Rotate the structure about a coordinate axis by an angle in degrees (right-hand rule), after the mirror. Config syntax: `struct_rotate z, 90  (pairs may be chained: z, 90, x, 180)` |
+| `struct_translate` | vec |  | Shift the structure by dx, dy, dz [m], after scaling, mirror and rotation. |
+| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones. |
+| `measured_frequencies` | list |  | measured (ground vibration test) frequencies that replace the computed ones: mode number, Hz pairs, e.g. '1, 9.60, 2, 38.17'; mode numbers of the modal analysis (model modal). Mode shapes and generalized masses stay, so the modal stiffness follows the test; modes not listed keep the computed value. Static solutions of the FE model itself (element stresses, restrained trim) keep the model's stiffness. Config syntax: `measured_frequencies 1, 9.60, 2, 38.17   # mode, Hz, mode, Hz, ...` |
+| `fe_factors` | list |  | structure nastran with a bulk / run deck only: factors on properties of the deck, applied before the modes are solved (the file is not changed): kind:number, factor pairs, e.g. 'E:1, 1.05, T:3, 0.97'. Kinds: E stiffness and RHO density of a material (MID); T thickness of a shell / shear panel / laminate (PID); A, I, J section of a bar / beam / rod (PID); K spring or bushing (property id, CELAS2: element id); M mass and inertia of a CONM2 (EID). Config syntax: `fe_factors E:1, 1.05, T:3, 0.97` |
+| `nelem` | int |  | structure goland / goland_ctrl / beam only: number of finite elements of the beam model (mesh refinement of the preset; default 20). |
+| `beam_span` | float |  | Length of the cantilever beam from the root along the elastic axis [m]. No default. |
+| `beam_chord` | float |  | Chord of the rectangular aerodynamic planform [m]; the leading edge is at x = 0. No default. |
+| `beam_ei` | float |  | Bending stiffness EI of the beam [N m^2]. No default. |
+| `beam_gj` | float |  | Torsional stiffness GJ of the beam [N m^2]. No default. |
+| `beam_mass` | float |  | Mass per unit length of the beam [kg/m]. No default. |
+| `beam_inertia` | float |  | Pitch inertia per unit length about the elastic axis [kg m]. It must be larger than the mass per length times the squared distance between the centre of gravity and the elastic axis. No default. |
+| `beam_ea` | float |  | Position of the elastic axis as a fraction of the chord behind the leading edge (0 to 1). No default. |
+| `beam_cg` | float |  | Position of the centre of gravity as a fraction of the chord behind the leading edge (0 to 1). Without it the centre of gravity lies on the elastic axis. Left empty: on the elastic axis (no offset). |
+| `beam_sweep` | float |  | structure goland / goland_ctrl / beam only: sweep of the beam's elastic axis [deg], positive aft (default 0).  The beam (Goland: length 6.096 m, Goland section properties normal to the axis; beam: beam_span) and the planform are sheared together: streamwise chord kept, semispan span cos(sweep).  Bending slope beta and twist theta about the axis give the streamwise section rotation theta cos(sweep) - beta sin(sweep) (wash-out aft, wash-in forward: flutter vs divergence). |
+| `plate_root_le` | vec |  | plate root leading edge x, y, z [m]. |
+| `plate_root_chord` | float |  | plate root chord [m]. |
+| `plate_tip_le` | vec |  | plate tip leading edge x, y, z [m]. |
+| `plate_tip_chord` | float |  | plate tip chord [m]. |
+| `plate_nchord` | int | `8` | plate FE elements chordwise. |
+| `plate_nspan` | int | `12` | plate FE elements spanwise. |
+| `thickness` | float | `0.002` | Plate or shell thickness [m]. |
+| `material` | str | `aluminum` | Material of the plate or shell. Choices: `aluminum` = Aluminium alloy; `steel` = Steel; `titanium` = Titanium alloy; `cfrp_quasi` = Quasi-isotropic carbon-fibre laminate; `custom` = Give modulus, Poisson ratio and density. |
+| `young` | float |  | Young's modulus of a custom material [Pa]. |
+| `poisson` | float |  | Poisson ratio of a custom material. |
+| `material_density` | float |  | Density of a custom material [kg/m^3]. |
+| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none. |
+| `clamp_range` | list |  | plate: clamp only the part of the clamp line between two coordinates [m] along it: 'lo, hi' (a partial root fixture; the rest of the root edge is free). |
+| `clamp_spring` | float |  | plate: rotational stiffness of the root fixture [N m/rad per metre of clamp line] for the rotation normal to the clamp line (a compliant fixture); unset = rigid clamp. |
+| `plate_supports` | list |  | plate: support of each edge instead of clamp: pairs of edge (root, tip, le, te or all) and support (free, clamped or simple = deflection held, rotations free), e.g. 'all simple' or 'root clamped, te simple'; an edge not named is free. |
+| `fe_type` | str | `shell` | Kind of finite elements generated from the geometry. Choices: `shell` = Shell elements on the mid-surface; `solid` = Solid tetrahedra. |
+| `mesh_size` | float |  | Target size of the finite elements [m]. Empty: chosen from the size of the geometry. |
+| `element` | str |  | Solid element used for a solid mesh. Choices: `tet10` = Ten-node tetrahedra (quadratic); `tet4` = Four-node tetrahedra (linear, stiff in bending). |
+| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp). |
+| `mesh_order` | int |  | Order of the generated elements. Choices: `1` = Linear elements; `2` = Quadratic elements. Left empty: as in the file. |
+| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll). |
+| `mesh_dim` | int |  | Dimension of the mesh to generate. Choices: `2` = Surface mesh (shells); `3` = Volume mesh (solids). Left empty: the highest dimension in the file. |
+| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads). |
+| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... Config syntax: `group_thickness Skin, 0.003, Spar, 0.005  (group name, thickness [m])` |
+| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config). |
+| `modal_mass` | any |  | Generalized masses of the imported modes: taken from the file when it has them, otherwise 1 (the shapes are then taken as mass-normalised) with a warning. Config syntax: `modal_mass 1.0, 1.0, 1.0  (or: unit, or: file)` |
+| `elastic_min_hz` | float |  | Modes below this frequency [Hz] are rigid-body modes and are dropped unless rigid-body modes are kept. |
+| `unv_cs_matrix` | str |  | How the 3 x 3 coordinate-system matrices of a universal file are stored. Choices: `rows` = Rows are the local x, y, z axes in global coordinates; `columns` = The transpose. Left empty: only needed when the file has rotated coordinate systems. |
+| `mass_matrix_file` | path |  | Structural mass matrix of the finite element run that gave the modes. With it the station loads include the inertia of the structure (net loads). Accepted: Nastran OUTPUT4 with MGG or MGH, DMIG cards, or an Abaqus mass matrix. Same units as the structure file. Config syntax: `mass_matrix_file mgg.op4` |
+| `mass_matrix_name` | str |  | Which matrix to use when the file holds several. Empty: MGG, then MGH, else the only one. Config syntax: `mass_matrix_name MGG` |
+| `modal_matrices_file` | path |  | Generalized mass, stiffness and damping matrices (Nastran SMHH, SKHH, SBHH as OUTPUT4 or DMI), one row and column per mode of the structure file. Each one given replaces the values that came with the modes, for example after a change of fuel or stores. Config syntax: `modal_matrices_file smhh.op4` |
+| `mode_stress_file` | path |  | Element stresses of each mode, from the program that gave the modes: a Nastran .f06 with STRESS or FORCE output, DMI cards, or a text table. With it element stresses can be computed for imported modes. Config syntax: `mode_stress_file modes.f06` |
+| `op2_backend` | str |  | Reader used for Nastran OP2 files. Choices: `auto` = Native reader, the pyNastran package for variants it does not read; `native` = Native reader only; `pynastran` = pyNastran package. |
+| `tsd_panel_loads` | bool |  | Move the TSD pressure onto the aerodynamic panels so that force, moment and modal work are kept. |
+| `tsd_increment` | str |  | Names of the surfaces of a panel-method (DLM / ZONA6) case that get the difference between a TSD solution with thickness and one without, for example wing or wing,tail:naca0006. Join the panels of a cranked wing with a plus sign: inner+outer. Wings with dihedral and vertical tails work too; draw each surface from its root to its tip. |
+| `tsd_beta` | float |  | Sideslip of the steady transonic flow [deg], positive with the wind from the right. It loads a vertical tail and wings with dihedral. Full-span models only. |
+| `tsd_interaction` | bool |  | Solve the pressure of the corrected surfaces together with the other surfaces and bodies. Needed for full-span and antisymmetric models. |
+| `tsd_interaction_rank` | int |  | Largest number of coupling shapes kept per surface. All of them when empty. |
+| `mach` | float | `0` | Free-stream Mach number. |
+| `bref` | float |  | Reference semi-chord [m] (half the mean aerodynamic chord); it only scales the reduced frequency, so flutter speeds do not depend on it as long as the largest reduced frequency still covers the frequencies of interest. Left empty: half the mean aerodynamic chord of the lifting surfaces. |
+| `symmetry` | str | `none` | Symmetry condition of the model about the y = 0 plane. Choices: `none` = Full model: the whole wing or aircraft is modelled; `symmetric` = Half model, mirrored about the y = 0 plane: pitch, plunge, symmetric gusts and flap motions; `antisymmetric` = Half model with the opposite mirror: roll, aileron and lateral motions. |
+| `ground_height` | float |  | Height [m] of the plane z = 0 of the model above flat ground (an image of the aircraft below the ground is added). Free air when empty. |
+| `control_hinge_axis` | str |  | How a control-surface deflection is applied to the lifting surface. Choices: `streamwise` = The streamwise slope change equals the deflection angle; `hinge` = Rotation about the swept hinge line. |
+| `kmax` | float | `2` | Largest reduced frequency of the aerodynamic table. |
+| `nk` | int | `20` | Number of reduced-frequency points of the aerodynamic table. |
+| `k_list` | list |  | Explicit list of reduced frequencies of the aerodynamic table. Config syntax: `k_list 0, 0.1, 0.2` |
+| `spline` | str | `auto` | How structural displacements are interpolated onto the aerodynamic boxes. Choices: `auto` = Chosen from the structure model; `ips` = Infinite-plate spline of the structural nodes over the aerodynamic boxes; `fps` = Finite-plate spline: like the infinite plate, with free edges, so the wing curls less beyond the outer structural nodes (tip, leading and trailing edge); `tps` = The same function as ips (thin plate); the name of METH TPS in a Nastran deck; `rbf` = The same function as ips (radial basis functions with the thin-plate kernel); `beam` = Beam spline along the elastic axis of a stick model; `legacy` = Inverse-distance four-corner interpolation of the original Fortran program; `volume` = Three-dimensional spline: one interpolation for wings, fins, winglets and T-tails together. Left empty: chosen from the structure model. |
+| `spline_scope` | str |  | Whether one spline covers all lifting surfaces or one spline per surface. Choices: `global` = One spline over all lifting surfaces; `surface` = One spline per lifting surface, on the structural nodes lying on that panel (multi-panel, canted or vertical surfaces). Left empty: one per surface when every surface has its own structural nodes, else one for all. |
+| `spline_parts` | str |  | Whether a flap or aileron that hangs on a hinge line of the finite element model gets its own spline. Choices: `separate` = A flap or aileron that hangs on the wing by springs or hinge links gets its own spline; `joined` = One spline over the wing and the flap; the slope jump at the hinge is smeared. |
+| `spline_tol` | float |  | Largest distance of a node from the panel plane, as a fraction of the mean chord. |
+| `spline_nodes` | int |  | Largest number of structural nodes used per surface. |
+| `align_controls` | bool |  | Move the box edges of surfaces that have controls onto the hinge line and the control ends (the box counts may change by a few boxes). |
+| `align_wakes` | str |  | Whether a surface behind another one gets its span divisions from the wake of the front surface (the number of boxes may change). Choices: `auto` = Box edges follow the wake of the surface in front where a trailing vortex would pass close to the middle of a box; `yes` = Box edges always follow the wake of the surface in front; `no` = Keep the span divisions as given; a warning names the surfaces whose load is not reliable. |
+| `spline_bulk` | path |  | spline_scope surface + structure nastran: Nastran bulk file (or ZAERO deck: SPLINE1/2 + PANLST + SET1 / SETADD + ATTACH) whose SPLINE1/2/4 + SET1 cards give the structural grids of each surface; a surface whose name ends in the CAERO1 / CAERO7 id uses exactly those grids (>= 3, not on a line): the id is the digits after the last '_' (bl15_78001), or the trailing digits of a name without '_' (caero1001).  Several splines on one panel keep their box ranges, and ATTACH boxes move rigidly with their grid, when the surface has the panel's box counts. |
+| `aero_method` | str | `auto` | Aerodynamic theory used for the unsteady forces. Choices: `auto` = Chosen from the model and the Mach number: wing-body panels with a fuselage below Mach 1, flat-surface DLM otherwise, sonic panels at Mach 1 exactly, supersonic panels above Mach 1 (both with the bodies); `dlm` = Doublet-lattice method on flat lifting surfaces, Mach below 1; `zona6` = Wing-body panel method: DLM wings and three-dimensional body panels, Mach below 1; `tsd` = Transonic small-disturbance aerodynamics (shocks and thickness), Mach below 1; `uvlm` = Linearised unsteady vortex-lattice method, Mach 0; `machbox` = Mach-box method, supersonic; `piston` = Piston theory, high supersonic Mach numbers; `zona7` = Supersonic constant-pressure panels for interfering, non-coplanar surfaces and bodies, Mach above 1; `sonic` = The same panels with the linear theory of Mach 1 exactly, for thin wings (no shocks, no thickness); `strip` = Strip theory: two-dimensional Theodorsen forces on each spanwise strip of boxes, Mach below 1. No tip loss, no downwash of one surface on another, no sweep effect. Left empty: chosen from the model and the Mach number. |
+| `mode_symmetry` | str |  | Which modes of a full-span structure to keep when the aerodynamic model is a symmetric or antisymmetric half model. Choices: `auto` = Keep only the modes whose parity about y = 0 matches the symmetry condition; `sym` = Keep only the symmetric modes; `anti` = Keep only the antisymmetric modes; `all` = Keep every mode. Left empty: the modes matching the symmetry condition. |
+| `body_auto` | bool |  | Turn the generated fuselage plates into one closed three-dimensional body fitted to the fuselage nodes. |
+| `body_n_axial` | int |  | Axial panel rows of each body. |
+| `body_n_circ` | int |  | Panels around each body section (half as many on a symmetric half model). |
+| `machbox_nx` | int |  | Number of Mach boxes along the root chord. |
+| `zona7_control` | str |  | Chord fraction at which the supersonic panels satisfy the boundary condition. Suggestions: `auto` = Chosen per strip from the leading-edge Mach number (or a chord fraction in (0, 1]). Left empty: chosen from the leading-edge Mach number. |
+| `piston_sides` | int |  | 2 for a wing with flow on both faces, 1 for a panel with flow on one face (first and second order only). |
+| `piston_order` | int |  | Order of piston theory (1, 2 or 3; 3 includes section thickness). Nastran CAERO5 NTHRY 0 / 1 / 2 = order 3 with piston / van_dyke / van_dyke_sweep coefficients; the CAERO5 cards of an aero deck set them. |
+| `piston_coefficients` | str |  | Pressure-coefficient set of third-order piston theory (Nastran CAERO5 NTHRY 0 = piston, 1 = van_dyke, 2 = van_dyke_sweep). Choices: `piston` = Classical piston-theory pressure coefficients, independent of sweep (Nastran CAERO5 NTHRY 0); `van_dyke` = Van Dyke second-order coefficients without sweep correction (NTHRY 1); `van_dyke_sweep` = Van Dyke second-order coefficients with the sweep correction of each box (NTHRY 2). |
+| `thickness_section` | list |  | Airfoil thickness shape of every lifting surface for the supersonic panel method and third-order piston theory; flat (no thickness) when empty. The word deck takes it from the PAFOIL7 cards of a ZAERO deck. Body plates stay flat; bodies keep the linear theory. Config syntax: `thickness_section naca65a004  (or: biconvex, 0.04 \| wedge, 0.04 \| bevel, 0.04, 0.2 \| a file of x/c, z/c \| deck)` |
+| `thickness_alpha` | float |  | Mean incidence of the third-order thickness term [deg]. |
+| `thickness_sweep` | str |  | How the section thickness is related to the sweep of the boxes. Choices: `normal` = Two-dimensional thickness relation in the plane normal to the box sweep line; `streamwise` = Free-stream Mach number and streamwise slope. |
+| `wake_chords` | float |  | Wake length in reference chords. |
+| `strip_theodorsen` | str |  | Lift-deficiency function of the strips: Theodorsen's exact function or the Jones approximation. Choices: `exact` = Theodorsen's function computed exactly; `jones` = W. P. Jones' two-term approximation of Theodorsen's function (as MSC Nastran example HA145D). |
+| `tsd_thickness` | str |  | Section thickness of the transonic mean flow. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name, a bi-convex section or a section file). |
+| `tsd_camber` | str |  | Camber line of the transonic mean flow. Suggestions: `flat` = No camber (or a NACA mean line or a section file). |
+| `tsd_sections` | str |  | Airfoil sections of the transonic mean flow at span stations, as pairs of span fraction (0 at the root, 1 at the tip) and section (a section file or a NACA name); they are blended linearly in between. Gives thickness and camber, so the thickness profile and the camber line are not given as well. The word deck takes the sections from the PAFOIL7 cards of a ZAERO deck. |
+| `tsd_mean_file` | path |  | Text file with the steady flow around the whole configuration from a CFD run: a line 'mach 0.85', a line with the column names x y z cp, then the points. The transonic unsteady pressures are computed about this flow, so its shocks and its interference are used. Sections, angle of attack and boundary layer are part of the file and are not given. A PLOT3D solution file (Q) can be given instead, together with its grid file. |
+| `tsd_mean_grid` | path |  | Grid file of a PLOT3D solution. Text, Fortran unformatted and C binary files, single or multi block, with or without IBLANK are recognised. Leave it empty for a text file of points. |
+| `tsd_mean_axes` | str |  | Which axis of the CFD file points along x (aft), y (right) and z (up) of this model. For a CFD model with y up: x -z y. |
+| `tsd_mean_scale` | float |  | Length of one unit of the CFD file [m]: 0.001 for millimetres, 0.0254 for inches. |
+| `tsd_mean_shift` | vec |  | Position of the origin of the CFD file in this model, x, y, z [m]. |
+| `tsd_alpha` | float |  | Mean incidence of the transonic flow [deg]. |
+| `nchord` | int |  | Number of chordwise aerodynamic boxes of the automatic surface. |
+| `nspan` | int |  | Number of spanwise aerodynamic boxes of the automatic surface. |
+| `tsd_reynolds` | float |  | Adds a turbulent boundary layer and wake at this Reynolds number: the shock moves forward and gets weaker, the lift drops a little. Leave it empty for inviscid flow. |
+| `tsd_reynolds_length` | float |  | Length the Reynolds number is based on [m]. The root chord when empty. |
+| `tsd_transition` | float |  | Fraction of the chord where the boundary layer turns turbulent (the trip strip in a test). 0.05 when empty. |
+| `tsd_static_q` | float |  | The wing bends and twists under its own lift at this dynamic pressure [Pa]; the transonic flow is then solved on that shape. Use the pressure of the flutter point or of the flight condition. Leave it empty for the rigid shape. |
+| `tsd_edge_quadrature` | bool |  | Include the short intervals at the leading and trailing edge when the unsteady TSD pressure is integrated. |
+| `tsd_coefficients` | str |  | Set of coefficients in the transonic small-disturbance equation. Choices: `classic` = Classic small-disturbance equation; `ames` = Modified equation with the swept-flow terms, NASA Ames coefficients; `nlr` = Modified equation with the swept-flow terms, NLR coefficients. For swept wings with shocks. |
+| `tsd_flux_scheme` | str |  | How the streamwise flux switches between subsonic and supersonic flow. The forced pitch needs Engquist-Osher; it also converges close to Mach 1, where Murman-Cole may not. Choices: `murman` = Murman-Cole type switching; `eo` = Engquist-Osher splitting (smooth switching at the sonic line). |
+| `tsd_conservative_thickness` | bool |  | Integrate the thickness flux over the cell faces, the nose included. |
+| `tsd_gamma` | float |  | Ratio of specific heats of the test gas: 1.4 for air, lower for heavy gases of wind tunnels (default 1.4). |
+| `tsd_far_growth` | float |  | largest cell growth ratio of the stretched TSD far-field grid (> 1): the outboard, normal, upstream and downstream point counts are raised until it holds, so a large far field (high aspect ratio) keeps resolved outer cells. Default: the point counts as given. |
+| `tsd_far_cell` | float |  | largest outer cell of the stretched TSD far-field grid in root chords (default 1.5; 0 = no limit): the point counts are raised until the last cell is that small. The default leaves the default-size domain (aspect ratio up to about 3) as it is and fixes high-aspect-ratio wings, whose 20-chord normal extent otherwise ends in 4-chord cells (flat plate, aspect ratio 20, k = 0.6: 49 % -> 1.5 % against the doublet lattice). |
+| `tsd_section2d` | bool |  | true two-dimensional TSD section: a rectangular unswept strip closed by a symmetry wall at both span ends (tsd_ny points across it, GAFs integrate over its width); the flow is independent of y (default false). |
+| `tsd_nx` | int |  | TSD grid points chordwise on the wing (default 24). |
+| `tsd_le_refine` | float |  | how many times finer the TSD chordwise grid is at the leading edge than on average (default 1: equal cells); the cells grow by 15 % each up to one common size, the number of points stays tsd_nx. For thin round noses at incidence, whose suction peak equal cells miss. |
+| `tsd_ny` | int |  | TSD grid points spanwise on the half wing (default 10). |
+| `tsd_nz` | int |  | TSD grid points normal to the wing (default 22). |
+| `tsd_n_up` | int |  | TSD upstream grid points (default 12). |
+| `tsd_n_down` | int |  | TSD downstream grid points (default 14). |
+| `tsd_n_out` | int |  | TSD outboard grid points (default 10). |
+| `tsd_x_up` | float |  | TSD upstream extent in root chords (default 4). |
+| `tsd_x_down` | float |  | TSD downstream extent in root chords (default 6). |
+| `tsd_y_out` | float |  | TSD outboard extent beyond the tip in root chords (default max(3, 1.5 semispan/chord)). |
+| `tsd_z_top` | float |  | TSD normal far-field distance in root chords (default max(3, 2 semispan/chord)). |
+| `tsd_tol` | float |  | TSD steady relative residual tolerance (default 1e-9). |
+| `tsd_maxiter` | int |  | TSD steady Newton iteration limit (default 40). |
+| `tsd_ptc` | bool |  | TSD pseudo-transient recovery when Newton fails (default true). |
+| `tsd_ptc_maxiter` | int |  | TSD recovery iteration limit (default 150). |
+| `tsd_pml` | bool |  | TSD absorbing far-field layer for nonzero frequency (default true). |
+| `tsd_pml_frac` | float |  | Share of the outer flow domain taken by the absorbing layer (between 0 and 1). |
+| `tsd_pml_sigma` | float |  | Strength of the absorbing layer that keeps outgoing waves from being reflected. |
+| `gaf_save` | path |  | Save the aerodynamic (GAF) tables of this run to a file for reuse. |
+| `gaf_file` | path |  | Read the aerodynamic (GAF) tables from this file instead of computing them. |
+| `gaf_mach_interp` | str |  | What to do when the stored tables do not hold the requested Mach number. Choices: `none` = Error when the stored tables do not hold the Mach number; `linear` = Interpolate linearly in Mach between the two bracketing stored Mach numbers. |
+| `qhh_file` | path |  | Nastran generalized aerodynamic matrices as the GAF table: OUTPUT4 file, binary (dense / sparse / BIGMAT, either byte order) or formatted dense, with QHH001, QHH002 ... (one nm x nm matrix per k; Q0000001 ... when nk > 999) and optional QHG001 ... (gust column), or one QHHL / QHH of nm x nm*nk (k blocks side by side, qhh_k_list order; Nastran's MKAERO1 order for one Mach). Q per unit dynamic pressure, k = omega bref / V: bref = REFC / 2. The OUTPUT4 reader is checked against Nastran-written files; the QHH block layout against FLAAP's own export only. Same models as gaf_file (default: not used). |
+| `qhh_k_list` | list |  | qhh_file: reduced frequencies of the QHH matrices in file order, k = omega bref / V with the bref of this config (required with qhh_file). Config syntax: `qhh_k_list 0.0, 0.05, 0.1, 0.2` |
+| `qhh_mach` | float |  | qhh_file: Mach number of the QHH matrices; must equal mach (default: mach). |
+| `gaf_replace_file` | path |  | your own generalized aerodynamic matrices in place of the computed ones; what the file does not hold stays computed. One file or several, separated by commas: OUTPUT4 (binary or text) or DMI cards with the names of ZAERO (QHHS0102 = symmetric, Mach number 1, reduced frequency 2; A = antisymmetric) or of Nastran (QHH002), QHH = modes x modes, QHC = modes x control surfaces, QHG = gust; or a text table gaf with the columns mach k row column re im for single entries (row / column: number of the mode, or the name of a control surface, or gust). Generalized force = q Q eta, exp(+iwt), k = omega bref / V, controls per radian, gust per w_g / V at the gust reference point; modes and units of the structure file. Pressures and loads found from them stay computed (default: not used). Config syntax: `gaf_replace_file qhc.op4` |
+| `gaf_replace_k` | list |  | gaf_replace_file with matrix names: the reduced frequencies of the numbers 1, 2, ... in the names (ZAERO puts k = 0 first when its list has no zero). Config syntax: `gaf_replace_k 0, 0.1, 0.3` |
+| `gaf_replace_mach` | list |  | gaf_replace_file with matrix names: the Mach numbers of the numbers 1, 2, ... in the names (default: number 1 is the Mach number of the run). Config syntax: `gaf_replace_mach 0.6, 0.8` |
+| `aero_cache` | path |  | directory of an on-disk aerodynamic cache (relative to the config; auto / true / on = aero_cache next to output_dir): DLM influence matrices D(k) keyed by aero mesh, symmetry, Mach and bref, and GAF tables of sonic / zona7 / machbox / piston / tsd keyed by aero mesh, mode shapes, modal model, Mach, bref, k list and every aero key; a changed input gives a new key, so nothing stale is reused (default: no cache). |
+| `aic_correction` | str |  | How the aerodynamic influence matrix is corrected to a target steady loading. Choices: `none` = No correction; `pressure` = Scale the pressure coefficients to the target loading; `downwash` = Scale the downwash to the target loading; `additive` = Carry the steady increment unchanged to every frequency. |
+| `aic_correction_source` | str |  | Where the target loading of the correction comes from. Choices: `file` = Target loading read from a file; `tsd` = Target loading from the transonic steady solution of the planform. |
+| `aic_correction_file` | path |  | AIC-correction target file (kind aic_correction_target): table boxes (mach, box, dcp_alpha) and/or table strips (mach, surface, eta or y, cl_alpha, x_cp or cm_alpha) per unit of aic_correction_motion: per radian of the angle of attack, sideslip or control deflection, or per unit generalized coordinate of a mode; key alpha_deg a = the values are those at a degrees, key amplitude q = at the amplitude q of the motion; rows of several Mach numbers allowed, the set at mach is used. |
+| `aic_correction_motion` | str |  | The motion that gives the loading in the target file. Left empty: pitch (angle of attack). |
+| `aic_correction_modes` | str |  | The motions whose aerodynamics are corrected. Left empty: every motion. |
+| `aic_correction_level` | str |  | How closely the corrected loading follows the target. Choices: `box` = Every box matches its target pressure exactly; `strip` = Fit the sectional lift slope and centre of pressure of each strip. |
+| `aic_correction_min` | float |  | lower limit of the correction factors W (default 0.2); factors at a limit are reported in aic_correction.txt and as a warning. |
+| `aic_correction_max` | float |  | upper limit of the correction factors W (default 5). |
+| `aic_correction_thickness` | str |  | Section thickness of the transonic target solution. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name or a bi-convex section). |
+| `aic_correction_tsd_grid` | list |  | aic_correction_source tsd: TSD grid points chordwise, spanwise, normal on the wing (default 24, 10, 22, as tsd_nx / tsd_ny / tsd_nz). |
+| `aic_correction_unsteady` | str |  | Whether the correction factors depend on frequency. Choices: `none` = Real factors from the steady target, the same at every frequency; `linear` = Complex factors fitted to an unsteady target, linear in frequency. |
+| `aic_correction_k_list` | list |  | aic_correction_unsteady linear with aic_correction_source tsd: reduced frequencies k = omega bref / V of the TSD harmonic target, increasing, >= 0 (required there). Config syntax: `aic_correction_k_list 0.0, 0.05, 0.1, 0.2` |
+| `aero_derivative_area` | float |  | Wing area S that the given stability derivatives were divided by, of the complete aircraft [m^2]. Empty: the reference area of this run. |
+| `aero_derivative_chord` | float |  | Chord c of the given pitching moments and pitch-rate derivatives [m]. Empty: the reference chord of this run. |
+| `aero_derivative_span` | float |  | Span b, tip to tip, of the given rolling and yawing moments and of the roll- and yaw-rate derivatives [m]. Empty: the reference span of this run. |
+| `aero_derivative_point` | list |  | Point x, y, z [m] about which the given moments were measured. Empty: the reference point of this run. Config syntax: `aero_derivative_point 3.2, 0, 0.1` |
+| `body_method` | str |  | How the bodies are modelled: potential flow (panels or line doublets) or slender-body theory (a pointed nose carries the lift, a cylinder behind it none). Choices: `zona6` = Potential flow: closed body of source panels below Mach 1 (no net lift on a closed body), line doublets on the body axis from Mach 1 up; `slender` = Slender-body theory: lift where the section area grows (a pointed nose, none on a cylinder), no Mach correction; below Mach 1 no wing-body interaction. |
+| `body_thickness` | str |  | Above Mach 1 with ZONA7: whether the lift of the bodies includes the flow that their thickness makes (shock-expansion method). It adds lift behind the nose of a long body; use it from Mach 3 up. Choices: `off` = Linear theory: the better choice below Mach 3. Above, too little lift on a long cylinder behind a nose; `shock_expansion` = Second-order shock-expansion method: lift of the thick body behind its bow shock (round bodies, from Mach 3). |
+| `body_caps` | str |  | Whether a blunt body end is closed by flat panels. Choices: `auto` = Built-in body shapes and radius profiles closed at a blunt end; section tables open (ZAERO SEGMESH); `yes` = Close every blunt body end with flat panels; `no` = Leave every body end open. |
+| `body_wake` | str |  | What the flow does behind the blunt rear end of a body (a store or missile with a cut-off tail, an engine nozzle). Needs no change for bodies with a pointed tail. Choices: `none` = No wake: the flow closes behind the body, so a blunt base loses most of the lift of the nose; `tube` = The flow separates at the base edge and leaves it as a tube (ZAERO PBODY7 wake). |
+| `body_carry_load` | bool |  | Slender-body bodies: put the load of the carry-through wing boxes on the body (the lift the wing carries over to the body); off keeps only the continued circulation. |
+| `body_carry` | str |  | Add the part of a wing inside the body when its root is at the body side, so the wing lift is carried across the body. Choices: `none` = Lifting surfaces as given; `auto` = Add the carry-through surface inside the body for a wing whose root sits at the body side. |
+| `speed_of_sound` | float |  | Measured speed of sound [m/s], for a wind-tunnel gas. The speed and the Mach number are compared with it. From the altitude when empty. |
+| `density` | float |  | Air density [kg/m^3]; takes the place of the altitude. |
+| `altitude` | float |  | Altitude in the standard atmosphere, or in the atmosphere table when one is given [m]. |
+| `velocities` | list |  | Flight-speed sweep: first speed, last speed and number of speeds [m/s]. Config syntax: `velocities 10, 300, 146` |
+| `velocity` | float |  | Flight speed [m/s]. |
+| `nlag` | int | `4` | Number of Roger lag terms of the rational approximation of the aerodynamics. |
+| `methods` | list |  | Flutter solution methods to run side by side. |
+| `weak_crossing_g` | float |  | A branch whose damping stays this close to the structural value over the whole sweep is flagged as a weak crossing, for sensitivity review. |
+| `gust_gradients` | list |  | Gust gradient sweep: first gradient, last gradient and number of gradients [m]. Empty: 8 gradients spaced geometrically from 9.144 m to 106.68 m (30 to 350 ft, the 14 CFR 25.341 range); given: that many gradients spaced evenly between the first and the last. Config syntax: `gust_gradients 9, 107, 10` |
+| `fg` | float | `1` | Flight-profile alleviation factor of the gust velocity. |
+| `zmo` | float |  | Maximum operating altitude [m]; the alleviation factor then rises from its sea-level value to 1 at this altitude. |
+| `gust_weights` | list |  | Landing, take-off and zero-fuel weights, which give the sea-level alleviation factor. Config syntax: `gust_weights 60000, 80000, 55000` |
+| `gust_refine` | int | `3` | Extra gradient values tried around the gradient that gives the largest peak. |
+| `gust_velocity` | float |  | Peak design gust velocity [m/s] used for every gradient, replacing the regulation formula. |
+| `turbulence_length` | float | `762` | Turbulence scale length [m]. |
+| `turbulence_intensity` | float |  | Design turbulence intensity [m/s] (true airspeed). |
+| `turbulence_duration` | float | `10` | Length of the random turbulence time history used for animation and loads [s]. |
+| `turbulence_seed` | int | `1` | Seed of the random turbulence time history. |
+| `nlag_gust` | str |  | Number of lag terms of the gust column of the aerodynamics. Suggestions: `auto` = Chosen so that the gust fit error is small (or a number of lag terms). Left empty: chosen so that the gust fit error is small. |
+| `modes_select` | list |  | Mode numbers (counted from 1) to keep in the solution; the others are left out. Only the rigid-body modes: a rigid aircraft. Config syntax: `modes_select 1, 2, 4` |
+| `modes_omit` | list |  | Mode numbers (counted from 1) to leave out of the solution. Config syntax: `modes_omit 3` |
+| `hinge_dof` | list |  | Control surfaces whose rotation is an elastic degree of freedom with its own hinge stiffness; their hinge moment and inertia then couple to the wing modes. The names refer to the controls defined in the case. Config syntax: `hinge_dof aileron, flap  (or: all)` |
+| `hinge_frequency` | list |  | Uncoupled hinge frequency of each hinged control [Hz]. The names refer to the controls defined in the case. |
+| `hinge_stiffness` | list |  | Hinge (actuator) rotational stiffness of each hinged control [N m/rad], instead of a frequency. The names refer to the controls defined in the case. |
+| `control_mass` | list |  | Mass of each hinged control surface [kg] (of the modelled half on a symmetric model), spread over its boxes. The names refer to the controls defined in the case. |
+| `hinge_inertia` | list |  | Inertia of each hinged control about its hinge [kg m^2]; alone it means a mass-balanced control. The names refer to the controls defined in the case. |
+| `hinge_static_moment` | list |  | Static moment of each control about its hinge [kg m], centre of gravity aft positive. The names refer to the controls defined in the case. |
+| `hinge_damping` | list |  | Viscous damping ratio of each hinge. The names refer to the controls defined in the case. |
+| `nonlinear_residual` | str |  | Add the static (residual) shape of each nonlinear element to the modes so that its flexibility is exact. Choices: `auto` = On when the finite-element matrices are available; `true` = Always add the residual vectors; `false` = Never. Left empty: on when the finite-element matrices are available. |
+| `nonlinear_check_tol` | float |  | modal-basis check: warn when the flexibility of the free element changes by more than this fraction (default 0.05). |
+| `span_stations` | int | `10` | Number of automatic spanwise load stations on the main wing (0 = none). |
+| `animation` | bool | `true` | write figures/anim_*.gif of the deformed structure (needs plots and Pillow). |
+| `aero_deck` | path |  | trim (every mode), gust, maneuver, transient, flutter, ase (general plant) + structure nastran: Nastran SOL 144 / 145 / 146 deck whose aero cards define the aero model (flaap.io.nastran_aero): CAERO1 / PAERO1 / AEFACT panels, SPLINE1 (surface) / SPLINE2 (beam) / SPLINE4 (surface spline on an AELIST, METH IPS / TPS / FPS / RIS) / SPLINE5 (beam on an AELIST, modelled as the SPLINE2 beam spline: an approximation) / SPLINE6 (finite surface, modelled as a finite plate that follows the grid displacements and rotations) / SPLINE7 (finite beam, modelled as the SPLINE2 beam spline) + SET1 / SPLINE3 (constraint equations of single boxes, or of the points of a CAERO3), CAERO2 / PAERO2 bodies (-> bodyN bodies of the aero method: source panels below Mach 1, line doublets from Mach 1 up; their SPLINE grids -> body_gridsN), CAERO4 / PAERO4 strips with aero_method strip, CAERO5 / PAERO5 with piston (thickness integrals, mean incidence and NTHRY of the cards), CAERO3 / PAERO3 with machbox / zona7 / sonic; their control surfaces too (CAOC of PAERO4 / PAERO5, turned by SPLINE3 COMP 6; NCTRL 1 / 2 of PAERO3, moved by the points of LISTC1 / LISTC2), AESURF / AELIST controls, AELINK (by TRIM id / ALWAYS; u_D + C u_I = 0; several independents or ANGLEA, SIDES and rates with aero_deck_trim), GUST X0 (gust_x0 deck), ZAERO input deck (AEROZ / CAERO7 / BODY7 cards; flaap.io.zaero_deck): ACOORD, CAERO7 / PAFOIL7 camber (its thickness with thickness_section deck / tsd_sections deck), BODY7 / SEGMESH, PANLST1 / 2 / 3, SPLINE1 / 2 / 3 / 0, ATTACH, AESURFZ, AESLINK, TRIM / TRIMVAR; structure_file is then the .f06 or bulk deck of the FE model; AERO / AEROS reference values (S, c, b, moment reference RCSID -> rigid_body_ref, REFC / 2 -> bref unless given, SYMXZ -> symmetry; with SYMXZ not 0 the config may choose symmetry symmetric or antisymmetric), DMI W2GJ jig incidence; a rotated AERO / AEROS ACSID puts the case in that aero frame (the structure is moved with it); the TRIM / AESTAT cards are logged as the equivalent FLAAP keys.  The structure is the deck itself or the .f06 of its eigenvalue run (+ bulk_file for the GRIDs); the SET1 grids are looked up in it by id.  Replaces surfaceN / auto planforms and the spline keys.  Aero cards FLAAP does not model stop the run (unsupported_cards ignore to run without them); output / monitor cards are listed as skipped; the FLUTTER card is read on request (aero_deck_flutter), so are the ZAERO ASE control system (aero_deck_ase, route ase) and GLOADS / CGUST (aero_deck_gloads, route gust), without that key Mach, density and the velocities are the config's; MONPNT1 + AECOMP / AECOMPL are computed as monitor outputs by the gust, maneuver and trim routes (key monitor_points). |
+| `aero_deck_gloads` | str |  | ZAERO aero_deck: number of a GLOADS card, or auto (the one of the case control, or the only one), for mode continuous: the flight point of its FLUTTER card (one speed), and its CGUST card (Dryden spectrum: scale length, RMS gust velocity).  A value given in the config replaces that of the deck. |
+| `loads_hull_sets` | bool |  | export external net loads at bending/torsion hull vertices of discrete gust or maneuver histories. |
+| `loads_all_sets` | bool |  | export external net loads at all discrete gust or maneuver peaks of every method and component. |
+| `loads_all_gradients` | bool |  | recover net loads for all sampled discrete gust gradients. |
+| `loads_output` | bool |  | net structural loads files (flaap.loads_net): gust -> loads_gust.txt / loads_turbulence.txt (station load histories of every method, peaks with their time and the correlated loads, +/- envelope, sigma / N0 / correlation coefficients / equal-probability ellipses), trim -> loads_trim.txt (aero + inertia nodal loads, equilibrium residual), maneuver / transient -> loads_<run>.txt (peaks and correlated loads of every loads_method, method comparison). Net = aerodynamic + inertia (-M Phi eta'', rigid-body and n_z g included) from the FE mass of the structure (FLAAP FE, re-oriented FE, Nastran bulk-deck FE with CONM2); a modal-only import (.f06) gives the aerodynamic part, labelled aero (default false). |
+| `loads_method` | str |  | How net structural loads are recovered from the dynamic response. Choices: `fsm` = Force summation: box forces plus nodal inertia; `mdm` = Mode displacement method; `mam` = Mode acceleration method; `all` = All three and their comparison. |
+| `critical_load_sets` | bool |  | loads_output: write net nodal load sets loads_set_<station>_<Fz\|Mb\|Mt>_<max\|min>.bdf (Nastran FORCE/MOMENT, structure nastran) or .inp (ccx *CLOAD) at the time of each extreme (gust discrete or maneuver; continuous: the correlated equal-probability set); trim: loads_set_net_static. The inertia part is written as explicit nodal forces (no GRAV card). Needs a structure with nodal mass (default false; trim true). |
+| `monitor_points` | str |  | Nastran monitor points of the structure / aero deck (structure nastran bulk deck, aero_deck): auto computes every MONPNT1 with its AECOMP / AECOMPL (SET1 grids: box forces moved onto the grids by the spline transpose + inertia of the grids; CAERO / AELIST: box forces) about the monitor point in its CD frame, written as <name>.<comp>.aero / .inertia / .total to the time histories and monitors_<run>.txt (gust, maneuver, trim static); off skips them. MONPNT2 remains unsupported. structural MONPNT3 (SMAD) / MONDSP1 use separate CSV files (default auto). |
+| `initial_trim` | path |  | The loads of a gust, a maneuver or a transient are changes from the flight before it. Give the config file of that flight (static trim of the same aircraft at the same speed and density): its station loads are added and the total loads are written as well. Needs at least one load station. Config syntax: `initial_trim config_level_flight.txt` |
+| `element_stress` | bool |  | Recover the element stresses: the finite element model is solved for the aerodynamic, inertia and applied loads together. In a response over time each element is given at the instant of its largest stress. |
+| `stress_allowable` | float |  | Allowable stress [Pa]; the margin of safety is allowable over largest stress minus one. |
+| `stress_outputs` | list |  | Results of single elements to keep over time, as elementID.result, such as element110.von_mises. Empty: the largest stress of each kind of element. |
+| `gust_shape` | str |  | Shape of the gust velocity along the flight path. Choices: `1-cos` = One-minus-cosine gust over the gust gradient; `sharp` = Sharp-edged step gust; `ramp` = Linear rise over the gust gradient, then constant; `sine` = Sine gust of a chosen number of full cycles; `table` = Gust velocity profile read from a file. |
+| `gust_ncycles` | float |  | Number of full sine cycles of the sine gust. |
+| `gust_profile_file` | path |  | File with the gust velocity profile against time or distance. |
+| `gust_psd` | str |  | Turbulence spectrum of the continuous-turbulence analysis. Choices: `vonkarman` = Von Karman turbulence spectrum; `dryden` = Dryden turbulence spectrum; `table` = Tabulated gust-velocity PSD against frequency (as a Nastran TABRND1); `deck` = The RANDPS / TABRND1 spectrum of the Nastran aero deck. |
+| `gust_direction` | str |  | Direction of the gust velocity. Suggestions: `vertical` = Gust blowing up and down (+z): the usual wing gust; `lateral` = Side gust (+y): loads the fin and vertical tail (or three numbers gx, gy, gz (direction of the gust velocity)). Left empty: vertical. |
+| `gust_x0` | str |  | x [m] of the gust reference point (aero frame): the gust front is there at t = 0 and a box at x sees the gust (x - gust_x0) / velocity later. Default: the most upstream box corner. 'deck': X0 of the GUST card of aero_deck (x length_scale; Nastran's gust time origin). aero_method dlm / zona7 / tsd; continuous turbulence: a pure phase, the spectra do not change. |
+| `gust_psd_table` | list |  | gust_psd table: f1, S1, f2, S2, ... - frequency [Hz] and one-sided PSD of the gust velocity [(m/s)^2/Hz] (Nastran TABRND1 pairs); f increasing from 0 or above, zero outside the table. |
+| `gust_psd_file` | path |  | gust_psd table: file with the PSD table: a 'table ... end' block in the config grammar (first column f [Hz], second S [(m/s)^2/Hz]; a line 'interp loglog' optional) or plain lines of two numbers. |
+| `gust_psd_interp` | str |  | gust_psd table / deck: interpolation of the PSD table: linear (default, as TABRND1) \| loglog (straight in log f - log S; deck: from the TABRND1 axes LOG/LOG unless given). Choices: `linear` = Straight lines between the table points; `loglog` = Straight lines in log frequency - log PSD. Left empty: straight lines, or as the deck says. |
+| `turbulence_frequencies` | list |  | continuous gust: frequency lines f_first, f_last, n [Hz] (evenly spaced, as Nastran FREQ1) on which the response is computed and the PSD moments are integrated (trapezoid). Default: vonkarman / dryden 4000 lines up to 2.5 x the highest root of the state space and 400 more below 20 V / L; table 4000 lines over the table; deck the deck's FREQ set. |
+| `turbulence_method` | str |  | continuous gust: frequency response of auto (default: rfa, or direct when the rational fit of the gust column misses the table by more than 5 %) \| rfa (the Roger state space, also used for the time realisation) \| direct (the tabulated GAFs Q(k) at every frequency, gaf_interp; no RFA fit). Choices: `auto` = Rational fit, or the tabulated aerodynamic forces when that fit of the gust column is poor (> 5 %); `rfa` = Frequency response of the rational-function (Roger) state space; `direct` = Frequency response on the tabulated aerodynamic forces, no rational fit. |
+| `gaf_interp` | str |  | turbulence_method direct: interpolation of Q(k) between the tabulated k: cubic (default; cubic spline, as the flutter solvers) \| linear. Below the first tabulated k > 0 both use the symmetric low-k extrapolation, above the last k the last value. With few tabulated k (e.g. the 3 of a Nastran MKAERO1) the choice matters: add k values (k_list) rather than rely on it. Choices: `cubic` = Cubic spline through the tabulated reduced frequencies; `linear` = Straight lines between the tabulated reduced frequencies. |
+| `structural_damping_g` | float |  | structural damping g applied as the complex stiffness K (1 + i g) (Nastran PARAM G / TABDMP1 type G, constant): continuous gust frequency response exactly; the time integrations (discrete gust, the turbulence realisation, loads_output) take the equivalent viscous damping zeta = g / 2 at each natural frequency. On top of damping (default 0). |
+| `response_nodes` | list |  | structural node ids whose displacements are outputs (node<ID>.<dof>, case axes, m / rad): envelopes / A_bar, N0 and RMS like any output. Config syntax: `response_nodes 21, 35` |
+| `response_dofs` | list |  | components of response_nodes: ux, uy, uz, rx, ry, rz (default uz). |
+| `reaction_dofs` | list |  | constraint (SPC) forces as outputs: node, component pairs (e.g. 11, rz; components fx .. mz, ux .. rz or 1 .. 6; deck basic axes; N / N m): K u + M u'' at that DOF of the Nastran FE deck (structure nastran with a bulk deck), NASTRAN's SPCF without an applied load there. |
+| `gust_method` | str |  | How the discrete gust response is solved: time integration of the fitted state space, or directly in the frequency domain without a fit. Choices: `rfa` = Time integration of the Roger state space; `direct` = Tabulated GAFs in the frequency domain with a Fourier transform (no rational fit). |
+| `matched_loads` | list |  | Loads whose worst gust is searched by the matched filter. Every load station when empty. The names refer to the station_loads defined in the case. Config syntax: `matched_loads root.Mx, root.My` |
+| `atmosphere_file` | path |  | Air of the altitudes from a file instead of the standard atmosphere: one line per altitude with altitude [m], speed of sound [m/s], density [kg/m^3] and temperature [K], or a ZAERO deck with one ATMOS card. Values between the rows are interpolated: give a row at every altitude where the temperature gradient changes (11 km in the standard atmosphere). |
 
 ## Route `trim`
 
-Static aeroelastic trim, divergence and control effectiveness (demo_aircraft or wing).
+Static aeroelasticity: trim of a free aircraft (1-g longitudinal, or any set of rigid-body equations: roll, yaw, side force, redundant controls with limits), stability and control derivatives (rigid, flexible restrained / unrestrained, neutral point), divergence, the response of a restrained wing to a control deflection (control effectiveness, reversal, deformed wing, span load), the n_z load case of a restrained wing as structural nodal loads (CalculiX *CLOAD), and the load survey over a V-n diagram.
 
 | mode | description |
 |---|---|
-| `static` | 1-g (n_z) trim of the free-flying demo aircraft |
+| `static` | trim of a free-flying aircraft (demo_aircraft or rigid_body_axes): n_z trim with the incidence and one control, or in general trim_free / trim_fixed over alpha, beta, the rates and the controls with load factors (nz, ny) and angular accelerations; redundant controls -> minimum weighted deflection inside control_limits (trim.txt, spanload_trim.txt) |
+| `derivatives` | stability and control derivatives of C_L, C_m, C_Y, C_l, C_n with respect to alpha, beta, the rates and the controls: rigid, flexible restrained and unrestrained (inertia relief), neutral point / static margin, divergence; optional velocity sweep (derivatives.txt) |
 | `divergence` | divergence dynamic pressure |
+| `control` | control deflection on the restrained (clamped) wing: effectiveness vs speed, reversal and divergence speeds, static deformation / pressures / span load at 'velocity' |
+| `loads` | n_z load case of the restrained (clamped) wing: incidence for the lift n_z g lift_mass (or a fixed alpha) with the elastic deformation, box pressures -> structural nodal loads by the spline transpose (nodal_loads.txt) -> CalculiX *CLOAD card or, structure nastran, FORCE/MOMENT cards (cload_file) |
+| `survey` | load survey: the static trim of many flight cases - the corner points of the maneuver and gust V-n diagram (vn_*) and / or flight_caseN rows - and the envelope of the station, span and hinge loads with the critical case of each (survey_cases.txt, survey_loads.txt, cases/<name>/) |
 
-Required keys: `static`: velocity
+Required keys: `static`: velocity; `loads`: velocity; `derivatives`: velocity
 
 | key | type | default | description |
 |---|---|---|---|
-| `structure` | str | `goland` | goland \| goland_ctrl \| agard445 \| demo_aircraft \| plate \| nastran \| ansys \| openradioss \| openradioss_eig \| calculix \| geometry \| stl \| gmsh \| legacy |
-| `structure_file` | path |  | modal result file: .f06 (nastran), ANSYS modal text, OpenRadioss starter deck, Radioss /EIG mode VTK folder / <run>A001.vtk / engine listing (openradioss_eig), CalculiX *FREQUENCY .frd (calculix), STL/STEP (geometry), gmsh .geo/.msh/STEP (gmsh), legacy input directory |
-| `bulk_file` | path |  | Nastran bulk file with GRID cards (if not echoed in the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses) |
-| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing) |
-| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd) |
-| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI) |
-| `nmodes` | int | `4` | number of structural modes |
-| `damping` | float | `0` | modal damping ratio zeta |
-| `length_scale` | float | `1` | multiply coordinates (e.g. 0.0254 for inch -> m) |
-| `mass_scale` | float | `1` | multiply generalized masses |
-| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones |
-| `nelem` | int |  | Goland beam elements |
-| `plate_root_le` | vec |  | plate root leading edge x, y, z |
-| `plate_root_chord` | float |  | plate root chord |
-| `plate_tip_le` | vec |  | plate tip leading edge x, y, z |
-| `plate_tip_chord` | float |  | plate tip chord |
-| `plate_nchord` | int | `8` | plate FE elements chordwise |
-| `plate_nspan` | int | `12` | plate FE elements spanwise |
-| `thickness` | float | `0.002` | plate / shell thickness [m] |
-| `material` | str | `aluminum` | aluminum \| steel \| titanium \| cfrp_quasi \| custom |
-| `young` | float |  | Young's modulus [Pa] |
-| `poisson` | float |  | Poisson ratio |
-| `material_density` | float |  | material density [kg/m^3] |
-| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none |
-| `fe_type` | str | `shell` | geometry FE: shell (midsurface) \| solid (tetra) |
-| `mesh_size` | float |  | target FE element size [m] for geometry meshing |
-| `element` | str |  | solid element for geometry FE: tet10 \| tet4 |
-| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp) |
-| `mesh_order` | int |  | gmsh: element order 1 (tri3/quad4/tet4/hex8) \| 2 (tet10) |
-| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll) |
-| `mesh_dim` | int |  | gmsh: mesh dimension 2 (shells) \| 3 (solids); default: highest entity dimension |
-| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads) |
-| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... |
-| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config) |
-| `mach` | float | `0` | free-stream Mach number |
-| `bref` | float |  | reference semi-chord b [m] (k = w b / V) |
-| `symmetry` | str | `symmetric` | none \| symmetric \| antisymmetric (about y = 0) |
-| `kmax` | float | `2` | largest reduced frequency in the GAF table |
-| `nk` | int | `20` | number of reduced frequencies |
-| `k_list` | list |  | explicit reduced frequency list |
-| `spline` | str | `auto` | ips \| tps \| rbf \| beam \| legacy |
-| `aero_method` | str | `dlm` | dlm \| tsd \| uvlm (linearised UVLM, M = 0) \| machbox \| piston (supersonic, M > 1) |
-| `machbox_nx` | int |  | Mach box: boxes along the root chord (default 60) |
-| `piston_order` | int |  | piston theory: 1 (4/M) or Van Dyke 2nd order (default 2) |
-| `wake_chords` | float |  | UVLM: wake length in reference chords (default 30) |
-| `tsd_thickness` | str |  | TSD mean flow thickness: flat \| naca65a004 \| nacaMPXX (thickness XX %) \| biconvexXX |
-| `tsd_camber` | str |  | TSD mean flow camber line: flat \| nacaMPXX / nacaMP (NACA 4-digit mean line, e.g. naca2412) |
-| `tsd_alpha` | float |  | TSD mean flow angle of attack [deg]: nonlinear lifting mean flow for the GAFs / flutter (default 0 = symmetric thickness flow) |
-| `nchord` | int |  | default chordwise boxes for preset surfaces |
-| `nspan` | int |  | default spanwise boxes for preset surfaces |
-| `density` | float |  | air density [kg/m^3] (overrides altitude) |
-| `altitude` | float |  | ISA altitude [m] |
-| `velocities` | list |  | velocity sweep start, stop, count [m/s] |
-| `velocity` | float |  | analysis velocity [m/s] |
-| `nlag` | int | `4` | Roger RFA lag terms |
-| `methods` | list |  | flutter methods for mode 'all': pk, k, p |
-| `nz` | float | `1` | load factor for trim |
-| `trim_free` | list |  | free trim variables (e.g. elevator) |
-| `control` | str | `elevator` | control surface used for trim / manoeuvre / ASE |
-| `nz_limit` | float |  | manoeuvre limit load factor |
-| `amplitude_deg` | float |  | abrupt manoeuvre control amplitude [deg] |
-| `t_end` | float |  | simulation end time [s] |
-| `dt` | float |  | time step [s] |
+| `structure` | str | `goland` | How the structural model is obtained: a built-in model, a finite-element model solved here, or the modal results of another program. |
+| `structure_file` | path |  | File that holds the structural model: modal results of another program, a finite-element deck solved here, a CAD or mesh file. |
+| `bulk_file` | path |  | Nastran bulk data with the GRID cards when the .f06 has no bulk data echo (ECHO = NONE): .bdf / .dat, or an .f06 of the same FE model with the echo (default: a bulk file with the same name next to the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses); calculix: the ccx input deck .inp - maps 3-D-expanded shell/beam .frd nodes onto the deck nodes, gives the shell mesh for auto aero and the *BOUNDARY-clamped nodes; nastran_pch / nastran_op2: bulk data with the GRIDs (default: same name next to the .pch / .op2; an OP2 with GEOM1 needs none); abaqus: the flat .inp of the run (default: same name next to the .dat). |
+| `subcase` | int |  | nastran / nastran_pch / nastran_op2: SOL 103 SUBCASE id to read when the file holds several (default: the first); modal mode static: the SUBCASE whose LOAD and SPC sets are solved. |
+| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing). |
+| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd); nastran_pch / nastran_op2: the .f06 of the run for the generalized masses (default: the .f06 next to it). |
+| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI). |
+| `nmodes` | int |  | Number of structural modes used. Left empty: every mode in the file (4 for built-in models and models solved here). |
+| `rigid_modes` | bool |  | Keep the rigid-body modes of a free-free model in front of the elastic ones, for free-flying flutter and body-freedom analysis. |
+| `unsupported_cards` | str |  | What to do with deck cards that change stiffness, mass or constraints but are not modelled by the built-in finite-element solver. Choices: `error` = Stop and name the cards the finite-element model does not handle; `ignore` = Solve without them and warn (the result is then not the deck's model). |
+| `nastran_laminate_shear` | str |  | Transverse shear stiffness for PCOMP and PCOMPG bulk data. Choices: `mean` = Thickness-weighted shear stiffness times 5/6 (much too stiff for sandwich laminates); `energy` = Integrate complementary shear energy under independent unit bending gradients (MSC Nastran Reference Guide ch. 4 formula; default); `parabolic` = Integrate shear energy with a parabolic stress profile through the stack. |
+| `nastran_corner_thickness` | str |  | How the corner thicknesses of a shell element enter the finite-element model. Choices: `mean` = Constant element thickness equal to the mean of the corner thicknesses (stiffness; the mass of a quad follows the corner thicknesses); `interp` = Interpolate the corner thicknesses to the integration points. |
+| `nastran_dampers` | str |  | Whether the viscous damper elements of the deck (CDAMP1, CDAMP2, CVISC, PBUSH B) enter the flutter and response analyses as a full modal damping matrix, added to the damping ratio. Choices: `include` = Use the deck's viscous dampers (CDAMP1, CDAMP2, CVISC, PBUSH B) as a modal damping matrix; `ignore` = Leave the deck's dampers out (only the modal damping ratio applies). |
+| `nastran_reduction` | str |  | Whether the modes come from the full model or from the analysis set of the deck's ASET / OMIT cards. The reduction raises the frequencies a little; use it to repeat a Nastran run that had these cards. Choices: `none` = Modes of the full model, without the reduction cards; `guyan` = Reduce the modes to the analysis set of the ASET / OMIT cards (static condensation), as Nastran does. |
+| `spc_set` | int |  | The SPC set of the deck to apply, when it is not the one its case control selects. A half-model deck can hold a symmetric and an antisymmetric set: one run uses each. |
+| `rigid_body_axes` | list |  | Rigid-body motions (plunge, pitch, roll, surge, lateral, yaw) built from the rigid modes of a free-free model; needed for trim and free-aircraft analyses. |
+| `rigid_body_ref` | vec |  | rigid_body_axes reference point x, y, z [m] (pitch axis; default: the CG found from the rigid modes). |
+| `rigid_hz` | float |  | Modes below this frequency [Hz] count as rigid-body modes. |
+| `rigid_body_shapes` | str |  | How the rigid-body mode shapes are formed. Choices: `ideal` = Exact rigid-body motion; `modes` = Combination of the imported rigid-body modes. |
+| `damping` | float | `0` | Modal damping ratio (fraction of critical) applied to every mode. |
+| `allow_negative_damping` | bool |  | Accept a negative damping ratio (a destabilising damping, for a sensitivity study). |
+| `units` | str |  | Unit system of the structure file; it sets the length and mass scale to convert to SI. Choices: `si` = metre, kilogram, second; `mm_tonne_s` = millimetre, tonne, second; `mm_kg_s` = millimetre, kilogram, second; `cm_g_s` = centimetre, gram, second; `in_lbf_s` = inch, pound-force, second (mass in lbf s^2/in); `ft_slug_s` = foot, slug, second. |
+| `length_scale` | float | `1` | Factor that multiplies the coordinates to give metres (for example 0.0254 for inches); normally set through the unit system. |
+| `mass_scale` | float | `1` | Factor that multiplies the generalized masses to give kilograms; normally set through the unit system. |
+| `struct_mirror` | str |  | Mirror the structure about a coordinate plane before anything else is applied. Choices: `none` = Keep the structure as given; `x` = Mirror about the plane normal to x (front to back); `y` = Mirror about the plane normal to y (left to right); `z` = Mirror about the plane normal to z (up to down). |
+| `struct_rotate` | list |  | Rotate the structure about a coordinate axis by an angle in degrees (right-hand rule), after the mirror. Config syntax: `struct_rotate z, 90  (pairs may be chained: z, 90, x, 180)` |
+| `struct_translate` | vec |  | Shift the structure by dx, dy, dz [m], after scaling, mirror and rotation. |
+| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones. |
+| `measured_frequencies` | list |  | measured (ground vibration test) frequencies that replace the computed ones: mode number, Hz pairs, e.g. '1, 9.60, 2, 38.17'; mode numbers of the modal analysis (model modal). Mode shapes and generalized masses stay, so the modal stiffness follows the test; modes not listed keep the computed value. Static solutions of the FE model itself (element stresses, restrained trim) keep the model's stiffness. Config syntax: `measured_frequencies 1, 9.60, 2, 38.17   # mode, Hz, mode, Hz, ...` |
+| `fe_factors` | list |  | structure nastran with a bulk / run deck only: factors on properties of the deck, applied before the modes are solved (the file is not changed): kind:number, factor pairs, e.g. 'E:1, 1.05, T:3, 0.97'. Kinds: E stiffness and RHO density of a material (MID); T thickness of a shell / shear panel / laminate (PID); A, I, J section of a bar / beam / rod (PID); K spring or bushing (property id, CELAS2: element id); M mass and inertia of a CONM2 (EID). Config syntax: `fe_factors E:1, 1.05, T:3, 0.97` |
+| `nelem` | int |  | structure goland / goland_ctrl / beam only: number of finite elements of the beam model (mesh refinement of the preset; default 20). |
+| `beam_span` | float |  | Length of the cantilever beam from the root along the elastic axis [m]. No default. |
+| `beam_chord` | float |  | Chord of the rectangular aerodynamic planform [m]; the leading edge is at x = 0. No default. |
+| `beam_ei` | float |  | Bending stiffness EI of the beam [N m^2]. No default. |
+| `beam_gj` | float |  | Torsional stiffness GJ of the beam [N m^2]. No default. |
+| `beam_mass` | float |  | Mass per unit length of the beam [kg/m]. No default. |
+| `beam_inertia` | float |  | Pitch inertia per unit length about the elastic axis [kg m]. It must be larger than the mass per length times the squared distance between the centre of gravity and the elastic axis. No default. |
+| `beam_ea` | float |  | Position of the elastic axis as a fraction of the chord behind the leading edge (0 to 1). No default. |
+| `beam_cg` | float |  | Position of the centre of gravity as a fraction of the chord behind the leading edge (0 to 1). Without it the centre of gravity lies on the elastic axis. Left empty: on the elastic axis (no offset). |
+| `beam_sweep` | float |  | structure goland / goland_ctrl / beam only: sweep of the beam's elastic axis [deg], positive aft (default 0).  The beam (Goland: length 6.096 m, Goland section properties normal to the axis; beam: beam_span) and the planform are sheared together: streamwise chord kept, semispan span cos(sweep).  Bending slope beta and twist theta about the axis give the streamwise section rotation theta cos(sweep) - beta sin(sweep) (wash-out aft, wash-in forward: flutter vs divergence). |
+| `plate_root_le` | vec |  | plate root leading edge x, y, z [m]. |
+| `plate_root_chord` | float |  | plate root chord [m]. |
+| `plate_tip_le` | vec |  | plate tip leading edge x, y, z [m]. |
+| `plate_tip_chord` | float |  | plate tip chord [m]. |
+| `plate_nchord` | int | `8` | plate FE elements chordwise. |
+| `plate_nspan` | int | `12` | plate FE elements spanwise. |
+| `thickness` | float | `0.002` | Plate or shell thickness [m]. |
+| `material` | str | `aluminum` | Material of the plate or shell. Choices: `aluminum` = Aluminium alloy; `steel` = Steel; `titanium` = Titanium alloy; `cfrp_quasi` = Quasi-isotropic carbon-fibre laminate; `custom` = Give modulus, Poisson ratio and density. |
+| `young` | float |  | Young's modulus of a custom material [Pa]. |
+| `poisson` | float |  | Poisson ratio of a custom material. |
+| `material_density` | float |  | Density of a custom material [kg/m^3]. |
+| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none. |
+| `clamp_range` | list |  | plate: clamp only the part of the clamp line between two coordinates [m] along it: 'lo, hi' (a partial root fixture; the rest of the root edge is free). |
+| `clamp_spring` | float |  | plate: rotational stiffness of the root fixture [N m/rad per metre of clamp line] for the rotation normal to the clamp line (a compliant fixture); unset = rigid clamp. |
+| `plate_supports` | list |  | plate: support of each edge instead of clamp: pairs of edge (root, tip, le, te or all) and support (free, clamped or simple = deflection held, rotations free), e.g. 'all simple' or 'root clamped, te simple'; an edge not named is free. |
+| `fe_type` | str | `shell` | Kind of finite elements generated from the geometry. Choices: `shell` = Shell elements on the mid-surface; `solid` = Solid tetrahedra. |
+| `mesh_size` | float |  | Target size of the finite elements [m]. Empty: chosen from the size of the geometry. |
+| `element` | str |  | Solid element used for a solid mesh. Choices: `tet10` = Ten-node tetrahedra (quadratic); `tet4` = Four-node tetrahedra (linear, stiff in bending). |
+| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp). |
+| `mesh_order` | int |  | Order of the generated elements. Choices: `1` = Linear elements; `2` = Quadratic elements. Left empty: as in the file. |
+| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll). |
+| `mesh_dim` | int |  | Dimension of the mesh to generate. Choices: `2` = Surface mesh (shells); `3` = Volume mesh (solids). Left empty: the highest dimension in the file. |
+| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads). |
+| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... Config syntax: `group_thickness Skin, 0.003, Spar, 0.005  (group name, thickness [m])` |
+| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config). |
+| `modal_mass` | any |  | Generalized masses of the imported modes: taken from the file when it has them, otherwise 1 (the shapes are then taken as mass-normalised) with a warning. Config syntax: `modal_mass 1.0, 1.0, 1.0  (or: unit, or: file)` |
+| `elastic_min_hz` | float |  | Modes below this frequency [Hz] are rigid-body modes and are dropped unless rigid-body modes are kept. |
+| `unv_cs_matrix` | str |  | How the 3 x 3 coordinate-system matrices of a universal file are stored. Choices: `rows` = Rows are the local x, y, z axes in global coordinates; `columns` = The transpose. Left empty: only needed when the file has rotated coordinate systems. |
+| `mass_matrix_file` | path |  | Structural mass matrix of the finite element run that gave the modes. With it the station loads include the inertia of the structure (net loads). Accepted: Nastran OUTPUT4 with MGG or MGH, DMIG cards, or an Abaqus mass matrix. Same units as the structure file. Config syntax: `mass_matrix_file mgg.op4` |
+| `mass_matrix_name` | str |  | Which matrix to use when the file holds several. Empty: MGG, then MGH, else the only one. Config syntax: `mass_matrix_name MGG` |
+| `modal_matrices_file` | path |  | Generalized mass, stiffness and damping matrices (Nastran SMHH, SKHH, SBHH as OUTPUT4 or DMI), one row and column per mode of the structure file. Each one given replaces the values that came with the modes, for example after a change of fuel or stores. Config syntax: `modal_matrices_file smhh.op4` |
+| `mode_stress_file` | path |  | Element stresses of each mode, from the program that gave the modes: a Nastran .f06 with STRESS or FORCE output, DMI cards, or a text table. With it element stresses can be computed for imported modes. Config syntax: `mode_stress_file modes.f06` |
+| `op2_backend` | str |  | Reader used for Nastran OP2 files. Choices: `auto` = Native reader, the pyNastran package for variants it does not read; `native` = Native reader only; `pynastran` = pyNastran package. |
+| `tsd_panel_loads` | bool |  | Move the TSD pressure onto the aerodynamic panels so that force, moment and modal work are kept. |
+| `tsd_increment` | str |  | Names of the surfaces of a panel-method (DLM / ZONA6) case that get the difference between a TSD solution with thickness and one without, for example wing or wing,tail:naca0006. Join the panels of a cranked wing with a plus sign: inner+outer. Wings with dihedral and vertical tails work too; draw each surface from its root to its tip. |
+| `tsd_beta` | float |  | Sideslip of the steady transonic flow [deg], positive with the wind from the right. It loads a vertical tail and wings with dihedral. Full-span models only. |
+| `tsd_interaction` | bool |  | Solve the pressure of the corrected surfaces together with the other surfaces and bodies. Needed for full-span and antisymmetric models. |
+| `tsd_interaction_rank` | int |  | Largest number of coupling shapes kept per surface. All of them when empty. |
+| `mach` | float | `0` | Free-stream Mach number. |
+| `bref` | float |  | Reference semi-chord [m] (half the mean aerodynamic chord); it only scales the reduced frequency, so flutter speeds do not depend on it as long as the largest reduced frequency still covers the frequencies of interest. Left empty: half the mean aerodynamic chord of the lifting surfaces. |
+| `symmetry` | str | `none` | Symmetry condition of the model about the y = 0 plane. Choices: `none` = Full model: the whole wing or aircraft is modelled; `symmetric` = Half model, mirrored about the y = 0 plane: pitch, plunge, symmetric gusts and flap motions; `antisymmetric` = Half model with the opposite mirror: roll, aileron and lateral motions. |
+| `ground_height` | float |  | Height [m] of the plane z = 0 of the model above flat ground (an image of the aircraft below the ground is added). Free air when empty. |
+| `control_hinge_axis` | str |  | How a control-surface deflection is applied to the lifting surface. Choices: `streamwise` = The streamwise slope change equals the deflection angle; `hinge` = Rotation about the swept hinge line. |
+| `kmax` | float | `2` | Largest reduced frequency of the aerodynamic table. |
+| `nk` | int | `20` | Number of reduced-frequency points of the aerodynamic table. |
+| `k_list` | list |  | Explicit list of reduced frequencies of the aerodynamic table. Config syntax: `k_list 0, 0.1, 0.2` |
+| `spline` | str | `auto` | How structural displacements are interpolated onto the aerodynamic boxes. Choices: `auto` = Chosen from the structure model; `ips` = Infinite-plate spline of the structural nodes over the aerodynamic boxes; `fps` = Finite-plate spline: like the infinite plate, with free edges, so the wing curls less beyond the outer structural nodes (tip, leading and trailing edge); `tps` = The same function as ips (thin plate); the name of METH TPS in a Nastran deck; `rbf` = The same function as ips (radial basis functions with the thin-plate kernel); `beam` = Beam spline along the elastic axis of a stick model; `legacy` = Inverse-distance four-corner interpolation of the original Fortran program; `volume` = Three-dimensional spline: one interpolation for wings, fins, winglets and T-tails together. Left empty: chosen from the structure model. |
+| `spline_scope` | str |  | Whether one spline covers all lifting surfaces or one spline per surface. Choices: `global` = One spline over all lifting surfaces; `surface` = One spline per lifting surface, on the structural nodes lying on that panel (multi-panel, canted or vertical surfaces). Left empty: one per surface when every surface has its own structural nodes, else one for all. |
+| `spline_parts` | str |  | Whether a flap or aileron that hangs on a hinge line of the finite element model gets its own spline. Choices: `separate` = A flap or aileron that hangs on the wing by springs or hinge links gets its own spline; `joined` = One spline over the wing and the flap; the slope jump at the hinge is smeared. |
+| `spline_tol` | float |  | Largest distance of a node from the panel plane, as a fraction of the mean chord. |
+| `spline_nodes` | int |  | Largest number of structural nodes used per surface. |
+| `align_controls` | bool |  | Move the box edges of surfaces that have controls onto the hinge line and the control ends (the box counts may change by a few boxes). |
+| `align_wakes` | str |  | Whether a surface behind another one gets its span divisions from the wake of the front surface (the number of boxes may change). Choices: `auto` = Box edges follow the wake of the surface in front where a trailing vortex would pass close to the middle of a box; `yes` = Box edges always follow the wake of the surface in front; `no` = Keep the span divisions as given; a warning names the surfaces whose load is not reliable. |
+| `spline_bulk` | path |  | spline_scope surface + structure nastran: Nastran bulk file (or ZAERO deck: SPLINE1/2 + PANLST + SET1 / SETADD + ATTACH) whose SPLINE1/2/4 + SET1 cards give the structural grids of each surface; a surface whose name ends in the CAERO1 / CAERO7 id uses exactly those grids (>= 3, not on a line): the id is the digits after the last '_' (bl15_78001), or the trailing digits of a name without '_' (caero1001).  Several splines on one panel keep their box ranges, and ATTACH boxes move rigidly with their grid, when the surface has the panel's box counts. |
+| `aero_method` | str | `auto` | Aerodynamic theory used for the unsteady forces. Choices: `auto` = Chosen from the model and the Mach number: wing-body panels with a fuselage below Mach 1, flat-surface DLM otherwise, sonic panels at Mach 1 exactly, supersonic panels above Mach 1 (both with the bodies); `dlm` = Doublet-lattice method on flat lifting surfaces, Mach below 1; `zona6` = Wing-body panel method: DLM wings and three-dimensional body panels, Mach below 1; `tsd` = Transonic small-disturbance aerodynamics (shocks and thickness), Mach below 1; `uvlm` = Linearised unsteady vortex-lattice method, Mach 0; `machbox` = Mach-box method, supersonic; `piston` = Piston theory, high supersonic Mach numbers; `zona7` = Supersonic constant-pressure panels for interfering, non-coplanar surfaces and bodies, Mach above 1; `sonic` = The same panels with the linear theory of Mach 1 exactly, for thin wings (no shocks, no thickness); `strip` = Strip theory: two-dimensional Theodorsen forces on each spanwise strip of boxes, Mach below 1. No tip loss, no downwash of one surface on another, no sweep effect. Left empty: chosen from the model and the Mach number. |
+| `mode_symmetry` | str |  | Which modes of a full-span structure to keep when the aerodynamic model is a symmetric or antisymmetric half model. Choices: `auto` = Keep only the modes whose parity about y = 0 matches the symmetry condition; `sym` = Keep only the symmetric modes; `anti` = Keep only the antisymmetric modes; `all` = Keep every mode. Left empty: the modes matching the symmetry condition. |
+| `body_auto` | bool |  | Turn the generated fuselage plates into one closed three-dimensional body fitted to the fuselage nodes. |
+| `body_n_axial` | int |  | Axial panel rows of each body. |
+| `body_n_circ` | int |  | Panels around each body section (half as many on a symmetric half model). |
+| `machbox_nx` | int |  | Number of Mach boxes along the root chord. |
+| `zona7_control` | str |  | Chord fraction at which the supersonic panels satisfy the boundary condition. Suggestions: `auto` = Chosen per strip from the leading-edge Mach number (or a chord fraction in (0, 1]). Left empty: chosen from the leading-edge Mach number. |
+| `piston_sides` | int |  | 2 for a wing with flow on both faces, 1 for a panel with flow on one face (first and second order only). |
+| `piston_order` | int |  | Order of piston theory (1, 2 or 3; 3 includes section thickness). Nastran CAERO5 NTHRY 0 / 1 / 2 = order 3 with piston / van_dyke / van_dyke_sweep coefficients; the CAERO5 cards of an aero deck set them. |
+| `piston_coefficients` | str |  | Pressure-coefficient set of third-order piston theory (Nastran CAERO5 NTHRY 0 = piston, 1 = van_dyke, 2 = van_dyke_sweep). Choices: `piston` = Classical piston-theory pressure coefficients, independent of sweep (Nastran CAERO5 NTHRY 0); `van_dyke` = Van Dyke second-order coefficients without sweep correction (NTHRY 1); `van_dyke_sweep` = Van Dyke second-order coefficients with the sweep correction of each box (NTHRY 2). |
+| `thickness_section` | list |  | Airfoil thickness shape of every lifting surface for the supersonic panel method and third-order piston theory; flat (no thickness) when empty. The word deck takes it from the PAFOIL7 cards of a ZAERO deck. Body plates stay flat; bodies keep the linear theory. Config syntax: `thickness_section naca65a004  (or: biconvex, 0.04 \| wedge, 0.04 \| bevel, 0.04, 0.2 \| a file of x/c, z/c \| deck)` |
+| `thickness_alpha` | float |  | Mean incidence of the third-order thickness term [deg]. |
+| `thickness_sweep` | str |  | How the section thickness is related to the sweep of the boxes. Choices: `normal` = Two-dimensional thickness relation in the plane normal to the box sweep line; `streamwise` = Free-stream Mach number and streamwise slope. |
+| `wake_chords` | float |  | Wake length in reference chords. |
+| `strip_theodorsen` | str |  | Lift-deficiency function of the strips: Theodorsen's exact function or the Jones approximation. Choices: `exact` = Theodorsen's function computed exactly; `jones` = W. P. Jones' two-term approximation of Theodorsen's function (as MSC Nastran example HA145D). |
+| `tsd_thickness` | str |  | Section thickness of the transonic mean flow. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name, a bi-convex section or a section file). |
+| `tsd_camber` | str |  | Camber line of the transonic mean flow. Suggestions: `flat` = No camber (or a NACA mean line or a section file). |
+| `tsd_sections` | str |  | Airfoil sections of the transonic mean flow at span stations, as pairs of span fraction (0 at the root, 1 at the tip) and section (a section file or a NACA name); they are blended linearly in between. Gives thickness and camber, so the thickness profile and the camber line are not given as well. The word deck takes the sections from the PAFOIL7 cards of a ZAERO deck. |
+| `tsd_mean_file` | path |  | Text file with the steady flow around the whole configuration from a CFD run: a line 'mach 0.85', a line with the column names x y z cp, then the points. The transonic unsteady pressures are computed about this flow, so its shocks and its interference are used. Sections, angle of attack and boundary layer are part of the file and are not given. A PLOT3D solution file (Q) can be given instead, together with its grid file. |
+| `tsd_mean_grid` | path |  | Grid file of a PLOT3D solution. Text, Fortran unformatted and C binary files, single or multi block, with or without IBLANK are recognised. Leave it empty for a text file of points. |
+| `tsd_mean_axes` | str |  | Which axis of the CFD file points along x (aft), y (right) and z (up) of this model. For a CFD model with y up: x -z y. |
+| `tsd_mean_scale` | float |  | Length of one unit of the CFD file [m]: 0.001 for millimetres, 0.0254 for inches. |
+| `tsd_mean_shift` | vec |  | Position of the origin of the CFD file in this model, x, y, z [m]. |
+| `tsd_alpha` | float |  | Mean incidence of the transonic flow [deg]. |
+| `nchord` | int |  | Number of chordwise aerodynamic boxes of the automatic surface. |
+| `nspan` | int |  | Number of spanwise aerodynamic boxes of the automatic surface. |
+| `tsd_reynolds` | float |  | Adds a turbulent boundary layer and wake at this Reynolds number: the shock moves forward and gets weaker, the lift drops a little. Leave it empty for inviscid flow. |
+| `tsd_reynolds_length` | float |  | Length the Reynolds number is based on [m]. The root chord when empty. |
+| `tsd_transition` | float |  | Fraction of the chord where the boundary layer turns turbulent (the trip strip in a test). 0.05 when empty. |
+| `tsd_static_q` | float |  | The wing bends and twists under its own lift at this dynamic pressure [Pa]; the transonic flow is then solved on that shape. Use the pressure of the flutter point or of the flight condition. Leave it empty for the rigid shape. |
+| `tsd_edge_quadrature` | bool |  | Include the short intervals at the leading and trailing edge when the unsteady TSD pressure is integrated. |
+| `tsd_coefficients` | str |  | Set of coefficients in the transonic small-disturbance equation. Choices: `classic` = Classic small-disturbance equation; `ames` = Modified equation with the swept-flow terms, NASA Ames coefficients; `nlr` = Modified equation with the swept-flow terms, NLR coefficients. For swept wings with shocks. |
+| `tsd_flux_scheme` | str |  | How the streamwise flux switches between subsonic and supersonic flow. The forced pitch needs Engquist-Osher; it also converges close to Mach 1, where Murman-Cole may not. Choices: `murman` = Murman-Cole type switching; `eo` = Engquist-Osher splitting (smooth switching at the sonic line). |
+| `tsd_conservative_thickness` | bool |  | Integrate the thickness flux over the cell faces, the nose included. |
+| `tsd_gamma` | float |  | Ratio of specific heats of the test gas: 1.4 for air, lower for heavy gases of wind tunnels (default 1.4). |
+| `tsd_far_growth` | float |  | largest cell growth ratio of the stretched TSD far-field grid (> 1): the outboard, normal, upstream and downstream point counts are raised until it holds, so a large far field (high aspect ratio) keeps resolved outer cells. Default: the point counts as given. |
+| `tsd_far_cell` | float |  | largest outer cell of the stretched TSD far-field grid in root chords (default 1.5; 0 = no limit): the point counts are raised until the last cell is that small. The default leaves the default-size domain (aspect ratio up to about 3) as it is and fixes high-aspect-ratio wings, whose 20-chord normal extent otherwise ends in 4-chord cells (flat plate, aspect ratio 20, k = 0.6: 49 % -> 1.5 % against the doublet lattice). |
+| `tsd_section2d` | bool |  | true two-dimensional TSD section: a rectangular unswept strip closed by a symmetry wall at both span ends (tsd_ny points across it, GAFs integrate over its width); the flow is independent of y (default false). |
+| `tsd_nx` | int |  | TSD grid points chordwise on the wing (default 24). |
+| `tsd_le_refine` | float |  | how many times finer the TSD chordwise grid is at the leading edge than on average (default 1: equal cells); the cells grow by 15 % each up to one common size, the number of points stays tsd_nx. For thin round noses at incidence, whose suction peak equal cells miss. |
+| `tsd_ny` | int |  | TSD grid points spanwise on the half wing (default 10). |
+| `tsd_nz` | int |  | TSD grid points normal to the wing (default 22). |
+| `tsd_n_up` | int |  | TSD upstream grid points (default 12). |
+| `tsd_n_down` | int |  | TSD downstream grid points (default 14). |
+| `tsd_n_out` | int |  | TSD outboard grid points (default 10). |
+| `tsd_x_up` | float |  | TSD upstream extent in root chords (default 4). |
+| `tsd_x_down` | float |  | TSD downstream extent in root chords (default 6). |
+| `tsd_y_out` | float |  | TSD outboard extent beyond the tip in root chords (default max(3, 1.5 semispan/chord)). |
+| `tsd_z_top` | float |  | TSD normal far-field distance in root chords (default max(3, 2 semispan/chord)). |
+| `tsd_tol` | float |  | TSD steady relative residual tolerance (default 1e-9). |
+| `tsd_maxiter` | int |  | TSD steady Newton iteration limit (default 40). |
+| `tsd_ptc` | bool |  | TSD pseudo-transient recovery when Newton fails (default true). |
+| `tsd_ptc_maxiter` | int |  | TSD recovery iteration limit (default 150). |
+| `tsd_pml` | bool |  | TSD absorbing far-field layer for nonzero frequency (default true). |
+| `tsd_pml_frac` | float |  | Share of the outer flow domain taken by the absorbing layer (between 0 and 1). |
+| `tsd_pml_sigma` | float |  | Strength of the absorbing layer that keeps outgoing waves from being reflected. |
+| `gaf_save` | path |  | Save the aerodynamic (GAF) tables of this run to a file for reuse. |
+| `gaf_file` | path |  | Read the aerodynamic (GAF) tables from this file instead of computing them. |
+| `gaf_mach_interp` | str |  | What to do when the stored tables do not hold the requested Mach number. Choices: `none` = Error when the stored tables do not hold the Mach number; `linear` = Interpolate linearly in Mach between the two bracketing stored Mach numbers. |
+| `qhh_file` | path |  | Nastran generalized aerodynamic matrices as the GAF table: OUTPUT4 file, binary (dense / sparse / BIGMAT, either byte order) or formatted dense, with QHH001, QHH002 ... (one nm x nm matrix per k; Q0000001 ... when nk > 999) and optional QHG001 ... (gust column), or one QHHL / QHH of nm x nm*nk (k blocks side by side, qhh_k_list order; Nastran's MKAERO1 order for one Mach). Q per unit dynamic pressure, k = omega bref / V: bref = REFC / 2. The OUTPUT4 reader is checked against Nastran-written files; the QHH block layout against FLAAP's own export only. Same models as gaf_file (default: not used). |
+| `qhh_k_list` | list |  | qhh_file: reduced frequencies of the QHH matrices in file order, k = omega bref / V with the bref of this config (required with qhh_file). Config syntax: `qhh_k_list 0.0, 0.05, 0.1, 0.2` |
+| `qhh_mach` | float |  | qhh_file: Mach number of the QHH matrices; must equal mach (default: mach). |
+| `gaf_replace_file` | path |  | your own generalized aerodynamic matrices in place of the computed ones; what the file does not hold stays computed. One file or several, separated by commas: OUTPUT4 (binary or text) or DMI cards with the names of ZAERO (QHHS0102 = symmetric, Mach number 1, reduced frequency 2; A = antisymmetric) or of Nastran (QHH002), QHH = modes x modes, QHC = modes x control surfaces, QHG = gust; or a text table gaf with the columns mach k row column re im for single entries (row / column: number of the mode, or the name of a control surface, or gust). Generalized force = q Q eta, exp(+iwt), k = omega bref / V, controls per radian, gust per w_g / V at the gust reference point; modes and units of the structure file. Pressures and loads found from them stay computed (default: not used). Config syntax: `gaf_replace_file qhc.op4` |
+| `gaf_replace_k` | list |  | gaf_replace_file with matrix names: the reduced frequencies of the numbers 1, 2, ... in the names (ZAERO puts k = 0 first when its list has no zero). Config syntax: `gaf_replace_k 0, 0.1, 0.3` |
+| `gaf_replace_mach` | list |  | gaf_replace_file with matrix names: the Mach numbers of the numbers 1, 2, ... in the names (default: number 1 is the Mach number of the run). Config syntax: `gaf_replace_mach 0.6, 0.8` |
+| `aero_cache` | path |  | directory of an on-disk aerodynamic cache (relative to the config; auto / true / on = aero_cache next to output_dir): DLM influence matrices D(k) keyed by aero mesh, symmetry, Mach and bref, and GAF tables of sonic / zona7 / machbox / piston / tsd keyed by aero mesh, mode shapes, modal model, Mach, bref, k list and every aero key; a changed input gives a new key, so nothing stale is reused (default: no cache). |
+| `aic_correction` | str |  | How the aerodynamic influence matrix is corrected to a target steady loading. Choices: `none` = No correction; `pressure` = Scale the pressure coefficients to the target loading; `downwash` = Scale the downwash to the target loading; `additive` = Carry the steady increment unchanged to every frequency. |
+| `aic_correction_source` | str |  | Where the target loading of the correction comes from. Choices: `file` = Target loading read from a file; `tsd` = Target loading from the transonic steady solution of the planform. |
+| `aic_correction_file` | path |  | AIC-correction target file (kind aic_correction_target): table boxes (mach, box, dcp_alpha) and/or table strips (mach, surface, eta or y, cl_alpha, x_cp or cm_alpha) per unit of aic_correction_motion: per radian of the angle of attack, sideslip or control deflection, or per unit generalized coordinate of a mode; key alpha_deg a = the values are those at a degrees, key amplitude q = at the amplitude q of the motion; rows of several Mach numbers allowed, the set at mach is used. |
+| `aic_correction_motion` | str |  | The motion that gives the loading in the target file. Left empty: pitch (angle of attack). |
+| `aic_correction_modes` | str |  | The motions whose aerodynamics are corrected. Left empty: every motion. |
+| `aic_correction_level` | str |  | How closely the corrected loading follows the target. Choices: `box` = Every box matches its target pressure exactly; `strip` = Fit the sectional lift slope and centre of pressure of each strip. |
+| `aic_correction_min` | float |  | lower limit of the correction factors W (default 0.2); factors at a limit are reported in aic_correction.txt and as a warning. |
+| `aic_correction_max` | float |  | upper limit of the correction factors W (default 5). |
+| `aic_correction_thickness` | str |  | Section thickness of the transonic target solution. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name or a bi-convex section). |
+| `aic_correction_tsd_grid` | list |  | aic_correction_source tsd: TSD grid points chordwise, spanwise, normal on the wing (default 24, 10, 22, as tsd_nx / tsd_ny / tsd_nz). |
+| `aic_correction_unsteady` | str |  | Whether the correction factors depend on frequency. Choices: `none` = Real factors from the steady target, the same at every frequency; `linear` = Complex factors fitted to an unsteady target, linear in frequency. |
+| `aic_correction_k_list` | list |  | aic_correction_unsteady linear with aic_correction_source tsd: reduced frequencies k = omega bref / V of the TSD harmonic target, increasing, >= 0 (required there). Config syntax: `aic_correction_k_list 0.0, 0.05, 0.1, 0.2` |
+| `aero_derivative_area` | float |  | Wing area S that the given stability derivatives were divided by, of the complete aircraft [m^2]. Empty: the reference area of this run. |
+| `aero_derivative_chord` | float |  | Chord c of the given pitching moments and pitch-rate derivatives [m]. Empty: the reference chord of this run. |
+| `aero_derivative_span` | float |  | Span b, tip to tip, of the given rolling and yawing moments and of the roll- and yaw-rate derivatives [m]. Empty: the reference span of this run. |
+| `aero_derivative_point` | list |  | Point x, y, z [m] about which the given moments were measured. Empty: the reference point of this run. Config syntax: `aero_derivative_point 3.2, 0, 0.1` |
+| `body_method` | str |  | How the bodies are modelled: potential flow (panels or line doublets) or slender-body theory (a pointed nose carries the lift, a cylinder behind it none). Choices: `zona6` = Potential flow: closed body of source panels below Mach 1 (no net lift on a closed body), line doublets on the body axis from Mach 1 up; `slender` = Slender-body theory: lift where the section area grows (a pointed nose, none on a cylinder), no Mach correction; below Mach 1 no wing-body interaction. |
+| `body_thickness` | str |  | Above Mach 1 with ZONA7: whether the lift of the bodies includes the flow that their thickness makes (shock-expansion method). It adds lift behind the nose of a long body; use it from Mach 3 up. Choices: `off` = Linear theory: the better choice below Mach 3. Above, too little lift on a long cylinder behind a nose; `shock_expansion` = Second-order shock-expansion method: lift of the thick body behind its bow shock (round bodies, from Mach 3). |
+| `body_caps` | str |  | Whether a blunt body end is closed by flat panels. Choices: `auto` = Built-in body shapes and radius profiles closed at a blunt end; section tables open (ZAERO SEGMESH); `yes` = Close every blunt body end with flat panels; `no` = Leave every body end open. |
+| `body_wake` | str |  | What the flow does behind the blunt rear end of a body (a store or missile with a cut-off tail, an engine nozzle). Needs no change for bodies with a pointed tail. Choices: `none` = No wake: the flow closes behind the body, so a blunt base loses most of the lift of the nose; `tube` = The flow separates at the base edge and leaves it as a tube (ZAERO PBODY7 wake). |
+| `body_carry_load` | bool |  | Slender-body bodies: put the load of the carry-through wing boxes on the body (the lift the wing carries over to the body); off keeps only the continued circulation. |
+| `body_carry` | str |  | Add the part of a wing inside the body when its root is at the body side, so the wing lift is carried across the body. Choices: `none` = Lifting surfaces as given; `auto` = Add the carry-through surface inside the body for a wing whose root sits at the body side. |
+| `speed_of_sound` | float |  | Measured speed of sound [m/s], for a wind-tunnel gas. The speed and the Mach number are compared with it. From the altitude when empty. |
+| `density` | float |  | Air density [kg/m^3]; takes the place of the altitude. |
+| `altitude` | float |  | Altitude in the standard atmosphere, or in the atmosphere table when one is given [m]. |
+| `velocities` | list |  | Flight-speed sweep: first speed, last speed and number of speeds [m/s]. Config syntax: `velocities 10, 300, 146` |
+| `velocity` | float |  | Flight speed [m/s]. |
+| `nlag` | int | `4` | Number of Roger lag terms of the rational approximation of the aerodynamics. |
+| `methods` | list |  | Flutter solution methods to run side by side. |
+| `weak_crossing_g` | float |  | A branch whose damping stays this close to the structural value over the whole sweep is flagged as a weak crossing, for sensitivity review. |
+| `nz` | float | `1` | Load factor to trim to. |
+| `trim_free` | list |  | Trim variables solved for (a control, incidence, sideslip or a rate). The names refer to the trim_variables defined in the case. |
+| `control` | str |  | Control surface used for trim, maneuver or control effectiveness. The names refer to the controls defined in the case. |
+| `deflections` | list |  | Control-surface angles held fixed while the others are trimmed [deg]; controls not listed stay at zero. The names refer to the controls defined in the case. Config syntax: `deflections aileron, 5, flap, 10` |
+| `amplitude_deg` | float |  | Control deflection [deg], positive trailing edge down (a deck control: about its hinge axis). |
+| `effectiveness_output` | str |  | Quantity whose flexible-to-rigid ratio is the control effectiveness. Choices: `roll` = Rolling moment (aileron effectiveness on a full model); `lift` = Lift (control effectiveness on a half model); `pitch` = Pitching moment. Left empty: roll on a full model, lift on a half model. |
+| `lift_mass` | float |  | Mass carried by the modelled lifting surfaces [kg] (half the aircraft on a half model); the incidence is solved for the lift this mass needs. Required for a clamped model unless the angle of attack is set: the model's own mass is not the aircraft's, so it is never taken from the model (a free-free model is not run by this analysis). |
+| `alpha` | float |  | Fixed incidence of the load case [deg], instead of a lift target. |
+| `flexible` | bool |  | Include the static elastic deformation (otherwise rigid-wing loads). |
+| `cload_file` | str | `cload.inp` | trim loads: name of the load card file of the aerodynamic nodal loads, written to the output folder in the structure's axes and solver units: a CalculiX *CLOAD card (default cload.inp), or Nastran FORCE/MOMENT cards, load set 1, for structure nastran (default force.bdf). Left empty: cload.inp (CalculiX card); force.bdf (Nastran cards) when the structure is a Nastran model. |
+| `trim_fixed` | list |  | Trim variables held at a given value: name and value pairs (angles [deg], rates [deg/s]). The names refer to the trim_variables defined in the case. Config syntax: `trim_fixed alpha, 2, roll_rate, 0` |
+| `ny` | float |  | Lateral load factor (aerodynamic side force over weight, positive to the right). |
+| `roll_accel` | float |  | Steady roll acceleration, right wing down [deg/s^2]. |
+| `pitch_accel` | float |  | Steady pitch acceleration, nose up [deg/s^2]. |
+| `yaw_accel` | float |  | Steady yaw acceleration, nose right [deg/s^2]. |
+| `control_limits` | list |  | Limits of the free trim variables: name, minimum and maximum [deg or deg/s]. The names refer to the controls defined in the case. Config syntax: `control_limits elevator, -25, 20` |
+| `trim_weights` | list |  | Weights of the minimum-deflection objective when there are more free variables than equations. Config syntax: `trim_weights aileron_out, 1.0, aileron_in, 1.0` |
+| `trim_load_weights` | list |  | trim static with more free variables than equations: loads and element stresses added to the objective as (load / scale)^2: label, scale, ... (e.g. root.Mx, 1e4). A label is a station load (root.Mx), a hinge moment (elevator.hinge) or an element result (element110.sa1, in Pa; the names of element_stress.txt). The names refer to the station_loads defined in the case. Config syntax: `trim_load_weights root.Mx, 1e4  (or an element stress: element110.sa1, 5e7)` |
+| `trim_objective` | str |  | trim static with more free variables than equations: what the trim minimises. deflection: the sum of weighted squared control angles (trim_weights). pressure_drag: the drag coefficient of the box pressures without leading-edge suction (ZAERO CDL). induced_drag: the induced drag coefficient from the wake, subsonic only. trim_weights and trim_load_weights add their terms (default deflection). Choices: `deflection` = Smallest control angles (weighted sum of squares); `induced_drag` = Induced drag from the wake, leading-edge suction included (attached subsonic flow); `pressure_drag` = Drag of the panel pressures without leading-edge suction (sharp or stalled leading edges, supersonic). |
+| `nx` | float |  | Thrust minus drag over weight, forward positive. Needs surge in the rigid-body motions. Empty: 0, constant speed. |
+| `trim_drag` | str |  | trim static with rigid_body_axes surge: the drag of the trimmed pressures added to the drag= values of the aero_derivativeN rows. none (default) \| pressure (no leading-edge suction) \| induced (from the wake, subsonic). Choices: `none` = Only the drag values given with the derivatives; `pressure` = Drag of the panel pressures without leading-edge suction (sharp or stalled leading edges, supersonic); `induced` = Induced drag from the wake, leading-edge suction included (attached subsonic flow). |
+| `x_ref` | float |  | Moment reference point, x coordinate [m], also the axis the rates turn about. Left empty: a quarter of the mean chord behind the root leading edge. |
+| `aero_deck` | path |  | trim (every mode), gust, maneuver, transient, flutter, ase (general plant) + structure nastran: Nastran SOL 144 / 145 / 146 deck whose aero cards define the aero model (flaap.io.nastran_aero): CAERO1 / PAERO1 / AEFACT panels, SPLINE1 (surface) / SPLINE2 (beam) / SPLINE4 (surface spline on an AELIST, METH IPS / TPS / FPS / RIS) / SPLINE5 (beam on an AELIST, modelled as the SPLINE2 beam spline: an approximation) / SPLINE6 (finite surface, modelled as a finite plate that follows the grid displacements and rotations) / SPLINE7 (finite beam, modelled as the SPLINE2 beam spline) + SET1 / SPLINE3 (constraint equations of single boxes, or of the points of a CAERO3), CAERO2 / PAERO2 bodies (-> bodyN bodies of the aero method: source panels below Mach 1, line doublets from Mach 1 up; their SPLINE grids -> body_gridsN), CAERO4 / PAERO4 strips with aero_method strip, CAERO5 / PAERO5 with piston (thickness integrals, mean incidence and NTHRY of the cards), CAERO3 / PAERO3 with machbox / zona7 / sonic; their control surfaces too (CAOC of PAERO4 / PAERO5, turned by SPLINE3 COMP 6; NCTRL 1 / 2 of PAERO3, moved by the points of LISTC1 / LISTC2), AESURF / AELIST controls, AELINK (by TRIM id / ALWAYS; u_D + C u_I = 0; several independents or ANGLEA, SIDES and rates with aero_deck_trim), GUST X0 (gust_x0 deck), ZAERO input deck (AEROZ / CAERO7 / BODY7 cards; flaap.io.zaero_deck): ACOORD, CAERO7 / PAFOIL7 camber (its thickness with thickness_section deck / tsd_sections deck), BODY7 / SEGMESH, PANLST1 / 2 / 3, SPLINE1 / 2 / 3 / 0, ATTACH, AESURFZ, AESLINK, TRIM / TRIMVAR; structure_file is then the .f06 or bulk deck of the FE model; AERO / AEROS reference values (S, c, b, moment reference RCSID -> rigid_body_ref, REFC / 2 -> bref unless given, SYMXZ -> symmetry; with SYMXZ not 0 the config may choose symmetry symmetric or antisymmetric), DMI W2GJ jig incidence; a rotated AERO / AEROS ACSID puts the case in that aero frame (the structure is moved with it); the TRIM / AESTAT cards are logged as the equivalent FLAAP keys.  The structure is the deck itself or the .f06 of its eigenvalue run (+ bulk_file for the GRIDs); the SET1 grids are looked up in it by id.  Replaces surfaceN / auto planforms and the spline keys.  Aero cards FLAAP does not model stop the run (unsupported_cards ignore to run without them); output / monitor cards are listed as skipped; the FLUTTER card is read on request (aero_deck_flutter), so are the ZAERO ASE control system (aero_deck_ase, route ase) and GLOADS / CGUST (aero_deck_gloads, route gust), without that key Mach, density and the velocities are the config's; MONPNT1 + AECOMP / AECOMPL are computed as monitor outputs by the gust, maneuver and trim routes (key monitor_points). |
+| `aero_deck_trim` | int |  | trim + aero_deck: id of a TRIM card of the deck.  mode derivatives takes only that card's stability derivatives (ZAERO TRIMVAR DCY .. DCN) and AELINK set.  mode static runs its case: its prescribed and free variables (ANGLEA, SIDES, ROLL / PITCH / YAW [p b / 2V with the velocity], the controls, URDD2 .. URDD6 divided by PARAM AUNITS as in Nastran: 1/g = values in g, length / s^2 when the deck has no AUNITS; aero cards alone without AUNITS: up to 9 = g, with a note) become trim_free / trim_fixed / trim_links / nz / ny / pitch_accel / roll_accel / yaw_accel (the log lists them).  Cannot be combined with those keys.  velocity / density / mach stay the config's (a mismatch with the deck's q or mach is reported).  A TRIM card of a ZAERO deck is read the same way (degrees, PRATE / QRATE / RRATE, NX .. RDOT, THKCAM, TRIMLNK); a half model solves the variables of its own symmetry only and names the others (trim_other_half adds the two halves). |
+| `trim_links` | list |  | A control that is not solved for but moves with another trim variable: control = ratio x variable. A flap can follow the incidence, a rudder the ailerons. The names refer to the controls defined in the case. Config syntax: `trim_links flap, alpha, 0.5` |
+| `trim_constraints` | list |  | Bounds of net loads that the trim must respect: load, minimum and maximum [N or N m]. It needs more free variables than equations. The names refer to the station_loads defined in the case. Config syntax: `trim_constraints elevator.hinge, -200, 200, root.Mx, -1e5, 1e5` |
+| `trim_other_half` | path |  | Config file of the same aircraft and flight condition with the other symmetry. Both half models are trimmed and added: loads, control angles and element stresses of the right and of the left side. Config syntax: `trim_other_half config_antisymmetric.txt` |
+| `dynamic_derivatives` | bool | `false` | Also compute the unsteady derivatives of plunge, pitch and the controls (in phase and per rate) at one small reduced frequency. |
+| `dynamic_k` | float |  | Reduced frequency (angular frequency times reference semi-chord over airspeed) of the unsteady derivatives. |
+| `survey_source` | str |  | Where the flight cases come from: the V-n diagram, the flight cases given here, or both. Choices: `vn` = Corner points of the maneuver and gust V-n diagram; `cases` = Only the flight case rows; `both` = The V-n diagram and the flight case rows. Left empty: the flight case rows when there are any, else the V-n diagram. |
+| `vn_mass` | float |  | Aircraft mass [kg] of the V-n diagram: the whole aircraft, also on a half model. The mass of the structural model when empty. |
+| `vn_wing_area` | float |  | Wing area [m^2] of the V-n diagram: the whole aircraft, also on a half model. |
+| `vn_chord` | float |  | Mean geometric chord [m] used in the gust alleviation factor. |
+| `vn_cl_max` | float |  | Largest normal-force coefficient of the aircraft, flaps up: it sets the stall line of the diagram. |
+| `vn_cl_min` | float |  | Largest negative normal-force coefficient (a negative number). |
+| `vn_lift_slope` | float |  | Normal-force slope of the whole aircraft [1/rad] in the gust load factor. The flexible slope of this model when empty. |
+| `vn_nz_max` | float |  | Positive limit load factor of the maneuver envelope. The airworthiness formula of the weight when empty. |
+| `vn_nz_min` | float |  | Negative limit load factor of the maneuver envelope. |
+| `vn_vc` | float |  | Design cruising speed [m/s, equivalent airspeed]. |
+| `vn_vd` | float |  | Design diving speed [m/s, equivalent airspeed]. |
+| `vn_altitudes` | list |  | Altitudes [m] at which the V-n diagram is evaluated. Config syntax: `vn_altitudes 0, 3000, 6000` |
+| `vn_gusts` | bool | `true` | Add the gust lines of the V-n diagram (load factor of a discrete gust at cruising and diving speed). |
+| `vn_gust_vc` | float |  | Derived gust velocity at the cruising speed [m/s, equivalent airspeed]. |
+| `vn_gust_vd` | float |  | Derived gust velocity at the diving speed [m/s, equivalent airspeed]. |
+| `vn_pull_up_rate` | bool | `true` | Give the maneuver points the pitch rate of a steady pull-up at their load factor. |
+| `survey_mach` | str | `flight` | Mach number of the aerodynamics of each case: the flight Mach number, or the one value of the flow settings. Choices: `flight` = From the speed and altitude of each case, rounded to the Mach step; `fixed` = The Mach number of the flight condition for every case. |
+| `survey_mach_step` | float | `0.05` | Cases whose Mach numbers fall in one step of this size share one aerodynamic solution. |
+| `element_stress` | bool | `false` | Recover the element stresses: the finite element model is solved for the aerodynamic, inertia and applied loads together. In a response over time each element is given at the instant of its largest stress. |
+| `stress_allowable` | float |  | Allowable stress [Pa]; the margin of safety is allowable over largest stress minus one. |
+| `span_stations` | int | `10` | Number of automatic spanwise load stations on the main wing (0 = none). |
+| `animation` | bool | `true` | write figures/anim_*.gif of the deformed structure (needs plots and Pillow). |
+| `loads_hull_sets` | bool |  | export external net loads at bending/torsion hull vertices of discrete gust or maneuver histories. |
+| `loads_all_sets` | bool |  | export external net loads at all discrete gust or maneuver peaks of every method and component. |
+| `loads_all_gradients` | bool |  | recover net loads for all sampled discrete gust gradients. |
+| `loads_output` | bool |  | net structural loads files (flaap.loads_net): gust -> loads_gust.txt / loads_turbulence.txt (station load histories of every method, peaks with their time and the correlated loads, +/- envelope, sigma / N0 / correlation coefficients / equal-probability ellipses), trim -> loads_trim.txt (aero + inertia nodal loads, equilibrium residual), maneuver / transient -> loads_<run>.txt (peaks and correlated loads of every loads_method, method comparison). Net = aerodynamic + inertia (-M Phi eta'', rigid-body and n_z g included) from the FE mass of the structure (FLAAP FE, re-oriented FE, Nastran bulk-deck FE with CONM2); a modal-only import (.f06) gives the aerodynamic part, labelled aero (default false). |
+| `loads_method` | str |  | How net structural loads are recovered from the dynamic response. Choices: `fsm` = Force summation: box forces plus nodal inertia; `mdm` = Mode displacement method; `mam` = Mode acceleration method; `all` = All three and their comparison. |
+| `critical_load_sets` | bool |  | loads_output: write net nodal load sets loads_set_<station>_<Fz\|Mb\|Mt>_<max\|min>.bdf (Nastran FORCE/MOMENT, structure nastran) or .inp (ccx *CLOAD) at the time of each extreme (gust discrete or maneuver; continuous: the correlated equal-probability set); trim: loads_set_net_static. The inertia part is written as explicit nodal forces (no GRAV card). Needs a structure with nodal mass (default false; trim true). |
+| `monitor_points` | str |  | Nastran monitor points of the structure / aero deck (structure nastran bulk deck, aero_deck): auto computes every MONPNT1 with its AECOMP / AECOMPL (SET1 grids: box forces moved onto the grids by the spline transpose + inertia of the grids; CAERO / AELIST: box forces) about the monitor point in its CD frame, written as <name>.<comp>.aero / .inertia / .total to the time histories and monitors_<run>.txt (gust, maneuver, trim static); off skips them. MONPNT2 remains unsupported. structural MONPNT3 (SMAD) / MONDSP1 use separate CSV files (default auto). |
+| `atmosphere_file` | path |  | Air of the altitudes from a file instead of the standard atmosphere: one line per altitude with altitude [m], speed of sound [m/s], density [kg/m^3] and temperature [K], or a ZAERO deck with one ATMOS card. Values between the rows are interpolated: give a row at every altitude where the temperature gradient changes (11 km in the standard atmosphere). |
 
 ## Route `maneuver`
 
-CS-25.331(c) pitch manoeuvres in the time domain (demo_aircraft).
+Maneuvers in the time domain: checked pitch maneuver (CS-25.331(c)) of a free-flying aircraft, abrupt control step and commanded control input of a free aircraft (alpha, q, n_z) or of a restrained wing (deformation, station loads).
 
 | mode | description |
 |---|---|
-| `checked` | checked pitch manoeuvre scaled to nz_limit |
-| `abrupt` | abrupt elevator step |
+| `checked` | checked pitch maneuver scaled to nz_limit (free aircraft: demo_aircraft or rigid_body_axes plunge, pitch) |
+| `abrupt` | abrupt control step of amplitude_deg (free aircraft or restrained wing) |
+| `command` | control time histories (control + command_table and / or commandN rows for several controls at once, through an optional actuator): alpha, q, n_z, roll, yaw and sideslip of a free aircraft or the deformation / station loads of a restrained wing |
 
-Required keys: `checked`: velocity; `abrupt`: velocity
+Required keys: `checked`: velocity; `abrupt`: velocity; `command`: velocity, command_table
 
 | key | type | default | description |
 |---|---|---|---|
-| `structure` | str | `demo_aircraft` | goland \| goland_ctrl \| agard445 \| demo_aircraft \| plate \| nastran \| ansys \| openradioss \| openradioss_eig \| calculix \| geometry \| stl \| gmsh \| legacy |
-| `structure_file` | path |  | modal result file: .f06 (nastran), ANSYS modal text, OpenRadioss starter deck, Radioss /EIG mode VTK folder / <run>A001.vtk / engine listing (openradioss_eig), CalculiX *FREQUENCY .frd (calculix), STL/STEP (geometry), gmsh .geo/.msh/STEP (gmsh), legacy input directory |
-| `bulk_file` | path |  | Nastran bulk file with GRID cards (if not echoed in the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses) |
-| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing) |
-| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd) |
-| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI) |
-| `nmodes` | int | `4` | number of structural modes |
-| `damping` | float | `0` | modal damping ratio zeta |
-| `length_scale` | float | `1` | multiply coordinates (e.g. 0.0254 for inch -> m) |
-| `mass_scale` | float | `1` | multiply generalized masses |
-| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones |
-| `nelem` | int |  | Goland beam elements |
-| `plate_root_le` | vec |  | plate root leading edge x, y, z |
-| `plate_root_chord` | float |  | plate root chord |
-| `plate_tip_le` | vec |  | plate tip leading edge x, y, z |
-| `plate_tip_chord` | float |  | plate tip chord |
-| `plate_nchord` | int | `8` | plate FE elements chordwise |
-| `plate_nspan` | int | `12` | plate FE elements spanwise |
-| `thickness` | float | `0.002` | plate / shell thickness [m] |
-| `material` | str | `aluminum` | aluminum \| steel \| titanium \| cfrp_quasi \| custom |
-| `young` | float |  | Young's modulus [Pa] |
-| `poisson` | float |  | Poisson ratio |
-| `material_density` | float |  | material density [kg/m^3] |
-| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none |
-| `fe_type` | str | `shell` | geometry FE: shell (midsurface) \| solid (tetra) |
-| `mesh_size` | float |  | target FE element size [m] for geometry meshing |
-| `element` | str |  | solid element for geometry FE: tet10 \| tet4 |
-| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp) |
-| `mesh_order` | int |  | gmsh: element order 1 (tri3/quad4/tet4/hex8) \| 2 (tet10) |
-| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll) |
-| `mesh_dim` | int |  | gmsh: mesh dimension 2 (shells) \| 3 (solids); default: highest entity dimension |
-| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads) |
-| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... |
-| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config) |
-| `mach` | float | `0` | free-stream Mach number |
-| `bref` | float |  | reference semi-chord b [m] (k = w b / V) |
-| `symmetry` | str | `symmetric` | none \| symmetric \| antisymmetric (about y = 0) |
-| `kmax` | float | `2` | largest reduced frequency in the GAF table |
-| `nk` | int | `20` | number of reduced frequencies |
-| `k_list` | list |  | explicit reduced frequency list |
-| `spline` | str | `auto` | ips \| tps \| rbf \| beam \| legacy |
-| `aero_method` | str | `dlm` | dlm \| tsd \| uvlm (linearised UVLM, M = 0) \| machbox \| piston (supersonic, M > 1) |
-| `machbox_nx` | int |  | Mach box: boxes along the root chord (default 60) |
-| `piston_order` | int |  | piston theory: 1 (4/M) or Van Dyke 2nd order (default 2) |
-| `wake_chords` | float |  | UVLM: wake length in reference chords (default 30) |
-| `tsd_thickness` | str |  | TSD mean flow thickness: flat \| naca65a004 \| nacaMPXX (thickness XX %) \| biconvexXX |
-| `tsd_camber` | str |  | TSD mean flow camber line: flat \| nacaMPXX / nacaMP (NACA 4-digit mean line, e.g. naca2412) |
-| `tsd_alpha` | float |  | TSD mean flow angle of attack [deg]: nonlinear lifting mean flow for the GAFs / flutter (default 0 = symmetric thickness flow) |
-| `nchord` | int |  | default chordwise boxes for preset surfaces |
-| `nspan` | int |  | default spanwise boxes for preset surfaces |
-| `density` | float |  | air density [kg/m^3] (overrides altitude) |
-| `altitude` | float |  | ISA altitude [m] |
-| `velocities` | list |  | velocity sweep start, stop, count [m/s] |
-| `velocity` | float |  | analysis velocity [m/s] |
-| `nlag` | int | `4` | Roger RFA lag terms |
-| `methods` | list |  | flutter methods for mode 'all': pk, k, p |
-| `nz` | float |  | load factor for trim |
-| `trim_free` | list |  | free trim variables (e.g. elevator) |
-| `control` | str | `elevator` | control surface used for trim / manoeuvre / ASE |
-| `nz_limit` | float | `2.5` | manoeuvre limit load factor |
-| `amplitude_deg` | float |  | abrupt manoeuvre control amplitude [deg] |
-| `t_end` | float |  | simulation end time [s] |
-| `dt` | float |  | time step [s] |
+| `structure` | str | `demo_aircraft` | How the structural model is obtained: a built-in model, a finite-element model solved here, or the modal results of another program. |
+| `structure_file` | path |  | File that holds the structural model: modal results of another program, a finite-element deck solved here, a CAD or mesh file. |
+| `bulk_file` | path |  | Nastran bulk data with the GRID cards when the .f06 has no bulk data echo (ECHO = NONE): .bdf / .dat, or an .f06 of the same FE model with the echo (default: a bulk file with the same name next to the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses); calculix: the ccx input deck .inp - maps 3-D-expanded shell/beam .frd nodes onto the deck nodes, gives the shell mesh for auto aero and the *BOUNDARY-clamped nodes; nastran_pch / nastran_op2: bulk data with the GRIDs (default: same name next to the .pch / .op2; an OP2 with GEOM1 needs none); abaqus: the flat .inp of the run (default: same name next to the .dat). |
+| `subcase` | int |  | nastran / nastran_pch / nastran_op2: SOL 103 SUBCASE id to read when the file holds several (default: the first); modal mode static: the SUBCASE whose LOAD and SPC sets are solved. |
+| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing). |
+| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd); nastran_pch / nastran_op2: the .f06 of the run for the generalized masses (default: the .f06 next to it). |
+| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI). |
+| `nmodes` | int |  | Number of structural modes used. Left empty: every mode in the file (4 for built-in models and models solved here). |
+| `rigid_modes` | bool |  | Keep the rigid-body modes of a free-free model in front of the elastic ones, for free-flying flutter and body-freedom analysis. |
+| `unsupported_cards` | str |  | What to do with deck cards that change stiffness, mass or constraints but are not modelled by the built-in finite-element solver. Choices: `error` = Stop and name the cards the finite-element model does not handle; `ignore` = Solve without them and warn (the result is then not the deck's model). |
+| `nastran_laminate_shear` | str |  | Transverse shear stiffness for PCOMP and PCOMPG bulk data. Choices: `mean` = Thickness-weighted shear stiffness times 5/6 (much too stiff for sandwich laminates); `energy` = Integrate complementary shear energy under independent unit bending gradients (MSC Nastran Reference Guide ch. 4 formula; default); `parabolic` = Integrate shear energy with a parabolic stress profile through the stack. |
+| `nastran_corner_thickness` | str |  | How the corner thicknesses of a shell element enter the finite-element model. Choices: `mean` = Constant element thickness equal to the mean of the corner thicknesses (stiffness; the mass of a quad follows the corner thicknesses); `interp` = Interpolate the corner thicknesses to the integration points. |
+| `nastran_dampers` | str |  | Whether the viscous damper elements of the deck (CDAMP1, CDAMP2, CVISC, PBUSH B) enter the flutter and response analyses as a full modal damping matrix, added to the damping ratio. Choices: `include` = Use the deck's viscous dampers (CDAMP1, CDAMP2, CVISC, PBUSH B) as a modal damping matrix; `ignore` = Leave the deck's dampers out (only the modal damping ratio applies). |
+| `nastran_reduction` | str |  | Whether the modes come from the full model or from the analysis set of the deck's ASET / OMIT cards. The reduction raises the frequencies a little; use it to repeat a Nastran run that had these cards. Choices: `none` = Modes of the full model, without the reduction cards; `guyan` = Reduce the modes to the analysis set of the ASET / OMIT cards (static condensation), as Nastran does. |
+| `spc_set` | int |  | The SPC set of the deck to apply, when it is not the one its case control selects. A half-model deck can hold a symmetric and an antisymmetric set: one run uses each. |
+| `rigid_body_axes` | list |  | Rigid-body motions (plunge, pitch, roll, surge, lateral, yaw) built from the rigid modes of a free-free model; needed for trim and free-aircraft analyses. |
+| `rigid_body_ref` | vec |  | rigid_body_axes reference point x, y, z [m] (pitch axis; default: the CG found from the rigid modes). |
+| `rigid_hz` | float |  | Modes below this frequency [Hz] count as rigid-body modes. |
+| `rigid_body_shapes` | str |  | How the rigid-body mode shapes are formed. Choices: `ideal` = Exact rigid-body motion; `modes` = Combination of the imported rigid-body modes. |
+| `damping` | float | `0` | Modal damping ratio (fraction of critical) applied to every mode. |
+| `allow_negative_damping` | bool |  | Accept a negative damping ratio (a destabilising damping, for a sensitivity study). |
+| `units` | str |  | Unit system of the structure file; it sets the length and mass scale to convert to SI. Choices: `si` = metre, kilogram, second; `mm_tonne_s` = millimetre, tonne, second; `mm_kg_s` = millimetre, kilogram, second; `cm_g_s` = centimetre, gram, second; `in_lbf_s` = inch, pound-force, second (mass in lbf s^2/in); `ft_slug_s` = foot, slug, second. |
+| `length_scale` | float | `1` | Factor that multiplies the coordinates to give metres (for example 0.0254 for inches); normally set through the unit system. |
+| `mass_scale` | float | `1` | Factor that multiplies the generalized masses to give kilograms; normally set through the unit system. |
+| `struct_mirror` | str |  | Mirror the structure about a coordinate plane before anything else is applied. Choices: `none` = Keep the structure as given; `x` = Mirror about the plane normal to x (front to back); `y` = Mirror about the plane normal to y (left to right); `z` = Mirror about the plane normal to z (up to down). |
+| `struct_rotate` | list |  | Rotate the structure about a coordinate axis by an angle in degrees (right-hand rule), after the mirror. Config syntax: `struct_rotate z, 90  (pairs may be chained: z, 90, x, 180)` |
+| `struct_translate` | vec |  | Shift the structure by dx, dy, dz [m], after scaling, mirror and rotation. |
+| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones. |
+| `measured_frequencies` | list |  | measured (ground vibration test) frequencies that replace the computed ones: mode number, Hz pairs, e.g. '1, 9.60, 2, 38.17'; mode numbers of the modal analysis (model modal). Mode shapes and generalized masses stay, so the modal stiffness follows the test; modes not listed keep the computed value. Static solutions of the FE model itself (element stresses, restrained trim) keep the model's stiffness. Config syntax: `measured_frequencies 1, 9.60, 2, 38.17   # mode, Hz, mode, Hz, ...` |
+| `fe_factors` | list |  | structure nastran with a bulk / run deck only: factors on properties of the deck, applied before the modes are solved (the file is not changed): kind:number, factor pairs, e.g. 'E:1, 1.05, T:3, 0.97'. Kinds: E stiffness and RHO density of a material (MID); T thickness of a shell / shear panel / laminate (PID); A, I, J section of a bar / beam / rod (PID); K spring or bushing (property id, CELAS2: element id); M mass and inertia of a CONM2 (EID). Config syntax: `fe_factors E:1, 1.05, T:3, 0.97` |
+| `nelem` | int |  | structure goland / goland_ctrl / beam only: number of finite elements of the beam model (mesh refinement of the preset; default 20). |
+| `beam_span` | float |  | Length of the cantilever beam from the root along the elastic axis [m]. No default. |
+| `beam_chord` | float |  | Chord of the rectangular aerodynamic planform [m]; the leading edge is at x = 0. No default. |
+| `beam_ei` | float |  | Bending stiffness EI of the beam [N m^2]. No default. |
+| `beam_gj` | float |  | Torsional stiffness GJ of the beam [N m^2]. No default. |
+| `beam_mass` | float |  | Mass per unit length of the beam [kg/m]. No default. |
+| `beam_inertia` | float |  | Pitch inertia per unit length about the elastic axis [kg m]. It must be larger than the mass per length times the squared distance between the centre of gravity and the elastic axis. No default. |
+| `beam_ea` | float |  | Position of the elastic axis as a fraction of the chord behind the leading edge (0 to 1). No default. |
+| `beam_cg` | float |  | Position of the centre of gravity as a fraction of the chord behind the leading edge (0 to 1). Without it the centre of gravity lies on the elastic axis. Left empty: on the elastic axis (no offset). |
+| `beam_sweep` | float |  | structure goland / goland_ctrl / beam only: sweep of the beam's elastic axis [deg], positive aft (default 0).  The beam (Goland: length 6.096 m, Goland section properties normal to the axis; beam: beam_span) and the planform are sheared together: streamwise chord kept, semispan span cos(sweep).  Bending slope beta and twist theta about the axis give the streamwise section rotation theta cos(sweep) - beta sin(sweep) (wash-out aft, wash-in forward: flutter vs divergence). |
+| `plate_root_le` | vec |  | plate root leading edge x, y, z [m]. |
+| `plate_root_chord` | float |  | plate root chord [m]. |
+| `plate_tip_le` | vec |  | plate tip leading edge x, y, z [m]. |
+| `plate_tip_chord` | float |  | plate tip chord [m]. |
+| `plate_nchord` | int | `8` | plate FE elements chordwise. |
+| `plate_nspan` | int | `12` | plate FE elements spanwise. |
+| `thickness` | float | `0.002` | Plate or shell thickness [m]. |
+| `material` | str | `aluminum` | Material of the plate or shell. Choices: `aluminum` = Aluminium alloy; `steel` = Steel; `titanium` = Titanium alloy; `cfrp_quasi` = Quasi-isotropic carbon-fibre laminate; `custom` = Give modulus, Poisson ratio and density. |
+| `young` | float |  | Young's modulus of a custom material [Pa]. |
+| `poisson` | float |  | Poisson ratio of a custom material. |
+| `material_density` | float |  | Density of a custom material [kg/m^3]. |
+| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none. |
+| `clamp_range` | list |  | plate: clamp only the part of the clamp line between two coordinates [m] along it: 'lo, hi' (a partial root fixture; the rest of the root edge is free). |
+| `clamp_spring` | float |  | plate: rotational stiffness of the root fixture [N m/rad per metre of clamp line] for the rotation normal to the clamp line (a compliant fixture); unset = rigid clamp. |
+| `plate_supports` | list |  | plate: support of each edge instead of clamp: pairs of edge (root, tip, le, te or all) and support (free, clamped or simple = deflection held, rotations free), e.g. 'all simple' or 'root clamped, te simple'; an edge not named is free. |
+| `fe_type` | str | `shell` | Kind of finite elements generated from the geometry. Choices: `shell` = Shell elements on the mid-surface; `solid` = Solid tetrahedra. |
+| `mesh_size` | float |  | Target size of the finite elements [m]. Empty: chosen from the size of the geometry. |
+| `element` | str |  | Solid element used for a solid mesh. Choices: `tet10` = Ten-node tetrahedra (quadratic); `tet4` = Four-node tetrahedra (linear, stiff in bending). |
+| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp). |
+| `mesh_order` | int |  | Order of the generated elements. Choices: `1` = Linear elements; `2` = Quadratic elements. Left empty: as in the file. |
+| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll). |
+| `mesh_dim` | int |  | Dimension of the mesh to generate. Choices: `2` = Surface mesh (shells); `3` = Volume mesh (solids). Left empty: the highest dimension in the file. |
+| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads). |
+| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... Config syntax: `group_thickness Skin, 0.003, Spar, 0.005  (group name, thickness [m])` |
+| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config). |
+| `modal_mass` | any |  | Generalized masses of the imported modes: taken from the file when it has them, otherwise 1 (the shapes are then taken as mass-normalised) with a warning. Config syntax: `modal_mass 1.0, 1.0, 1.0  (or: unit, or: file)` |
+| `elastic_min_hz` | float |  | Modes below this frequency [Hz] are rigid-body modes and are dropped unless rigid-body modes are kept. |
+| `unv_cs_matrix` | str |  | How the 3 x 3 coordinate-system matrices of a universal file are stored. Choices: `rows` = Rows are the local x, y, z axes in global coordinates; `columns` = The transpose. Left empty: only needed when the file has rotated coordinate systems. |
+| `mass_matrix_file` | path |  | Structural mass matrix of the finite element run that gave the modes. With it the station loads include the inertia of the structure (net loads). Accepted: Nastran OUTPUT4 with MGG or MGH, DMIG cards, or an Abaqus mass matrix. Same units as the structure file. Config syntax: `mass_matrix_file mgg.op4` |
+| `mass_matrix_name` | str |  | Which matrix to use when the file holds several. Empty: MGG, then MGH, else the only one. Config syntax: `mass_matrix_name MGG` |
+| `modal_matrices_file` | path |  | Generalized mass, stiffness and damping matrices (Nastran SMHH, SKHH, SBHH as OUTPUT4 or DMI), one row and column per mode of the structure file. Each one given replaces the values that came with the modes, for example after a change of fuel or stores. Config syntax: `modal_matrices_file smhh.op4` |
+| `mode_stress_file` | path |  | Element stresses of each mode, from the program that gave the modes: a Nastran .f06 with STRESS or FORCE output, DMI cards, or a text table. With it element stresses can be computed for imported modes. Config syntax: `mode_stress_file modes.f06` |
+| `op2_backend` | str |  | Reader used for Nastran OP2 files. Choices: `auto` = Native reader, the pyNastran package for variants it does not read; `native` = Native reader only; `pynastran` = pyNastran package. |
+| `tsd_panel_loads` | bool |  | Move the TSD pressure onto the aerodynamic panels so that force, moment and modal work are kept. |
+| `tsd_increment` | str |  | Names of the surfaces of a panel-method (DLM / ZONA6) case that get the difference between a TSD solution with thickness and one without, for example wing or wing,tail:naca0006. Join the panels of a cranked wing with a plus sign: inner+outer. Wings with dihedral and vertical tails work too; draw each surface from its root to its tip. |
+| `tsd_beta` | float |  | Sideslip of the steady transonic flow [deg], positive with the wind from the right. It loads a vertical tail and wings with dihedral. Full-span models only. |
+| `tsd_interaction` | bool |  | Solve the pressure of the corrected surfaces together with the other surfaces and bodies. Needed for full-span and antisymmetric models. |
+| `tsd_interaction_rank` | int |  | Largest number of coupling shapes kept per surface. All of them when empty. |
+| `mach` | float | `0` | Free-stream Mach number. |
+| `bref` | float |  | Reference semi-chord [m] (half the mean aerodynamic chord); it only scales the reduced frequency, so flutter speeds do not depend on it as long as the largest reduced frequency still covers the frequencies of interest. Left empty: half the mean aerodynamic chord of the lifting surfaces. |
+| `symmetry` | str | `none` | Symmetry condition of the model about the y = 0 plane. Choices: `none` = Full model: the whole wing or aircraft is modelled; `symmetric` = Half model, mirrored about the y = 0 plane: pitch, plunge, symmetric gusts and flap motions; `antisymmetric` = Half model with the opposite mirror: roll, aileron and lateral motions. |
+| `ground_height` | float |  | Height [m] of the plane z = 0 of the model above flat ground (an image of the aircraft below the ground is added). Free air when empty. |
+| `control_hinge_axis` | str |  | How a control-surface deflection is applied to the lifting surface. Choices: `streamwise` = The streamwise slope change equals the deflection angle; `hinge` = Rotation about the swept hinge line. |
+| `kmax` | float | `2` | Largest reduced frequency of the aerodynamic table. |
+| `nk` | int | `20` | Number of reduced-frequency points of the aerodynamic table. |
+| `k_list` | list |  | Explicit list of reduced frequencies of the aerodynamic table. Config syntax: `k_list 0, 0.1, 0.2` |
+| `spline` | str | `auto` | How structural displacements are interpolated onto the aerodynamic boxes. Choices: `auto` = Chosen from the structure model; `ips` = Infinite-plate spline of the structural nodes over the aerodynamic boxes; `fps` = Finite-plate spline: like the infinite plate, with free edges, so the wing curls less beyond the outer structural nodes (tip, leading and trailing edge); `tps` = The same function as ips (thin plate); the name of METH TPS in a Nastran deck; `rbf` = The same function as ips (radial basis functions with the thin-plate kernel); `beam` = Beam spline along the elastic axis of a stick model; `legacy` = Inverse-distance four-corner interpolation of the original Fortran program; `volume` = Three-dimensional spline: one interpolation for wings, fins, winglets and T-tails together. Left empty: chosen from the structure model. |
+| `spline_scope` | str |  | Whether one spline covers all lifting surfaces or one spline per surface. Choices: `global` = One spline over all lifting surfaces; `surface` = One spline per lifting surface, on the structural nodes lying on that panel (multi-panel, canted or vertical surfaces). Left empty: one per surface when every surface has its own structural nodes, else one for all. |
+| `spline_parts` | str |  | Whether a flap or aileron that hangs on a hinge line of the finite element model gets its own spline. Choices: `separate` = A flap or aileron that hangs on the wing by springs or hinge links gets its own spline; `joined` = One spline over the wing and the flap; the slope jump at the hinge is smeared. |
+| `spline_tol` | float |  | Largest distance of a node from the panel plane, as a fraction of the mean chord. |
+| `spline_nodes` | int |  | Largest number of structural nodes used per surface. |
+| `align_controls` | bool |  | Move the box edges of surfaces that have controls onto the hinge line and the control ends (the box counts may change by a few boxes). |
+| `align_wakes` | str |  | Whether a surface behind another one gets its span divisions from the wake of the front surface (the number of boxes may change). Choices: `auto` = Box edges follow the wake of the surface in front where a trailing vortex would pass close to the middle of a box; `yes` = Box edges always follow the wake of the surface in front; `no` = Keep the span divisions as given; a warning names the surfaces whose load is not reliable. |
+| `spline_bulk` | path |  | spline_scope surface + structure nastran: Nastran bulk file (or ZAERO deck: SPLINE1/2 + PANLST + SET1 / SETADD + ATTACH) whose SPLINE1/2/4 + SET1 cards give the structural grids of each surface; a surface whose name ends in the CAERO1 / CAERO7 id uses exactly those grids (>= 3, not on a line): the id is the digits after the last '_' (bl15_78001), or the trailing digits of a name without '_' (caero1001).  Several splines on one panel keep their box ranges, and ATTACH boxes move rigidly with their grid, when the surface has the panel's box counts. |
+| `aero_method` | str | `auto` | Aerodynamic theory used for the unsteady forces. Choices: `auto` = Chosen from the model and the Mach number: wing-body panels with a fuselage below Mach 1, flat-surface DLM otherwise, sonic panels at Mach 1 exactly, supersonic panels above Mach 1 (both with the bodies); `dlm` = Doublet-lattice method on flat lifting surfaces, Mach below 1; `zona6` = Wing-body panel method: DLM wings and three-dimensional body panels, Mach below 1; `tsd` = Transonic small-disturbance aerodynamics (shocks and thickness), Mach below 1; `uvlm` = Linearised unsteady vortex-lattice method, Mach 0; `machbox` = Mach-box method, supersonic; `piston` = Piston theory, high supersonic Mach numbers; `zona7` = Supersonic constant-pressure panels for interfering, non-coplanar surfaces and bodies, Mach above 1; `sonic` = The same panels with the linear theory of Mach 1 exactly, for thin wings (no shocks, no thickness); `strip` = Strip theory: two-dimensional Theodorsen forces on each spanwise strip of boxes, Mach below 1. No tip loss, no downwash of one surface on another, no sweep effect. Left empty: chosen from the model and the Mach number. |
+| `mode_symmetry` | str |  | Which modes of a full-span structure to keep when the aerodynamic model is a symmetric or antisymmetric half model. Choices: `auto` = Keep only the modes whose parity about y = 0 matches the symmetry condition; `sym` = Keep only the symmetric modes; `anti` = Keep only the antisymmetric modes; `all` = Keep every mode. Left empty: the modes matching the symmetry condition. |
+| `body_auto` | bool |  | Turn the generated fuselage plates into one closed three-dimensional body fitted to the fuselage nodes. |
+| `body_n_axial` | int |  | Axial panel rows of each body. |
+| `body_n_circ` | int |  | Panels around each body section (half as many on a symmetric half model). |
+| `machbox_nx` | int |  | Number of Mach boxes along the root chord. |
+| `zona7_control` | str |  | Chord fraction at which the supersonic panels satisfy the boundary condition. Suggestions: `auto` = Chosen per strip from the leading-edge Mach number (or a chord fraction in (0, 1]). Left empty: chosen from the leading-edge Mach number. |
+| `piston_sides` | int |  | 2 for a wing with flow on both faces, 1 for a panel with flow on one face (first and second order only). |
+| `piston_order` | int |  | Order of piston theory (1, 2 or 3; 3 includes section thickness). Nastran CAERO5 NTHRY 0 / 1 / 2 = order 3 with piston / van_dyke / van_dyke_sweep coefficients; the CAERO5 cards of an aero deck set them. |
+| `piston_coefficients` | str |  | Pressure-coefficient set of third-order piston theory (Nastran CAERO5 NTHRY 0 = piston, 1 = van_dyke, 2 = van_dyke_sweep). Choices: `piston` = Classical piston-theory pressure coefficients, independent of sweep (Nastran CAERO5 NTHRY 0); `van_dyke` = Van Dyke second-order coefficients without sweep correction (NTHRY 1); `van_dyke_sweep` = Van Dyke second-order coefficients with the sweep correction of each box (NTHRY 2). |
+| `thickness_section` | list |  | Airfoil thickness shape of every lifting surface for the supersonic panel method and third-order piston theory; flat (no thickness) when empty. The word deck takes it from the PAFOIL7 cards of a ZAERO deck. Body plates stay flat; bodies keep the linear theory. Config syntax: `thickness_section naca65a004  (or: biconvex, 0.04 \| wedge, 0.04 \| bevel, 0.04, 0.2 \| a file of x/c, z/c \| deck)` |
+| `thickness_alpha` | float |  | Mean incidence of the third-order thickness term [deg]. |
+| `thickness_sweep` | str |  | How the section thickness is related to the sweep of the boxes. Choices: `normal` = Two-dimensional thickness relation in the plane normal to the box sweep line; `streamwise` = Free-stream Mach number and streamwise slope. |
+| `wake_chords` | float |  | Wake length in reference chords. |
+| `strip_theodorsen` | str |  | Lift-deficiency function of the strips: Theodorsen's exact function or the Jones approximation. Choices: `exact` = Theodorsen's function computed exactly; `jones` = W. P. Jones' two-term approximation of Theodorsen's function (as MSC Nastran example HA145D). |
+| `tsd_thickness` | str |  | Section thickness of the transonic mean flow. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name, a bi-convex section or a section file). |
+| `tsd_camber` | str |  | Camber line of the transonic mean flow. Suggestions: `flat` = No camber (or a NACA mean line or a section file). |
+| `tsd_sections` | str |  | Airfoil sections of the transonic mean flow at span stations, as pairs of span fraction (0 at the root, 1 at the tip) and section (a section file or a NACA name); they are blended linearly in between. Gives thickness and camber, so the thickness profile and the camber line are not given as well. The word deck takes the sections from the PAFOIL7 cards of a ZAERO deck. |
+| `tsd_mean_file` | path |  | Text file with the steady flow around the whole configuration from a CFD run: a line 'mach 0.85', a line with the column names x y z cp, then the points. The transonic unsteady pressures are computed about this flow, so its shocks and its interference are used. Sections, angle of attack and boundary layer are part of the file and are not given. A PLOT3D solution file (Q) can be given instead, together with its grid file. |
+| `tsd_mean_grid` | path |  | Grid file of a PLOT3D solution. Text, Fortran unformatted and C binary files, single or multi block, with or without IBLANK are recognised. Leave it empty for a text file of points. |
+| `tsd_mean_axes` | str |  | Which axis of the CFD file points along x (aft), y (right) and z (up) of this model. For a CFD model with y up: x -z y. |
+| `tsd_mean_scale` | float |  | Length of one unit of the CFD file [m]: 0.001 for millimetres, 0.0254 for inches. |
+| `tsd_mean_shift` | vec |  | Position of the origin of the CFD file in this model, x, y, z [m]. |
+| `tsd_alpha` | float |  | Mean incidence of the transonic flow [deg]. |
+| `nchord` | int |  | Number of chordwise aerodynamic boxes of the automatic surface. |
+| `nspan` | int |  | Number of spanwise aerodynamic boxes of the automatic surface. |
+| `tsd_reynolds` | float |  | Adds a turbulent boundary layer and wake at this Reynolds number: the shock moves forward and gets weaker, the lift drops a little. Leave it empty for inviscid flow. |
+| `tsd_reynolds_length` | float |  | Length the Reynolds number is based on [m]. The root chord when empty. |
+| `tsd_transition` | float |  | Fraction of the chord where the boundary layer turns turbulent (the trip strip in a test). 0.05 when empty. |
+| `tsd_static_q` | float |  | The wing bends and twists under its own lift at this dynamic pressure [Pa]; the transonic flow is then solved on that shape. Use the pressure of the flutter point or of the flight condition. Leave it empty for the rigid shape. |
+| `tsd_edge_quadrature` | bool |  | Include the short intervals at the leading and trailing edge when the unsteady TSD pressure is integrated. |
+| `tsd_coefficients` | str |  | Set of coefficients in the transonic small-disturbance equation. Choices: `classic` = Classic small-disturbance equation; `ames` = Modified equation with the swept-flow terms, NASA Ames coefficients; `nlr` = Modified equation with the swept-flow terms, NLR coefficients. For swept wings with shocks. |
+| `tsd_flux_scheme` | str |  | How the streamwise flux switches between subsonic and supersonic flow. The forced pitch needs Engquist-Osher; it also converges close to Mach 1, where Murman-Cole may not. Choices: `murman` = Murman-Cole type switching; `eo` = Engquist-Osher splitting (smooth switching at the sonic line). |
+| `tsd_conservative_thickness` | bool |  | Integrate the thickness flux over the cell faces, the nose included. |
+| `tsd_gamma` | float |  | Ratio of specific heats of the test gas: 1.4 for air, lower for heavy gases of wind tunnels (default 1.4). |
+| `tsd_far_growth` | float |  | largest cell growth ratio of the stretched TSD far-field grid (> 1): the outboard, normal, upstream and downstream point counts are raised until it holds, so a large far field (high aspect ratio) keeps resolved outer cells. Default: the point counts as given. |
+| `tsd_far_cell` | float |  | largest outer cell of the stretched TSD far-field grid in root chords (default 1.5; 0 = no limit): the point counts are raised until the last cell is that small. The default leaves the default-size domain (aspect ratio up to about 3) as it is and fixes high-aspect-ratio wings, whose 20-chord normal extent otherwise ends in 4-chord cells (flat plate, aspect ratio 20, k = 0.6: 49 % -> 1.5 % against the doublet lattice). |
+| `tsd_section2d` | bool |  | true two-dimensional TSD section: a rectangular unswept strip closed by a symmetry wall at both span ends (tsd_ny points across it, GAFs integrate over its width); the flow is independent of y (default false). |
+| `tsd_nx` | int |  | TSD grid points chordwise on the wing (default 24). |
+| `tsd_le_refine` | float |  | how many times finer the TSD chordwise grid is at the leading edge than on average (default 1: equal cells); the cells grow by 15 % each up to one common size, the number of points stays tsd_nx. For thin round noses at incidence, whose suction peak equal cells miss. |
+| `tsd_ny` | int |  | TSD grid points spanwise on the half wing (default 10). |
+| `tsd_nz` | int |  | TSD grid points normal to the wing (default 22). |
+| `tsd_n_up` | int |  | TSD upstream grid points (default 12). |
+| `tsd_n_down` | int |  | TSD downstream grid points (default 14). |
+| `tsd_n_out` | int |  | TSD outboard grid points (default 10). |
+| `tsd_x_up` | float |  | TSD upstream extent in root chords (default 4). |
+| `tsd_x_down` | float |  | TSD downstream extent in root chords (default 6). |
+| `tsd_y_out` | float |  | TSD outboard extent beyond the tip in root chords (default max(3, 1.5 semispan/chord)). |
+| `tsd_z_top` | float |  | TSD normal far-field distance in root chords (default max(3, 2 semispan/chord)). |
+| `tsd_tol` | float |  | TSD steady relative residual tolerance (default 1e-9). |
+| `tsd_maxiter` | int |  | TSD steady Newton iteration limit (default 40). |
+| `tsd_ptc` | bool |  | TSD pseudo-transient recovery when Newton fails (default true). |
+| `tsd_ptc_maxiter` | int |  | TSD recovery iteration limit (default 150). |
+| `tsd_pml` | bool |  | TSD absorbing far-field layer for nonzero frequency (default true). |
+| `tsd_pml_frac` | float |  | Share of the outer flow domain taken by the absorbing layer (between 0 and 1). |
+| `tsd_pml_sigma` | float |  | Strength of the absorbing layer that keeps outgoing waves from being reflected. |
+| `gaf_save` | path |  | Save the aerodynamic (GAF) tables of this run to a file for reuse. |
+| `gaf_file` | path |  | Read the aerodynamic (GAF) tables from this file instead of computing them. |
+| `gaf_mach_interp` | str |  | What to do when the stored tables do not hold the requested Mach number. Choices: `none` = Error when the stored tables do not hold the Mach number; `linear` = Interpolate linearly in Mach between the two bracketing stored Mach numbers. |
+| `qhh_file` | path |  | Nastran generalized aerodynamic matrices as the GAF table: OUTPUT4 file, binary (dense / sparse / BIGMAT, either byte order) or formatted dense, with QHH001, QHH002 ... (one nm x nm matrix per k; Q0000001 ... when nk > 999) and optional QHG001 ... (gust column), or one QHHL / QHH of nm x nm*nk (k blocks side by side, qhh_k_list order; Nastran's MKAERO1 order for one Mach). Q per unit dynamic pressure, k = omega bref / V: bref = REFC / 2. The OUTPUT4 reader is checked against Nastran-written files; the QHH block layout against FLAAP's own export only. Same models as gaf_file (default: not used). |
+| `qhh_k_list` | list |  | qhh_file: reduced frequencies of the QHH matrices in file order, k = omega bref / V with the bref of this config (required with qhh_file). Config syntax: `qhh_k_list 0.0, 0.05, 0.1, 0.2` |
+| `qhh_mach` | float |  | qhh_file: Mach number of the QHH matrices; must equal mach (default: mach). |
+| `gaf_replace_file` | path |  | your own generalized aerodynamic matrices in place of the computed ones; what the file does not hold stays computed. One file or several, separated by commas: OUTPUT4 (binary or text) or DMI cards with the names of ZAERO (QHHS0102 = symmetric, Mach number 1, reduced frequency 2; A = antisymmetric) or of Nastran (QHH002), QHH = modes x modes, QHC = modes x control surfaces, QHG = gust; or a text table gaf with the columns mach k row column re im for single entries (row / column: number of the mode, or the name of a control surface, or gust). Generalized force = q Q eta, exp(+iwt), k = omega bref / V, controls per radian, gust per w_g / V at the gust reference point; modes and units of the structure file. Pressures and loads found from them stay computed (default: not used). Config syntax: `gaf_replace_file qhc.op4` |
+| `gaf_replace_k` | list |  | gaf_replace_file with matrix names: the reduced frequencies of the numbers 1, 2, ... in the names (ZAERO puts k = 0 first when its list has no zero). Config syntax: `gaf_replace_k 0, 0.1, 0.3` |
+| `gaf_replace_mach` | list |  | gaf_replace_file with matrix names: the Mach numbers of the numbers 1, 2, ... in the names (default: number 1 is the Mach number of the run). Config syntax: `gaf_replace_mach 0.6, 0.8` |
+| `aero_cache` | path |  | directory of an on-disk aerodynamic cache (relative to the config; auto / true / on = aero_cache next to output_dir): DLM influence matrices D(k) keyed by aero mesh, symmetry, Mach and bref, and GAF tables of sonic / zona7 / machbox / piston / tsd keyed by aero mesh, mode shapes, modal model, Mach, bref, k list and every aero key; a changed input gives a new key, so nothing stale is reused (default: no cache). |
+| `aic_correction` | str |  | How the aerodynamic influence matrix is corrected to a target steady loading. Choices: `none` = No correction; `pressure` = Scale the pressure coefficients to the target loading; `downwash` = Scale the downwash to the target loading; `additive` = Carry the steady increment unchanged to every frequency. |
+| `aic_correction_source` | str |  | Where the target loading of the correction comes from. Choices: `file` = Target loading read from a file; `tsd` = Target loading from the transonic steady solution of the planform. |
+| `aic_correction_file` | path |  | AIC-correction target file (kind aic_correction_target): table boxes (mach, box, dcp_alpha) and/or table strips (mach, surface, eta or y, cl_alpha, x_cp or cm_alpha) per unit of aic_correction_motion: per radian of the angle of attack, sideslip or control deflection, or per unit generalized coordinate of a mode; key alpha_deg a = the values are those at a degrees, key amplitude q = at the amplitude q of the motion; rows of several Mach numbers allowed, the set at mach is used. |
+| `aic_correction_motion` | str |  | The motion that gives the loading in the target file. Left empty: pitch (angle of attack). |
+| `aic_correction_modes` | str |  | The motions whose aerodynamics are corrected. Left empty: every motion. |
+| `aic_correction_level` | str |  | How closely the corrected loading follows the target. Choices: `box` = Every box matches its target pressure exactly; `strip` = Fit the sectional lift slope and centre of pressure of each strip. |
+| `aic_correction_min` | float |  | lower limit of the correction factors W (default 0.2); factors at a limit are reported in aic_correction.txt and as a warning. |
+| `aic_correction_max` | float |  | upper limit of the correction factors W (default 5). |
+| `aic_correction_thickness` | str |  | Section thickness of the transonic target solution. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name or a bi-convex section). |
+| `aic_correction_tsd_grid` | list |  | aic_correction_source tsd: TSD grid points chordwise, spanwise, normal on the wing (default 24, 10, 22, as tsd_nx / tsd_ny / tsd_nz). |
+| `aic_correction_unsteady` | str |  | Whether the correction factors depend on frequency. Choices: `none` = Real factors from the steady target, the same at every frequency; `linear` = Complex factors fitted to an unsteady target, linear in frequency. |
+| `aic_correction_k_list` | list |  | aic_correction_unsteady linear with aic_correction_source tsd: reduced frequencies k = omega bref / V of the TSD harmonic target, increasing, >= 0 (required there). Config syntax: `aic_correction_k_list 0.0, 0.05, 0.1, 0.2` |
+| `aero_derivative_area` | float |  | Wing area S that the given stability derivatives were divided by, of the complete aircraft [m^2]. Empty: the reference area of this run. |
+| `aero_derivative_chord` | float |  | Chord c of the given pitching moments and pitch-rate derivatives [m]. Empty: the reference chord of this run. |
+| `aero_derivative_span` | float |  | Span b, tip to tip, of the given rolling and yawing moments and of the roll- and yaw-rate derivatives [m]. Empty: the reference span of this run. |
+| `aero_derivative_point` | list |  | Point x, y, z [m] about which the given moments were measured. Empty: the reference point of this run. Config syntax: `aero_derivative_point 3.2, 0, 0.1` |
+| `body_method` | str |  | How the bodies are modelled: potential flow (panels or line doublets) or slender-body theory (a pointed nose carries the lift, a cylinder behind it none). Choices: `zona6` = Potential flow: closed body of source panels below Mach 1 (no net lift on a closed body), line doublets on the body axis from Mach 1 up; `slender` = Slender-body theory: lift where the section area grows (a pointed nose, none on a cylinder), no Mach correction; below Mach 1 no wing-body interaction. |
+| `body_thickness` | str |  | Above Mach 1 with ZONA7: whether the lift of the bodies includes the flow that their thickness makes (shock-expansion method). It adds lift behind the nose of a long body; use it from Mach 3 up. Choices: `off` = Linear theory: the better choice below Mach 3. Above, too little lift on a long cylinder behind a nose; `shock_expansion` = Second-order shock-expansion method: lift of the thick body behind its bow shock (round bodies, from Mach 3). |
+| `body_caps` | str |  | Whether a blunt body end is closed by flat panels. Choices: `auto` = Built-in body shapes and radius profiles closed at a blunt end; section tables open (ZAERO SEGMESH); `yes` = Close every blunt body end with flat panels; `no` = Leave every body end open. |
+| `body_wake` | str |  | What the flow does behind the blunt rear end of a body (a store or missile with a cut-off tail, an engine nozzle). Needs no change for bodies with a pointed tail. Choices: `none` = No wake: the flow closes behind the body, so a blunt base loses most of the lift of the nose; `tube` = The flow separates at the base edge and leaves it as a tube (ZAERO PBODY7 wake). |
+| `body_carry_load` | bool |  | Slender-body bodies: put the load of the carry-through wing boxes on the body (the lift the wing carries over to the body); off keeps only the continued circulation. |
+| `body_carry` | str |  | Add the part of a wing inside the body when its root is at the body side, so the wing lift is carried across the body. Choices: `none` = Lifting surfaces as given; `auto` = Add the carry-through surface inside the body for a wing whose root sits at the body side. |
+| `speed_of_sound` | float |  | Measured speed of sound [m/s], for a wind-tunnel gas. The speed and the Mach number are compared with it. From the altitude when empty. |
+| `density` | float |  | Air density [kg/m^3]; takes the place of the altitude. |
+| `altitude` | float |  | Altitude in the standard atmosphere, or in the atmosphere table when one is given [m]. |
+| `velocities` | list |  | Flight-speed sweep: first speed, last speed and number of speeds [m/s]. Config syntax: `velocities 10, 300, 146` |
+| `velocity` | float |  | Flight speed [m/s]. |
+| `nlag` | int | `4` | Number of Roger lag terms of the rational approximation of the aerodynamics. |
+| `methods` | list |  | Flutter solution methods to run side by side. |
+| `weak_crossing_g` | float |  | A branch whose damping stays this close to the structural value over the whole sweep is flagged as a weak crossing, for sensitivity review. |
+| `control` | str |  | Control surface used for trim, maneuver or control effectiveness. The names refer to the controls defined in the case. |
+| `nz_limit` | float | `2.5` | Limit load factor of the checked maneuver. |
+| `amplitude_deg` | float |  | Control deflection [deg], positive trailing edge down (a deck control: about its hinge axis). |
+| `command_table` | list |  | Control command against time: time [s] and angle [deg] pairs (nose-up is negative). Config syntax: `command_table 0, 0, 0.5, -2, 1.0, 0` |
+| `actuator` | list |  | Actuator transfer function a0 / (s^3 + a2 s^2 + a1 s + a0); empty means the command acts directly. Config syntax: `actuator 394800, 12750, 188` |
+| `t_end` | float |  | simulation end time [s]. |
+| `dt` | float |  | time step [s]. |
+| `v_a` | float |  | Design maneuvering speed [m/s] (true airspeed at the analysis density). |
+| `checked_direction` | str |  | Which direction of the checked maneuver to run. Choices: `nose_up` = Pull up to the limit load factor; `nose_down` = Push over to zero g; `both` = Both directions. |
+| `maneuver_method` | str |  | How the response to the control motion is solved: time integration of the fitted state space, or a Fourier transform directly on the tabulated aerodynamic forces (no fit; the aircraft must be stable). Choices: `rfa` = Time integration of the state space with the rational fit; `direct` = Fourier transform on the tabulated aerodynamic forces, no rational fit. |
+| `gaf_interp` | str |  | maneuver_method direct: interpolation of Q(k) between the tabulated k: cubic (default) \| linear. Choices: `cubic` = Cubic spline through the tabulated reduced frequencies; `linear` = Straight lines between the tabulated reduced frequencies. |
+| `control_limits` | list |  | Available deflection of the pitch control: control name, minimum and maximum [deg]. The names refer to the controls defined in the case. Config syntax: `control_limits elevator, -25, 20` |
+| `modes_select` | list |  | Mode numbers (counted from 1) to keep in the solution; the others are left out. Only the rigid-body modes: a rigid aircraft. Config syntax: `modes_select 1, 2, 4` |
+| `modes_omit` | list |  | Mode numbers (counted from 1) to leave out of the solution. Config syntax: `modes_omit 3` |
+| `span_stations` | int | `10` | Number of automatic spanwise load stations on the main wing (0 = none). |
+| `animation` | bool | `true` | write figures/anim_*.gif of the deformed structure (needs plots and Pillow). |
+| `aero_deck` | path |  | trim (every mode), gust, maneuver, transient, flutter, ase (general plant) + structure nastran: Nastran SOL 144 / 145 / 146 deck whose aero cards define the aero model (flaap.io.nastran_aero): CAERO1 / PAERO1 / AEFACT panels, SPLINE1 (surface) / SPLINE2 (beam) / SPLINE4 (surface spline on an AELIST, METH IPS / TPS / FPS / RIS) / SPLINE5 (beam on an AELIST, modelled as the SPLINE2 beam spline: an approximation) / SPLINE6 (finite surface, modelled as a finite plate that follows the grid displacements and rotations) / SPLINE7 (finite beam, modelled as the SPLINE2 beam spline) + SET1 / SPLINE3 (constraint equations of single boxes, or of the points of a CAERO3), CAERO2 / PAERO2 bodies (-> bodyN bodies of the aero method: source panels below Mach 1, line doublets from Mach 1 up; their SPLINE grids -> body_gridsN), CAERO4 / PAERO4 strips with aero_method strip, CAERO5 / PAERO5 with piston (thickness integrals, mean incidence and NTHRY of the cards), CAERO3 / PAERO3 with machbox / zona7 / sonic; their control surfaces too (CAOC of PAERO4 / PAERO5, turned by SPLINE3 COMP 6; NCTRL 1 / 2 of PAERO3, moved by the points of LISTC1 / LISTC2), AESURF / AELIST controls, AELINK (by TRIM id / ALWAYS; u_D + C u_I = 0; several independents or ANGLEA, SIDES and rates with aero_deck_trim), GUST X0 (gust_x0 deck), ZAERO input deck (AEROZ / CAERO7 / BODY7 cards; flaap.io.zaero_deck): ACOORD, CAERO7 / PAFOIL7 camber (its thickness with thickness_section deck / tsd_sections deck), BODY7 / SEGMESH, PANLST1 / 2 / 3, SPLINE1 / 2 / 3 / 0, ATTACH, AESURFZ, AESLINK, TRIM / TRIMVAR; structure_file is then the .f06 or bulk deck of the FE model; AERO / AEROS reference values (S, c, b, moment reference RCSID -> rigid_body_ref, REFC / 2 -> bref unless given, SYMXZ -> symmetry; with SYMXZ not 0 the config may choose symmetry symmetric or antisymmetric), DMI W2GJ jig incidence; a rotated AERO / AEROS ACSID puts the case in that aero frame (the structure is moved with it); the TRIM / AESTAT cards are logged as the equivalent FLAAP keys.  The structure is the deck itself or the .f06 of its eigenvalue run (+ bulk_file for the GRIDs); the SET1 grids are looked up in it by id.  Replaces surfaceN / auto planforms and the spline keys.  Aero cards FLAAP does not model stop the run (unsupported_cards ignore to run without them); output / monitor cards are listed as skipped; the FLUTTER card is read on request (aero_deck_flutter), so are the ZAERO ASE control system (aero_deck_ase, route ase) and GLOADS / CGUST (aero_deck_gloads, route gust), without that key Mach, density and the velocities are the config's; MONPNT1 + AECOMP / AECOMPL are computed as monitor outputs by the gust, maneuver and trim routes (key monitor_points). |
+| `loads_hull_sets` | bool |  | export external net loads at bending/torsion hull vertices of discrete gust or maneuver histories. |
+| `loads_all_sets` | bool |  | export external net loads at all discrete gust or maneuver peaks of every method and component. |
+| `loads_all_gradients` | bool |  | recover net loads for all sampled discrete gust gradients. |
+| `loads_output` | bool |  | net structural loads files (flaap.loads_net): gust -> loads_gust.txt / loads_turbulence.txt (station load histories of every method, peaks with their time and the correlated loads, +/- envelope, sigma / N0 / correlation coefficients / equal-probability ellipses), trim -> loads_trim.txt (aero + inertia nodal loads, equilibrium residual), maneuver / transient -> loads_<run>.txt (peaks and correlated loads of every loads_method, method comparison). Net = aerodynamic + inertia (-M Phi eta'', rigid-body and n_z g included) from the FE mass of the structure (FLAAP FE, re-oriented FE, Nastran bulk-deck FE with CONM2); a modal-only import (.f06) gives the aerodynamic part, labelled aero (default false). |
+| `loads_method` | str |  | How net structural loads are recovered from the dynamic response. Choices: `fsm` = Force summation: box forces plus nodal inertia; `mdm` = Mode displacement method; `mam` = Mode acceleration method; `all` = All three and their comparison. |
+| `critical_load_sets` | bool |  | loads_output: write net nodal load sets loads_set_<station>_<Fz\|Mb\|Mt>_<max\|min>.bdf (Nastran FORCE/MOMENT, structure nastran) or .inp (ccx *CLOAD) at the time of each extreme (gust discrete or maneuver; continuous: the correlated equal-probability set); trim: loads_set_net_static. The inertia part is written as explicit nodal forces (no GRAV card). Needs a structure with nodal mass (default false; trim true). |
+| `monitor_points` | str |  | Nastran monitor points of the structure / aero deck (structure nastran bulk deck, aero_deck): auto computes every MONPNT1 with its AECOMP / AECOMPL (SET1 grids: box forces moved onto the grids by the spline transpose + inertia of the grids; CAERO / AELIST: box forces) about the monitor point in its CD frame, written as <name>.<comp>.aero / .inertia / .total to the time histories and monitors_<run>.txt (gust, maneuver, trim static); off skips them. MONPNT2 remains unsupported. structural MONPNT3 (SMAD) / MONDSP1 use separate CSV files (default auto). |
+| `initial_trim` | path |  | The loads of a gust, a maneuver or a transient are changes from the flight before it. Give the config file of that flight (static trim of the same aircraft at the same speed and density): its station loads are added and the total loads are written as well. Needs at least one load station. Config syntax: `initial_trim config_level_flight.txt` |
+| `element_stress` | bool |  | Recover the element stresses: the finite element model is solved for the aerodynamic, inertia and applied loads together. In a response over time each element is given at the instant of its largest stress. |
+| `stress_allowable` | float |  | Allowable stress [Pa]; the margin of safety is allowable over largest stress minus one. |
+| `stress_outputs` | list |  | Results of single elements to keep over time, as elementID.result, such as element110.von_mises. Empty: the largest stress of each kind of element. |
+| `atmosphere_file` | path |  | Air of the altitudes from a file instead of the standard atmosphere: one line per altitude with altitude [m], speed of sound [m/s], density [kg/m^3] and temperature [K], or a ZAERO deck with one ATMOS card. Values between the rows are interpolated: give a row at every altitude where the temperature gradient changes (11 km in the standard atmosphere). |
 
 ## Route `tsd`
 
@@ -547,66 +1523,206 @@ Transonic small-disturbance solver (nonlinear steady flow with thickness, camber
 
 | key | type | default | description |
 |---|---|---|---|
-| `structure` | str | `goland` | goland \| goland_ctrl \| agard445 \| demo_aircraft \| plate \| nastran \| ansys \| openradioss \| openradioss_eig \| calculix \| geometry \| stl \| gmsh \| legacy |
-| `structure_file` | path |  | modal result file: .f06 (nastran), ANSYS modal text, OpenRadioss starter deck, Radioss /EIG mode VTK folder / <run>A001.vtk / engine listing (openradioss_eig), CalculiX *FREQUENCY .frd (calculix), STL/STEP (geometry), gmsh .geo/.msh/STEP (gmsh), legacy input directory |
-| `bulk_file` | path |  | Nastran bulk file with GRID cards (if not echoed in the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses) |
-| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing) |
-| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd) |
-| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI) |
-| `nmodes` | int | `4` | number of structural modes |
-| `damping` | float | `0` | modal damping ratio zeta |
-| `length_scale` | float | `1` | multiply coordinates (e.g. 0.0254 for inch -> m) |
-| `mass_scale` | float | `1` | multiply generalized masses |
-| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones |
-| `nelem` | int |  | Goland beam elements |
-| `plate_root_le` | vec |  | plate root leading edge x, y, z |
-| `plate_root_chord` | float |  | plate root chord |
-| `plate_tip_le` | vec |  | plate tip leading edge x, y, z |
-| `plate_tip_chord` | float |  | plate tip chord |
-| `plate_nchord` | int | `8` | plate FE elements chordwise |
-| `plate_nspan` | int | `12` | plate FE elements spanwise |
-| `thickness` | float | `0.002` | plate / shell thickness [m] |
-| `material` | str | `aluminum` | aluminum \| steel \| titanium \| cfrp_quasi \| custom |
-| `young` | float |  | Young's modulus [Pa] |
-| `poisson` | float |  | Poisson ratio |
-| `material_density` | float |  | material density [kg/m^3] |
-| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none |
-| `fe_type` | str | `shell` | geometry FE: shell (midsurface) \| solid (tetra) |
-| `mesh_size` | float |  | target FE element size [m] for geometry meshing |
-| `element` | str |  | solid element for geometry FE: tet10 \| tet4 |
-| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp) |
-| `mesh_order` | int |  | gmsh: element order 1 (tri3/quad4/tet4/hex8) \| 2 (tet10) |
-| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll) |
-| `mesh_dim` | int |  | gmsh: mesh dimension 2 (shells) \| 3 (solids); default: highest entity dimension |
-| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads) |
-| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... |
-| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config) |
-| `mach` | float | `0.9` | free-stream Mach number |
-| `bref` | float |  | reference semi-chord b [m] (k = w b / V) |
-| `symmetry` | str | `symmetric` | none \| symmetric \| antisymmetric (about y = 0) |
-| `kmax` | float | `2` | largest reduced frequency in the GAF table |
-| `nk` | int | `20` | number of reduced frequencies |
-| `k_list` | list |  | explicit reduced frequency list |
-| `spline` | str | `auto` | ips \| tps \| rbf \| beam \| legacy |
-| `aero_method` | str | `tsd` | dlm \| tsd \| uvlm (linearised UVLM, M = 0) \| machbox \| piston (supersonic, M > 1) |
-| `machbox_nx` | int |  | Mach box: boxes along the root chord (default 60) |
-| `piston_order` | int |  | piston theory: 1 (4/M) or Van Dyke 2nd order (default 2) |
-| `wake_chords` | float |  | UVLM: wake length in reference chords (default 30) |
-| `tsd_thickness` | str | `naca65a004` | TSD mean flow thickness: flat \| naca65a004 \| nacaMPXX (thickness XX %) \| biconvexXX |
-| `tsd_camber` | str |  | TSD mean flow camber line: flat \| nacaMPXX / nacaMP (NACA 4-digit mean line, e.g. naca2412) |
-| `tsd_alpha` | float |  | TSD mean flow angle of attack [deg]: nonlinear lifting mean flow for the GAFs / flutter (default 0 = symmetric thickness flow) |
-| `nchord` | int |  | default chordwise boxes for preset surfaces |
-| `nspan` | int |  | default spanwise boxes for preset surfaces |
-| `density` | float |  | air density [kg/m^3] (overrides altitude) |
-| `altitude` | float |  | ISA altitude [m] |
-| `velocities` | list | `10, 300, 146` | velocity sweep start, stop, count [m/s] |
-| `velocity` | float |  | analysis velocity [m/s] |
-| `nlag` | int | `4` | Roger RFA lag terms |
-| `methods` | list |  | flutter methods for mode 'all': pk, k, p |
-| `tsd_nx` | int |  | TSD grid points chordwise on the wing |
-| `tsd_ny` | int |  | TSD grid points spanwise on the wing |
-| `alpha` | float |  | mean incidence [deg] of the lifting TSD mean flow (same as tsd_alpha) |
-| `alphas` | list |  | steady TSD incidence sweep start, stop, count [deg]: CL and shock positions vs alpha |
+| `structure` | str | `goland` | How the structural model is obtained: a built-in model, a finite-element model solved here, or the modal results of another program. |
+| `structure_file` | path |  | File that holds the structural model: modal results of another program, a finite-element deck solved here, a CAD or mesh file. |
+| `bulk_file` | path |  | Nastran bulk data with the GRID cards when the .f06 has no bulk data echo (ECHO = NONE): .bdf / .dat, or an .f06 of the same FE model with the echo (default: a bulk file with the same name next to the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses); calculix: the ccx input deck .inp - maps 3-D-expanded shell/beam .frd nodes onto the deck nodes, gives the shell mesh for auto aero and the *BOUNDARY-clamped nodes; nastran_pch / nastran_op2: bulk data with the GRIDs (default: same name next to the .pch / .op2; an OP2 with GEOM1 needs none); abaqus: the flat .inp of the run (default: same name next to the .dat). |
+| `subcase` | int |  | nastran / nastran_pch / nastran_op2: SOL 103 SUBCASE id to read when the file holds several (default: the first); modal mode static: the SUBCASE whose LOAD and SPC sets are solved. |
+| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing). |
+| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd); nastran_pch / nastran_op2: the .f06 of the run for the generalized masses (default: the .f06 next to it). |
+| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI). |
+| `nmodes` | int |  | Number of structural modes used. Left empty: every mode in the file (4 for built-in models and models solved here). |
+| `rigid_modes` | bool |  | Keep the rigid-body modes of a free-free model in front of the elastic ones, for free-flying flutter and body-freedom analysis. |
+| `unsupported_cards` | str |  | What to do with deck cards that change stiffness, mass or constraints but are not modelled by the built-in finite-element solver. Choices: `error` = Stop and name the cards the finite-element model does not handle; `ignore` = Solve without them and warn (the result is then not the deck's model). |
+| `nastran_laminate_shear` | str |  | Transverse shear stiffness for PCOMP and PCOMPG bulk data. Choices: `mean` = Thickness-weighted shear stiffness times 5/6 (much too stiff for sandwich laminates); `energy` = Integrate complementary shear energy under independent unit bending gradients (MSC Nastran Reference Guide ch. 4 formula; default); `parabolic` = Integrate shear energy with a parabolic stress profile through the stack. |
+| `nastran_corner_thickness` | str |  | How the corner thicknesses of a shell element enter the finite-element model. Choices: `mean` = Constant element thickness equal to the mean of the corner thicknesses (stiffness; the mass of a quad follows the corner thicknesses); `interp` = Interpolate the corner thicknesses to the integration points. |
+| `nastran_dampers` | str |  | Whether the viscous damper elements of the deck (CDAMP1, CDAMP2, CVISC, PBUSH B) enter the flutter and response analyses as a full modal damping matrix, added to the damping ratio. Choices: `include` = Use the deck's viscous dampers (CDAMP1, CDAMP2, CVISC, PBUSH B) as a modal damping matrix; `ignore` = Leave the deck's dampers out (only the modal damping ratio applies). |
+| `nastran_reduction` | str |  | Whether the modes come from the full model or from the analysis set of the deck's ASET / OMIT cards. The reduction raises the frequencies a little; use it to repeat a Nastran run that had these cards. Choices: `none` = Modes of the full model, without the reduction cards; `guyan` = Reduce the modes to the analysis set of the ASET / OMIT cards (static condensation), as Nastran does. |
+| `spc_set` | int |  | The SPC set of the deck to apply, when it is not the one its case control selects. A half-model deck can hold a symmetric and an antisymmetric set: one run uses each. |
+| `rigid_body_axes` | list |  | Rigid-body motions (plunge, pitch, roll, surge, lateral, yaw) built from the rigid modes of a free-free model; needed for trim and free-aircraft analyses. |
+| `rigid_body_ref` | vec |  | rigid_body_axes reference point x, y, z [m] (pitch axis; default: the CG found from the rigid modes). |
+| `rigid_hz` | float |  | Modes below this frequency [Hz] count as rigid-body modes. |
+| `rigid_body_shapes` | str |  | How the rigid-body mode shapes are formed. Choices: `ideal` = Exact rigid-body motion; `modes` = Combination of the imported rigid-body modes. |
+| `damping` | float | `0` | Modal damping ratio (fraction of critical) applied to every mode. |
+| `allow_negative_damping` | bool |  | Accept a negative damping ratio (a destabilising damping, for a sensitivity study). |
+| `units` | str |  | Unit system of the structure file; it sets the length and mass scale to convert to SI. Choices: `si` = metre, kilogram, second; `mm_tonne_s` = millimetre, tonne, second; `mm_kg_s` = millimetre, kilogram, second; `cm_g_s` = centimetre, gram, second; `in_lbf_s` = inch, pound-force, second (mass in lbf s^2/in); `ft_slug_s` = foot, slug, second. |
+| `length_scale` | float | `1` | Factor that multiplies the coordinates to give metres (for example 0.0254 for inches); normally set through the unit system. |
+| `mass_scale` | float | `1` | Factor that multiplies the generalized masses to give kilograms; normally set through the unit system. |
+| `struct_mirror` | str |  | Mirror the structure about a coordinate plane before anything else is applied. Choices: `none` = Keep the structure as given; `x` = Mirror about the plane normal to x (front to back); `y` = Mirror about the plane normal to y (left to right); `z` = Mirror about the plane normal to z (up to down). |
+| `struct_rotate` | list |  | Rotate the structure about a coordinate axis by an angle in degrees (right-hand rule), after the mirror. Config syntax: `struct_rotate z, 90  (pairs may be chained: z, 90, x, 180)` |
+| `struct_translate` | vec |  | Shift the structure by dx, dy, dz [m], after scaling, mirror and rotation. |
+| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones. |
+| `measured_frequencies` | list |  | measured (ground vibration test) frequencies that replace the computed ones: mode number, Hz pairs, e.g. '1, 9.60, 2, 38.17'; mode numbers of the modal analysis (model modal). Mode shapes and generalized masses stay, so the modal stiffness follows the test; modes not listed keep the computed value. Static solutions of the FE model itself (element stresses, restrained trim) keep the model's stiffness. Config syntax: `measured_frequencies 1, 9.60, 2, 38.17   # mode, Hz, mode, Hz, ...` |
+| `fe_factors` | list |  | structure nastran with a bulk / run deck only: factors on properties of the deck, applied before the modes are solved (the file is not changed): kind:number, factor pairs, e.g. 'E:1, 1.05, T:3, 0.97'. Kinds: E stiffness and RHO density of a material (MID); T thickness of a shell / shear panel / laminate (PID); A, I, J section of a bar / beam / rod (PID); K spring or bushing (property id, CELAS2: element id); M mass and inertia of a CONM2 (EID). Config syntax: `fe_factors E:1, 1.05, T:3, 0.97` |
+| `nelem` | int |  | structure goland / goland_ctrl / beam only: number of finite elements of the beam model (mesh refinement of the preset; default 20). |
+| `beam_span` | float |  | Length of the cantilever beam from the root along the elastic axis [m]. No default. |
+| `beam_chord` | float |  | Chord of the rectangular aerodynamic planform [m]; the leading edge is at x = 0. No default. |
+| `beam_ei` | float |  | Bending stiffness EI of the beam [N m^2]. No default. |
+| `beam_gj` | float |  | Torsional stiffness GJ of the beam [N m^2]. No default. |
+| `beam_mass` | float |  | Mass per unit length of the beam [kg/m]. No default. |
+| `beam_inertia` | float |  | Pitch inertia per unit length about the elastic axis [kg m]. It must be larger than the mass per length times the squared distance between the centre of gravity and the elastic axis. No default. |
+| `beam_ea` | float |  | Position of the elastic axis as a fraction of the chord behind the leading edge (0 to 1). No default. |
+| `beam_cg` | float |  | Position of the centre of gravity as a fraction of the chord behind the leading edge (0 to 1). Without it the centre of gravity lies on the elastic axis. Left empty: on the elastic axis (no offset). |
+| `beam_sweep` | float |  | structure goland / goland_ctrl / beam only: sweep of the beam's elastic axis [deg], positive aft (default 0).  The beam (Goland: length 6.096 m, Goland section properties normal to the axis; beam: beam_span) and the planform are sheared together: streamwise chord kept, semispan span cos(sweep).  Bending slope beta and twist theta about the axis give the streamwise section rotation theta cos(sweep) - beta sin(sweep) (wash-out aft, wash-in forward: flutter vs divergence). |
+| `plate_root_le` | vec |  | plate root leading edge x, y, z [m]. |
+| `plate_root_chord` | float |  | plate root chord [m]. |
+| `plate_tip_le` | vec |  | plate tip leading edge x, y, z [m]. |
+| `plate_tip_chord` | float |  | plate tip chord [m]. |
+| `plate_nchord` | int | `8` | plate FE elements chordwise. |
+| `plate_nspan` | int | `12` | plate FE elements spanwise. |
+| `thickness` | float | `0.002` | Plate or shell thickness [m]. |
+| `material` | str | `aluminum` | Material of the plate or shell. Choices: `aluminum` = Aluminium alloy; `steel` = Steel; `titanium` = Titanium alloy; `cfrp_quasi` = Quasi-isotropic carbon-fibre laminate; `custom` = Give modulus, Poisson ratio and density. |
+| `young` | float |  | Young's modulus of a custom material [Pa]. |
+| `poisson` | float |  | Poisson ratio of a custom material. |
+| `material_density` | float |  | Density of a custom material [kg/m^3]. |
+| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none. |
+| `clamp_range` | list |  | plate: clamp only the part of the clamp line between two coordinates [m] along it: 'lo, hi' (a partial root fixture; the rest of the root edge is free). |
+| `clamp_spring` | float |  | plate: rotational stiffness of the root fixture [N m/rad per metre of clamp line] for the rotation normal to the clamp line (a compliant fixture); unset = rigid clamp. |
+| `plate_supports` | list |  | plate: support of each edge instead of clamp: pairs of edge (root, tip, le, te or all) and support (free, clamped or simple = deflection held, rotations free), e.g. 'all simple' or 'root clamped, te simple'; an edge not named is free. |
+| `fe_type` | str | `shell` | Kind of finite elements generated from the geometry. Choices: `shell` = Shell elements on the mid-surface; `solid` = Solid tetrahedra. |
+| `mesh_size` | float |  | Target size of the finite elements [m]. Empty: chosen from the size of the geometry. |
+| `element` | str |  | Solid element used for a solid mesh. Choices: `tet10` = Ten-node tetrahedra (quadratic); `tet4` = Four-node tetrahedra (linear, stiff in bending). |
+| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp). |
+| `mesh_order` | int |  | Order of the generated elements. Choices: `1` = Linear elements; `2` = Quadratic elements. Left empty: as in the file. |
+| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll). |
+| `mesh_dim` | int |  | Dimension of the mesh to generate. Choices: `2` = Surface mesh (shells); `3` = Volume mesh (solids). Left empty: the highest dimension in the file. |
+| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads). |
+| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... Config syntax: `group_thickness Skin, 0.003, Spar, 0.005  (group name, thickness [m])` |
+| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config). |
+| `modal_mass` | any |  | Generalized masses of the imported modes: taken from the file when it has them, otherwise 1 (the shapes are then taken as mass-normalised) with a warning. Config syntax: `modal_mass 1.0, 1.0, 1.0  (or: unit, or: file)` |
+| `elastic_min_hz` | float |  | Modes below this frequency [Hz] are rigid-body modes and are dropped unless rigid-body modes are kept. |
+| `unv_cs_matrix` | str |  | How the 3 x 3 coordinate-system matrices of a universal file are stored. Choices: `rows` = Rows are the local x, y, z axes in global coordinates; `columns` = The transpose. Left empty: only needed when the file has rotated coordinate systems. |
+| `mass_matrix_file` | path |  | Structural mass matrix of the finite element run that gave the modes. With it the station loads include the inertia of the structure (net loads). Accepted: Nastran OUTPUT4 with MGG or MGH, DMIG cards, or an Abaqus mass matrix. Same units as the structure file. Config syntax: `mass_matrix_file mgg.op4` |
+| `mass_matrix_name` | str |  | Which matrix to use when the file holds several. Empty: MGG, then MGH, else the only one. Config syntax: `mass_matrix_name MGG` |
+| `modal_matrices_file` | path |  | Generalized mass, stiffness and damping matrices (Nastran SMHH, SKHH, SBHH as OUTPUT4 or DMI), one row and column per mode of the structure file. Each one given replaces the values that came with the modes, for example after a change of fuel or stores. Config syntax: `modal_matrices_file smhh.op4` |
+| `mode_stress_file` | path |  | Element stresses of each mode, from the program that gave the modes: a Nastran .f06 with STRESS or FORCE output, DMI cards, or a text table. With it element stresses can be computed for imported modes. Config syntax: `mode_stress_file modes.f06` |
+| `op2_backend` | str |  | Reader used for Nastran OP2 files. Choices: `auto` = Native reader, the pyNastran package for variants it does not read; `native` = Native reader only; `pynastran` = pyNastran package. |
+| `tsd_panel_loads` | bool |  | Move the TSD pressure onto the aerodynamic panels so that force, moment and modal work are kept. |
+| `tsd_increment` | str |  | Names of the surfaces of a panel-method (DLM / ZONA6) case that get the difference between a TSD solution with thickness and one without, for example wing or wing,tail:naca0006. Join the panels of a cranked wing with a plus sign: inner+outer. Wings with dihedral and vertical tails work too; draw each surface from its root to its tip. |
+| `tsd_beta` | float |  | Sideslip of the steady transonic flow [deg], positive with the wind from the right. It loads a vertical tail and wings with dihedral. Full-span models only. |
+| `tsd_interaction` | bool |  | Solve the pressure of the corrected surfaces together with the other surfaces and bodies. Needed for full-span and antisymmetric models. |
+| `tsd_interaction_rank` | int |  | Largest number of coupling shapes kept per surface. All of them when empty. |
+| `mach` | float | `0.9` | Free-stream Mach number. |
+| `bref` | float |  | Reference semi-chord [m] (half the mean aerodynamic chord); it only scales the reduced frequency, so flutter speeds do not depend on it as long as the largest reduced frequency still covers the frequencies of interest. Left empty: half the mean aerodynamic chord of the lifting surfaces. |
+| `symmetry` | str | `symmetric` | Symmetry condition of the model about the y = 0 plane. Choices: `none` = Full model: the whole wing or aircraft is modelled; `symmetric` = Half model, mirrored about the y = 0 plane: pitch, plunge, symmetric gusts and flap motions; `antisymmetric` = Half model with the opposite mirror: roll, aileron and lateral motions. |
+| `ground_height` | float |  | Height [m] of the plane z = 0 of the model above flat ground (an image of the aircraft below the ground is added). Free air when empty. |
+| `control_hinge_axis` | str |  | How a control-surface deflection is applied to the lifting surface. Choices: `streamwise` = The streamwise slope change equals the deflection angle; `hinge` = Rotation about the swept hinge line. |
+| `kmax` | float | `2` | Largest reduced frequency of the aerodynamic table. |
+| `nk` | int | `20` | Number of reduced-frequency points of the aerodynamic table. |
+| `k_list` | list |  | Explicit list of reduced frequencies of the aerodynamic table. Config syntax: `k_list 0, 0.1, 0.2` |
+| `spline` | str | `auto` | How structural displacements are interpolated onto the aerodynamic boxes. Choices: `auto` = Chosen from the structure model; `ips` = Infinite-plate spline of the structural nodes over the aerodynamic boxes; `fps` = Finite-plate spline: like the infinite plate, with free edges, so the wing curls less beyond the outer structural nodes (tip, leading and trailing edge); `tps` = The same function as ips (thin plate); the name of METH TPS in a Nastran deck; `rbf` = The same function as ips (radial basis functions with the thin-plate kernel); `beam` = Beam spline along the elastic axis of a stick model; `legacy` = Inverse-distance four-corner interpolation of the original Fortran program; `volume` = Three-dimensional spline: one interpolation for wings, fins, winglets and T-tails together. Left empty: chosen from the structure model. |
+| `spline_scope` | str |  | Whether one spline covers all lifting surfaces or one spline per surface. Choices: `global` = One spline over all lifting surfaces; `surface` = One spline per lifting surface, on the structural nodes lying on that panel (multi-panel, canted or vertical surfaces). Left empty: one per surface when every surface has its own structural nodes, else one for all. |
+| `spline_parts` | str |  | Whether a flap or aileron that hangs on a hinge line of the finite element model gets its own spline. Choices: `separate` = A flap or aileron that hangs on the wing by springs or hinge links gets its own spline; `joined` = One spline over the wing and the flap; the slope jump at the hinge is smeared. |
+| `spline_tol` | float |  | Largest distance of a node from the panel plane, as a fraction of the mean chord. |
+| `spline_nodes` | int |  | Largest number of structural nodes used per surface. |
+| `align_controls` | bool |  | Move the box edges of surfaces that have controls onto the hinge line and the control ends (the box counts may change by a few boxes). |
+| `align_wakes` | str |  | Whether a surface behind another one gets its span divisions from the wake of the front surface (the number of boxes may change). Choices: `auto` = Box edges follow the wake of the surface in front where a trailing vortex would pass close to the middle of a box; `yes` = Box edges always follow the wake of the surface in front; `no` = Keep the span divisions as given; a warning names the surfaces whose load is not reliable. |
+| `spline_bulk` | path |  | spline_scope surface + structure nastran: Nastran bulk file (or ZAERO deck: SPLINE1/2 + PANLST + SET1 / SETADD + ATTACH) whose SPLINE1/2/4 + SET1 cards give the structural grids of each surface; a surface whose name ends in the CAERO1 / CAERO7 id uses exactly those grids (>= 3, not on a line): the id is the digits after the last '_' (bl15_78001), or the trailing digits of a name without '_' (caero1001).  Several splines on one panel keep their box ranges, and ATTACH boxes move rigidly with their grid, when the surface has the panel's box counts. |
+| `aero_method` | str | `tsd` | Aerodynamic theory used for the unsteady forces. Choices: `auto` = Chosen from the model and the Mach number: wing-body panels with a fuselage below Mach 1, flat-surface DLM otherwise, sonic panels at Mach 1 exactly, supersonic panels above Mach 1 (both with the bodies); `dlm` = Doublet-lattice method on flat lifting surfaces, Mach below 1; `zona6` = Wing-body panel method: DLM wings and three-dimensional body panels, Mach below 1; `tsd` = Transonic small-disturbance aerodynamics (shocks and thickness), Mach below 1; `uvlm` = Linearised unsteady vortex-lattice method, Mach 0; `machbox` = Mach-box method, supersonic; `piston` = Piston theory, high supersonic Mach numbers; `zona7` = Supersonic constant-pressure panels for interfering, non-coplanar surfaces and bodies, Mach above 1; `sonic` = The same panels with the linear theory of Mach 1 exactly, for thin wings (no shocks, no thickness); `strip` = Strip theory: two-dimensional Theodorsen forces on each spanwise strip of boxes, Mach below 1. No tip loss, no downwash of one surface on another, no sweep effect. Left empty: chosen from the model and the Mach number. |
+| `mode_symmetry` | str |  | Which modes of a full-span structure to keep when the aerodynamic model is a symmetric or antisymmetric half model. Choices: `auto` = Keep only the modes whose parity about y = 0 matches the symmetry condition; `sym` = Keep only the symmetric modes; `anti` = Keep only the antisymmetric modes; `all` = Keep every mode. Left empty: the modes matching the symmetry condition. |
+| `body_auto` | bool |  | Turn the generated fuselage plates into one closed three-dimensional body fitted to the fuselage nodes. |
+| `body_n_axial` | int |  | Axial panel rows of each body. |
+| `body_n_circ` | int |  | Panels around each body section (half as many on a symmetric half model). |
+| `machbox_nx` | int |  | Number of Mach boxes along the root chord. |
+| `zona7_control` | str |  | Chord fraction at which the supersonic panels satisfy the boundary condition. Suggestions: `auto` = Chosen per strip from the leading-edge Mach number (or a chord fraction in (0, 1]). Left empty: chosen from the leading-edge Mach number. |
+| `piston_sides` | int |  | 2 for a wing with flow on both faces, 1 for a panel with flow on one face (first and second order only). |
+| `piston_order` | int |  | Order of piston theory (1, 2 or 3; 3 includes section thickness). Nastran CAERO5 NTHRY 0 / 1 / 2 = order 3 with piston / van_dyke / van_dyke_sweep coefficients; the CAERO5 cards of an aero deck set them. |
+| `piston_coefficients` | str |  | Pressure-coefficient set of third-order piston theory (Nastran CAERO5 NTHRY 0 = piston, 1 = van_dyke, 2 = van_dyke_sweep). Choices: `piston` = Classical piston-theory pressure coefficients, independent of sweep (Nastran CAERO5 NTHRY 0); `van_dyke` = Van Dyke second-order coefficients without sweep correction (NTHRY 1); `van_dyke_sweep` = Van Dyke second-order coefficients with the sweep correction of each box (NTHRY 2). |
+| `thickness_section` | list |  | Airfoil thickness shape of every lifting surface for the supersonic panel method and third-order piston theory; flat (no thickness) when empty. The word deck takes it from the PAFOIL7 cards of a ZAERO deck. Body plates stay flat; bodies keep the linear theory. Config syntax: `thickness_section naca65a004  (or: biconvex, 0.04 \| wedge, 0.04 \| bevel, 0.04, 0.2 \| a file of x/c, z/c \| deck)` |
+| `thickness_alpha` | float |  | Mean incidence of the third-order thickness term [deg]. |
+| `thickness_sweep` | str |  | How the section thickness is related to the sweep of the boxes. Choices: `normal` = Two-dimensional thickness relation in the plane normal to the box sweep line; `streamwise` = Free-stream Mach number and streamwise slope. |
+| `wake_chords` | float |  | Wake length in reference chords. |
+| `strip_theodorsen` | str |  | Lift-deficiency function of the strips: Theodorsen's exact function or the Jones approximation. Choices: `exact` = Theodorsen's function computed exactly; `jones` = W. P. Jones' two-term approximation of Theodorsen's function (as MSC Nastran example HA145D). |
+| `tsd_thickness` | str | `naca65a004` | Section thickness of the transonic mean flow. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name, a bi-convex section or a section file). |
+| `tsd_camber` | str |  | Camber line of the transonic mean flow. Suggestions: `flat` = No camber (or a NACA mean line or a section file). |
+| `tsd_sections` | str |  | Airfoil sections of the transonic mean flow at span stations, as pairs of span fraction (0 at the root, 1 at the tip) and section (a section file or a NACA name); they are blended linearly in between. Gives thickness and camber, so the thickness profile and the camber line are not given as well. The word deck takes the sections from the PAFOIL7 cards of a ZAERO deck. |
+| `tsd_mean_file` | path |  | Text file with the steady flow around the whole configuration from a CFD run: a line 'mach 0.85', a line with the column names x y z cp, then the points. The transonic unsteady pressures are computed about this flow, so its shocks and its interference are used. Sections, angle of attack and boundary layer are part of the file and are not given. A PLOT3D solution file (Q) can be given instead, together with its grid file. |
+| `tsd_mean_grid` | path |  | Grid file of a PLOT3D solution. Text, Fortran unformatted and C binary files, single or multi block, with or without IBLANK are recognised. Leave it empty for a text file of points. |
+| `tsd_mean_axes` | str |  | Which axis of the CFD file points along x (aft), y (right) and z (up) of this model. For a CFD model with y up: x -z y. |
+| `tsd_mean_scale` | float |  | Length of one unit of the CFD file [m]: 0.001 for millimetres, 0.0254 for inches. |
+| `tsd_mean_shift` | vec |  | Position of the origin of the CFD file in this model, x, y, z [m]. |
+| `tsd_alpha` | float |  | Mean incidence of the transonic flow [deg]. |
+| `nchord` | int |  | Number of chordwise aerodynamic boxes of the automatic surface. |
+| `nspan` | int |  | Number of spanwise aerodynamic boxes of the automatic surface. |
+| `tsd_reynolds` | float |  | Adds a turbulent boundary layer and wake at this Reynolds number: the shock moves forward and gets weaker, the lift drops a little. Leave it empty for inviscid flow. |
+| `tsd_reynolds_length` | float |  | Length the Reynolds number is based on [m]. The root chord when empty. |
+| `tsd_transition` | float |  | Fraction of the chord where the boundary layer turns turbulent (the trip strip in a test). 0.05 when empty. |
+| `tsd_static_q` | float |  | The wing bends and twists under its own lift at this dynamic pressure [Pa]; the transonic flow is then solved on that shape. Use the pressure of the flutter point or of the flight condition. Leave it empty for the rigid shape. |
+| `tsd_edge_quadrature` | bool |  | Include the short intervals at the leading and trailing edge when the unsteady TSD pressure is integrated. |
+| `tsd_coefficients` | str |  | Set of coefficients in the transonic small-disturbance equation. Choices: `classic` = Classic small-disturbance equation; `ames` = Modified equation with the swept-flow terms, NASA Ames coefficients; `nlr` = Modified equation with the swept-flow terms, NLR coefficients. For swept wings with shocks. |
+| `tsd_flux_scheme` | str |  | How the streamwise flux switches between subsonic and supersonic flow. The forced pitch needs Engquist-Osher; it also converges close to Mach 1, where Murman-Cole may not. Choices: `murman` = Murman-Cole type switching; `eo` = Engquist-Osher splitting (smooth switching at the sonic line). |
+| `tsd_conservative_thickness` | bool |  | Integrate the thickness flux over the cell faces, the nose included. |
+| `tsd_gamma` | float |  | Ratio of specific heats of the test gas: 1.4 for air, lower for heavy gases of wind tunnels (default 1.4). |
+| `tsd_far_growth` | float |  | largest cell growth ratio of the stretched TSD far-field grid (> 1): the outboard, normal, upstream and downstream point counts are raised until it holds, so a large far field (high aspect ratio) keeps resolved outer cells. Default: the point counts as given. |
+| `tsd_far_cell` | float |  | largest outer cell of the stretched TSD far-field grid in root chords (default 1.5; 0 = no limit): the point counts are raised until the last cell is that small. The default leaves the default-size domain (aspect ratio up to about 3) as it is and fixes high-aspect-ratio wings, whose 20-chord normal extent otherwise ends in 4-chord cells (flat plate, aspect ratio 20, k = 0.6: 49 % -> 1.5 % against the doublet lattice). |
+| `tsd_section2d` | bool |  | true two-dimensional TSD section: a rectangular unswept strip closed by a symmetry wall at both span ends (tsd_ny points across it, GAFs integrate over its width); the flow is independent of y (default false). |
+| `tsd_nx` | int |  | TSD grid points chordwise on the wing (default 24). |
+| `tsd_le_refine` | float |  | how many times finer the TSD chordwise grid is at the leading edge than on average (default 1: equal cells); the cells grow by 15 % each up to one common size, the number of points stays tsd_nx. For thin round noses at incidence, whose suction peak equal cells miss. |
+| `tsd_ny` | int |  | TSD grid points spanwise on the half wing (default 10). |
+| `tsd_nz` | int |  | TSD grid points normal to the wing (default 22). |
+| `tsd_n_up` | int |  | TSD upstream grid points (default 12). |
+| `tsd_n_down` | int |  | TSD downstream grid points (default 14). |
+| `tsd_n_out` | int |  | TSD outboard grid points (default 10). |
+| `tsd_x_up` | float |  | TSD upstream extent in root chords (default 4). |
+| `tsd_x_down` | float |  | TSD downstream extent in root chords (default 6). |
+| `tsd_y_out` | float |  | TSD outboard extent beyond the tip in root chords (default max(3, 1.5 semispan/chord)). |
+| `tsd_z_top` | float |  | TSD normal far-field distance in root chords (default max(3, 2 semispan/chord)). |
+| `tsd_tol` | float |  | TSD steady relative residual tolerance (default 1e-9). |
+| `tsd_maxiter` | int |  | TSD steady Newton iteration limit (default 40). |
+| `tsd_ptc` | bool |  | TSD pseudo-transient recovery when Newton fails (default true). |
+| `tsd_ptc_maxiter` | int |  | TSD recovery iteration limit (default 150). |
+| `tsd_pml` | bool |  | TSD absorbing far-field layer for nonzero frequency (default true). |
+| `tsd_pml_frac` | float |  | Share of the outer flow domain taken by the absorbing layer (between 0 and 1). |
+| `tsd_pml_sigma` | float |  | Strength of the absorbing layer that keeps outgoing waves from being reflected. |
+| `gaf_save` | path |  | Save the aerodynamic (GAF) tables of this run to a file for reuse. |
+| `gaf_file` | path |  | Read the aerodynamic (GAF) tables from this file instead of computing them. |
+| `gaf_mach_interp` | str |  | What to do when the stored tables do not hold the requested Mach number. Choices: `none` = Error when the stored tables do not hold the Mach number; `linear` = Interpolate linearly in Mach between the two bracketing stored Mach numbers. |
+| `qhh_file` | path |  | Nastran generalized aerodynamic matrices as the GAF table: OUTPUT4 file, binary (dense / sparse / BIGMAT, either byte order) or formatted dense, with QHH001, QHH002 ... (one nm x nm matrix per k; Q0000001 ... when nk > 999) and optional QHG001 ... (gust column), or one QHHL / QHH of nm x nm*nk (k blocks side by side, qhh_k_list order; Nastran's MKAERO1 order for one Mach). Q per unit dynamic pressure, k = omega bref / V: bref = REFC / 2. The OUTPUT4 reader is checked against Nastran-written files; the QHH block layout against FLAAP's own export only. Same models as gaf_file (default: not used). |
+| `qhh_k_list` | list |  | qhh_file: reduced frequencies of the QHH matrices in file order, k = omega bref / V with the bref of this config (required with qhh_file). Config syntax: `qhh_k_list 0.0, 0.05, 0.1, 0.2` |
+| `qhh_mach` | float |  | qhh_file: Mach number of the QHH matrices; must equal mach (default: mach). |
+| `gaf_replace_file` | path |  | your own generalized aerodynamic matrices in place of the computed ones; what the file does not hold stays computed. One file or several, separated by commas: OUTPUT4 (binary or text) or DMI cards with the names of ZAERO (QHHS0102 = symmetric, Mach number 1, reduced frequency 2; A = antisymmetric) or of Nastran (QHH002), QHH = modes x modes, QHC = modes x control surfaces, QHG = gust; or a text table gaf with the columns mach k row column re im for single entries (row / column: number of the mode, or the name of a control surface, or gust). Generalized force = q Q eta, exp(+iwt), k = omega bref / V, controls per radian, gust per w_g / V at the gust reference point; modes and units of the structure file. Pressures and loads found from them stay computed (default: not used). Config syntax: `gaf_replace_file qhc.op4` |
+| `gaf_replace_k` | list |  | gaf_replace_file with matrix names: the reduced frequencies of the numbers 1, 2, ... in the names (ZAERO puts k = 0 first when its list has no zero). Config syntax: `gaf_replace_k 0, 0.1, 0.3` |
+| `gaf_replace_mach` | list |  | gaf_replace_file with matrix names: the Mach numbers of the numbers 1, 2, ... in the names (default: number 1 is the Mach number of the run). Config syntax: `gaf_replace_mach 0.6, 0.8` |
+| `aero_cache` | path |  | directory of an on-disk aerodynamic cache (relative to the config; auto / true / on = aero_cache next to output_dir): DLM influence matrices D(k) keyed by aero mesh, symmetry, Mach and bref, and GAF tables of sonic / zona7 / machbox / piston / tsd keyed by aero mesh, mode shapes, modal model, Mach, bref, k list and every aero key; a changed input gives a new key, so nothing stale is reused (default: no cache). |
+| `aic_correction` | str |  | How the aerodynamic influence matrix is corrected to a target steady loading. Choices: `none` = No correction; `pressure` = Scale the pressure coefficients to the target loading; `downwash` = Scale the downwash to the target loading; `additive` = Carry the steady increment unchanged to every frequency. |
+| `aic_correction_source` | str |  | Where the target loading of the correction comes from. Choices: `file` = Target loading read from a file; `tsd` = Target loading from the transonic steady solution of the planform. |
+| `aic_correction_file` | path |  | AIC-correction target file (kind aic_correction_target): table boxes (mach, box, dcp_alpha) and/or table strips (mach, surface, eta or y, cl_alpha, x_cp or cm_alpha) per unit of aic_correction_motion: per radian of the angle of attack, sideslip or control deflection, or per unit generalized coordinate of a mode; key alpha_deg a = the values are those at a degrees, key amplitude q = at the amplitude q of the motion; rows of several Mach numbers allowed, the set at mach is used. |
+| `aic_correction_motion` | str |  | The motion that gives the loading in the target file. Left empty: pitch (angle of attack). |
+| `aic_correction_modes` | str |  | The motions whose aerodynamics are corrected. Left empty: every motion. |
+| `aic_correction_level` | str |  | How closely the corrected loading follows the target. Choices: `box` = Every box matches its target pressure exactly; `strip` = Fit the sectional lift slope and centre of pressure of each strip. |
+| `aic_correction_min` | float |  | lower limit of the correction factors W (default 0.2); factors at a limit are reported in aic_correction.txt and as a warning. |
+| `aic_correction_max` | float |  | upper limit of the correction factors W (default 5). |
+| `aic_correction_thickness` | str |  | Section thickness of the transonic target solution. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name or a bi-convex section). |
+| `aic_correction_tsd_grid` | list |  | aic_correction_source tsd: TSD grid points chordwise, spanwise, normal on the wing (default 24, 10, 22, as tsd_nx / tsd_ny / tsd_nz). |
+| `aic_correction_unsteady` | str |  | Whether the correction factors depend on frequency. Choices: `none` = Real factors from the steady target, the same at every frequency; `linear` = Complex factors fitted to an unsteady target, linear in frequency. |
+| `aic_correction_k_list` | list |  | aic_correction_unsteady linear with aic_correction_source tsd: reduced frequencies k = omega bref / V of the TSD harmonic target, increasing, >= 0 (required there). Config syntax: `aic_correction_k_list 0.0, 0.05, 0.1, 0.2` |
+| `aero_derivative_area` | float |  | Wing area S that the given stability derivatives were divided by, of the complete aircraft [m^2]. Empty: the reference area of this run. |
+| `aero_derivative_chord` | float |  | Chord c of the given pitching moments and pitch-rate derivatives [m]. Empty: the reference chord of this run. |
+| `aero_derivative_span` | float |  | Span b, tip to tip, of the given rolling and yawing moments and of the roll- and yaw-rate derivatives [m]. Empty: the reference span of this run. |
+| `aero_derivative_point` | list |  | Point x, y, z [m] about which the given moments were measured. Empty: the reference point of this run. Config syntax: `aero_derivative_point 3.2, 0, 0.1` |
+| `body_method` | str |  | How the bodies are modelled: potential flow (panels or line doublets) or slender-body theory (a pointed nose carries the lift, a cylinder behind it none). Choices: `zona6` = Potential flow: closed body of source panels below Mach 1 (no net lift on a closed body), line doublets on the body axis from Mach 1 up; `slender` = Slender-body theory: lift where the section area grows (a pointed nose, none on a cylinder), no Mach correction; below Mach 1 no wing-body interaction. |
+| `body_thickness` | str |  | Above Mach 1 with ZONA7: whether the lift of the bodies includes the flow that their thickness makes (shock-expansion method). It adds lift behind the nose of a long body; use it from Mach 3 up. Choices: `off` = Linear theory: the better choice below Mach 3. Above, too little lift on a long cylinder behind a nose; `shock_expansion` = Second-order shock-expansion method: lift of the thick body behind its bow shock (round bodies, from Mach 3). |
+| `body_caps` | str |  | Whether a blunt body end is closed by flat panels. Choices: `auto` = Built-in body shapes and radius profiles closed at a blunt end; section tables open (ZAERO SEGMESH); `yes` = Close every blunt body end with flat panels; `no` = Leave every body end open. |
+| `body_wake` | str |  | What the flow does behind the blunt rear end of a body (a store or missile with a cut-off tail, an engine nozzle). Needs no change for bodies with a pointed tail. Choices: `none` = No wake: the flow closes behind the body, so a blunt base loses most of the lift of the nose; `tube` = The flow separates at the base edge and leaves it as a tube (ZAERO PBODY7 wake). |
+| `body_carry_load` | bool |  | Slender-body bodies: put the load of the carry-through wing boxes on the body (the lift the wing carries over to the body); off keeps only the continued circulation. |
+| `body_carry` | str |  | Add the part of a wing inside the body when its root is at the body side, so the wing lift is carried across the body. Choices: `none` = Lifting surfaces as given; `auto` = Add the carry-through surface inside the body for a wing whose root sits at the body side. |
+| `speed_of_sound` | float |  | Measured speed of sound [m/s], for a wind-tunnel gas. The speed and the Mach number are compared with it. From the altitude when empty. |
+| `density` | float |  | Air density [kg/m^3]; takes the place of the altitude. |
+| `altitude` | float |  | Altitude in the standard atmosphere, or in the atmosphere table when one is given [m]. |
+| `velocities` | list | `10, 300, 146` | Flight-speed sweep: first speed, last speed and number of speeds [m/s]. Config syntax: `velocities 10, 300, 146` |
+| `velocity` | float |  | Flight speed [m/s]. |
+| `nlag` | int | `4` | Number of Roger lag terms of the rational approximation of the aerodynamics. |
+| `methods` | list |  | Flutter solution methods to run side by side. |
+| `weak_crossing_g` | float |  | A branch whose damping stays this close to the structural value over the whole sweep is flagged as a weak crossing, for sensitivity review. |
+| `tsd_pitch_k` | float |  | Reduced frequency of a forced pitch oscillation about the mean flow, based on half the root chord. |
+| `tsd_pitch_deg` | float |  | Amplitude [deg] of the forced pitch oscillation. |
+| `tsd_pitch_axis_x` | float |  | Position x of the pitch axis in the coordinates of the geometry [m]; the axis runs along y. |
+| `tsd_pitch_order` | int |  | Number of harmonics of the periodic solution (1 to 10). 0 gives the response to a small oscillation about the mean flow; it is the only choice with a boundary layer. |
+| `tsd_pitch_reuse_lu` | bool |  | Keep one matrix factorization per harmonic: faster, but the iteration can need more steps. |
+| `alpha` | float |  | Mean incidence of the transonic flow [deg]. |
+| `alphas` | list |  | Incidence sweep of the steady transonic solution [deg]. Config syntax: `alphas -2, 10, 7` |
+| `animation` | bool |  | write figures/anim_*.gif of the deformed structure (needs plots and Pillow). |
+| `isa_delta_temp` | float |  | Temperature offset from the standard atmosphere [K]. |
+| `atmosphere_file` | path |  | Air of the altitudes from a file instead of the standard atmosphere: one line per altitude with altitude [m], speed of sound [m/s], density [kg/m^3] and temperature [K], or a ZAERO deck with one ATMOS card. Values between the rows are interpolated: give a row at every altitude where the temperature gradient changes (11 km in the standard atmosphere). |
 
 ## Route `uvlm`
 
@@ -624,79 +1740,215 @@ Required keys: `impulsive`: velocity, alpha; `harmonic`: velocity, reduced_frequ
 
 | key | type | default | description |
 |---|---|---|---|
-| `structure` | str | `goland` | goland \| goland_ctrl \| agard445 \| demo_aircraft \| plate \| nastran \| ansys \| openradioss \| openradioss_eig \| calculix \| geometry \| stl \| gmsh \| legacy |
-| `structure_file` | path |  | modal result file: .f06 (nastran), ANSYS modal text, OpenRadioss starter deck, Radioss /EIG mode VTK folder / <run>A001.vtk / engine listing (openradioss_eig), CalculiX *FREQUENCY .frd (calculix), STL/STEP (geometry), gmsh .geo/.msh/STEP (gmsh), legacy input directory |
-| `bulk_file` | path |  | Nastran bulk file with GRID cards (if not echoed in the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses) |
-| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing) |
-| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd) |
-| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI) |
-| `nmodes` | int | `4` | number of structural modes |
-| `damping` | float | `0` | modal damping ratio zeta |
-| `length_scale` | float | `1` | multiply coordinates (e.g. 0.0254 for inch -> m) |
-| `mass_scale` | float | `1` | multiply generalized masses |
-| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones |
-| `nelem` | int |  | Goland beam elements |
-| `plate_root_le` | vec |  | plate root leading edge x, y, z |
-| `plate_root_chord` | float |  | plate root chord |
-| `plate_tip_le` | vec |  | plate tip leading edge x, y, z |
-| `plate_tip_chord` | float |  | plate tip chord |
-| `plate_nchord` | int | `8` | plate FE elements chordwise |
-| `plate_nspan` | int | `12` | plate FE elements spanwise |
-| `thickness` | float | `0.002` | plate / shell thickness [m] |
-| `material` | str | `aluminum` | aluminum \| steel \| titanium \| cfrp_quasi \| custom |
-| `young` | float |  | Young's modulus [Pa] |
-| `poisson` | float |  | Poisson ratio |
-| `material_density` | float |  | material density [kg/m^3] |
-| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none |
-| `fe_type` | str | `shell` | geometry FE: shell (midsurface) \| solid (tetra) |
-| `mesh_size` | float |  | target FE element size [m] for geometry meshing |
-| `element` | str |  | solid element for geometry FE: tet10 \| tet4 |
-| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp) |
-| `mesh_order` | int |  | gmsh: element order 1 (tri3/quad4/tet4/hex8) \| 2 (tet10) |
-| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll) |
-| `mesh_dim` | int |  | gmsh: mesh dimension 2 (shells) \| 3 (solids); default: highest entity dimension |
-| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads) |
-| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... |
-| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config) |
-| `mach` | float | `0` | free-stream Mach number |
-| `bref` | float |  | reference semi-chord b [m] (k = w b / V) |
-| `symmetry` | str | `symmetric` | none \| symmetric \| antisymmetric (about y = 0) |
-| `kmax` | float | `2` | largest reduced frequency in the GAF table |
-| `nk` | int | `20` | number of reduced frequencies |
-| `k_list` | list |  | explicit reduced frequency list |
-| `spline` | str | `auto` | ips \| tps \| rbf \| beam \| legacy |
-| `aero_method` | str | `uvlm` | dlm \| tsd \| uvlm (linearised UVLM, M = 0) \| machbox \| piston (supersonic, M > 1) |
-| `machbox_nx` | int |  | Mach box: boxes along the root chord (default 60) |
-| `piston_order` | int |  | piston theory: 1 (4/M) or Van Dyke 2nd order (default 2) |
-| `wake_chords` | float | `30` | UVLM: wake length in reference chords (default 30) |
-| `tsd_thickness` | str |  | TSD mean flow thickness: flat \| naca65a004 \| nacaMPXX (thickness XX %) \| biconvexXX |
-| `tsd_camber` | str |  | TSD mean flow camber line: flat \| nacaMPXX / nacaMP (NACA 4-digit mean line, e.g. naca2412) |
-| `tsd_alpha` | float |  | TSD mean flow angle of attack [deg]: nonlinear lifting mean flow for the GAFs / flutter (default 0 = symmetric thickness flow) |
-| `nchord` | int |  | default chordwise boxes for preset surfaces |
-| `nspan` | int |  | default spanwise boxes for preset surfaces |
-| `density` | float |  | air density [kg/m^3] (overrides altitude) |
-| `altitude` | float |  | ISA altitude [m] |
-| `velocities` | list | `60, 260, 41` | velocity sweep start, stop, count [m/s] |
-| `velocity` | float |  | analysis velocity [m/s] |
-| `nlag` | int | `4` | Roger RFA lag terms |
-| `methods` | list |  | flutter methods for mode 'all': pk, k, p |
-| `alpha` | float | `0` | incidence [deg] (impulsive start / mean angle of the motion) |
-| `alphas` | list | `-4, 10, 8` | steady VLM incidence sweep start, stop, count [deg] |
-| `velocity` | float |  | free-stream speed [m/s] |
-| `x_ref` | float |  | pitch axis / moment reference x [m] (default 1/4 of the mean chord) |
-| `pitch_amplitude_deg` | float | `0` | harmonic pitch amplitude [deg] |
-| `plunge_amplitude` | float | `0` | harmonic plunge amplitude [m] (positive up) |
-| `reduced_frequency` | float |  | harmonic motion reduced frequency k = w bref / V |
-| `phase_deg` | float | `90` | pitch phase lead over plunge [deg] |
-| `ncycles` | float | `4` | harmonic: number of motion cycles |
-| `gust_shape` | str | `1-cos` | sharp \| 1-cos |
-| `gust_velocity` | float |  | gust vertical velocity w0 [m/s] |
-| `gust_length` | float |  | 1-cos gust gradient H [m] (half wavelength) |
-| `free_wake` | bool | `false` | force-free (relaxed) wake roll-up instead of a flat prescribed wake |
-| `wake_length` | float |  | truncate the time-marching wake after this many reference chords |
-| `chord_steps` | int | `1` | time steps per trailing-edge panel passage (dt = dx_TE / (V chord_steps)); default 1 |
-| `t_end` | float |  | simulation end time [s] |
-| `dt` | float |  | time step [s] (default dx_TE / V) |
+| `structure` | str | `goland` | How the structural model is obtained: a built-in model, a finite-element model solved here, or the modal results of another program. |
+| `structure_file` | path |  | File that holds the structural model: modal results of another program, a finite-element deck solved here, a CAD or mesh file. |
+| `bulk_file` | path |  | Nastran bulk data with the GRID cards when the .f06 has no bulk data echo (ECHO = NONE): .bdf / .dat, or an .f06 of the same FE model with the echo (default: a bulk file with the same name next to the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses); calculix: the ccx input deck .inp - maps 3-D-expanded shell/beam .frd nodes onto the deck nodes, gives the shell mesh for auto aero and the *BOUNDARY-clamped nodes; nastran_pch / nastran_op2: bulk data with the GRIDs (default: same name next to the .pch / .op2; an OP2 with GEOM1 needs none); abaqus: the flat .inp of the run (default: same name next to the .dat). |
+| `subcase` | int |  | nastran / nastran_pch / nastran_op2: SOL 103 SUBCASE id to read when the file holds several (default: the first); modal mode static: the SUBCASE whose LOAD and SPC sets are solved. |
+| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing). |
+| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd); nastran_pch / nastran_op2: the .f06 of the run for the generalized masses (default: the .f06 next to it). |
+| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI). |
+| `nmodes` | int |  | Number of structural modes used. Left empty: every mode in the file (4 for built-in models and models solved here). |
+| `rigid_modes` | bool |  | Keep the rigid-body modes of a free-free model in front of the elastic ones, for free-flying flutter and body-freedom analysis. |
+| `unsupported_cards` | str |  | What to do with deck cards that change stiffness, mass or constraints but are not modelled by the built-in finite-element solver. Choices: `error` = Stop and name the cards the finite-element model does not handle; `ignore` = Solve without them and warn (the result is then not the deck's model). |
+| `nastran_laminate_shear` | str |  | Transverse shear stiffness for PCOMP and PCOMPG bulk data. Choices: `mean` = Thickness-weighted shear stiffness times 5/6 (much too stiff for sandwich laminates); `energy` = Integrate complementary shear energy under independent unit bending gradients (MSC Nastran Reference Guide ch. 4 formula; default); `parabolic` = Integrate shear energy with a parabolic stress profile through the stack. |
+| `nastran_corner_thickness` | str |  | How the corner thicknesses of a shell element enter the finite-element model. Choices: `mean` = Constant element thickness equal to the mean of the corner thicknesses (stiffness; the mass of a quad follows the corner thicknesses); `interp` = Interpolate the corner thicknesses to the integration points. |
+| `nastran_dampers` | str |  | Whether the viscous damper elements of the deck (CDAMP1, CDAMP2, CVISC, PBUSH B) enter the flutter and response analyses as a full modal damping matrix, added to the damping ratio. Choices: `include` = Use the deck's viscous dampers (CDAMP1, CDAMP2, CVISC, PBUSH B) as a modal damping matrix; `ignore` = Leave the deck's dampers out (only the modal damping ratio applies). |
+| `nastran_reduction` | str |  | Whether the modes come from the full model or from the analysis set of the deck's ASET / OMIT cards. The reduction raises the frequencies a little; use it to repeat a Nastran run that had these cards. Choices: `none` = Modes of the full model, without the reduction cards; `guyan` = Reduce the modes to the analysis set of the ASET / OMIT cards (static condensation), as Nastran does. |
+| `spc_set` | int |  | The SPC set of the deck to apply, when it is not the one its case control selects. A half-model deck can hold a symmetric and an antisymmetric set: one run uses each. |
+| `rigid_body_axes` | list |  | Rigid-body motions (plunge, pitch, roll, surge, lateral, yaw) built from the rigid modes of a free-free model; needed for trim and free-aircraft analyses. |
+| `rigid_body_ref` | vec |  | rigid_body_axes reference point x, y, z [m] (pitch axis; default: the CG found from the rigid modes). |
+| `rigid_hz` | float |  | Modes below this frequency [Hz] count as rigid-body modes. |
+| `rigid_body_shapes` | str |  | How the rigid-body mode shapes are formed. Choices: `ideal` = Exact rigid-body motion; `modes` = Combination of the imported rigid-body modes. |
+| `damping` | float | `0` | Modal damping ratio (fraction of critical) applied to every mode. |
+| `allow_negative_damping` | bool |  | Accept a negative damping ratio (a destabilising damping, for a sensitivity study). |
+| `units` | str |  | Unit system of the structure file; it sets the length and mass scale to convert to SI. Choices: `si` = metre, kilogram, second; `mm_tonne_s` = millimetre, tonne, second; `mm_kg_s` = millimetre, kilogram, second; `cm_g_s` = centimetre, gram, second; `in_lbf_s` = inch, pound-force, second (mass in lbf s^2/in); `ft_slug_s` = foot, slug, second. |
+| `length_scale` | float | `1` | Factor that multiplies the coordinates to give metres (for example 0.0254 for inches); normally set through the unit system. |
+| `mass_scale` | float | `1` | Factor that multiplies the generalized masses to give kilograms; normally set through the unit system. |
+| `struct_mirror` | str |  | Mirror the structure about a coordinate plane before anything else is applied. Choices: `none` = Keep the structure as given; `x` = Mirror about the plane normal to x (front to back); `y` = Mirror about the plane normal to y (left to right); `z` = Mirror about the plane normal to z (up to down). |
+| `struct_rotate` | list |  | Rotate the structure about a coordinate axis by an angle in degrees (right-hand rule), after the mirror. Config syntax: `struct_rotate z, 90  (pairs may be chained: z, 90, x, 180)` |
+| `struct_translate` | vec |  | Shift the structure by dx, dy, dz [m], after scaling, mirror and rotation. |
+| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones. |
+| `measured_frequencies` | list |  | measured (ground vibration test) frequencies that replace the computed ones: mode number, Hz pairs, e.g. '1, 9.60, 2, 38.17'; mode numbers of the modal analysis (model modal). Mode shapes and generalized masses stay, so the modal stiffness follows the test; modes not listed keep the computed value. Static solutions of the FE model itself (element stresses, restrained trim) keep the model's stiffness. Config syntax: `measured_frequencies 1, 9.60, 2, 38.17   # mode, Hz, mode, Hz, ...` |
+| `fe_factors` | list |  | structure nastran with a bulk / run deck only: factors on properties of the deck, applied before the modes are solved (the file is not changed): kind:number, factor pairs, e.g. 'E:1, 1.05, T:3, 0.97'. Kinds: E stiffness and RHO density of a material (MID); T thickness of a shell / shear panel / laminate (PID); A, I, J section of a bar / beam / rod (PID); K spring or bushing (property id, CELAS2: element id); M mass and inertia of a CONM2 (EID). Config syntax: `fe_factors E:1, 1.05, T:3, 0.97` |
+| `nelem` | int |  | structure goland / goland_ctrl / beam only: number of finite elements of the beam model (mesh refinement of the preset; default 20). |
+| `beam_span` | float |  | Length of the cantilever beam from the root along the elastic axis [m]. No default. |
+| `beam_chord` | float |  | Chord of the rectangular aerodynamic planform [m]; the leading edge is at x = 0. No default. |
+| `beam_ei` | float |  | Bending stiffness EI of the beam [N m^2]. No default. |
+| `beam_gj` | float |  | Torsional stiffness GJ of the beam [N m^2]. No default. |
+| `beam_mass` | float |  | Mass per unit length of the beam [kg/m]. No default. |
+| `beam_inertia` | float |  | Pitch inertia per unit length about the elastic axis [kg m]. It must be larger than the mass per length times the squared distance between the centre of gravity and the elastic axis. No default. |
+| `beam_ea` | float |  | Position of the elastic axis as a fraction of the chord behind the leading edge (0 to 1). No default. |
+| `beam_cg` | float |  | Position of the centre of gravity as a fraction of the chord behind the leading edge (0 to 1). Without it the centre of gravity lies on the elastic axis. Left empty: on the elastic axis (no offset). |
+| `beam_sweep` | float |  | structure goland / goland_ctrl / beam only: sweep of the beam's elastic axis [deg], positive aft (default 0).  The beam (Goland: length 6.096 m, Goland section properties normal to the axis; beam: beam_span) and the planform are sheared together: streamwise chord kept, semispan span cos(sweep).  Bending slope beta and twist theta about the axis give the streamwise section rotation theta cos(sweep) - beta sin(sweep) (wash-out aft, wash-in forward: flutter vs divergence). |
+| `plate_root_le` | vec |  | plate root leading edge x, y, z [m]. |
+| `plate_root_chord` | float |  | plate root chord [m]. |
+| `plate_tip_le` | vec |  | plate tip leading edge x, y, z [m]. |
+| `plate_tip_chord` | float |  | plate tip chord [m]. |
+| `plate_nchord` | int | `8` | plate FE elements chordwise. |
+| `plate_nspan` | int | `12` | plate FE elements spanwise. |
+| `thickness` | float | `0.002` | Plate or shell thickness [m]. |
+| `material` | str | `aluminum` | Material of the plate or shell. Choices: `aluminum` = Aluminium alloy; `steel` = Steel; `titanium` = Titanium alloy; `cfrp_quasi` = Quasi-isotropic carbon-fibre laminate; `custom` = Give modulus, Poisson ratio and density. |
+| `young` | float |  | Young's modulus of a custom material [Pa]. |
+| `poisson` | float |  | Poisson ratio of a custom material. |
+| `material_density` | float |  | Density of a custom material [kg/m^3]. |
+| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none. |
+| `clamp_range` | list |  | plate: clamp only the part of the clamp line between two coordinates [m] along it: 'lo, hi' (a partial root fixture; the rest of the root edge is free). |
+| `clamp_spring` | float |  | plate: rotational stiffness of the root fixture [N m/rad per metre of clamp line] for the rotation normal to the clamp line (a compliant fixture); unset = rigid clamp. |
+| `plate_supports` | list |  | plate: support of each edge instead of clamp: pairs of edge (root, tip, le, te or all) and support (free, clamped or simple = deflection held, rotations free), e.g. 'all simple' or 'root clamped, te simple'; an edge not named is free. |
+| `fe_type` | str | `shell` | Kind of finite elements generated from the geometry. Choices: `shell` = Shell elements on the mid-surface; `solid` = Solid tetrahedra. |
+| `mesh_size` | float |  | Target size of the finite elements [m]. Empty: chosen from the size of the geometry. |
+| `element` | str |  | Solid element used for a solid mesh. Choices: `tet10` = Ten-node tetrahedra (quadratic); `tet4` = Four-node tetrahedra (linear, stiff in bending). |
+| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp). |
+| `mesh_order` | int |  | Order of the generated elements. Choices: `1` = Linear elements; `2` = Quadratic elements. Left empty: as in the file. |
+| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll). |
+| `mesh_dim` | int |  | Dimension of the mesh to generate. Choices: `2` = Surface mesh (shells); `3` = Volume mesh (solids). Left empty: the highest dimension in the file. |
+| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads). |
+| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... Config syntax: `group_thickness Skin, 0.003, Spar, 0.005  (group name, thickness [m])` |
+| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config). |
+| `modal_mass` | any |  | Generalized masses of the imported modes: taken from the file when it has them, otherwise 1 (the shapes are then taken as mass-normalised) with a warning. Config syntax: `modal_mass 1.0, 1.0, 1.0  (or: unit, or: file)` |
+| `elastic_min_hz` | float |  | Modes below this frequency [Hz] are rigid-body modes and are dropped unless rigid-body modes are kept. |
+| `unv_cs_matrix` | str |  | How the 3 x 3 coordinate-system matrices of a universal file are stored. Choices: `rows` = Rows are the local x, y, z axes in global coordinates; `columns` = The transpose. Left empty: only needed when the file has rotated coordinate systems. |
+| `mass_matrix_file` | path |  | Structural mass matrix of the finite element run that gave the modes. With it the station loads include the inertia of the structure (net loads). Accepted: Nastran OUTPUT4 with MGG or MGH, DMIG cards, or an Abaqus mass matrix. Same units as the structure file. Config syntax: `mass_matrix_file mgg.op4` |
+| `mass_matrix_name` | str |  | Which matrix to use when the file holds several. Empty: MGG, then MGH, else the only one. Config syntax: `mass_matrix_name MGG` |
+| `modal_matrices_file` | path |  | Generalized mass, stiffness and damping matrices (Nastran SMHH, SKHH, SBHH as OUTPUT4 or DMI), one row and column per mode of the structure file. Each one given replaces the values that came with the modes, for example after a change of fuel or stores. Config syntax: `modal_matrices_file smhh.op4` |
+| `mode_stress_file` | path |  | Element stresses of each mode, from the program that gave the modes: a Nastran .f06 with STRESS or FORCE output, DMI cards, or a text table. With it element stresses can be computed for imported modes. Config syntax: `mode_stress_file modes.f06` |
+| `op2_backend` | str |  | Reader used for Nastran OP2 files. Choices: `auto` = Native reader, the pyNastran package for variants it does not read; `native` = Native reader only; `pynastran` = pyNastran package. |
+| `tsd_panel_loads` | bool |  | Move the TSD pressure onto the aerodynamic panels so that force, moment and modal work are kept. |
+| `tsd_increment` | str |  | Names of the surfaces of a panel-method (DLM / ZONA6) case that get the difference between a TSD solution with thickness and one without, for example wing or wing,tail:naca0006. Join the panels of a cranked wing with a plus sign: inner+outer. Wings with dihedral and vertical tails work too; draw each surface from its root to its tip. |
+| `tsd_beta` | float |  | Sideslip of the steady transonic flow [deg], positive with the wind from the right. It loads a vertical tail and wings with dihedral. Full-span models only. |
+| `tsd_interaction` | bool |  | Solve the pressure of the corrected surfaces together with the other surfaces and bodies. Needed for full-span and antisymmetric models. |
+| `tsd_interaction_rank` | int |  | Largest number of coupling shapes kept per surface. All of them when empty. |
+| `mach` | float | `0` | Free-stream Mach number. |
+| `bref` | float |  | Reference semi-chord [m] (half the mean aerodynamic chord); it only scales the reduced frequency, so flutter speeds do not depend on it as long as the largest reduced frequency still covers the frequencies of interest. Left empty: half the mean aerodynamic chord of the lifting surfaces. |
+| `symmetry` | str | `none` | Symmetry condition of the model about the y = 0 plane. Choices: `none` = Full model: the whole wing or aircraft is modelled; `symmetric` = Half model, mirrored about the y = 0 plane: pitch, plunge, symmetric gusts and flap motions; `antisymmetric` = Half model with the opposite mirror: roll, aileron and lateral motions. |
+| `ground_height` | float |  | Height [m] of the plane z = 0 of the model above flat ground (an image of the aircraft below the ground is added). Free air when empty. |
+| `control_hinge_axis` | str |  | How a control-surface deflection is applied to the lifting surface. Choices: `streamwise` = The streamwise slope change equals the deflection angle; `hinge` = Rotation about the swept hinge line. |
+| `kmax` | float | `2` | Largest reduced frequency of the aerodynamic table. |
+| `nk` | int | `20` | Number of reduced-frequency points of the aerodynamic table. |
+| `k_list` | list |  | Explicit list of reduced frequencies of the aerodynamic table. Config syntax: `k_list 0, 0.1, 0.2` |
+| `spline` | str | `auto` | How structural displacements are interpolated onto the aerodynamic boxes. Choices: `auto` = Chosen from the structure model; `ips` = Infinite-plate spline of the structural nodes over the aerodynamic boxes; `fps` = Finite-plate spline: like the infinite plate, with free edges, so the wing curls less beyond the outer structural nodes (tip, leading and trailing edge); `tps` = The same function as ips (thin plate); the name of METH TPS in a Nastran deck; `rbf` = The same function as ips (radial basis functions with the thin-plate kernel); `beam` = Beam spline along the elastic axis of a stick model; `legacy` = Inverse-distance four-corner interpolation of the original Fortran program; `volume` = Three-dimensional spline: one interpolation for wings, fins, winglets and T-tails together. Left empty: chosen from the structure model. |
+| `spline_scope` | str |  | Whether one spline covers all lifting surfaces or one spline per surface. Choices: `global` = One spline over all lifting surfaces; `surface` = One spline per lifting surface, on the structural nodes lying on that panel (multi-panel, canted or vertical surfaces). Left empty: one per surface when every surface has its own structural nodes, else one for all. |
+| `spline_parts` | str |  | Whether a flap or aileron that hangs on a hinge line of the finite element model gets its own spline. Choices: `separate` = A flap or aileron that hangs on the wing by springs or hinge links gets its own spline; `joined` = One spline over the wing and the flap; the slope jump at the hinge is smeared. |
+| `spline_tol` | float |  | Largest distance of a node from the panel plane, as a fraction of the mean chord. |
+| `spline_nodes` | int |  | Largest number of structural nodes used per surface. |
+| `align_controls` | bool |  | Move the box edges of surfaces that have controls onto the hinge line and the control ends (the box counts may change by a few boxes). |
+| `align_wakes` | str |  | Whether a surface behind another one gets its span divisions from the wake of the front surface (the number of boxes may change). Choices: `auto` = Box edges follow the wake of the surface in front where a trailing vortex would pass close to the middle of a box; `yes` = Box edges always follow the wake of the surface in front; `no` = Keep the span divisions as given; a warning names the surfaces whose load is not reliable. |
+| `spline_bulk` | path |  | spline_scope surface + structure nastran: Nastran bulk file (or ZAERO deck: SPLINE1/2 + PANLST + SET1 / SETADD + ATTACH) whose SPLINE1/2/4 + SET1 cards give the structural grids of each surface; a surface whose name ends in the CAERO1 / CAERO7 id uses exactly those grids (>= 3, not on a line): the id is the digits after the last '_' (bl15_78001), or the trailing digits of a name without '_' (caero1001).  Several splines on one panel keep their box ranges, and ATTACH boxes move rigidly with their grid, when the surface has the panel's box counts. |
+| `aero_method` | str | `uvlm` | Aerodynamic theory used for the unsteady forces. Choices: `auto` = Chosen from the model and the Mach number: wing-body panels with a fuselage below Mach 1, flat-surface DLM otherwise, sonic panels at Mach 1 exactly, supersonic panels above Mach 1 (both with the bodies); `dlm` = Doublet-lattice method on flat lifting surfaces, Mach below 1; `zona6` = Wing-body panel method: DLM wings and three-dimensional body panels, Mach below 1; `tsd` = Transonic small-disturbance aerodynamics (shocks and thickness), Mach below 1; `uvlm` = Linearised unsteady vortex-lattice method, Mach 0; `machbox` = Mach-box method, supersonic; `piston` = Piston theory, high supersonic Mach numbers; `zona7` = Supersonic constant-pressure panels for interfering, non-coplanar surfaces and bodies, Mach above 1; `sonic` = The same panels with the linear theory of Mach 1 exactly, for thin wings (no shocks, no thickness); `strip` = Strip theory: two-dimensional Theodorsen forces on each spanwise strip of boxes, Mach below 1. No tip loss, no downwash of one surface on another, no sweep effect. Left empty: chosen from the model and the Mach number. |
+| `mode_symmetry` | str |  | Which modes of a full-span structure to keep when the aerodynamic model is a symmetric or antisymmetric half model. Choices: `auto` = Keep only the modes whose parity about y = 0 matches the symmetry condition; `sym` = Keep only the symmetric modes; `anti` = Keep only the antisymmetric modes; `all` = Keep every mode. Left empty: the modes matching the symmetry condition. |
+| `body_auto` | bool |  | Turn the generated fuselage plates into one closed three-dimensional body fitted to the fuselage nodes. |
+| `body_n_axial` | int |  | Axial panel rows of each body. |
+| `body_n_circ` | int |  | Panels around each body section (half as many on a symmetric half model). |
+| `machbox_nx` | int |  | Number of Mach boxes along the root chord. |
+| `zona7_control` | str |  | Chord fraction at which the supersonic panels satisfy the boundary condition. Suggestions: `auto` = Chosen per strip from the leading-edge Mach number (or a chord fraction in (0, 1]). Left empty: chosen from the leading-edge Mach number. |
+| `piston_sides` | int |  | 2 for a wing with flow on both faces, 1 for a panel with flow on one face (first and second order only). |
+| `piston_order` | int |  | Order of piston theory (1, 2 or 3; 3 includes section thickness). Nastran CAERO5 NTHRY 0 / 1 / 2 = order 3 with piston / van_dyke / van_dyke_sweep coefficients; the CAERO5 cards of an aero deck set them. |
+| `piston_coefficients` | str |  | Pressure-coefficient set of third-order piston theory (Nastran CAERO5 NTHRY 0 = piston, 1 = van_dyke, 2 = van_dyke_sweep). Choices: `piston` = Classical piston-theory pressure coefficients, independent of sweep (Nastran CAERO5 NTHRY 0); `van_dyke` = Van Dyke second-order coefficients without sweep correction (NTHRY 1); `van_dyke_sweep` = Van Dyke second-order coefficients with the sweep correction of each box (NTHRY 2). |
+| `thickness_section` | list |  | Airfoil thickness shape of every lifting surface for the supersonic panel method and third-order piston theory; flat (no thickness) when empty. The word deck takes it from the PAFOIL7 cards of a ZAERO deck. Body plates stay flat; bodies keep the linear theory. Config syntax: `thickness_section naca65a004  (or: biconvex, 0.04 \| wedge, 0.04 \| bevel, 0.04, 0.2 \| a file of x/c, z/c \| deck)` |
+| `thickness_alpha` | float |  | Mean incidence of the third-order thickness term [deg]. |
+| `thickness_sweep` | str |  | How the section thickness is related to the sweep of the boxes. Choices: `normal` = Two-dimensional thickness relation in the plane normal to the box sweep line; `streamwise` = Free-stream Mach number and streamwise slope. |
+| `wake_chords` | float | `30` | Wake length in reference chords. |
+| `strip_theodorsen` | str |  | Lift-deficiency function of the strips: Theodorsen's exact function or the Jones approximation. Choices: `exact` = Theodorsen's function computed exactly; `jones` = W. P. Jones' two-term approximation of Theodorsen's function (as MSC Nastran example HA145D). |
+| `tsd_thickness` | str |  | Section thickness of the transonic mean flow. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name, a bi-convex section or a section file). |
+| `tsd_camber` | str |  | Camber line of the transonic mean flow. Suggestions: `flat` = No camber (or a NACA mean line or a section file). |
+| `tsd_sections` | str |  | Airfoil sections of the transonic mean flow at span stations, as pairs of span fraction (0 at the root, 1 at the tip) and section (a section file or a NACA name); they are blended linearly in between. Gives thickness and camber, so the thickness profile and the camber line are not given as well. The word deck takes the sections from the PAFOIL7 cards of a ZAERO deck. |
+| `tsd_mean_file` | path |  | Text file with the steady flow around the whole configuration from a CFD run: a line 'mach 0.85', a line with the column names x y z cp, then the points. The transonic unsteady pressures are computed about this flow, so its shocks and its interference are used. Sections, angle of attack and boundary layer are part of the file and are not given. A PLOT3D solution file (Q) can be given instead, together with its grid file. |
+| `tsd_mean_grid` | path |  | Grid file of a PLOT3D solution. Text, Fortran unformatted and C binary files, single or multi block, with or without IBLANK are recognised. Leave it empty for a text file of points. |
+| `tsd_mean_axes` | str |  | Which axis of the CFD file points along x (aft), y (right) and z (up) of this model. For a CFD model with y up: x -z y. |
+| `tsd_mean_scale` | float |  | Length of one unit of the CFD file [m]: 0.001 for millimetres, 0.0254 for inches. |
+| `tsd_mean_shift` | vec |  | Position of the origin of the CFD file in this model, x, y, z [m]. |
+| `tsd_alpha` | float |  | Mean incidence of the transonic flow [deg]. |
+| `nchord` | int |  | Number of chordwise aerodynamic boxes of the automatic surface. |
+| `nspan` | int |  | Number of spanwise aerodynamic boxes of the automatic surface. |
+| `tsd_reynolds` | float |  | Adds a turbulent boundary layer and wake at this Reynolds number: the shock moves forward and gets weaker, the lift drops a little. Leave it empty for inviscid flow. |
+| `tsd_reynolds_length` | float |  | Length the Reynolds number is based on [m]. The root chord when empty. |
+| `tsd_transition` | float |  | Fraction of the chord where the boundary layer turns turbulent (the trip strip in a test). 0.05 when empty. |
+| `tsd_static_q` | float |  | The wing bends and twists under its own lift at this dynamic pressure [Pa]; the transonic flow is then solved on that shape. Use the pressure of the flutter point or of the flight condition. Leave it empty for the rigid shape. |
+| `tsd_edge_quadrature` | bool |  | Include the short intervals at the leading and trailing edge when the unsteady TSD pressure is integrated. |
+| `tsd_coefficients` | str |  | Set of coefficients in the transonic small-disturbance equation. Choices: `classic` = Classic small-disturbance equation; `ames` = Modified equation with the swept-flow terms, NASA Ames coefficients; `nlr` = Modified equation with the swept-flow terms, NLR coefficients. For swept wings with shocks. |
+| `tsd_flux_scheme` | str |  | How the streamwise flux switches between subsonic and supersonic flow. The forced pitch needs Engquist-Osher; it also converges close to Mach 1, where Murman-Cole may not. Choices: `murman` = Murman-Cole type switching; `eo` = Engquist-Osher splitting (smooth switching at the sonic line). |
+| `tsd_conservative_thickness` | bool |  | Integrate the thickness flux over the cell faces, the nose included. |
+| `tsd_gamma` | float |  | Ratio of specific heats of the test gas: 1.4 for air, lower for heavy gases of wind tunnels (default 1.4). |
+| `tsd_far_growth` | float |  | largest cell growth ratio of the stretched TSD far-field grid (> 1): the outboard, normal, upstream and downstream point counts are raised until it holds, so a large far field (high aspect ratio) keeps resolved outer cells. Default: the point counts as given. |
+| `tsd_far_cell` | float |  | largest outer cell of the stretched TSD far-field grid in root chords (default 1.5; 0 = no limit): the point counts are raised until the last cell is that small. The default leaves the default-size domain (aspect ratio up to about 3) as it is and fixes high-aspect-ratio wings, whose 20-chord normal extent otherwise ends in 4-chord cells (flat plate, aspect ratio 20, k = 0.6: 49 % -> 1.5 % against the doublet lattice). |
+| `tsd_section2d` | bool |  | true two-dimensional TSD section: a rectangular unswept strip closed by a symmetry wall at both span ends (tsd_ny points across it, GAFs integrate over its width); the flow is independent of y (default false). |
+| `tsd_nx` | int |  | TSD grid points chordwise on the wing (default 24). |
+| `tsd_le_refine` | float |  | how many times finer the TSD chordwise grid is at the leading edge than on average (default 1: equal cells); the cells grow by 15 % each up to one common size, the number of points stays tsd_nx. For thin round noses at incidence, whose suction peak equal cells miss. |
+| `tsd_ny` | int |  | TSD grid points spanwise on the half wing (default 10). |
+| `tsd_nz` | int |  | TSD grid points normal to the wing (default 22). |
+| `tsd_n_up` | int |  | TSD upstream grid points (default 12). |
+| `tsd_n_down` | int |  | TSD downstream grid points (default 14). |
+| `tsd_n_out` | int |  | TSD outboard grid points (default 10). |
+| `tsd_x_up` | float |  | TSD upstream extent in root chords (default 4). |
+| `tsd_x_down` | float |  | TSD downstream extent in root chords (default 6). |
+| `tsd_y_out` | float |  | TSD outboard extent beyond the tip in root chords (default max(3, 1.5 semispan/chord)). |
+| `tsd_z_top` | float |  | TSD normal far-field distance in root chords (default max(3, 2 semispan/chord)). |
+| `tsd_tol` | float |  | TSD steady relative residual tolerance (default 1e-9). |
+| `tsd_maxiter` | int |  | TSD steady Newton iteration limit (default 40). |
+| `tsd_ptc` | bool |  | TSD pseudo-transient recovery when Newton fails (default true). |
+| `tsd_ptc_maxiter` | int |  | TSD recovery iteration limit (default 150). |
+| `tsd_pml` | bool |  | TSD absorbing far-field layer for nonzero frequency (default true). |
+| `tsd_pml_frac` | float |  | Share of the outer flow domain taken by the absorbing layer (between 0 and 1). |
+| `tsd_pml_sigma` | float |  | Strength of the absorbing layer that keeps outgoing waves from being reflected. |
+| `gaf_save` | path |  | Save the aerodynamic (GAF) tables of this run to a file for reuse. |
+| `gaf_file` | path |  | Read the aerodynamic (GAF) tables from this file instead of computing them. |
+| `gaf_mach_interp` | str |  | What to do when the stored tables do not hold the requested Mach number. Choices: `none` = Error when the stored tables do not hold the Mach number; `linear` = Interpolate linearly in Mach between the two bracketing stored Mach numbers. |
+| `qhh_file` | path |  | Nastran generalized aerodynamic matrices as the GAF table: OUTPUT4 file, binary (dense / sparse / BIGMAT, either byte order) or formatted dense, with QHH001, QHH002 ... (one nm x nm matrix per k; Q0000001 ... when nk > 999) and optional QHG001 ... (gust column), or one QHHL / QHH of nm x nm*nk (k blocks side by side, qhh_k_list order; Nastran's MKAERO1 order for one Mach). Q per unit dynamic pressure, k = omega bref / V: bref = REFC / 2. The OUTPUT4 reader is checked against Nastran-written files; the QHH block layout against FLAAP's own export only. Same models as gaf_file (default: not used). |
+| `qhh_k_list` | list |  | qhh_file: reduced frequencies of the QHH matrices in file order, k = omega bref / V with the bref of this config (required with qhh_file). Config syntax: `qhh_k_list 0.0, 0.05, 0.1, 0.2` |
+| `qhh_mach` | float |  | qhh_file: Mach number of the QHH matrices; must equal mach (default: mach). |
+| `gaf_replace_file` | path |  | your own generalized aerodynamic matrices in place of the computed ones; what the file does not hold stays computed. One file or several, separated by commas: OUTPUT4 (binary or text) or DMI cards with the names of ZAERO (QHHS0102 = symmetric, Mach number 1, reduced frequency 2; A = antisymmetric) or of Nastran (QHH002), QHH = modes x modes, QHC = modes x control surfaces, QHG = gust; or a text table gaf with the columns mach k row column re im for single entries (row / column: number of the mode, or the name of a control surface, or gust). Generalized force = q Q eta, exp(+iwt), k = omega bref / V, controls per radian, gust per w_g / V at the gust reference point; modes and units of the structure file. Pressures and loads found from them stay computed (default: not used). Config syntax: `gaf_replace_file qhc.op4` |
+| `gaf_replace_k` | list |  | gaf_replace_file with matrix names: the reduced frequencies of the numbers 1, 2, ... in the names (ZAERO puts k = 0 first when its list has no zero). Config syntax: `gaf_replace_k 0, 0.1, 0.3` |
+| `gaf_replace_mach` | list |  | gaf_replace_file with matrix names: the Mach numbers of the numbers 1, 2, ... in the names (default: number 1 is the Mach number of the run). Config syntax: `gaf_replace_mach 0.6, 0.8` |
+| `aero_cache` | path |  | directory of an on-disk aerodynamic cache (relative to the config; auto / true / on = aero_cache next to output_dir): DLM influence matrices D(k) keyed by aero mesh, symmetry, Mach and bref, and GAF tables of sonic / zona7 / machbox / piston / tsd keyed by aero mesh, mode shapes, modal model, Mach, bref, k list and every aero key; a changed input gives a new key, so nothing stale is reused (default: no cache). |
+| `aic_correction` | str |  | How the aerodynamic influence matrix is corrected to a target steady loading. Choices: `none` = No correction; `pressure` = Scale the pressure coefficients to the target loading; `downwash` = Scale the downwash to the target loading; `additive` = Carry the steady increment unchanged to every frequency. |
+| `aic_correction_source` | str |  | Where the target loading of the correction comes from. Choices: `file` = Target loading read from a file; `tsd` = Target loading from the transonic steady solution of the planform. |
+| `aic_correction_file` | path |  | AIC-correction target file (kind aic_correction_target): table boxes (mach, box, dcp_alpha) and/or table strips (mach, surface, eta or y, cl_alpha, x_cp or cm_alpha) per unit of aic_correction_motion: per radian of the angle of attack, sideslip or control deflection, or per unit generalized coordinate of a mode; key alpha_deg a = the values are those at a degrees, key amplitude q = at the amplitude q of the motion; rows of several Mach numbers allowed, the set at mach is used. |
+| `aic_correction_motion` | str |  | The motion that gives the loading in the target file. Left empty: pitch (angle of attack). |
+| `aic_correction_modes` | str |  | The motions whose aerodynamics are corrected. Left empty: every motion. |
+| `aic_correction_level` | str |  | How closely the corrected loading follows the target. Choices: `box` = Every box matches its target pressure exactly; `strip` = Fit the sectional lift slope and centre of pressure of each strip. |
+| `aic_correction_min` | float |  | lower limit of the correction factors W (default 0.2); factors at a limit are reported in aic_correction.txt and as a warning. |
+| `aic_correction_max` | float |  | upper limit of the correction factors W (default 5). |
+| `aic_correction_thickness` | str |  | Section thickness of the transonic target solution. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name or a bi-convex section). |
+| `aic_correction_tsd_grid` | list |  | aic_correction_source tsd: TSD grid points chordwise, spanwise, normal on the wing (default 24, 10, 22, as tsd_nx / tsd_ny / tsd_nz). |
+| `aic_correction_unsteady` | str |  | Whether the correction factors depend on frequency. Choices: `none` = Real factors from the steady target, the same at every frequency; `linear` = Complex factors fitted to an unsteady target, linear in frequency. |
+| `aic_correction_k_list` | list |  | aic_correction_unsteady linear with aic_correction_source tsd: reduced frequencies k = omega bref / V of the TSD harmonic target, increasing, >= 0 (required there). Config syntax: `aic_correction_k_list 0.0, 0.05, 0.1, 0.2` |
+| `aero_derivative_area` | float |  | Wing area S that the given stability derivatives were divided by, of the complete aircraft [m^2]. Empty: the reference area of this run. |
+| `aero_derivative_chord` | float |  | Chord c of the given pitching moments and pitch-rate derivatives [m]. Empty: the reference chord of this run. |
+| `aero_derivative_span` | float |  | Span b, tip to tip, of the given rolling and yawing moments and of the roll- and yaw-rate derivatives [m]. Empty: the reference span of this run. |
+| `aero_derivative_point` | list |  | Point x, y, z [m] about which the given moments were measured. Empty: the reference point of this run. Config syntax: `aero_derivative_point 3.2, 0, 0.1` |
+| `body_method` | str |  | How the bodies are modelled: potential flow (panels or line doublets) or slender-body theory (a pointed nose carries the lift, a cylinder behind it none). Choices: `zona6` = Potential flow: closed body of source panels below Mach 1 (no net lift on a closed body), line doublets on the body axis from Mach 1 up; `slender` = Slender-body theory: lift where the section area grows (a pointed nose, none on a cylinder), no Mach correction; below Mach 1 no wing-body interaction. |
+| `body_thickness` | str |  | Above Mach 1 with ZONA7: whether the lift of the bodies includes the flow that their thickness makes (shock-expansion method). It adds lift behind the nose of a long body; use it from Mach 3 up. Choices: `off` = Linear theory: the better choice below Mach 3. Above, too little lift on a long cylinder behind a nose; `shock_expansion` = Second-order shock-expansion method: lift of the thick body behind its bow shock (round bodies, from Mach 3). |
+| `body_caps` | str |  | Whether a blunt body end is closed by flat panels. Choices: `auto` = Built-in body shapes and radius profiles closed at a blunt end; section tables open (ZAERO SEGMESH); `yes` = Close every blunt body end with flat panels; `no` = Leave every body end open. |
+| `body_wake` | str |  | What the flow does behind the blunt rear end of a body (a store or missile with a cut-off tail, an engine nozzle). Needs no change for bodies with a pointed tail. Choices: `none` = No wake: the flow closes behind the body, so a blunt base loses most of the lift of the nose; `tube` = The flow separates at the base edge and leaves it as a tube (ZAERO PBODY7 wake). |
+| `body_carry_load` | bool |  | Slender-body bodies: put the load of the carry-through wing boxes on the body (the lift the wing carries over to the body); off keeps only the continued circulation. |
+| `body_carry` | str |  | Add the part of a wing inside the body when its root is at the body side, so the wing lift is carried across the body. Choices: `none` = Lifting surfaces as given; `auto` = Add the carry-through surface inside the body for a wing whose root sits at the body side. |
+| `speed_of_sound` | float |  | Measured speed of sound [m/s], for a wind-tunnel gas. The speed and the Mach number are compared with it. From the altitude when empty. |
+| `density` | float |  | Air density [kg/m^3]; takes the place of the altitude. |
+| `altitude` | float |  | Altitude in the standard atmosphere, or in the atmosphere table when one is given [m]. |
+| `velocities` | list | `60, 260, 41` | Flight-speed sweep: first speed, last speed and number of speeds [m/s]. Config syntax: `velocities 10, 300, 146` |
+| `velocity` | float |  | Flight speed [m/s]. |
+| `nlag` | int | `4` | Number of Roger lag terms of the rational approximation of the aerodynamics. |
+| `methods` | list |  | Flutter solution methods to run side by side. |
+| `weak_crossing_g` | float |  | A branch whose damping stays this close to the structural value over the whole sweep is flagged as a weak crossing, for sensitivity review. |
+| `alpha` | float | `0` | Incidence [deg]: the start of the impulsive motion or the mean angle of the motion. |
+| `alphas` | list | `-4, 10, 8` | Incidence sweep of the steady load case [deg]. Config syntax: `alphas -2, 10, 7` |
+| `velocity` | float |  | Flight speed [m/s]. |
+| `x_ref` | float |  | Moment reference point, x coordinate [m]. Left empty: a quarter of the mean chord behind the root leading edge. |
+| `pitch_amplitude_deg` | float | `0` | harmonic pitch amplitude [deg]. |
+| `plunge_amplitude` | float | `0` | harmonic plunge amplitude [m] (positive up). |
+| `reduced_frequency` | float |  | Frequency of the harmonic motion, k = omega bref / V. |
+| `phase_deg` | float | `90` | pitch phase lead over plunge [deg]. |
+| `ncycles` | float | `4` | harmonic: number of motion cycles. |
+| `gust_shape` | str | `1-cos` | Shape of the gust: a sharp-edged step or a one-minus-cosine. Choices: `sharp` = Sharp-edged step gust; `1-cos` = One-minus-cosine gust over the gust gradient. |
+| `gust_velocity` | float |  | Peak gust velocity [m/s]. |
+| `gust_length` | float |  | Gust gradient H of the one-minus-cosine gust [m] (half the wavelength). |
+| `free_wake` | bool | `false` | force-free (relaxed) wake roll-up instead of a flat prescribed wake. |
+| `wake_length` | float |  | truncate the time-marching wake after this many reference chords. |
+| `chord_steps` | int | `1` | time steps per trailing-edge panel passage (dt = dx_TE / (V chord_steps)); default 1. |
+| `t_end` | float |  | simulation end time [s]. |
+| `dt` | float |  | time step [s] (default dx_TE / V). |
+| `animation` | bool |  | write figures/anim_*.gif of the deformed structure (needs plots and Pillow). |
+| `atmosphere_file` | path |  | Air of the altitudes from a file instead of the standard atmosphere: one line per altitude with altitude [m], speed of sound [m/s], density [kg/m^3] and temperature [K], or a ZAERO deck with one ATMOS card. Values between the rows are interpolated: give a row at every altitude where the temperature gradient changes (11 km in the standard atmosphere). |
 
 ## Route `freeplay`
 
@@ -704,7 +1956,7 @@ Control-surface freeplay limit-cycle oscillation (piecewise-linear hinge, exact 
 
 | mode | description |
 |---|---|
-| `describing_function` | LCO amplitude/frequency vs speed (harmonic balance) + time-marching check |
+| `describing_function` | LCO amplitude/frequency vs speed (describing function, or harmonic balance with several harmonics: lco_harmonics) + time-marching check |
 | `time` | time marching at 'velocity' (time history, phase plane, LCO detection) |
 | `bifurcation` | time-marching continuation up and down the 'velocities' sweep (hysteresis) |
 
@@ -712,44 +1964,1079 @@ Required keys: `time`: velocity
 
 | key | type | default | description |
 |---|---|---|---|
-| `structure` | str | `section` | section \| goland_flap |
-| `nmodes` | int | `4` | goland_flap: number of wing modes |
-| `damping` | float | `0.01` | goland_flap: modal damping ratio (the section uses Conner damping) |
-| `density` | float |  | air density [kg/m^3] (default: the plant's) |
-| `velocities` | list |  | speed sweep start, stop, count [m/s] |
-| `velocity` | float |  | analysis speed [m/s] |
-| `nonlinearity` | str | `freeplay` | hinge spring: freeplay \| bilinear \| preloaded |
-| `freeplay_deg` | float |  | freeplay half-gap delta0 [deg] (section 1.0, goland_flap 0.5) |
-| `inner_stiffness_ratio` | float |  | bilinear: stiffness inside the gap / K_h |
-| `preload_deg` | float |  | preloaded freeplay: gap centre offset [deg] |
-| `tm_velocities` | list |  | describing_function: speeds for the time-marching check (default 3 in the LCO band) |
-| `initial_deflection_deg` | float |  | initial hinge rotation [deg] (default 3 delta0) |
-| `t_end` | float |  | simulation end time [s] |
-| `dt` | float |  | time step / output sampling [s] |
+| `structure` | str | `section` | How the structural model is obtained: a built-in model, a finite-element model solved here, or the modal results of another program. |
+| `structure_file` | path |  | File that holds the structural model: modal results of another program, a finite-element deck solved here, a CAD or mesh file. |
+| `bulk_file` | path |  | Nastran bulk data with the GRID cards when the .f06 has no bulk data echo (ECHO = NONE): .bdf / .dat, or an .f06 of the same FE model with the echo (default: a bulk file with the same name next to the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses); calculix: the ccx input deck .inp - maps 3-D-expanded shell/beam .frd nodes onto the deck nodes, gives the shell mesh for auto aero and the *BOUNDARY-clamped nodes; nastran_pch / nastran_op2: bulk data with the GRIDs (default: same name next to the .pch / .op2; an OP2 with GEOM1 needs none); abaqus: the flat .inp of the run (default: same name next to the .dat). |
+| `subcase` | int |  | nastran / nastran_pch / nastran_op2: SOL 103 SUBCASE id to read when the file holds several (default: the first); modal mode static: the SUBCASE whose LOAD and SPC sets are solved. |
+| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing). |
+| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd); nastran_pch / nastran_op2: the .f06 of the run for the generalized masses (default: the .f06 next to it). |
+| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI). |
+| `nmodes` | int | `4` | Number of structural modes used. Left empty: every mode in the file (4 for built-in models and models solved here). |
+| `rigid_modes` | bool |  | Keep the rigid-body modes of a free-free model in front of the elastic ones, for free-flying flutter and body-freedom analysis. |
+| `unsupported_cards` | str |  | What to do with deck cards that change stiffness, mass or constraints but are not modelled by the built-in finite-element solver. Choices: `error` = Stop and name the cards the finite-element model does not handle; `ignore` = Solve without them and warn (the result is then not the deck's model). |
+| `nastran_laminate_shear` | str |  | Transverse shear stiffness for PCOMP and PCOMPG bulk data. Choices: `mean` = Thickness-weighted shear stiffness times 5/6 (much too stiff for sandwich laminates); `energy` = Integrate complementary shear energy under independent unit bending gradients (MSC Nastran Reference Guide ch. 4 formula; default); `parabolic` = Integrate shear energy with a parabolic stress profile through the stack. |
+| `nastran_corner_thickness` | str |  | How the corner thicknesses of a shell element enter the finite-element model. Choices: `mean` = Constant element thickness equal to the mean of the corner thicknesses (stiffness; the mass of a quad follows the corner thicknesses); `interp` = Interpolate the corner thicknesses to the integration points. |
+| `nastran_dampers` | str |  | Whether the viscous damper elements of the deck (CDAMP1, CDAMP2, CVISC, PBUSH B) enter the flutter and response analyses as a full modal damping matrix, added to the damping ratio. Choices: `include` = Use the deck's viscous dampers (CDAMP1, CDAMP2, CVISC, PBUSH B) as a modal damping matrix; `ignore` = Leave the deck's dampers out (only the modal damping ratio applies). |
+| `nastran_reduction` | str |  | Whether the modes come from the full model or from the analysis set of the deck's ASET / OMIT cards. The reduction raises the frequencies a little; use it to repeat a Nastran run that had these cards. Choices: `none` = Modes of the full model, without the reduction cards; `guyan` = Reduce the modes to the analysis set of the ASET / OMIT cards (static condensation), as Nastran does. |
+| `spc_set` | int |  | The SPC set of the deck to apply, when it is not the one its case control selects. A half-model deck can hold a symmetric and an antisymmetric set: one run uses each. |
+| `rigid_body_axes` | list |  | Rigid-body motions (plunge, pitch, roll, surge, lateral, yaw) built from the rigid modes of a free-free model; needed for trim and free-aircraft analyses. |
+| `rigid_body_ref` | vec |  | rigid_body_axes reference point x, y, z [m] (pitch axis; default: the CG found from the rigid modes). |
+| `rigid_hz` | float |  | Modes below this frequency [Hz] count as rigid-body modes. |
+| `rigid_body_shapes` | str |  | How the rigid-body mode shapes are formed. Choices: `ideal` = Exact rigid-body motion; `modes` = Combination of the imported rigid-body modes. |
+| `damping` | float | `0.01` | Modal damping ratio (fraction of critical) applied to every mode. |
+| `allow_negative_damping` | bool |  | Accept a negative damping ratio (a destabilising damping, for a sensitivity study). |
+| `units` | str |  | Unit system of the structure file; it sets the length and mass scale to convert to SI. Choices: `si` = metre, kilogram, second; `mm_tonne_s` = millimetre, tonne, second; `mm_kg_s` = millimetre, kilogram, second; `cm_g_s` = centimetre, gram, second; `in_lbf_s` = inch, pound-force, second (mass in lbf s^2/in); `ft_slug_s` = foot, slug, second. |
+| `length_scale` | float | `1` | Factor that multiplies the coordinates to give metres (for example 0.0254 for inches); normally set through the unit system. |
+| `mass_scale` | float | `1` | Factor that multiplies the generalized masses to give kilograms; normally set through the unit system. |
+| `struct_mirror` | str |  | Mirror the structure about a coordinate plane before anything else is applied. Choices: `none` = Keep the structure as given; `x` = Mirror about the plane normal to x (front to back); `y` = Mirror about the plane normal to y (left to right); `z` = Mirror about the plane normal to z (up to down). |
+| `struct_rotate` | list |  | Rotate the structure about a coordinate axis by an angle in degrees (right-hand rule), after the mirror. Config syntax: `struct_rotate z, 90  (pairs may be chained: z, 90, x, 180)` |
+| `struct_translate` | vec |  | Shift the structure by dx, dy, dz [m], after scaling, mirror and rotation. |
+| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones. |
+| `measured_frequencies` | list |  | measured (ground vibration test) frequencies that replace the computed ones: mode number, Hz pairs, e.g. '1, 9.60, 2, 38.17'; mode numbers of the modal analysis (model modal). Mode shapes and generalized masses stay, so the modal stiffness follows the test; modes not listed keep the computed value. Static solutions of the FE model itself (element stresses, restrained trim) keep the model's stiffness. Config syntax: `measured_frequencies 1, 9.60, 2, 38.17   # mode, Hz, mode, Hz, ...` |
+| `fe_factors` | list |  | structure nastran with a bulk / run deck only: factors on properties of the deck, applied before the modes are solved (the file is not changed): kind:number, factor pairs, e.g. 'E:1, 1.05, T:3, 0.97'. Kinds: E stiffness and RHO density of a material (MID); T thickness of a shell / shear panel / laminate (PID); A, I, J section of a bar / beam / rod (PID); K spring or bushing (property id, CELAS2: element id); M mass and inertia of a CONM2 (EID). Config syntax: `fe_factors E:1, 1.05, T:3, 0.97` |
+| `nelem` | int |  | structure goland / goland_ctrl / beam only: number of finite elements of the beam model (mesh refinement of the preset; default 20). |
+| `beam_span` | float |  | Length of the cantilever beam from the root along the elastic axis [m]. No default. |
+| `beam_chord` | float |  | Chord of the rectangular aerodynamic planform [m]; the leading edge is at x = 0. No default. |
+| `beam_ei` | float |  | Bending stiffness EI of the beam [N m^2]. No default. |
+| `beam_gj` | float |  | Torsional stiffness GJ of the beam [N m^2]. No default. |
+| `beam_mass` | float |  | Mass per unit length of the beam [kg/m]. No default. |
+| `beam_inertia` | float |  | Pitch inertia per unit length about the elastic axis [kg m]. It must be larger than the mass per length times the squared distance between the centre of gravity and the elastic axis. No default. |
+| `beam_ea` | float |  | Position of the elastic axis as a fraction of the chord behind the leading edge (0 to 1). No default. |
+| `beam_cg` | float |  | Position of the centre of gravity as a fraction of the chord behind the leading edge (0 to 1). Without it the centre of gravity lies on the elastic axis. Left empty: on the elastic axis (no offset). |
+| `beam_sweep` | float |  | structure goland / goland_ctrl / beam only: sweep of the beam's elastic axis [deg], positive aft (default 0).  The beam (Goland: length 6.096 m, Goland section properties normal to the axis; beam: beam_span) and the planform are sheared together: streamwise chord kept, semispan span cos(sweep).  Bending slope beta and twist theta about the axis give the streamwise section rotation theta cos(sweep) - beta sin(sweep) (wash-out aft, wash-in forward: flutter vs divergence). |
+| `plate_root_le` | vec |  | plate root leading edge x, y, z [m]. |
+| `plate_root_chord` | float |  | plate root chord [m]. |
+| `plate_tip_le` | vec |  | plate tip leading edge x, y, z [m]. |
+| `plate_tip_chord` | float |  | plate tip chord [m]. |
+| `plate_nchord` | int | `8` | plate FE elements chordwise. |
+| `plate_nspan` | int | `12` | plate FE elements spanwise. |
+| `thickness` | float | `0.002` | Plate or shell thickness [m]. |
+| `material` | str | `aluminum` | Material of the plate or shell. Choices: `aluminum` = Aluminium alloy; `steel` = Steel; `titanium` = Titanium alloy; `cfrp_quasi` = Quasi-isotropic carbon-fibre laminate; `custom` = Give modulus, Poisson ratio and density. |
+| `young` | float |  | Young's modulus of a custom material [Pa]. |
+| `poisson` | float |  | Poisson ratio of a custom material. |
+| `material_density` | float |  | Density of a custom material [kg/m^3]. |
+| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none. |
+| `clamp_range` | list |  | plate: clamp only the part of the clamp line between two coordinates [m] along it: 'lo, hi' (a partial root fixture; the rest of the root edge is free). |
+| `clamp_spring` | float |  | plate: rotational stiffness of the root fixture [N m/rad per metre of clamp line] for the rotation normal to the clamp line (a compliant fixture); unset = rigid clamp. |
+| `plate_supports` | list |  | plate: support of each edge instead of clamp: pairs of edge (root, tip, le, te or all) and support (free, clamped or simple = deflection held, rotations free), e.g. 'all simple' or 'root clamped, te simple'; an edge not named is free. |
+| `fe_type` | str | `shell` | Kind of finite elements generated from the geometry. Choices: `shell` = Shell elements on the mid-surface; `solid` = Solid tetrahedra. |
+| `mesh_size` | float |  | Target size of the finite elements [m]. Empty: chosen from the size of the geometry. |
+| `element` | str |  | Solid element used for a solid mesh. Choices: `tet10` = Ten-node tetrahedra (quadratic); `tet4` = Four-node tetrahedra (linear, stiff in bending). |
+| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp). |
+| `mesh_order` | int |  | Order of the generated elements. Choices: `1` = Linear elements; `2` = Quadratic elements. Left empty: as in the file. |
+| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll). |
+| `mesh_dim` | int |  | Dimension of the mesh to generate. Choices: `2` = Surface mesh (shells); `3` = Volume mesh (solids). Left empty: the highest dimension in the file. |
+| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads). |
+| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... Config syntax: `group_thickness Skin, 0.003, Spar, 0.005  (group name, thickness [m])` |
+| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config). |
+| `modal_mass` | any |  | Generalized masses of the imported modes: taken from the file when it has them, otherwise 1 (the shapes are then taken as mass-normalised) with a warning. Config syntax: `modal_mass 1.0, 1.0, 1.0  (or: unit, or: file)` |
+| `elastic_min_hz` | float |  | Modes below this frequency [Hz] are rigid-body modes and are dropped unless rigid-body modes are kept. |
+| `unv_cs_matrix` | str |  | How the 3 x 3 coordinate-system matrices of a universal file are stored. Choices: `rows` = Rows are the local x, y, z axes in global coordinates; `columns` = The transpose. Left empty: only needed when the file has rotated coordinate systems. |
+| `mass_matrix_file` | path |  | Structural mass matrix of the finite element run that gave the modes. With it the station loads include the inertia of the structure (net loads). Accepted: Nastran OUTPUT4 with MGG or MGH, DMIG cards, or an Abaqus mass matrix. Same units as the structure file. Config syntax: `mass_matrix_file mgg.op4` |
+| `mass_matrix_name` | str |  | Which matrix to use when the file holds several. Empty: MGG, then MGH, else the only one. Config syntax: `mass_matrix_name MGG` |
+| `modal_matrices_file` | path |  | Generalized mass, stiffness and damping matrices (Nastran SMHH, SKHH, SBHH as OUTPUT4 or DMI), one row and column per mode of the structure file. Each one given replaces the values that came with the modes, for example after a change of fuel or stores. Config syntax: `modal_matrices_file smhh.op4` |
+| `mode_stress_file` | path |  | Element stresses of each mode, from the program that gave the modes: a Nastran .f06 with STRESS or FORCE output, DMI cards, or a text table. With it element stresses can be computed for imported modes. Config syntax: `mode_stress_file modes.f06` |
+| `op2_backend` | str |  | Reader used for Nastran OP2 files. Choices: `auto` = Native reader, the pyNastran package for variants it does not read; `native` = Native reader only; `pynastran` = pyNastran package. |
+| `tsd_panel_loads` | bool |  | Move the TSD pressure onto the aerodynamic panels so that force, moment and modal work are kept. |
+| `tsd_increment` | str |  | Names of the surfaces of a panel-method (DLM / ZONA6) case that get the difference between a TSD solution with thickness and one without, for example wing or wing,tail:naca0006. Join the panels of a cranked wing with a plus sign: inner+outer. Wings with dihedral and vertical tails work too; draw each surface from its root to its tip. |
+| `tsd_beta` | float |  | Sideslip of the steady transonic flow [deg], positive with the wind from the right. It loads a vertical tail and wings with dihedral. Full-span models only. |
+| `tsd_interaction` | bool |  | Solve the pressure of the corrected surfaces together with the other surfaces and bodies. Needed for full-span and antisymmetric models. |
+| `tsd_interaction_rank` | int |  | Largest number of coupling shapes kept per surface. All of them when empty. |
+| `mach` | float | `0` | Free-stream Mach number. |
+| `bref` | float |  | Reference semi-chord [m] (half the mean aerodynamic chord); it only scales the reduced frequency, so flutter speeds do not depend on it as long as the largest reduced frequency still covers the frequencies of interest. Left empty: half the mean aerodynamic chord of the lifting surfaces. |
+| `symmetry` | str | `none` | Symmetry condition of the model about the y = 0 plane. Choices: `none` = Full model: the whole wing or aircraft is modelled; `symmetric` = Half model, mirrored about the y = 0 plane: pitch, plunge, symmetric gusts and flap motions; `antisymmetric` = Half model with the opposite mirror: roll, aileron and lateral motions. |
+| `ground_height` | float |  | Height [m] of the plane z = 0 of the model above flat ground (an image of the aircraft below the ground is added). Free air when empty. |
+| `control_hinge_axis` | str |  | How a control-surface deflection is applied to the lifting surface. Choices: `streamwise` = The streamwise slope change equals the deflection angle; `hinge` = Rotation about the swept hinge line. |
+| `kmax` | float | `2` | Largest reduced frequency of the aerodynamic table. |
+| `nk` | int | `20` | Number of reduced-frequency points of the aerodynamic table. |
+| `k_list` | list |  | Explicit list of reduced frequencies of the aerodynamic table. Config syntax: `k_list 0, 0.1, 0.2` |
+| `spline` | str | `auto` | How structural displacements are interpolated onto the aerodynamic boxes. Choices: `auto` = Chosen from the structure model; `ips` = Infinite-plate spline of the structural nodes over the aerodynamic boxes; `fps` = Finite-plate spline: like the infinite plate, with free edges, so the wing curls less beyond the outer structural nodes (tip, leading and trailing edge); `tps` = The same function as ips (thin plate); the name of METH TPS in a Nastran deck; `rbf` = The same function as ips (radial basis functions with the thin-plate kernel); `beam` = Beam spline along the elastic axis of a stick model; `legacy` = Inverse-distance four-corner interpolation of the original Fortran program; `volume` = Three-dimensional spline: one interpolation for wings, fins, winglets and T-tails together. Left empty: chosen from the structure model. |
+| `spline_scope` | str |  | Whether one spline covers all lifting surfaces or one spline per surface. Choices: `global` = One spline over all lifting surfaces; `surface` = One spline per lifting surface, on the structural nodes lying on that panel (multi-panel, canted or vertical surfaces). Left empty: one per surface when every surface has its own structural nodes, else one for all. |
+| `spline_parts` | str |  | Whether a flap or aileron that hangs on a hinge line of the finite element model gets its own spline. Choices: `separate` = A flap or aileron that hangs on the wing by springs or hinge links gets its own spline; `joined` = One spline over the wing and the flap; the slope jump at the hinge is smeared. |
+| `spline_tol` | float |  | Largest distance of a node from the panel plane, as a fraction of the mean chord. |
+| `spline_nodes` | int |  | Largest number of structural nodes used per surface. |
+| `align_controls` | bool |  | Move the box edges of surfaces that have controls onto the hinge line and the control ends (the box counts may change by a few boxes). |
+| `align_wakes` | str |  | Whether a surface behind another one gets its span divisions from the wake of the front surface (the number of boxes may change). Choices: `auto` = Box edges follow the wake of the surface in front where a trailing vortex would pass close to the middle of a box; `yes` = Box edges always follow the wake of the surface in front; `no` = Keep the span divisions as given; a warning names the surfaces whose load is not reliable. |
+| `spline_bulk` | path |  | spline_scope surface + structure nastran: Nastran bulk file (or ZAERO deck: SPLINE1/2 + PANLST + SET1 / SETADD + ATTACH) whose SPLINE1/2/4 + SET1 cards give the structural grids of each surface; a surface whose name ends in the CAERO1 / CAERO7 id uses exactly those grids (>= 3, not on a line): the id is the digits after the last '_' (bl15_78001), or the trailing digits of a name without '_' (caero1001).  Several splines on one panel keep their box ranges, and ATTACH boxes move rigidly with their grid, when the surface has the panel's box counts. |
+| `aero_method` | str | `auto` | Aerodynamic theory used for the unsteady forces. Choices: `auto` = Chosen from the model and the Mach number: wing-body panels with a fuselage below Mach 1, flat-surface DLM otherwise, sonic panels at Mach 1 exactly, supersonic panels above Mach 1 (both with the bodies); `dlm` = Doublet-lattice method on flat lifting surfaces, Mach below 1; `zona6` = Wing-body panel method: DLM wings and three-dimensional body panels, Mach below 1; `tsd` = Transonic small-disturbance aerodynamics (shocks and thickness), Mach below 1; `uvlm` = Linearised unsteady vortex-lattice method, Mach 0; `machbox` = Mach-box method, supersonic; `piston` = Piston theory, high supersonic Mach numbers; `zona7` = Supersonic constant-pressure panels for interfering, non-coplanar surfaces and bodies, Mach above 1; `sonic` = The same panels with the linear theory of Mach 1 exactly, for thin wings (no shocks, no thickness); `strip` = Strip theory: two-dimensional Theodorsen forces on each spanwise strip of boxes, Mach below 1. No tip loss, no downwash of one surface on another, no sweep effect. Left empty: chosen from the model and the Mach number. |
+| `mode_symmetry` | str |  | Which modes of a full-span structure to keep when the aerodynamic model is a symmetric or antisymmetric half model. Choices: `auto` = Keep only the modes whose parity about y = 0 matches the symmetry condition; `sym` = Keep only the symmetric modes; `anti` = Keep only the antisymmetric modes; `all` = Keep every mode. Left empty: the modes matching the symmetry condition. |
+| `body_auto` | bool |  | Turn the generated fuselage plates into one closed three-dimensional body fitted to the fuselage nodes. |
+| `body_n_axial` | int |  | Axial panel rows of each body. |
+| `body_n_circ` | int |  | Panels around each body section (half as many on a symmetric half model). |
+| `machbox_nx` | int |  | Number of Mach boxes along the root chord. |
+| `zona7_control` | str |  | Chord fraction at which the supersonic panels satisfy the boundary condition. Suggestions: `auto` = Chosen per strip from the leading-edge Mach number (or a chord fraction in (0, 1]). Left empty: chosen from the leading-edge Mach number. |
+| `piston_sides` | int |  | 2 for a wing with flow on both faces, 1 for a panel with flow on one face (first and second order only). |
+| `piston_order` | int |  | Order of piston theory (1, 2 or 3; 3 includes section thickness). Nastran CAERO5 NTHRY 0 / 1 / 2 = order 3 with piston / van_dyke / van_dyke_sweep coefficients; the CAERO5 cards of an aero deck set them. |
+| `piston_coefficients` | str |  | Pressure-coefficient set of third-order piston theory (Nastran CAERO5 NTHRY 0 = piston, 1 = van_dyke, 2 = van_dyke_sweep). Choices: `piston` = Classical piston-theory pressure coefficients, independent of sweep (Nastran CAERO5 NTHRY 0); `van_dyke` = Van Dyke second-order coefficients without sweep correction (NTHRY 1); `van_dyke_sweep` = Van Dyke second-order coefficients with the sweep correction of each box (NTHRY 2). |
+| `thickness_section` | list |  | Airfoil thickness shape of every lifting surface for the supersonic panel method and third-order piston theory; flat (no thickness) when empty. The word deck takes it from the PAFOIL7 cards of a ZAERO deck. Body plates stay flat; bodies keep the linear theory. Config syntax: `thickness_section naca65a004  (or: biconvex, 0.04 \| wedge, 0.04 \| bevel, 0.04, 0.2 \| a file of x/c, z/c \| deck)` |
+| `thickness_alpha` | float |  | Mean incidence of the third-order thickness term [deg]. |
+| `thickness_sweep` | str |  | How the section thickness is related to the sweep of the boxes. Choices: `normal` = Two-dimensional thickness relation in the plane normal to the box sweep line; `streamwise` = Free-stream Mach number and streamwise slope. |
+| `wake_chords` | float |  | Wake length in reference chords. |
+| `strip_theodorsen` | str |  | Lift-deficiency function of the strips: Theodorsen's exact function or the Jones approximation. Choices: `exact` = Theodorsen's function computed exactly; `jones` = W. P. Jones' two-term approximation of Theodorsen's function (as MSC Nastran example HA145D). |
+| `tsd_thickness` | str |  | Section thickness of the transonic mean flow. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name, a bi-convex section or a section file). |
+| `tsd_camber` | str |  | Camber line of the transonic mean flow. Suggestions: `flat` = No camber (or a NACA mean line or a section file). |
+| `tsd_sections` | str |  | Airfoil sections of the transonic mean flow at span stations, as pairs of span fraction (0 at the root, 1 at the tip) and section (a section file or a NACA name); they are blended linearly in between. Gives thickness and camber, so the thickness profile and the camber line are not given as well. The word deck takes the sections from the PAFOIL7 cards of a ZAERO deck. |
+| `tsd_mean_file` | path |  | Text file with the steady flow around the whole configuration from a CFD run: a line 'mach 0.85', a line with the column names x y z cp, then the points. The transonic unsteady pressures are computed about this flow, so its shocks and its interference are used. Sections, angle of attack and boundary layer are part of the file and are not given. A PLOT3D solution file (Q) can be given instead, together with its grid file. |
+| `tsd_mean_grid` | path |  | Grid file of a PLOT3D solution. Text, Fortran unformatted and C binary files, single or multi block, with or without IBLANK are recognised. Leave it empty for a text file of points. |
+| `tsd_mean_axes` | str |  | Which axis of the CFD file points along x (aft), y (right) and z (up) of this model. For a CFD model with y up: x -z y. |
+| `tsd_mean_scale` | float |  | Length of one unit of the CFD file [m]: 0.001 for millimetres, 0.0254 for inches. |
+| `tsd_mean_shift` | vec |  | Position of the origin of the CFD file in this model, x, y, z [m]. |
+| `tsd_alpha` | float |  | Mean incidence of the transonic flow [deg]. |
+| `nchord` | int |  | Number of chordwise aerodynamic boxes of the automatic surface. |
+| `nspan` | int |  | Number of spanwise aerodynamic boxes of the automatic surface. |
+| `tsd_reynolds` | float |  | Adds a turbulent boundary layer and wake at this Reynolds number: the shock moves forward and gets weaker, the lift drops a little. Leave it empty for inviscid flow. |
+| `tsd_reynolds_length` | float |  | Length the Reynolds number is based on [m]. The root chord when empty. |
+| `tsd_transition` | float |  | Fraction of the chord where the boundary layer turns turbulent (the trip strip in a test). 0.05 when empty. |
+| `tsd_static_q` | float |  | The wing bends and twists under its own lift at this dynamic pressure [Pa]; the transonic flow is then solved on that shape. Use the pressure of the flutter point or of the flight condition. Leave it empty for the rigid shape. |
+| `tsd_edge_quadrature` | bool |  | Include the short intervals at the leading and trailing edge when the unsteady TSD pressure is integrated. |
+| `tsd_coefficients` | str |  | Set of coefficients in the transonic small-disturbance equation. Choices: `classic` = Classic small-disturbance equation; `ames` = Modified equation with the swept-flow terms, NASA Ames coefficients; `nlr` = Modified equation with the swept-flow terms, NLR coefficients. For swept wings with shocks. |
+| `tsd_flux_scheme` | str |  | How the streamwise flux switches between subsonic and supersonic flow. The forced pitch needs Engquist-Osher; it also converges close to Mach 1, where Murman-Cole may not. Choices: `murman` = Murman-Cole type switching; `eo` = Engquist-Osher splitting (smooth switching at the sonic line). |
+| `tsd_conservative_thickness` | bool |  | Integrate the thickness flux over the cell faces, the nose included. |
+| `tsd_gamma` | float |  | Ratio of specific heats of the test gas: 1.4 for air, lower for heavy gases of wind tunnels (default 1.4). |
+| `tsd_far_growth` | float |  | largest cell growth ratio of the stretched TSD far-field grid (> 1): the outboard, normal, upstream and downstream point counts are raised until it holds, so a large far field (high aspect ratio) keeps resolved outer cells. Default: the point counts as given. |
+| `tsd_far_cell` | float |  | largest outer cell of the stretched TSD far-field grid in root chords (default 1.5; 0 = no limit): the point counts are raised until the last cell is that small. The default leaves the default-size domain (aspect ratio up to about 3) as it is and fixes high-aspect-ratio wings, whose 20-chord normal extent otherwise ends in 4-chord cells (flat plate, aspect ratio 20, k = 0.6: 49 % -> 1.5 % against the doublet lattice). |
+| `tsd_section2d` | bool |  | true two-dimensional TSD section: a rectangular unswept strip closed by a symmetry wall at both span ends (tsd_ny points across it, GAFs integrate over its width); the flow is independent of y (default false). |
+| `tsd_nx` | int |  | TSD grid points chordwise on the wing (default 24). |
+| `tsd_le_refine` | float |  | how many times finer the TSD chordwise grid is at the leading edge than on average (default 1: equal cells); the cells grow by 15 % each up to one common size, the number of points stays tsd_nx. For thin round noses at incidence, whose suction peak equal cells miss. |
+| `tsd_ny` | int |  | TSD grid points spanwise on the half wing (default 10). |
+| `tsd_nz` | int |  | TSD grid points normal to the wing (default 22). |
+| `tsd_n_up` | int |  | TSD upstream grid points (default 12). |
+| `tsd_n_down` | int |  | TSD downstream grid points (default 14). |
+| `tsd_n_out` | int |  | TSD outboard grid points (default 10). |
+| `tsd_x_up` | float |  | TSD upstream extent in root chords (default 4). |
+| `tsd_x_down` | float |  | TSD downstream extent in root chords (default 6). |
+| `tsd_y_out` | float |  | TSD outboard extent beyond the tip in root chords (default max(3, 1.5 semispan/chord)). |
+| `tsd_z_top` | float |  | TSD normal far-field distance in root chords (default max(3, 2 semispan/chord)). |
+| `tsd_tol` | float |  | TSD steady relative residual tolerance (default 1e-9). |
+| `tsd_maxiter` | int |  | TSD steady Newton iteration limit (default 40). |
+| `tsd_ptc` | bool |  | TSD pseudo-transient recovery when Newton fails (default true). |
+| `tsd_ptc_maxiter` | int |  | TSD recovery iteration limit (default 150). |
+| `tsd_pml` | bool |  | TSD absorbing far-field layer for nonzero frequency (default true). |
+| `tsd_pml_frac` | float |  | Share of the outer flow domain taken by the absorbing layer (between 0 and 1). |
+| `tsd_pml_sigma` | float |  | Strength of the absorbing layer that keeps outgoing waves from being reflected. |
+| `gaf_save` | path |  | Save the aerodynamic (GAF) tables of this run to a file for reuse. |
+| `gaf_file` | path |  | Read the aerodynamic (GAF) tables from this file instead of computing them. |
+| `gaf_mach_interp` | str |  | What to do when the stored tables do not hold the requested Mach number. Choices: `none` = Error when the stored tables do not hold the Mach number; `linear` = Interpolate linearly in Mach between the two bracketing stored Mach numbers. |
+| `qhh_file` | path |  | Nastran generalized aerodynamic matrices as the GAF table: OUTPUT4 file, binary (dense / sparse / BIGMAT, either byte order) or formatted dense, with QHH001, QHH002 ... (one nm x nm matrix per k; Q0000001 ... when nk > 999) and optional QHG001 ... (gust column), or one QHHL / QHH of nm x nm*nk (k blocks side by side, qhh_k_list order; Nastran's MKAERO1 order for one Mach). Q per unit dynamic pressure, k = omega bref / V: bref = REFC / 2. The OUTPUT4 reader is checked against Nastran-written files; the QHH block layout against FLAAP's own export only. Same models as gaf_file (default: not used). |
+| `qhh_k_list` | list |  | qhh_file: reduced frequencies of the QHH matrices in file order, k = omega bref / V with the bref of this config (required with qhh_file). Config syntax: `qhh_k_list 0.0, 0.05, 0.1, 0.2` |
+| `qhh_mach` | float |  | qhh_file: Mach number of the QHH matrices; must equal mach (default: mach). |
+| `gaf_replace_file` | path |  | your own generalized aerodynamic matrices in place of the computed ones; what the file does not hold stays computed. One file or several, separated by commas: OUTPUT4 (binary or text) or DMI cards with the names of ZAERO (QHHS0102 = symmetric, Mach number 1, reduced frequency 2; A = antisymmetric) or of Nastran (QHH002), QHH = modes x modes, QHC = modes x control surfaces, QHG = gust; or a text table gaf with the columns mach k row column re im for single entries (row / column: number of the mode, or the name of a control surface, or gust). Generalized force = q Q eta, exp(+iwt), k = omega bref / V, controls per radian, gust per w_g / V at the gust reference point; modes and units of the structure file. Pressures and loads found from them stay computed (default: not used). Config syntax: `gaf_replace_file qhc.op4` |
+| `gaf_replace_k` | list |  | gaf_replace_file with matrix names: the reduced frequencies of the numbers 1, 2, ... in the names (ZAERO puts k = 0 first when its list has no zero). Config syntax: `gaf_replace_k 0, 0.1, 0.3` |
+| `gaf_replace_mach` | list |  | gaf_replace_file with matrix names: the Mach numbers of the numbers 1, 2, ... in the names (default: number 1 is the Mach number of the run). Config syntax: `gaf_replace_mach 0.6, 0.8` |
+| `aero_cache` | path |  | directory of an on-disk aerodynamic cache (relative to the config; auto / true / on = aero_cache next to output_dir): DLM influence matrices D(k) keyed by aero mesh, symmetry, Mach and bref, and GAF tables of sonic / zona7 / machbox / piston / tsd keyed by aero mesh, mode shapes, modal model, Mach, bref, k list and every aero key; a changed input gives a new key, so nothing stale is reused (default: no cache). |
+| `aic_correction` | str |  | How the aerodynamic influence matrix is corrected to a target steady loading. Choices: `none` = No correction; `pressure` = Scale the pressure coefficients to the target loading; `downwash` = Scale the downwash to the target loading; `additive` = Carry the steady increment unchanged to every frequency. |
+| `aic_correction_source` | str |  | Where the target loading of the correction comes from. Choices: `file` = Target loading read from a file; `tsd` = Target loading from the transonic steady solution of the planform. |
+| `aic_correction_file` | path |  | AIC-correction target file (kind aic_correction_target): table boxes (mach, box, dcp_alpha) and/or table strips (mach, surface, eta or y, cl_alpha, x_cp or cm_alpha) per unit of aic_correction_motion: per radian of the angle of attack, sideslip or control deflection, or per unit generalized coordinate of a mode; key alpha_deg a = the values are those at a degrees, key amplitude q = at the amplitude q of the motion; rows of several Mach numbers allowed, the set at mach is used. |
+| `aic_correction_motion` | str |  | The motion that gives the loading in the target file. Left empty: pitch (angle of attack). |
+| `aic_correction_modes` | str |  | The motions whose aerodynamics are corrected. Left empty: every motion. |
+| `aic_correction_level` | str |  | How closely the corrected loading follows the target. Choices: `box` = Every box matches its target pressure exactly; `strip` = Fit the sectional lift slope and centre of pressure of each strip. |
+| `aic_correction_min` | float |  | lower limit of the correction factors W (default 0.2); factors at a limit are reported in aic_correction.txt and as a warning. |
+| `aic_correction_max` | float |  | upper limit of the correction factors W (default 5). |
+| `aic_correction_thickness` | str |  | Section thickness of the transonic target solution. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name or a bi-convex section). |
+| `aic_correction_tsd_grid` | list |  | aic_correction_source tsd: TSD grid points chordwise, spanwise, normal on the wing (default 24, 10, 22, as tsd_nx / tsd_ny / tsd_nz). |
+| `aic_correction_unsteady` | str |  | Whether the correction factors depend on frequency. Choices: `none` = Real factors from the steady target, the same at every frequency; `linear` = Complex factors fitted to an unsteady target, linear in frequency. |
+| `aic_correction_k_list` | list |  | aic_correction_unsteady linear with aic_correction_source tsd: reduced frequencies k = omega bref / V of the TSD harmonic target, increasing, >= 0 (required there). Config syntax: `aic_correction_k_list 0.0, 0.05, 0.1, 0.2` |
+| `aero_derivative_area` | float |  | Wing area S that the given stability derivatives were divided by, of the complete aircraft [m^2]. Empty: the reference area of this run. |
+| `aero_derivative_chord` | float |  | Chord c of the given pitching moments and pitch-rate derivatives [m]. Empty: the reference chord of this run. |
+| `aero_derivative_span` | float |  | Span b, tip to tip, of the given rolling and yawing moments and of the roll- and yaw-rate derivatives [m]. Empty: the reference span of this run. |
+| `aero_derivative_point` | list |  | Point x, y, z [m] about which the given moments were measured. Empty: the reference point of this run. Config syntax: `aero_derivative_point 3.2, 0, 0.1` |
+| `body_method` | str |  | How the bodies are modelled: potential flow (panels or line doublets) or slender-body theory (a pointed nose carries the lift, a cylinder behind it none). Choices: `zona6` = Potential flow: closed body of source panels below Mach 1 (no net lift on a closed body), line doublets on the body axis from Mach 1 up; `slender` = Slender-body theory: lift where the section area grows (a pointed nose, none on a cylinder), no Mach correction; below Mach 1 no wing-body interaction. |
+| `body_thickness` | str |  | Above Mach 1 with ZONA7: whether the lift of the bodies includes the flow that their thickness makes (shock-expansion method). It adds lift behind the nose of a long body; use it from Mach 3 up. Choices: `off` = Linear theory: the better choice below Mach 3. Above, too little lift on a long cylinder behind a nose; `shock_expansion` = Second-order shock-expansion method: lift of the thick body behind its bow shock (round bodies, from Mach 3). |
+| `body_caps` | str |  | Whether a blunt body end is closed by flat panels. Choices: `auto` = Built-in body shapes and radius profiles closed at a blunt end; section tables open (ZAERO SEGMESH); `yes` = Close every blunt body end with flat panels; `no` = Leave every body end open. |
+| `body_wake` | str |  | What the flow does behind the blunt rear end of a body (a store or missile with a cut-off tail, an engine nozzle). Needs no change for bodies with a pointed tail. Choices: `none` = No wake: the flow closes behind the body, so a blunt base loses most of the lift of the nose; `tube` = The flow separates at the base edge and leaves it as a tube (ZAERO PBODY7 wake). |
+| `body_carry_load` | bool |  | Slender-body bodies: put the load of the carry-through wing boxes on the body (the lift the wing carries over to the body); off keeps only the continued circulation. |
+| `body_carry` | str |  | Add the part of a wing inside the body when its root is at the body side, so the wing lift is carried across the body. Choices: `none` = Lifting surfaces as given; `auto` = Add the carry-through surface inside the body for a wing whose root sits at the body side. |
+| `speed_of_sound` | float |  | Measured speed of sound [m/s], for a wind-tunnel gas. The speed and the Mach number are compared with it. From the altitude when empty. |
+| `density` | float |  | Air density [kg/m^3]; takes the place of the altitude. |
+| `altitude` | float |  | Altitude in the standard atmosphere, or in the atmosphere table when one is given [m]. |
+| `velocities` | list |  | Flight-speed sweep: first speed, last speed and number of speeds [m/s]. Config syntax: `velocities 10, 300, 146` |
+| `velocity` | float |  | Flight speed [m/s]. |
+| `nlag` | int | `4` | Number of Roger lag terms of the rational approximation of the aerodynamics. |
+| `methods` | list |  | Flutter solution methods to run side by side. |
+| `weak_crossing_g` | float |  | A branch whose damping stays this close to the structural value over the whole sweep is flagged as a weak crossing, for sensitivity review. |
+| `structure` | str | `section` | Built-in plant to use. |
+| `nmodes` | int | `4` | Number of wing modes of the built-in plant. Left empty: every mode in the file (4 for built-in models and models solved here). |
+| `damping` | float | `0.01` | Modal damping ratio of the built-in plant. |
+| `density` | float |  | Air density [kg/m^3]. |
+| `velocities` | list |  | Flight-speed sweep: first speed, last speed and number of speeds [m/s]. Config syntax: `velocities 10, 300, 146` |
+| `velocity` | float |  | Flight speed [m/s]. |
+| `section_b` | float |  | section: semichord b [m] (default: Vasconcellos 2016 section). |
+| `section_a` | float |  | section: elastic axis a [semichords from mid-chord]. |
+| `section_c` | float |  | section: hinge line c [semichords from mid-chord]. |
+| `section_mass` | float |  | section: wing (pitching) mass [kg]. |
+| `section_total_mass` | float |  | section: total plunging mass [kg] (default = section_mass). |
+| `section_span` | float |  | section: effective span [m]; masses are divided by it (default 1 = per unit span). |
+| `section_x_alpha` | float |  | section: (c.g. - e.a.) / b, positive aft. |
+| `section_x_beta` | float |  | section: flap static moment about the hinge / (m b). |
+| `section_r_alpha2` | float |  | section: I_alpha / (m b^2). |
+| `section_r_beta2` | float |  | section: I_beta / (m b^2). |
+| `section_f_h` | float |  | section: uncoupled plunge frequency [Hz]. |
+| `section_f_alpha` | float |  | section: uncoupled pitch frequency [Hz]. |
+| `section_f_beta` | float |  | section: uncoupled flap frequency [Hz]. |
+| `section_zeta` | list |  | section: viscous damping ratios plunge, pitch, flap (default: Conner 1997). Config syntax: `section_zeta 0.001, 0.013, 0` |
+| `freeplay_dof` | str |  | Coordinate of the typical section that carries the freeplay: the flap hinge or the pitch spring. Choices: `beta` = Freeplay on the flap hinge (the flap rotation relative to the wing); `alpha` = Freeplay on the pitch spring of the section. |
+| `section_flap` | bool |  | Whether the typical section has the trailing-edge flap; without it the section is plunge-pitch only. |
+| `nonlinearity` | str | `freeplay` | Type of the nonlinear hinge spring. Choices: `freeplay` = Zero stiffness inside the gap, the normal stiffness outside; `bilinear` = A reduced stiffness inside the gap, the normal stiffness outside; `preloaded` = Freeplay whose gap is centred away from zero (preload). |
+| `freeplay_deg` | float |  | Freeplay half-gap of the hinge rotation [deg]. |
+| `inner_stiffness_ratio` | float |  | Stiffness inside the gap as a fraction of the normal hinge stiffness. |
+| `preload_deg` | float |  | Offset of the gap centre of a preloaded freeplay [deg]. |
+| `tm_velocities` | list |  | describing_function: speeds for the time-marching check (default 3 in the LCO band). Config syntax: `tm_velocities 4.0, 6.0, 8.0` |
+| `lco_harmonics` | int |  | Harmonics in the motion of the limit cycle, 1 to 25. 1 is the describing function: fast, but one symmetric element only. More follow the real shape of the motion and take several nonlinear elements, a preload or a steady angle of attack. Empty: 1 where that is enough, else 7. |
+| `initial_deflection_deg` | float |  | Initial hinge rotation [deg] of the time simulation. |
+| `t_end` | float |  | simulation end time [s]. |
+| `dt` | float |  | time step / output sampling [s]. |
+| `animation` | bool | `true` | write figures/anim_*.gif of the deformed structure (needs plots and Pillow). |
+| `hinge_dof` | list |  | Control surfaces whose rotation is an elastic degree of freedom with its own hinge stiffness; their hinge moment and inertia then couple to the wing modes. The names refer to the controls defined in the case. Config syntax: `hinge_dof aileron, flap  (or: all)` |
+| `hinge_frequency` | list |  | Uncoupled hinge frequency of each hinged control [Hz]. The names refer to the controls defined in the case. |
+| `hinge_stiffness` | list |  | Hinge (actuator) rotational stiffness of each hinged control [N m/rad], instead of a frequency. The names refer to the controls defined in the case. |
+| `control_mass` | list |  | Mass of each hinged control surface [kg] (of the modelled half on a symmetric model), spread over its boxes. The names refer to the controls defined in the case. |
+| `hinge_inertia` | list |  | Inertia of each hinged control about its hinge [kg m^2]; alone it means a mass-balanced control. The names refer to the controls defined in the case. |
+| `hinge_static_moment` | list |  | Static moment of each control about its hinge [kg m], centre of gravity aft positive. The names refer to the controls defined in the case. |
+| `hinge_damping` | list |  | Viscous damping ratio of each hinge. The names refer to the controls defined in the case. |
+| `structure` | str | `section` | Structural model that carries the nonlinear elements: a built-in plant, or any model built here or read from a file. |
+| `nonlinear_residual` | str |  | Add the static (residual) shape of each nonlinear element to the modes so that its flexibility is exact. Choices: `auto` = On when the finite-element matrices are available; `true` = Always add the residual vectors; `false` = Never. Left empty: on when the finite-element matrices are available. |
+| `nonlinear_check_tol` | float |  | modal-basis check: warn when the flexibility of the free element changes by more than this fraction (default 0.05). |
+| `nonlinear_scan` | list |  | flutter speed versus element stiffness: ratio start, stop, count of the outer stiffness k (default 0, 1.2, 13), or none. Config syntax: `nonlinear_scan 0, 1.2, 13` |
+| `scan_velocities` | list |  | speed range start, stop, count [m/s] of the V_f(stiffness) scan (default: velocities, else 0.2 to 3 x velocity). Config syntax: `scan_velocities 5, 200, 40` |
+| `alpha0` | float |  | Steady angle of attack [deg] of the whole structure against the flow; time marching starts from its steady state and the nonlinear elements are measured from the zero-angle position. Not for a cubic element. |
+| `probe_node` | int |  | Grid whose rms displacement and velocity are reported for the limit cycle (for example the wing tip). |
+| `probe_comp` | int |  | Component of the probe grid, 1 to 6 (3 = z). |
+| `atmosphere_file` | path |  | Air of the altitudes from a file instead of the standard atmosphere: one line per altitude with altitude [m], speed of sound [m/s], density [kg/m^3] and temperature [K], or a ZAERO deck with one ATMOS card. Values between the rows are interpolated: give a row at every altitude where the temperature gradient changes (11 km in the standard atmosphere). |
 
 ## Route `ase`
 
-Aeroservoelasticity: actuator + sensors + static output feedback on the RFA state space.
+Aeroservoelasticity: actuators + sensors + control law (static output feedback or elements wired by signal name, gain-scheduled) on the RFA state space of a built-in plant or of any structure with controlN surfaces. The time responses (gla, response, force, matched_filter) take nonlinearN rows (freeplay, friction, bilinear, cubic ...) at a hinge (hinge_dof) or a node.
 
 | mode | description |
 |---|---|
 | `flutter_suppression` | open- vs closed-loop p-method flutter (V-g, root locus) |
-| `margins` | loop Bode/Nyquist, gain/phase margins at 'velocity' and versus speed |
-| `gla` | 1-cos gust load alleviation (goland_flap: root bending, flap demand) |
+| `margins` | loop Bode/Nyquist, gain/phase margins at 'velocity' and versus speed (per loop cut; speed where the required GM / PM is lost); open / closed-loop flutter speed |
+| `gla` | 1-cos gust load alleviation (goland_flap: root bending, flap demand; general: stationN loads) |
+| `mimo_margins` | multivariable margins sigma_min(I + L), sigma_min(I + L^-1) with all loops broken at loop_cut (default: every actuator command) |
+| `turbulence` | von Karman continuous turbulence: RMS per unit sigma_w (A-bar) and design value of sensors, deflections and station loads, open vs closed loop |
+| `response` | closed-loop response to a step or tabulated input added at a named signal (command or disturbance) |
+| `statespace` | open / closed-loop A, B, C, D with signal names at statespace_velocities (ase_statespace.txt, ase_statespace.npz) |
+| `flutter_freq` | closed-loop p-k flutter on the tabulated GAFs Q(ik) (no RFA) with the exact loop T(s), compared with the state-space p-method |
+| `force` | response to applied nodal forces (loadN) and store ejection (store_* / storeN), with the control law and with fixed controls: sensors, station loads, control deflections |
+| `matched_filter` | worst gust of each load (matched filter) with the control law, compared with fixed controls |
+| `synthesis` | LQR / LQG / H-infinity controller design on the RFA state space at 'velocity'; the gain, closed-loop poles and damping, and the open- vs closed-loop flutter speed over 'velocities' |
 
 | key | type | default | description |
 |---|---|---|---|
-| `structure` | str | `section` | section \| goland_flap |
-| `nmodes` | int | `4` | goland_flap: number of wing modes |
-| `damping` | float | `0.02` | goland_flap: modal damping ratio (the section uses Conner damping) |
-| `density` | float |  | air density [kg/m^3] (default: the plant's) |
-| `velocities` | list |  | speed sweep start, stop, count [m/s] |
-| `velocity` | float |  | analysis speed [m/s] |
-| `actuator_frequency` | float |  | actuator bandwidth [Hz] (2nd order) |
-| `actuator_damping` | float | `0.7` | actuator damping ratio |
-| `sensors` | list |  | section: pitch, pitch_rate, plunge, plunge_rate \| goland_flap: root_bending, tip_accel |
-| `feedback_gains` | list |  | static output feedback, one gain per sensor (u_cmd = K y) |
-| `gust_amplitude` | float |  | GLA: 1-cos gust design velocity Uds [m/s] |
-| `gust_gradients` | list |  | gust gradient sweep H start, stop, count [m] |
-| `t_end` | float |  | simulation end time [s] |
-| `dt` | float |  | time step / output sampling [s] |
+| `structure` | str | `section` | How the structural model is obtained: a built-in model, a finite-element model solved here, or the modal results of another program. |
+| `structure_file` | path |  | File that holds the structural model: modal results of another program, a finite-element deck solved here, a CAD or mesh file. |
+| `bulk_file` | path |  | Nastran bulk data with the GRID cards when the .f06 has no bulk data echo (ECHO = NONE): .bdf / .dat, or an .f06 of the same FE model with the echo (default: a bulk file with the same name next to the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses); calculix: the ccx input deck .inp - maps 3-D-expanded shell/beam .frd nodes onto the deck nodes, gives the shell mesh for auto aero and the *BOUNDARY-clamped nodes; nastran_pch / nastran_op2: bulk data with the GRIDs (default: same name next to the .pch / .op2; an OP2 with GEOM1 needs none); abaqus: the flat .inp of the run (default: same name next to the .dat). |
+| `subcase` | int |  | nastran / nastran_pch / nastran_op2: SOL 103 SUBCASE id to read when the file holds several (default: the first); modal mode static: the SUBCASE whose LOAD and SPC sets are solved. |
+| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing). |
+| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd); nastran_pch / nastran_op2: the .f06 of the run for the generalized masses (default: the .f06 next to it). |
+| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI). |
+| `nmodes` | int |  | Number of structural modes used. Left empty: every mode in the file (4 for built-in models and models solved here). |
+| `rigid_modes` | bool |  | Keep the rigid-body modes of a free-free model in front of the elastic ones, for free-flying flutter and body-freedom analysis. |
+| `unsupported_cards` | str |  | What to do with deck cards that change stiffness, mass or constraints but are not modelled by the built-in finite-element solver. Choices: `error` = Stop and name the cards the finite-element model does not handle; `ignore` = Solve without them and warn (the result is then not the deck's model). |
+| `nastran_laminate_shear` | str |  | Transverse shear stiffness for PCOMP and PCOMPG bulk data. Choices: `mean` = Thickness-weighted shear stiffness times 5/6 (much too stiff for sandwich laminates); `energy` = Integrate complementary shear energy under independent unit bending gradients (MSC Nastran Reference Guide ch. 4 formula; default); `parabolic` = Integrate shear energy with a parabolic stress profile through the stack. |
+| `nastran_corner_thickness` | str |  | How the corner thicknesses of a shell element enter the finite-element model. Choices: `mean` = Constant element thickness equal to the mean of the corner thicknesses (stiffness; the mass of a quad follows the corner thicknesses); `interp` = Interpolate the corner thicknesses to the integration points. |
+| `nastran_dampers` | str |  | Whether the viscous damper elements of the deck (CDAMP1, CDAMP2, CVISC, PBUSH B) enter the flutter and response analyses as a full modal damping matrix, added to the damping ratio. Choices: `include` = Use the deck's viscous dampers (CDAMP1, CDAMP2, CVISC, PBUSH B) as a modal damping matrix; `ignore` = Leave the deck's dampers out (only the modal damping ratio applies). |
+| `nastran_reduction` | str |  | Whether the modes come from the full model or from the analysis set of the deck's ASET / OMIT cards. The reduction raises the frequencies a little; use it to repeat a Nastran run that had these cards. Choices: `none` = Modes of the full model, without the reduction cards; `guyan` = Reduce the modes to the analysis set of the ASET / OMIT cards (static condensation), as Nastran does. |
+| `spc_set` | int |  | The SPC set of the deck to apply, when it is not the one its case control selects. A half-model deck can hold a symmetric and an antisymmetric set: one run uses each. |
+| `rigid_body_axes` | list |  | Rigid-body motions (plunge, pitch, roll, surge, lateral, yaw) built from the rigid modes of a free-free model; needed for trim and free-aircraft analyses. |
+| `rigid_body_ref` | vec |  | rigid_body_axes reference point x, y, z [m] (pitch axis; default: the CG found from the rigid modes). |
+| `rigid_hz` | float |  | Modes below this frequency [Hz] count as rigid-body modes. |
+| `rigid_body_shapes` | str |  | How the rigid-body mode shapes are formed. Choices: `ideal` = Exact rigid-body motion; `modes` = Combination of the imported rigid-body modes. |
+| `damping` | float | `0` | Modal damping ratio (fraction of critical) applied to every mode. |
+| `allow_negative_damping` | bool |  | Accept a negative damping ratio (a destabilising damping, for a sensitivity study). |
+| `units` | str |  | Unit system of the structure file; it sets the length and mass scale to convert to SI. Choices: `si` = metre, kilogram, second; `mm_tonne_s` = millimetre, tonne, second; `mm_kg_s` = millimetre, kilogram, second; `cm_g_s` = centimetre, gram, second; `in_lbf_s` = inch, pound-force, second (mass in lbf s^2/in); `ft_slug_s` = foot, slug, second. |
+| `length_scale` | float | `1` | Factor that multiplies the coordinates to give metres (for example 0.0254 for inches); normally set through the unit system. |
+| `mass_scale` | float | `1` | Factor that multiplies the generalized masses to give kilograms; normally set through the unit system. |
+| `struct_mirror` | str |  | Mirror the structure about a coordinate plane before anything else is applied. Choices: `none` = Keep the structure as given; `x` = Mirror about the plane normal to x (front to back); `y` = Mirror about the plane normal to y (left to right); `z` = Mirror about the plane normal to z (up to down). |
+| `struct_rotate` | list |  | Rotate the structure about a coordinate axis by an angle in degrees (right-hand rule), after the mirror. Config syntax: `struct_rotate z, 90  (pairs may be chained: z, 90, x, 180)` |
+| `struct_translate` | vec |  | Shift the structure by dx, dy, dz [m], after scaling, mirror and rotation. |
+| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones. |
+| `measured_frequencies` | list |  | measured (ground vibration test) frequencies that replace the computed ones: mode number, Hz pairs, e.g. '1, 9.60, 2, 38.17'; mode numbers of the modal analysis (model modal). Mode shapes and generalized masses stay, so the modal stiffness follows the test; modes not listed keep the computed value. Static solutions of the FE model itself (element stresses, restrained trim) keep the model's stiffness. Config syntax: `measured_frequencies 1, 9.60, 2, 38.17   # mode, Hz, mode, Hz, ...` |
+| `fe_factors` | list |  | structure nastran with a bulk / run deck only: factors on properties of the deck, applied before the modes are solved (the file is not changed): kind:number, factor pairs, e.g. 'E:1, 1.05, T:3, 0.97'. Kinds: E stiffness and RHO density of a material (MID); T thickness of a shell / shear panel / laminate (PID); A, I, J section of a bar / beam / rod (PID); K spring or bushing (property id, CELAS2: element id); M mass and inertia of a CONM2 (EID). Config syntax: `fe_factors E:1, 1.05, T:3, 0.97` |
+| `nelem` | int |  | structure goland / goland_ctrl / beam only: number of finite elements of the beam model (mesh refinement of the preset; default 20). |
+| `beam_span` | float |  | Length of the cantilever beam from the root along the elastic axis [m]. No default. |
+| `beam_chord` | float |  | Chord of the rectangular aerodynamic planform [m]; the leading edge is at x = 0. No default. |
+| `beam_ei` | float |  | Bending stiffness EI of the beam [N m^2]. No default. |
+| `beam_gj` | float |  | Torsional stiffness GJ of the beam [N m^2]. No default. |
+| `beam_mass` | float |  | Mass per unit length of the beam [kg/m]. No default. |
+| `beam_inertia` | float |  | Pitch inertia per unit length about the elastic axis [kg m]. It must be larger than the mass per length times the squared distance between the centre of gravity and the elastic axis. No default. |
+| `beam_ea` | float |  | Position of the elastic axis as a fraction of the chord behind the leading edge (0 to 1). No default. |
+| `beam_cg` | float |  | Position of the centre of gravity as a fraction of the chord behind the leading edge (0 to 1). Without it the centre of gravity lies on the elastic axis. Left empty: on the elastic axis (no offset). |
+| `beam_sweep` | float |  | structure goland / goland_ctrl / beam only: sweep of the beam's elastic axis [deg], positive aft (default 0).  The beam (Goland: length 6.096 m, Goland section properties normal to the axis; beam: beam_span) and the planform are sheared together: streamwise chord kept, semispan span cos(sweep).  Bending slope beta and twist theta about the axis give the streamwise section rotation theta cos(sweep) - beta sin(sweep) (wash-out aft, wash-in forward: flutter vs divergence). |
+| `plate_root_le` | vec |  | plate root leading edge x, y, z [m]. |
+| `plate_root_chord` | float |  | plate root chord [m]. |
+| `plate_tip_le` | vec |  | plate tip leading edge x, y, z [m]. |
+| `plate_tip_chord` | float |  | plate tip chord [m]. |
+| `plate_nchord` | int | `8` | plate FE elements chordwise. |
+| `plate_nspan` | int | `12` | plate FE elements spanwise. |
+| `thickness` | float | `0.002` | Plate or shell thickness [m]. |
+| `material` | str | `aluminum` | Material of the plate or shell. Choices: `aluminum` = Aluminium alloy; `steel` = Steel; `titanium` = Titanium alloy; `cfrp_quasi` = Quasi-isotropic carbon-fibre laminate; `custom` = Give modulus, Poisson ratio and density. |
+| `young` | float |  | Young's modulus of a custom material [Pa]. |
+| `poisson` | float |  | Poisson ratio of a custom material. |
+| `material_density` | float |  | Density of a custom material [kg/m^3]. |
+| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none. |
+| `clamp_range` | list |  | plate: clamp only the part of the clamp line between two coordinates [m] along it: 'lo, hi' (a partial root fixture; the rest of the root edge is free). |
+| `clamp_spring` | float |  | plate: rotational stiffness of the root fixture [N m/rad per metre of clamp line] for the rotation normal to the clamp line (a compliant fixture); unset = rigid clamp. |
+| `plate_supports` | list |  | plate: support of each edge instead of clamp: pairs of edge (root, tip, le, te or all) and support (free, clamped or simple = deflection held, rotations free), e.g. 'all simple' or 'root clamped, te simple'; an edge not named is free. |
+| `fe_type` | str | `shell` | Kind of finite elements generated from the geometry. Choices: `shell` = Shell elements on the mid-surface; `solid` = Solid tetrahedra. |
+| `mesh_size` | float |  | Target size of the finite elements [m]. Empty: chosen from the size of the geometry. |
+| `element` | str |  | Solid element used for a solid mesh. Choices: `tet10` = Ten-node tetrahedra (quadratic); `tet4` = Four-node tetrahedra (linear, stiff in bending). |
+| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp). |
+| `mesh_order` | int |  | Order of the generated elements. Choices: `1` = Linear elements; `2` = Quadratic elements. Left empty: as in the file. |
+| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll). |
+| `mesh_dim` | int |  | Dimension of the mesh to generate. Choices: `2` = Surface mesh (shells); `3` = Volume mesh (solids). Left empty: the highest dimension in the file. |
+| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads). |
+| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... Config syntax: `group_thickness Skin, 0.003, Spar, 0.005  (group name, thickness [m])` |
+| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config). |
+| `modal_mass` | any |  | Generalized masses of the imported modes: taken from the file when it has them, otherwise 1 (the shapes are then taken as mass-normalised) with a warning. Config syntax: `modal_mass 1.0, 1.0, 1.0  (or: unit, or: file)` |
+| `elastic_min_hz` | float |  | Modes below this frequency [Hz] are rigid-body modes and are dropped unless rigid-body modes are kept. |
+| `unv_cs_matrix` | str |  | How the 3 x 3 coordinate-system matrices of a universal file are stored. Choices: `rows` = Rows are the local x, y, z axes in global coordinates; `columns` = The transpose. Left empty: only needed when the file has rotated coordinate systems. |
+| `mass_matrix_file` | path |  | Structural mass matrix of the finite element run that gave the modes. With it the station loads include the inertia of the structure (net loads). Accepted: Nastran OUTPUT4 with MGG or MGH, DMIG cards, or an Abaqus mass matrix. Same units as the structure file. Config syntax: `mass_matrix_file mgg.op4` |
+| `mass_matrix_name` | str |  | Which matrix to use when the file holds several. Empty: MGG, then MGH, else the only one. Config syntax: `mass_matrix_name MGG` |
+| `modal_matrices_file` | path |  | Generalized mass, stiffness and damping matrices (Nastran SMHH, SKHH, SBHH as OUTPUT4 or DMI), one row and column per mode of the structure file. Each one given replaces the values that came with the modes, for example after a change of fuel or stores. Config syntax: `modal_matrices_file smhh.op4` |
+| `mode_stress_file` | path |  | Element stresses of each mode, from the program that gave the modes: a Nastran .f06 with STRESS or FORCE output, DMI cards, or a text table. With it element stresses can be computed for imported modes. Config syntax: `mode_stress_file modes.f06` |
+| `op2_backend` | str |  | Reader used for Nastran OP2 files. Choices: `auto` = Native reader, the pyNastran package for variants it does not read; `native` = Native reader only; `pynastran` = pyNastran package. |
+| `tsd_panel_loads` | bool |  | Move the TSD pressure onto the aerodynamic panels so that force, moment and modal work are kept. |
+| `tsd_increment` | str |  | Names of the surfaces of a panel-method (DLM / ZONA6) case that get the difference between a TSD solution with thickness and one without, for example wing or wing,tail:naca0006. Join the panels of a cranked wing with a plus sign: inner+outer. Wings with dihedral and vertical tails work too; draw each surface from its root to its tip. |
+| `tsd_beta` | float |  | Sideslip of the steady transonic flow [deg], positive with the wind from the right. It loads a vertical tail and wings with dihedral. Full-span models only. |
+| `tsd_interaction` | bool |  | Solve the pressure of the corrected surfaces together with the other surfaces and bodies. Needed for full-span and antisymmetric models. |
+| `tsd_interaction_rank` | int |  | Largest number of coupling shapes kept per surface. All of them when empty. |
+| `mach` | float | `0` | Free-stream Mach number. |
+| `bref` | float |  | Reference semi-chord [m] (half the mean aerodynamic chord); it only scales the reduced frequency, so flutter speeds do not depend on it as long as the largest reduced frequency still covers the frequencies of interest. Left empty: half the mean aerodynamic chord of the lifting surfaces. |
+| `symmetry` | str | `none` | Symmetry condition of the model about the y = 0 plane. Choices: `none` = Full model: the whole wing or aircraft is modelled; `symmetric` = Half model, mirrored about the y = 0 plane: pitch, plunge, symmetric gusts and flap motions; `antisymmetric` = Half model with the opposite mirror: roll, aileron and lateral motions. |
+| `ground_height` | float |  | Height [m] of the plane z = 0 of the model above flat ground (an image of the aircraft below the ground is added). Free air when empty. |
+| `control_hinge_axis` | str |  | How a control-surface deflection is applied to the lifting surface. Choices: `streamwise` = The streamwise slope change equals the deflection angle; `hinge` = Rotation about the swept hinge line. |
+| `kmax` | float | `2` | Largest reduced frequency of the aerodynamic table. |
+| `nk` | int | `20` | Number of reduced-frequency points of the aerodynamic table. |
+| `k_list` | list |  | Explicit list of reduced frequencies of the aerodynamic table. Config syntax: `k_list 0, 0.1, 0.2` |
+| `spline` | str | `auto` | How structural displacements are interpolated onto the aerodynamic boxes. Choices: `auto` = Chosen from the structure model; `ips` = Infinite-plate spline of the structural nodes over the aerodynamic boxes; `fps` = Finite-plate spline: like the infinite plate, with free edges, so the wing curls less beyond the outer structural nodes (tip, leading and trailing edge); `tps` = The same function as ips (thin plate); the name of METH TPS in a Nastran deck; `rbf` = The same function as ips (radial basis functions with the thin-plate kernel); `beam` = Beam spline along the elastic axis of a stick model; `legacy` = Inverse-distance four-corner interpolation of the original Fortran program; `volume` = Three-dimensional spline: one interpolation for wings, fins, winglets and T-tails together. Left empty: chosen from the structure model. |
+| `spline_scope` | str |  | Whether one spline covers all lifting surfaces or one spline per surface. Choices: `global` = One spline over all lifting surfaces; `surface` = One spline per lifting surface, on the structural nodes lying on that panel (multi-panel, canted or vertical surfaces). Left empty: one per surface when every surface has its own structural nodes, else one for all. |
+| `spline_parts` | str |  | Whether a flap or aileron that hangs on a hinge line of the finite element model gets its own spline. Choices: `separate` = A flap or aileron that hangs on the wing by springs or hinge links gets its own spline; `joined` = One spline over the wing and the flap; the slope jump at the hinge is smeared. |
+| `spline_tol` | float |  | Largest distance of a node from the panel plane, as a fraction of the mean chord. |
+| `spline_nodes` | int |  | Largest number of structural nodes used per surface. |
+| `align_controls` | bool |  | Move the box edges of surfaces that have controls onto the hinge line and the control ends (the box counts may change by a few boxes). |
+| `align_wakes` | str |  | Whether a surface behind another one gets its span divisions from the wake of the front surface (the number of boxes may change). Choices: `auto` = Box edges follow the wake of the surface in front where a trailing vortex would pass close to the middle of a box; `yes` = Box edges always follow the wake of the surface in front; `no` = Keep the span divisions as given; a warning names the surfaces whose load is not reliable. |
+| `spline_bulk` | path |  | spline_scope surface + structure nastran: Nastran bulk file (or ZAERO deck: SPLINE1/2 + PANLST + SET1 / SETADD + ATTACH) whose SPLINE1/2/4 + SET1 cards give the structural grids of each surface; a surface whose name ends in the CAERO1 / CAERO7 id uses exactly those grids (>= 3, not on a line): the id is the digits after the last '_' (bl15_78001), or the trailing digits of a name without '_' (caero1001).  Several splines on one panel keep their box ranges, and ATTACH boxes move rigidly with their grid, when the surface has the panel's box counts. |
+| `aero_method` | str | `auto` | Aerodynamic theory used for the unsteady forces. Choices: `auto` = Chosen from the model and the Mach number: wing-body panels with a fuselage below Mach 1, flat-surface DLM otherwise, sonic panels at Mach 1 exactly, supersonic panels above Mach 1 (both with the bodies); `dlm` = Doublet-lattice method on flat lifting surfaces, Mach below 1; `zona6` = Wing-body panel method: DLM wings and three-dimensional body panels, Mach below 1; `tsd` = Transonic small-disturbance aerodynamics (shocks and thickness), Mach below 1; `uvlm` = Linearised unsteady vortex-lattice method, Mach 0; `machbox` = Mach-box method, supersonic; `piston` = Piston theory, high supersonic Mach numbers; `zona7` = Supersonic constant-pressure panels for interfering, non-coplanar surfaces and bodies, Mach above 1; `sonic` = The same panels with the linear theory of Mach 1 exactly, for thin wings (no shocks, no thickness); `strip` = Strip theory: two-dimensional Theodorsen forces on each spanwise strip of boxes, Mach below 1. No tip loss, no downwash of one surface on another, no sweep effect. Left empty: chosen from the model and the Mach number. |
+| `mode_symmetry` | str |  | Which modes of a full-span structure to keep when the aerodynamic model is a symmetric or antisymmetric half model. Choices: `auto` = Keep only the modes whose parity about y = 0 matches the symmetry condition; `sym` = Keep only the symmetric modes; `anti` = Keep only the antisymmetric modes; `all` = Keep every mode. Left empty: the modes matching the symmetry condition. |
+| `body_auto` | bool |  | Turn the generated fuselage plates into one closed three-dimensional body fitted to the fuselage nodes. |
+| `body_n_axial` | int |  | Axial panel rows of each body. |
+| `body_n_circ` | int |  | Panels around each body section (half as many on a symmetric half model). |
+| `machbox_nx` | int |  | Number of Mach boxes along the root chord. |
+| `zona7_control` | str |  | Chord fraction at which the supersonic panels satisfy the boundary condition. Suggestions: `auto` = Chosen per strip from the leading-edge Mach number (or a chord fraction in (0, 1]). Left empty: chosen from the leading-edge Mach number. |
+| `piston_sides` | int |  | 2 for a wing with flow on both faces, 1 for a panel with flow on one face (first and second order only). |
+| `piston_order` | int |  | Order of piston theory (1, 2 or 3; 3 includes section thickness). Nastran CAERO5 NTHRY 0 / 1 / 2 = order 3 with piston / van_dyke / van_dyke_sweep coefficients; the CAERO5 cards of an aero deck set them. |
+| `piston_coefficients` | str |  | Pressure-coefficient set of third-order piston theory (Nastran CAERO5 NTHRY 0 = piston, 1 = van_dyke, 2 = van_dyke_sweep). Choices: `piston` = Classical piston-theory pressure coefficients, independent of sweep (Nastran CAERO5 NTHRY 0); `van_dyke` = Van Dyke second-order coefficients without sweep correction (NTHRY 1); `van_dyke_sweep` = Van Dyke second-order coefficients with the sweep correction of each box (NTHRY 2). |
+| `thickness_section` | list |  | Airfoil thickness shape of every lifting surface for the supersonic panel method and third-order piston theory; flat (no thickness) when empty. The word deck takes it from the PAFOIL7 cards of a ZAERO deck. Body plates stay flat; bodies keep the linear theory. Config syntax: `thickness_section naca65a004  (or: biconvex, 0.04 \| wedge, 0.04 \| bevel, 0.04, 0.2 \| a file of x/c, z/c \| deck)` |
+| `thickness_alpha` | float |  | Mean incidence of the third-order thickness term [deg]. |
+| `thickness_sweep` | str |  | How the section thickness is related to the sweep of the boxes. Choices: `normal` = Two-dimensional thickness relation in the plane normal to the box sweep line; `streamwise` = Free-stream Mach number and streamwise slope. |
+| `wake_chords` | float |  | Wake length in reference chords. |
+| `strip_theodorsen` | str |  | Lift-deficiency function of the strips: Theodorsen's exact function or the Jones approximation. Choices: `exact` = Theodorsen's function computed exactly; `jones` = W. P. Jones' two-term approximation of Theodorsen's function (as MSC Nastran example HA145D). |
+| `tsd_thickness` | str |  | Section thickness of the transonic mean flow. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name, a bi-convex section or a section file). |
+| `tsd_camber` | str |  | Camber line of the transonic mean flow. Suggestions: `flat` = No camber (or a NACA mean line or a section file). |
+| `tsd_sections` | str |  | Airfoil sections of the transonic mean flow at span stations, as pairs of span fraction (0 at the root, 1 at the tip) and section (a section file or a NACA name); they are blended linearly in between. Gives thickness and camber, so the thickness profile and the camber line are not given as well. The word deck takes the sections from the PAFOIL7 cards of a ZAERO deck. |
+| `tsd_mean_file` | path |  | Text file with the steady flow around the whole configuration from a CFD run: a line 'mach 0.85', a line with the column names x y z cp, then the points. The transonic unsteady pressures are computed about this flow, so its shocks and its interference are used. Sections, angle of attack and boundary layer are part of the file and are not given. A PLOT3D solution file (Q) can be given instead, together with its grid file. |
+| `tsd_mean_grid` | path |  | Grid file of a PLOT3D solution. Text, Fortran unformatted and C binary files, single or multi block, with or without IBLANK are recognised. Leave it empty for a text file of points. |
+| `tsd_mean_axes` | str |  | Which axis of the CFD file points along x (aft), y (right) and z (up) of this model. For a CFD model with y up: x -z y. |
+| `tsd_mean_scale` | float |  | Length of one unit of the CFD file [m]: 0.001 for millimetres, 0.0254 for inches. |
+| `tsd_mean_shift` | vec |  | Position of the origin of the CFD file in this model, x, y, z [m]. |
+| `tsd_alpha` | float |  | Mean incidence of the transonic flow [deg]. |
+| `nchord` | int |  | Number of chordwise aerodynamic boxes of the automatic surface. |
+| `nspan` | int |  | Number of spanwise aerodynamic boxes of the automatic surface. |
+| `tsd_reynolds` | float |  | Adds a turbulent boundary layer and wake at this Reynolds number: the shock moves forward and gets weaker, the lift drops a little. Leave it empty for inviscid flow. |
+| `tsd_reynolds_length` | float |  | Length the Reynolds number is based on [m]. The root chord when empty. |
+| `tsd_transition` | float |  | Fraction of the chord where the boundary layer turns turbulent (the trip strip in a test). 0.05 when empty. |
+| `tsd_static_q` | float |  | The wing bends and twists under its own lift at this dynamic pressure [Pa]; the transonic flow is then solved on that shape. Use the pressure of the flutter point or of the flight condition. Leave it empty for the rigid shape. |
+| `tsd_edge_quadrature` | bool |  | Include the short intervals at the leading and trailing edge when the unsteady TSD pressure is integrated. |
+| `tsd_coefficients` | str |  | Set of coefficients in the transonic small-disturbance equation. Choices: `classic` = Classic small-disturbance equation; `ames` = Modified equation with the swept-flow terms, NASA Ames coefficients; `nlr` = Modified equation with the swept-flow terms, NLR coefficients. For swept wings with shocks. |
+| `tsd_flux_scheme` | str |  | How the streamwise flux switches between subsonic and supersonic flow. The forced pitch needs Engquist-Osher; it also converges close to Mach 1, where Murman-Cole may not. Choices: `murman` = Murman-Cole type switching; `eo` = Engquist-Osher splitting (smooth switching at the sonic line). |
+| `tsd_conservative_thickness` | bool |  | Integrate the thickness flux over the cell faces, the nose included. |
+| `tsd_gamma` | float |  | Ratio of specific heats of the test gas: 1.4 for air, lower for heavy gases of wind tunnels (default 1.4). |
+| `tsd_far_growth` | float |  | largest cell growth ratio of the stretched TSD far-field grid (> 1): the outboard, normal, upstream and downstream point counts are raised until it holds, so a large far field (high aspect ratio) keeps resolved outer cells. Default: the point counts as given. |
+| `tsd_far_cell` | float |  | largest outer cell of the stretched TSD far-field grid in root chords (default 1.5; 0 = no limit): the point counts are raised until the last cell is that small. The default leaves the default-size domain (aspect ratio up to about 3) as it is and fixes high-aspect-ratio wings, whose 20-chord normal extent otherwise ends in 4-chord cells (flat plate, aspect ratio 20, k = 0.6: 49 % -> 1.5 % against the doublet lattice). |
+| `tsd_section2d` | bool |  | true two-dimensional TSD section: a rectangular unswept strip closed by a symmetry wall at both span ends (tsd_ny points across it, GAFs integrate over its width); the flow is independent of y (default false). |
+| `tsd_nx` | int |  | TSD grid points chordwise on the wing (default 24). |
+| `tsd_le_refine` | float |  | how many times finer the TSD chordwise grid is at the leading edge than on average (default 1: equal cells); the cells grow by 15 % each up to one common size, the number of points stays tsd_nx. For thin round noses at incidence, whose suction peak equal cells miss. |
+| `tsd_ny` | int |  | TSD grid points spanwise on the half wing (default 10). |
+| `tsd_nz` | int |  | TSD grid points normal to the wing (default 22). |
+| `tsd_n_up` | int |  | TSD upstream grid points (default 12). |
+| `tsd_n_down` | int |  | TSD downstream grid points (default 14). |
+| `tsd_n_out` | int |  | TSD outboard grid points (default 10). |
+| `tsd_x_up` | float |  | TSD upstream extent in root chords (default 4). |
+| `tsd_x_down` | float |  | TSD downstream extent in root chords (default 6). |
+| `tsd_y_out` | float |  | TSD outboard extent beyond the tip in root chords (default max(3, 1.5 semispan/chord)). |
+| `tsd_z_top` | float |  | TSD normal far-field distance in root chords (default max(3, 2 semispan/chord)). |
+| `tsd_tol` | float |  | TSD steady relative residual tolerance (default 1e-9). |
+| `tsd_maxiter` | int |  | TSD steady Newton iteration limit (default 40). |
+| `tsd_ptc` | bool |  | TSD pseudo-transient recovery when Newton fails (default true). |
+| `tsd_ptc_maxiter` | int |  | TSD recovery iteration limit (default 150). |
+| `tsd_pml` | bool |  | TSD absorbing far-field layer for nonzero frequency (default true). |
+| `tsd_pml_frac` | float |  | Share of the outer flow domain taken by the absorbing layer (between 0 and 1). |
+| `tsd_pml_sigma` | float |  | Strength of the absorbing layer that keeps outgoing waves from being reflected. |
+| `gaf_save` | path |  | Save the aerodynamic (GAF) tables of this run to a file for reuse. |
+| `gaf_file` | path |  | Read the aerodynamic (GAF) tables from this file instead of computing them. |
+| `gaf_mach_interp` | str |  | What to do when the stored tables do not hold the requested Mach number. Choices: `none` = Error when the stored tables do not hold the Mach number; `linear` = Interpolate linearly in Mach between the two bracketing stored Mach numbers. |
+| `qhh_file` | path |  | Nastran generalized aerodynamic matrices as the GAF table: OUTPUT4 file, binary (dense / sparse / BIGMAT, either byte order) or formatted dense, with QHH001, QHH002 ... (one nm x nm matrix per k; Q0000001 ... when nk > 999) and optional QHG001 ... (gust column), or one QHHL / QHH of nm x nm*nk (k blocks side by side, qhh_k_list order; Nastran's MKAERO1 order for one Mach). Q per unit dynamic pressure, k = omega bref / V: bref = REFC / 2. The OUTPUT4 reader is checked against Nastran-written files; the QHH block layout against FLAAP's own export only. Same models as gaf_file (default: not used). |
+| `qhh_k_list` | list |  | qhh_file: reduced frequencies of the QHH matrices in file order, k = omega bref / V with the bref of this config (required with qhh_file). Config syntax: `qhh_k_list 0.0, 0.05, 0.1, 0.2` |
+| `qhh_mach` | float |  | qhh_file: Mach number of the QHH matrices; must equal mach (default: mach). |
+| `gaf_replace_file` | path |  | your own generalized aerodynamic matrices in place of the computed ones; what the file does not hold stays computed. One file or several, separated by commas: OUTPUT4 (binary or text) or DMI cards with the names of ZAERO (QHHS0102 = symmetric, Mach number 1, reduced frequency 2; A = antisymmetric) or of Nastran (QHH002), QHH = modes x modes, QHC = modes x control surfaces, QHG = gust; or a text table gaf with the columns mach k row column re im for single entries (row / column: number of the mode, or the name of a control surface, or gust). Generalized force = q Q eta, exp(+iwt), k = omega bref / V, controls per radian, gust per w_g / V at the gust reference point; modes and units of the structure file. Pressures and loads found from them stay computed (default: not used). Config syntax: `gaf_replace_file qhc.op4` |
+| `gaf_replace_k` | list |  | gaf_replace_file with matrix names: the reduced frequencies of the numbers 1, 2, ... in the names (ZAERO puts k = 0 first when its list has no zero). Config syntax: `gaf_replace_k 0, 0.1, 0.3` |
+| `gaf_replace_mach` | list |  | gaf_replace_file with matrix names: the Mach numbers of the numbers 1, 2, ... in the names (default: number 1 is the Mach number of the run). Config syntax: `gaf_replace_mach 0.6, 0.8` |
+| `aero_cache` | path |  | directory of an on-disk aerodynamic cache (relative to the config; auto / true / on = aero_cache next to output_dir): DLM influence matrices D(k) keyed by aero mesh, symmetry, Mach and bref, and GAF tables of sonic / zona7 / machbox / piston / tsd keyed by aero mesh, mode shapes, modal model, Mach, bref, k list and every aero key; a changed input gives a new key, so nothing stale is reused (default: no cache). |
+| `aic_correction` | str |  | How the aerodynamic influence matrix is corrected to a target steady loading. Choices: `none` = No correction; `pressure` = Scale the pressure coefficients to the target loading; `downwash` = Scale the downwash to the target loading; `additive` = Carry the steady increment unchanged to every frequency. |
+| `aic_correction_source` | str |  | Where the target loading of the correction comes from. Choices: `file` = Target loading read from a file; `tsd` = Target loading from the transonic steady solution of the planform. |
+| `aic_correction_file` | path |  | AIC-correction target file (kind aic_correction_target): table boxes (mach, box, dcp_alpha) and/or table strips (mach, surface, eta or y, cl_alpha, x_cp or cm_alpha) per unit of aic_correction_motion: per radian of the angle of attack, sideslip or control deflection, or per unit generalized coordinate of a mode; key alpha_deg a = the values are those at a degrees, key amplitude q = at the amplitude q of the motion; rows of several Mach numbers allowed, the set at mach is used. |
+| `aic_correction_motion` | str |  | The motion that gives the loading in the target file. Left empty: pitch (angle of attack). |
+| `aic_correction_modes` | str |  | The motions whose aerodynamics are corrected. Left empty: every motion. |
+| `aic_correction_level` | str |  | How closely the corrected loading follows the target. Choices: `box` = Every box matches its target pressure exactly; `strip` = Fit the sectional lift slope and centre of pressure of each strip. |
+| `aic_correction_min` | float |  | lower limit of the correction factors W (default 0.2); factors at a limit are reported in aic_correction.txt and as a warning. |
+| `aic_correction_max` | float |  | upper limit of the correction factors W (default 5). |
+| `aic_correction_thickness` | str |  | Section thickness of the transonic target solution. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name or a bi-convex section). |
+| `aic_correction_tsd_grid` | list |  | aic_correction_source tsd: TSD grid points chordwise, spanwise, normal on the wing (default 24, 10, 22, as tsd_nx / tsd_ny / tsd_nz). |
+| `aic_correction_unsteady` | str |  | Whether the correction factors depend on frequency. Choices: `none` = Real factors from the steady target, the same at every frequency; `linear` = Complex factors fitted to an unsteady target, linear in frequency. |
+| `aic_correction_k_list` | list |  | aic_correction_unsteady linear with aic_correction_source tsd: reduced frequencies k = omega bref / V of the TSD harmonic target, increasing, >= 0 (required there). Config syntax: `aic_correction_k_list 0.0, 0.05, 0.1, 0.2` |
+| `aero_derivative_area` | float |  | Wing area S that the given stability derivatives were divided by, of the complete aircraft [m^2]. Empty: the reference area of this run. |
+| `aero_derivative_chord` | float |  | Chord c of the given pitching moments and pitch-rate derivatives [m]. Empty: the reference chord of this run. |
+| `aero_derivative_span` | float |  | Span b, tip to tip, of the given rolling and yawing moments and of the roll- and yaw-rate derivatives [m]. Empty: the reference span of this run. |
+| `aero_derivative_point` | list |  | Point x, y, z [m] about which the given moments were measured. Empty: the reference point of this run. Config syntax: `aero_derivative_point 3.2, 0, 0.1` |
+| `body_method` | str |  | How the bodies are modelled: potential flow (panels or line doublets) or slender-body theory (a pointed nose carries the lift, a cylinder behind it none). Choices: `zona6` = Potential flow: closed body of source panels below Mach 1 (no net lift on a closed body), line doublets on the body axis from Mach 1 up; `slender` = Slender-body theory: lift where the section area grows (a pointed nose, none on a cylinder), no Mach correction; below Mach 1 no wing-body interaction. |
+| `body_thickness` | str |  | Above Mach 1 with ZONA7: whether the lift of the bodies includes the flow that their thickness makes (shock-expansion method). It adds lift behind the nose of a long body; use it from Mach 3 up. Choices: `off` = Linear theory: the better choice below Mach 3. Above, too little lift on a long cylinder behind a nose; `shock_expansion` = Second-order shock-expansion method: lift of the thick body behind its bow shock (round bodies, from Mach 3). |
+| `body_caps` | str |  | Whether a blunt body end is closed by flat panels. Choices: `auto` = Built-in body shapes and radius profiles closed at a blunt end; section tables open (ZAERO SEGMESH); `yes` = Close every blunt body end with flat panels; `no` = Leave every body end open. |
+| `body_wake` | str |  | What the flow does behind the blunt rear end of a body (a store or missile with a cut-off tail, an engine nozzle). Needs no change for bodies with a pointed tail. Choices: `none` = No wake: the flow closes behind the body, so a blunt base loses most of the lift of the nose; `tube` = The flow separates at the base edge and leaves it as a tube (ZAERO PBODY7 wake). |
+| `body_carry_load` | bool |  | Slender-body bodies: put the load of the carry-through wing boxes on the body (the lift the wing carries over to the body); off keeps only the continued circulation. |
+| `body_carry` | str |  | Add the part of a wing inside the body when its root is at the body side, so the wing lift is carried across the body. Choices: `none` = Lifting surfaces as given; `auto` = Add the carry-through surface inside the body for a wing whose root sits at the body side. |
+| `speed_of_sound` | float |  | Measured speed of sound [m/s], for a wind-tunnel gas. The speed and the Mach number are compared with it. From the altitude when empty. |
+| `density` | float |  | Air density [kg/m^3]; takes the place of the altitude. |
+| `altitude` | float |  | Altitude in the standard atmosphere, or in the atmosphere table when one is given [m]. |
+| `velocities` | list |  | Flight-speed sweep: first speed, last speed and number of speeds [m/s]. Config syntax: `velocities 10, 300, 146` |
+| `velocity` | float |  | Flight speed [m/s]. |
+| `nlag` | int | `4` | Number of Roger lag terms of the rational approximation of the aerodynamics. |
+| `methods` | list |  | Flutter solution methods to run side by side. |
+| `weak_crossing_g` | float |  | A branch whose damping stays this close to the structural value over the whole sweep is flagged as a weak crossing, for sensitivity review. |
+| `structure` | str | `section` | Built-in plant to use. |
+| `nmodes` | int |  | Number of wing modes of the built-in plant. Left empty: every mode in the file (4 for built-in models and models solved here). |
+| `damping` | float | `0` | Modal damping ratio of the built-in plant. |
+| `density` | float |  | Air density [kg/m^3]. |
+| `velocities` | list |  | Flight-speed sweep: first speed, last speed and number of speeds [m/s]. Config syntax: `velocities 10, 300, 146` |
+| `velocity` | float |  | Flight speed [m/s]. |
+| `section_b` | float |  | section: semichord b [m] (default: Vasconcellos 2016 section). |
+| `section_a` | float |  | section: elastic axis a [semichords from mid-chord]. |
+| `section_c` | float |  | section: hinge line c [semichords from mid-chord]. |
+| `section_mass` | float |  | section: wing (pitching) mass [kg]. |
+| `section_total_mass` | float |  | section: total plunging mass [kg] (default = section_mass). |
+| `section_span` | float |  | section: effective span [m]; masses are divided by it (default 1 = per unit span). |
+| `section_x_alpha` | float |  | section: (c.g. - e.a.) / b, positive aft. |
+| `section_x_beta` | float |  | section: flap static moment about the hinge / (m b). |
+| `section_r_alpha2` | float |  | section: I_alpha / (m b^2). |
+| `section_r_beta2` | float |  | section: I_beta / (m b^2). |
+| `section_f_h` | float |  | section: uncoupled plunge frequency [Hz]. |
+| `section_f_alpha` | float |  | section: uncoupled pitch frequency [Hz]. |
+| `section_f_beta` | float |  | section: uncoupled flap frequency [Hz]. |
+| `section_zeta` | list |  | section: viscous damping ratios plunge, pitch, flap (default: Conner 1997). Config syntax: `section_zeta 0.001, 0.013, 0` |
+| `actuator_frequency` | float |  | Actuator bandwidth [Hz] (second order). |
+| `actuator_damping` | float | `0.7` | Actuator damping ratio. |
+| `sensors` | list |  | Sensors of the feedback loop (measured signals of the plant). The names refer to the sensors defined in the case. Config syntax: `sensors tip_accel, root_bending` |
+| `feedback_gains` | list |  | Static output feedback gains, one per sensor (command = gain times measurement). The names refer to the sensors defined in the case. Config syntax: `feedback_gains 0.5, 0.1` |
+| `gust_amplitude` | float |  | GLA: 1-cos gust design velocity Uds [m/s]. |
+| `modes_select` | list |  | Mode numbers (counted from 1) to keep in the solution; the others are left out. Only the rigid-body modes: a rigid aircraft. Config syntax: `modes_select 1, 2, 4` |
+| `modes_omit` | list |  | Mode numbers (counted from 1) to leave out of the solution. Config syntax: `modes_omit 3` |
+| `gust_gradients` | list |  | Gust gradient sweep: first gradient, last gradient and number of gradients [m]. Empty: 8 gradients spaced geometrically from 9.144 m to 106.68 m (30 to 350 ft, the 14 CFR 25.341 range); given: that many gradients spaced evenly between the first and the last. Config syntax: `gust_gradients 9, 107, 10` |
+| `t_end` | float |  | simulation end time [s]. |
+| `dt` | float |  | time step / output sampling [s]. |
+| `turbulence_length` | float |  | Turbulence scale length [m]. |
+| `turbulence_intensity` | float |  | Design turbulence intensity [m/s] (true airspeed). |
+| `matched_loads` | list |  | Loads whose worst gust is searched by the matched filter. Every load station when empty. The names refer to the station_loads defined in the case. Config syntax: `matched_loads root.Mx, root.My` |
+| `animation` | bool | `true` | write figures/anim_*.gif of the deformed structure (needs plots and Pillow). |
+| `in_vacuo` | bool |  | structural transient without aerodynamics (q = 0); velocity, mach and the aero mesh are not used (default false). |
+| `load_file` | path |  | text file of tabulated load histories for loadN shape=table col=K: columns t, F1, F2, ... (blank or comma separated; % # ! comment lines), linear interpolation, zero before the first row and held after the last. |
+| `t_end` | float |  | simulation end time [s] (default: end of the last load / release + 5 periods of the lowest elastic mode). |
+| `dt` | float |  | output time step [s] (default: min(T of the highest retained mode / 20, shortest pulse / 50)); piecewise-linear loads are integrated exactly at any dt, half-sine / 1-cos pulses by their chords. |
+| `response_nodes` | list |  | structural node ids whose displacement / velocity / acceleration histories are written (the loaded and store nodes are always included). Config syntax: `response_nodes 21, 35` |
+| `response_dofs` | list |  | nodal response components: ux, uy, uz, rx, ry, rz (default uz, plus the loaded direction at each loaded node). |
+| `store_node` | int |  | eject: structural node id of the store attachment (pylon) node. |
+| `store_at` | list |  | eject: attachment point x, y, z instead of store_node (the nearest structural node is used). Config syntax: `store_at 1.2, 5.0, -0.3` |
+| `store_mass` | float |  | eject: store mass m_s [kg] (of the modelled half on a symmetric half model). |
+| `store_cg` | list |  | eject: store c.g. offset dx, dy, dz from the attachment node [m] (default 0, 0, 0). Config syntax: `store_cg 0.10, 0.0, -0.30` |
+| `store_inertia` | list |  | eject: store inertia about its c.g. Ixx, Iyy, Izz [, Ixy, Ixz, Iyz] [kg m^2] (default 0: point mass). Config syntax: `store_inertia 4.0, 60.0, 60.0` |
+| `release_time` | float |  | eject: release time [s] (default 0); the ejector loadN should start at this time. |
+| `store_in_model` | bool |  | eject: true (default) = the modal model contains the store, its mass is removed at the release (M - Phi_s^T M_s Phi_s); false = clean modal model, the store mass is added until the release. |
+| `nz` | float |  | Load factor of the trimmed flight before the store is released. |
+| `hinge_dof` | list |  | Control surfaces whose rotation is an elastic degree of freedom with its own hinge stiffness; their hinge moment and inertia then couple to the wing modes. The names refer to the controls defined in the case. Config syntax: `hinge_dof aileron, flap  (or: all)` |
+| `hinge_frequency` | list |  | Uncoupled hinge frequency of each hinged control [Hz]. The names refer to the controls defined in the case. |
+| `hinge_stiffness` | list |  | Hinge (actuator) rotational stiffness of each hinged control [N m/rad], instead of a frequency. The names refer to the controls defined in the case. |
+| `control_mass` | list |  | Mass of each hinged control surface [kg] (of the modelled half on a symmetric model), spread over its boxes. The names refer to the controls defined in the case. |
+| `hinge_inertia` | list |  | Inertia of each hinged control about its hinge [kg m^2]; alone it means a mass-balanced control. The names refer to the controls defined in the case. |
+| `hinge_static_moment` | list |  | Static moment of each control about its hinge [kg m], centre of gravity aft positive. The names refer to the controls defined in the case. |
+| `hinge_damping` | list |  | Viscous damping ratio of each hinge. The names refer to the controls defined in the case. |
+| `nonlinear_residual` | str |  | Add the static (residual) shape of each nonlinear element to the modes so that its flexibility is exact. Choices: `auto` = On when the finite-element matrices are available; `true` = Always add the residual vectors; `false` = Never. Left empty: on when the finite-element matrices are available. |
+| `nonlinear_check_tol` | float |  | modal-basis check: warn when the flexibility of the free element changes by more than this fraction (default 0.05). |
+| `structure` | str | `section` | Structural model with the actuated control surfaces: a built-in plant, or any model built here or read from a file. |
+| `sensors` | list |  | Sensors of the feedback loop, in the order of the feedback gains (every defined sensor when empty). The names refer to the sensors defined in the case. Config syntax: `sensors tip_accel, root_bending` |
+| `feedback_gains` | list |  | Static output feedback gains, one per sensor (command = gain times measurement). The names refer to the sensors defined in the case. Config syntax: `feedback_gains 0.5, 0.1` |
+| `actuator_frequency` | float |  | Actuator bandwidth [Hz] (second order). |
+| `actuator_damping` | float | `0.7` | Actuator damping ratio. |
+| `actuator_limit` | list |  | Largest deflection of the actuators [deg], one value or one per actuator, in the closed-loop time response. For a force effector the largest force [N] or moment [N m]. No limit when empty. Config syntax: `actuator_limit 20  (or one value per actuator: 20, 25)` |
+| `actuator_rate_limit` | list |  | Largest rate of the actuators [deg/s], one value or one per actuator, in the closed-loop time response. For a force effector the fastest change of its force [N/s] or moment [N m/s]. No limit when empty. Config syntax: `actuator_rate_limit 60  (or one value per actuator: 60, 80)` |
+| `rfa` | str |  | Rational approximation used for the aerodynamics in the control model. Choices: `roger` = Roger approximation: the chosen number of lag terms per mode; `minstate` = Minimum-state approximation: that number of lag states in total. |
+| `rfa_max_error` | float |  | Largest relative error of the rational approximation before the run stops (0 = only warn). |
+| `control_mass` | list |  | Mass of each actuated control surface [kg] (modelled half), spread over its boxes. The names refer to the controls defined in the case. |
+| `hinge_inertia` | list |  | Inertia of each control about its hinge [kg m^2]. The names refer to the controls defined in the case. |
+| `hinge_static_moment` | list |  | Static moment of each control about its hinge [kg m], centre of gravity aft positive. The names refer to the controls defined in the case. |
+| `required_gm_db` | float |  | margins: required gain margin [dB] (default 6). |
+| `required_pm_deg` | float |  | margins: required phase margin [deg] (default 45). |
+| `margins_method` | str |  | Where the loop transfer function of the margins comes from: the state space with the rational fit, or the tabulated aerodynamic forces directly. The direct way shows how much the fit changes the margins. Choices: `rfa` = State space with the rational fit of the aerodynamic forces; `direct` = Tabulated aerodynamic forces at every frequency, no rational fit. |
+| `loop_cut` | list |  | margins / mimo_margins: signals where the loops are broken (actuator commands <control>_cmd or sensor names; default every actuator command). |
+| `statespace_velocities` | list |  | statespace: speeds [m/s] of the written A, B, C, D (default: velocity). Config syntax: `statespace_velocities 100, 150` |
+| `response_signal` | str |  | response: signal the input is added to (<control>_cmd = command, a sensor or element output = disturbance). |
+| `response_input` | str |  | Kind of input signal of the closed-loop response. Choices: `step` = Step input; `table` = Tabulated time history. |
+| `response_amplitude` | float |  | response: step size (rad for commands, N or N m for those of an effectorN, sensor units otherwise; default 0.01745 = 1 deg, no default for an effectorN). |
+| `response_table` | list |  | response table: t1, u1, t2, u2, ... (piecewise linear, 0 before t1, held after). Config syntax: `response_table 0, 0, 0.01, 0.017, 0.11, 0.017, 0.12, 0  (time, value pairs)` |
+| `ss_file` | path |  | state-space file of an elementN of type ss without file= (.npz A, B, C, D; .op4; FLAAP txt table blocks, e.g. ase_statespace.txt with prefix=closed_1). |
+| `t_end` | float |  | gla / response / force: simulation end time [s] (force default: end of the last load / release + 5 periods of the lowest elastic mode). |
+| `dt` | float |  | gla / response / force: time step [s]. |
+| `aero_deck` | path |  | trim (every mode), gust, maneuver, transient, flutter, ase (general plant) + structure nastran: Nastran SOL 144 / 145 / 146 deck whose aero cards define the aero model (flaap.io.nastran_aero): CAERO1 / PAERO1 / AEFACT panels, SPLINE1 (surface) / SPLINE2 (beam) / SPLINE4 (surface spline on an AELIST, METH IPS / TPS / FPS / RIS) / SPLINE5 (beam on an AELIST, modelled as the SPLINE2 beam spline: an approximation) / SPLINE6 (finite surface, modelled as a finite plate that follows the grid displacements and rotations) / SPLINE7 (finite beam, modelled as the SPLINE2 beam spline) + SET1 / SPLINE3 (constraint equations of single boxes, or of the points of a CAERO3), CAERO2 / PAERO2 bodies (-> bodyN bodies of the aero method: source panels below Mach 1, line doublets from Mach 1 up; their SPLINE grids -> body_gridsN), CAERO4 / PAERO4 strips with aero_method strip, CAERO5 / PAERO5 with piston (thickness integrals, mean incidence and NTHRY of the cards), CAERO3 / PAERO3 with machbox / zona7 / sonic; their control surfaces too (CAOC of PAERO4 / PAERO5, turned by SPLINE3 COMP 6; NCTRL 1 / 2 of PAERO3, moved by the points of LISTC1 / LISTC2), AESURF / AELIST controls, AELINK (by TRIM id / ALWAYS; u_D + C u_I = 0; several independents or ANGLEA, SIDES and rates with aero_deck_trim), GUST X0 (gust_x0 deck), ZAERO input deck (AEROZ / CAERO7 / BODY7 cards; flaap.io.zaero_deck): ACOORD, CAERO7 / PAFOIL7 camber (its thickness with thickness_section deck / tsd_sections deck), BODY7 / SEGMESH, PANLST1 / 2 / 3, SPLINE1 / 2 / 3 / 0, ATTACH, AESURFZ, AESLINK, TRIM / TRIMVAR; structure_file is then the .f06 or bulk deck of the FE model; AERO / AEROS reference values (S, c, b, moment reference RCSID -> rigid_body_ref, REFC / 2 -> bref unless given, SYMXZ -> symmetry; with SYMXZ not 0 the config may choose symmetry symmetric or antisymmetric), DMI W2GJ jig incidence; a rotated AERO / AEROS ACSID puts the case in that aero frame (the structure is moved with it); the TRIM / AESTAT cards are logged as the equivalent FLAAP keys.  The structure is the deck itself or the .f06 of its eigenvalue run (+ bulk_file for the GRIDs); the SET1 grids are looked up in it by id.  Replaces surfaceN / auto planforms and the spline keys.  Aero cards FLAAP does not model stop the run (unsupported_cards ignore to run without them); output / monitor cards are listed as skipped; the FLUTTER card is read on request (aero_deck_flutter), so are the ZAERO ASE control system (aero_deck_ase, route ase) and GLOADS / CGUST (aero_deck_gloads, route gust), without that key Mach, density and the velocities are the config's; MONPNT1 + AECOMP / AECOMPL are computed as monitor outputs by the gust, maneuver and trim routes (key monitor_points). |
+| `aero_deck_ase` | str |  | ZAERO aero_deck: number of an ASE card, or auto (the one of the case control, or the only one).  Its FLUTTER card gives Mach number, density, speeds, reduced frequencies, damping and modes; its ASECONT control system becomes actuatorN (ACTU), sensorN (ASESNSR), elementN (SISOTF, CJUNCT, CONCT, ASEGAIN) and scheduleN (ASEGAIN with a TABLED1 over density).  A value given in the config replaces that of the deck; any actuatorN, sensorN, elementN or scheduleN of the config replaces the whole control system of the deck.  The method is the config's mode. |
+| `element_stress` | bool |  | Recover the element stresses: the finite element model is solved for the aerodynamic, inertia and applied loads together. In a response over time each element is given at the instant of its largest stress. |
+| `stress_allowable` | float |  | Allowable stress [Pa]; the margin of safety is allowable over largest stress minus one. |
+| `stress_outputs` | list |  | Results of single elements to keep over time, as elementID.result, such as element110.von_mises. Empty: the largest stress of each kind of element. |
+| `synthesis_method` | str | `lqr` | Which controller to design: lqr (state feedback that balances sensor response against actuator effort), lqg (lqr plus an estimator that works from the sensors alone) or hinf (state feedback that is robust against a disturbance at the actuator). Choices: `lqr` = State feedback that balances sensor response against actuator effort (full state is used); `lqg` = The lqr gain plus a Kalman estimator that works from the sensors alone (a dynamic controller); `hinf` = State feedback designed to limit the effect of a disturbance at the actuator command. Config syntax: `synthesis_method lqr   # lqr \| lqg \| hinf` |
+| `synthesis_q` | list | `1` | How strongly the design penalises motion seen by each sensor (no unit; larger = tighter control, typically 1 to 1000). Give one value for all sensors, or one per sensor in the order of 'sensors'. Config syntax: `synthesis_q 400, 0.1, 1100, 0.1   # one weight per sensor, or one value for all` |
+| `synthesis_r` | list | `1` | How strongly the design penalises actuator effort, per command in rad (larger = gentler, smaller gains, typically 1 to 100). Give one value for all actuators or one per actuator; it must be above 0. Config syntax: `synthesis_r 10   # weight on the actuator command [1/rad^2 scale]` |
+| `synthesis_gamma` | str | `auto` | Disturbance-attenuation level of the H-infinity design (no unit; smaller = more robust, but it must stay above the best achievable value). 'auto' takes 1.05 times that best value. Config syntax: `synthesis_gamma auto   # or a number above the optimal level` |
+| `synthesis_process_noise` | list | `1` | Strength of the disturbance assumed at the actuator commands when the estimator is designed (no unit, typically 1). Larger values make the estimator trust the sensors more and bring lqg close to lqr. One value or one per actuator. Config syntax: `synthesis_process_noise 1` |
+| `synthesis_measurement_noise` | list | `0.0001` | Strength of the noise assumed on each sensor when the estimator is designed (sensor unit squared, typically 1e-6 to 1e-2). Smaller values make the estimator trust the sensors more. One value or one per sensor. Config syntax: `synthesis_measurement_noise 1e-4` |
+| `atmosphere_file` | path |  | Air of the altitudes from a file instead of the standard atmosphere: one line per altitude with altitude [m], speed of sound [m/s], density [kg/m^3] and temperature [K], or a ZAERO deck with one ATMOS card. Values between the rows are interpolated: give a row at every altitude where the temperature gradient changes (11 km in the standard atmosphere). |
+
+## Route `whirl`
+
+Whirl flutter of a rotor on a flexible pylon / mast (two tilt DOFs, gyroscopic coupling, quasi-steady blade-element hub loads; rigid blades, or hinged / gimballed flapping blades with pitch-flap coupling).
+
+| mode | description |
+|---|---|
+| `forward` | shaft along the flight direction (propeller / tiltrotor airplane mode): pylon pitch + yaw about a pivot behind the hub (Houbolt-Reed problem) |
+| `upward` | vertical shaft in edgewise flight (helicopter / tiltrotor conversion): mast pitch + roll about a pivot below the hub, Glauert momentum inflow |
+| `airframe` | rotors (rotorN) on nodes of the elastic airframe: gyroscopic and quasi-steady propeller hub derivatives in the modal basis (optional nacelle mount tilt DOFs) coupled with the structural modes and the wing GAFs Q(k, Mach) (PK); speed sweep, rpm sweep (rpm_range), mount stiffness stability map (map_scales); whirl_coupling compare runs rotor-only / wing-only / coupled |
+
+| key | type | default | description |
+|---|---|---|---|
+| `structure` | str | `goland` | How the structural model is obtained: a built-in model, a finite-element model solved here, or the modal results of another program. |
+| `structure_file` | path |  | File that holds the structural model: modal results of another program, a finite-element deck solved here, a CAD or mesh file. |
+| `bulk_file` | path |  | Nastran bulk data with the GRID cards when the .f06 has no bulk data echo (ECHO = NONE): .bdf / .dat, or an .f06 of the same FE model with the echo (default: a bulk file with the same name next to the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses); calculix: the ccx input deck .inp - maps 3-D-expanded shell/beam .frd nodes onto the deck nodes, gives the shell mesh for auto aero and the *BOUNDARY-clamped nodes; nastran_pch / nastran_op2: bulk data with the GRIDs (default: same name next to the .pch / .op2; an OP2 with GEOM1 needs none); abaqus: the flat .inp of the run (default: same name next to the .dat). |
+| `subcase` | int |  | nastran / nastran_pch / nastran_op2: SOL 103 SUBCASE id to read when the file holds several (default: the first); modal mode static: the SUBCASE whose LOAD and SPC sets are solved. |
+| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing). |
+| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd); nastran_pch / nastran_op2: the .f06 of the run for the generalized masses (default: the .f06 next to it). |
+| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI). |
+| `nmodes` | int |  | Number of structural modes used. Left empty: every mode in the file (4 for built-in models and models solved here). |
+| `rigid_modes` | bool |  | Keep the rigid-body modes of a free-free model in front of the elastic ones, for free-flying flutter and body-freedom analysis. |
+| `unsupported_cards` | str |  | What to do with deck cards that change stiffness, mass or constraints but are not modelled by the built-in finite-element solver. Choices: `error` = Stop and name the cards the finite-element model does not handle; `ignore` = Solve without them and warn (the result is then not the deck's model). |
+| `nastran_laminate_shear` | str |  | Transverse shear stiffness for PCOMP and PCOMPG bulk data. Choices: `mean` = Thickness-weighted shear stiffness times 5/6 (much too stiff for sandwich laminates); `energy` = Integrate complementary shear energy under independent unit bending gradients (MSC Nastran Reference Guide ch. 4 formula; default); `parabolic` = Integrate shear energy with a parabolic stress profile through the stack. |
+| `nastran_corner_thickness` | str |  | How the corner thicknesses of a shell element enter the finite-element model. Choices: `mean` = Constant element thickness equal to the mean of the corner thicknesses (stiffness; the mass of a quad follows the corner thicknesses); `interp` = Interpolate the corner thicknesses to the integration points. |
+| `nastran_dampers` | str |  | Whether the viscous damper elements of the deck (CDAMP1, CDAMP2, CVISC, PBUSH B) enter the flutter and response analyses as a full modal damping matrix, added to the damping ratio. Choices: `include` = Use the deck's viscous dampers (CDAMP1, CDAMP2, CVISC, PBUSH B) as a modal damping matrix; `ignore` = Leave the deck's dampers out (only the modal damping ratio applies). |
+| `nastran_reduction` | str |  | Whether the modes come from the full model or from the analysis set of the deck's ASET / OMIT cards. The reduction raises the frequencies a little; use it to repeat a Nastran run that had these cards. Choices: `none` = Modes of the full model, without the reduction cards; `guyan` = Reduce the modes to the analysis set of the ASET / OMIT cards (static condensation), as Nastran does. |
+| `spc_set` | int |  | The SPC set of the deck to apply, when it is not the one its case control selects. A half-model deck can hold a symmetric and an antisymmetric set: one run uses each. |
+| `rigid_body_axes` | list |  | Rigid-body motions (plunge, pitch, roll, surge, lateral, yaw) built from the rigid modes of a free-free model; needed for trim and free-aircraft analyses. |
+| `rigid_body_ref` | vec |  | rigid_body_axes reference point x, y, z [m] (pitch axis; default: the CG found from the rigid modes). |
+| `rigid_hz` | float |  | Modes below this frequency [Hz] count as rigid-body modes. |
+| `rigid_body_shapes` | str |  | How the rigid-body mode shapes are formed. Choices: `ideal` = Exact rigid-body motion; `modes` = Combination of the imported rigid-body modes. |
+| `damping` | float | `0` | Modal damping ratio (fraction of critical) applied to every mode. |
+| `allow_negative_damping` | bool |  | Accept a negative damping ratio (a destabilising damping, for a sensitivity study). |
+| `units` | str |  | Unit system of the structure file; it sets the length and mass scale to convert to SI. Choices: `si` = metre, kilogram, second; `mm_tonne_s` = millimetre, tonne, second; `mm_kg_s` = millimetre, kilogram, second; `cm_g_s` = centimetre, gram, second; `in_lbf_s` = inch, pound-force, second (mass in lbf s^2/in); `ft_slug_s` = foot, slug, second. |
+| `length_scale` | float | `1` | Factor that multiplies the coordinates to give metres (for example 0.0254 for inches); normally set through the unit system. |
+| `mass_scale` | float | `1` | Factor that multiplies the generalized masses to give kilograms; normally set through the unit system. |
+| `struct_mirror` | str |  | Mirror the structure about a coordinate plane before anything else is applied. Choices: `none` = Keep the structure as given; `x` = Mirror about the plane normal to x (front to back); `y` = Mirror about the plane normal to y (left to right); `z` = Mirror about the plane normal to z (up to down). |
+| `struct_rotate` | list |  | Rotate the structure about a coordinate axis by an angle in degrees (right-hand rule), after the mirror. Config syntax: `struct_rotate z, 90  (pairs may be chained: z, 90, x, 180)` |
+| `struct_translate` | vec |  | Shift the structure by dx, dy, dz [m], after scaling, mirror and rotation. |
+| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones. |
+| `measured_frequencies` | list |  | measured (ground vibration test) frequencies that replace the computed ones: mode number, Hz pairs, e.g. '1, 9.60, 2, 38.17'; mode numbers of the modal analysis (model modal). Mode shapes and generalized masses stay, so the modal stiffness follows the test; modes not listed keep the computed value. Static solutions of the FE model itself (element stresses, restrained trim) keep the model's stiffness. Config syntax: `measured_frequencies 1, 9.60, 2, 38.17   # mode, Hz, mode, Hz, ...` |
+| `fe_factors` | list |  | structure nastran with a bulk / run deck only: factors on properties of the deck, applied before the modes are solved (the file is not changed): kind:number, factor pairs, e.g. 'E:1, 1.05, T:3, 0.97'. Kinds: E stiffness and RHO density of a material (MID); T thickness of a shell / shear panel / laminate (PID); A, I, J section of a bar / beam / rod (PID); K spring or bushing (property id, CELAS2: element id); M mass and inertia of a CONM2 (EID). Config syntax: `fe_factors E:1, 1.05, T:3, 0.97` |
+| `nelem` | int |  | structure goland / goland_ctrl / beam only: number of finite elements of the beam model (mesh refinement of the preset; default 20). |
+| `beam_span` | float |  | Length of the cantilever beam from the root along the elastic axis [m]. No default. |
+| `beam_chord` | float |  | Chord of the rectangular aerodynamic planform [m]; the leading edge is at x = 0. No default. |
+| `beam_ei` | float |  | Bending stiffness EI of the beam [N m^2]. No default. |
+| `beam_gj` | float |  | Torsional stiffness GJ of the beam [N m^2]. No default. |
+| `beam_mass` | float |  | Mass per unit length of the beam [kg/m]. No default. |
+| `beam_inertia` | float |  | Pitch inertia per unit length about the elastic axis [kg m]. It must be larger than the mass per length times the squared distance between the centre of gravity and the elastic axis. No default. |
+| `beam_ea` | float |  | Position of the elastic axis as a fraction of the chord behind the leading edge (0 to 1). No default. |
+| `beam_cg` | float |  | Position of the centre of gravity as a fraction of the chord behind the leading edge (0 to 1). Without it the centre of gravity lies on the elastic axis. Left empty: on the elastic axis (no offset). |
+| `beam_sweep` | float |  | structure goland / goland_ctrl / beam only: sweep of the beam's elastic axis [deg], positive aft (default 0).  The beam (Goland: length 6.096 m, Goland section properties normal to the axis; beam: beam_span) and the planform are sheared together: streamwise chord kept, semispan span cos(sweep).  Bending slope beta and twist theta about the axis give the streamwise section rotation theta cos(sweep) - beta sin(sweep) (wash-out aft, wash-in forward: flutter vs divergence). |
+| `plate_root_le` | vec |  | plate root leading edge x, y, z [m]. |
+| `plate_root_chord` | float |  | plate root chord [m]. |
+| `plate_tip_le` | vec |  | plate tip leading edge x, y, z [m]. |
+| `plate_tip_chord` | float |  | plate tip chord [m]. |
+| `plate_nchord` | int | `8` | plate FE elements chordwise. |
+| `plate_nspan` | int | `12` | plate FE elements spanwise. |
+| `thickness` | float | `0.002` | Plate or shell thickness [m]. |
+| `material` | str | `aluminum` | Material of the plate or shell. Choices: `aluminum` = Aluminium alloy; `steel` = Steel; `titanium` = Titanium alloy; `cfrp_quasi` = Quasi-isotropic carbon-fibre laminate; `custom` = Give modulus, Poisson ratio and density. |
+| `young` | float |  | Young's modulus of a custom material [Pa]. |
+| `poisson` | float |  | Poisson ratio of a custom material. |
+| `material_density` | float |  | Density of a custom material [kg/m^3]. |
+| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none. |
+| `clamp_range` | list |  | plate: clamp only the part of the clamp line between two coordinates [m] along it: 'lo, hi' (a partial root fixture; the rest of the root edge is free). |
+| `clamp_spring` | float |  | plate: rotational stiffness of the root fixture [N m/rad per metre of clamp line] for the rotation normal to the clamp line (a compliant fixture); unset = rigid clamp. |
+| `plate_supports` | list |  | plate: support of each edge instead of clamp: pairs of edge (root, tip, le, te or all) and support (free, clamped or simple = deflection held, rotations free), e.g. 'all simple' or 'root clamped, te simple'; an edge not named is free. |
+| `fe_type` | str | `shell` | Kind of finite elements generated from the geometry. Choices: `shell` = Shell elements on the mid-surface; `solid` = Solid tetrahedra. |
+| `mesh_size` | float |  | Target size of the finite elements [m]. Empty: chosen from the size of the geometry. |
+| `element` | str |  | Solid element used for a solid mesh. Choices: `tet10` = Ten-node tetrahedra (quadratic); `tet4` = Four-node tetrahedra (linear, stiff in bending). |
+| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp). |
+| `mesh_order` | int |  | Order of the generated elements. Choices: `1` = Linear elements; `2` = Quadratic elements. Left empty: as in the file. |
+| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll). |
+| `mesh_dim` | int |  | Dimension of the mesh to generate. Choices: `2` = Surface mesh (shells); `3` = Volume mesh (solids). Left empty: the highest dimension in the file. |
+| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads). |
+| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... Config syntax: `group_thickness Skin, 0.003, Spar, 0.005  (group name, thickness [m])` |
+| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config). |
+| `modal_mass` | any |  | Generalized masses of the imported modes: taken from the file when it has them, otherwise 1 (the shapes are then taken as mass-normalised) with a warning. Config syntax: `modal_mass 1.0, 1.0, 1.0  (or: unit, or: file)` |
+| `elastic_min_hz` | float |  | Modes below this frequency [Hz] are rigid-body modes and are dropped unless rigid-body modes are kept. |
+| `unv_cs_matrix` | str |  | How the 3 x 3 coordinate-system matrices of a universal file are stored. Choices: `rows` = Rows are the local x, y, z axes in global coordinates; `columns` = The transpose. Left empty: only needed when the file has rotated coordinate systems. |
+| `mass_matrix_file` | path |  | Structural mass matrix of the finite element run that gave the modes. With it the station loads include the inertia of the structure (net loads). Accepted: Nastran OUTPUT4 with MGG or MGH, DMIG cards, or an Abaqus mass matrix. Same units as the structure file. Config syntax: `mass_matrix_file mgg.op4` |
+| `mass_matrix_name` | str |  | Which matrix to use when the file holds several. Empty: MGG, then MGH, else the only one. Config syntax: `mass_matrix_name MGG` |
+| `modal_matrices_file` | path |  | Generalized mass, stiffness and damping matrices (Nastran SMHH, SKHH, SBHH as OUTPUT4 or DMI), one row and column per mode of the structure file. Each one given replaces the values that came with the modes, for example after a change of fuel or stores. Config syntax: `modal_matrices_file smhh.op4` |
+| `mode_stress_file` | path |  | Element stresses of each mode, from the program that gave the modes: a Nastran .f06 with STRESS or FORCE output, DMI cards, or a text table. With it element stresses can be computed for imported modes. Config syntax: `mode_stress_file modes.f06` |
+| `op2_backend` | str |  | Reader used for Nastran OP2 files. Choices: `auto` = Native reader, the pyNastran package for variants it does not read; `native` = Native reader only; `pynastran` = pyNastran package. |
+| `tsd_panel_loads` | bool |  | Move the TSD pressure onto the aerodynamic panels so that force, moment and modal work are kept. |
+| `tsd_increment` | str |  | Names of the surfaces of a panel-method (DLM / ZONA6) case that get the difference between a TSD solution with thickness and one without, for example wing or wing,tail:naca0006. Join the panels of a cranked wing with a plus sign: inner+outer. Wings with dihedral and vertical tails work too; draw each surface from its root to its tip. |
+| `tsd_beta` | float |  | Sideslip of the steady transonic flow [deg], positive with the wind from the right. It loads a vertical tail and wings with dihedral. Full-span models only. |
+| `tsd_interaction` | bool |  | Solve the pressure of the corrected surfaces together with the other surfaces and bodies. Needed for full-span and antisymmetric models. |
+| `tsd_interaction_rank` | int |  | Largest number of coupling shapes kept per surface. All of them when empty. |
+| `mach` | float | `0` | Free-stream Mach number. |
+| `bref` | float |  | Reference semi-chord [m] (half the mean aerodynamic chord); it only scales the reduced frequency, so flutter speeds do not depend on it as long as the largest reduced frequency still covers the frequencies of interest. Left empty: half the mean aerodynamic chord of the lifting surfaces. |
+| `symmetry` | str | `none` | Symmetry condition of the model about the y = 0 plane. Choices: `none` = Full model: the whole wing or aircraft is modelled; `symmetric` = Half model, mirrored about the y = 0 plane: pitch, plunge, symmetric gusts and flap motions; `antisymmetric` = Half model with the opposite mirror: roll, aileron and lateral motions. |
+| `ground_height` | float |  | Height [m] of the plane z = 0 of the model above flat ground (an image of the aircraft below the ground is added). Free air when empty. |
+| `control_hinge_axis` | str |  | How a control-surface deflection is applied to the lifting surface. Choices: `streamwise` = The streamwise slope change equals the deflection angle; `hinge` = Rotation about the swept hinge line. |
+| `kmax` | float | `2` | Largest reduced frequency of the aerodynamic table. |
+| `nk` | int | `20` | Number of reduced-frequency points of the aerodynamic table. |
+| `k_list` | list |  | Explicit list of reduced frequencies of the aerodynamic table. Config syntax: `k_list 0, 0.1, 0.2` |
+| `spline` | str | `auto` | How structural displacements are interpolated onto the aerodynamic boxes. Choices: `auto` = Chosen from the structure model; `ips` = Infinite-plate spline of the structural nodes over the aerodynamic boxes; `fps` = Finite-plate spline: like the infinite plate, with free edges, so the wing curls less beyond the outer structural nodes (tip, leading and trailing edge); `tps` = The same function as ips (thin plate); the name of METH TPS in a Nastran deck; `rbf` = The same function as ips (radial basis functions with the thin-plate kernel); `beam` = Beam spline along the elastic axis of a stick model; `legacy` = Inverse-distance four-corner interpolation of the original Fortran program; `volume` = Three-dimensional spline: one interpolation for wings, fins, winglets and T-tails together. Left empty: chosen from the structure model. |
+| `spline_scope` | str |  | Whether one spline covers all lifting surfaces or one spline per surface. Choices: `global` = One spline over all lifting surfaces; `surface` = One spline per lifting surface, on the structural nodes lying on that panel (multi-panel, canted or vertical surfaces). Left empty: one per surface when every surface has its own structural nodes, else one for all. |
+| `spline_parts` | str |  | Whether a flap or aileron that hangs on a hinge line of the finite element model gets its own spline. Choices: `separate` = A flap or aileron that hangs on the wing by springs or hinge links gets its own spline; `joined` = One spline over the wing and the flap; the slope jump at the hinge is smeared. |
+| `spline_tol` | float |  | Largest distance of a node from the panel plane, as a fraction of the mean chord. |
+| `spline_nodes` | int |  | Largest number of structural nodes used per surface. |
+| `align_controls` | bool |  | Move the box edges of surfaces that have controls onto the hinge line and the control ends (the box counts may change by a few boxes). |
+| `align_wakes` | str |  | Whether a surface behind another one gets its span divisions from the wake of the front surface (the number of boxes may change). Choices: `auto` = Box edges follow the wake of the surface in front where a trailing vortex would pass close to the middle of a box; `yes` = Box edges always follow the wake of the surface in front; `no` = Keep the span divisions as given; a warning names the surfaces whose load is not reliable. |
+| `spline_bulk` | path |  | spline_scope surface + structure nastran: Nastran bulk file (or ZAERO deck: SPLINE1/2 + PANLST + SET1 / SETADD + ATTACH) whose SPLINE1/2/4 + SET1 cards give the structural grids of each surface; a surface whose name ends in the CAERO1 / CAERO7 id uses exactly those grids (>= 3, not on a line): the id is the digits after the last '_' (bl15_78001), or the trailing digits of a name without '_' (caero1001).  Several splines on one panel keep their box ranges, and ATTACH boxes move rigidly with their grid, when the surface has the panel's box counts. |
+| `aero_method` | str | `auto` | Aerodynamic theory used for the unsteady forces. Choices: `auto` = Chosen from the model and the Mach number: wing-body panels with a fuselage below Mach 1, flat-surface DLM otherwise, sonic panels at Mach 1 exactly, supersonic panels above Mach 1 (both with the bodies); `dlm` = Doublet-lattice method on flat lifting surfaces, Mach below 1; `zona6` = Wing-body panel method: DLM wings and three-dimensional body panels, Mach below 1; `tsd` = Transonic small-disturbance aerodynamics (shocks and thickness), Mach below 1; `uvlm` = Linearised unsteady vortex-lattice method, Mach 0; `machbox` = Mach-box method, supersonic; `piston` = Piston theory, high supersonic Mach numbers; `zona7` = Supersonic constant-pressure panels for interfering, non-coplanar surfaces and bodies, Mach above 1; `sonic` = The same panels with the linear theory of Mach 1 exactly, for thin wings (no shocks, no thickness); `strip` = Strip theory: two-dimensional Theodorsen forces on each spanwise strip of boxes, Mach below 1. No tip loss, no downwash of one surface on another, no sweep effect. Left empty: chosen from the model and the Mach number. |
+| `mode_symmetry` | str |  | Which modes of a full-span structure to keep when the aerodynamic model is a symmetric or antisymmetric half model. Choices: `auto` = Keep only the modes whose parity about y = 0 matches the symmetry condition; `sym` = Keep only the symmetric modes; `anti` = Keep only the antisymmetric modes; `all` = Keep every mode. Left empty: the modes matching the symmetry condition. |
+| `body_auto` | bool |  | Turn the generated fuselage plates into one closed three-dimensional body fitted to the fuselage nodes. |
+| `body_n_axial` | int |  | Axial panel rows of each body. |
+| `body_n_circ` | int |  | Panels around each body section (half as many on a symmetric half model). |
+| `machbox_nx` | int |  | Number of Mach boxes along the root chord. |
+| `zona7_control` | str |  | Chord fraction at which the supersonic panels satisfy the boundary condition. Suggestions: `auto` = Chosen per strip from the leading-edge Mach number (or a chord fraction in (0, 1]). Left empty: chosen from the leading-edge Mach number. |
+| `piston_sides` | int |  | 2 for a wing with flow on both faces, 1 for a panel with flow on one face (first and second order only). |
+| `piston_order` | int |  | Order of piston theory (1, 2 or 3; 3 includes section thickness). Nastran CAERO5 NTHRY 0 / 1 / 2 = order 3 with piston / van_dyke / van_dyke_sweep coefficients; the CAERO5 cards of an aero deck set them. |
+| `piston_coefficients` | str |  | Pressure-coefficient set of third-order piston theory (Nastran CAERO5 NTHRY 0 = piston, 1 = van_dyke, 2 = van_dyke_sweep). Choices: `piston` = Classical piston-theory pressure coefficients, independent of sweep (Nastran CAERO5 NTHRY 0); `van_dyke` = Van Dyke second-order coefficients without sweep correction (NTHRY 1); `van_dyke_sweep` = Van Dyke second-order coefficients with the sweep correction of each box (NTHRY 2). |
+| `thickness_section` | list |  | Airfoil thickness shape of every lifting surface for the supersonic panel method and third-order piston theory; flat (no thickness) when empty. The word deck takes it from the PAFOIL7 cards of a ZAERO deck. Body plates stay flat; bodies keep the linear theory. Config syntax: `thickness_section naca65a004  (or: biconvex, 0.04 \| wedge, 0.04 \| bevel, 0.04, 0.2 \| a file of x/c, z/c \| deck)` |
+| `thickness_alpha` | float |  | Mean incidence of the third-order thickness term [deg]. |
+| `thickness_sweep` | str |  | How the section thickness is related to the sweep of the boxes. Choices: `normal` = Two-dimensional thickness relation in the plane normal to the box sweep line; `streamwise` = Free-stream Mach number and streamwise slope. |
+| `wake_chords` | float |  | Wake length in reference chords. |
+| `strip_theodorsen` | str |  | Lift-deficiency function of the strips: Theodorsen's exact function or the Jones approximation. Choices: `exact` = Theodorsen's function computed exactly; `jones` = W. P. Jones' two-term approximation of Theodorsen's function (as MSC Nastran example HA145D). |
+| `tsd_thickness` | str |  | Section thickness of the transonic mean flow. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name, a bi-convex section or a section file). |
+| `tsd_camber` | str |  | Camber line of the transonic mean flow. Suggestions: `flat` = No camber (or a NACA mean line or a section file). |
+| `tsd_sections` | str |  | Airfoil sections of the transonic mean flow at span stations, as pairs of span fraction (0 at the root, 1 at the tip) and section (a section file or a NACA name); they are blended linearly in between. Gives thickness and camber, so the thickness profile and the camber line are not given as well. The word deck takes the sections from the PAFOIL7 cards of a ZAERO deck. |
+| `tsd_mean_file` | path |  | Text file with the steady flow around the whole configuration from a CFD run: a line 'mach 0.85', a line with the column names x y z cp, then the points. The transonic unsteady pressures are computed about this flow, so its shocks and its interference are used. Sections, angle of attack and boundary layer are part of the file and are not given. A PLOT3D solution file (Q) can be given instead, together with its grid file. |
+| `tsd_mean_grid` | path |  | Grid file of a PLOT3D solution. Text, Fortran unformatted and C binary files, single or multi block, with or without IBLANK are recognised. Leave it empty for a text file of points. |
+| `tsd_mean_axes` | str |  | Which axis of the CFD file points along x (aft), y (right) and z (up) of this model. For a CFD model with y up: x -z y. |
+| `tsd_mean_scale` | float |  | Length of one unit of the CFD file [m]: 0.001 for millimetres, 0.0254 for inches. |
+| `tsd_mean_shift` | vec |  | Position of the origin of the CFD file in this model, x, y, z [m]. |
+| `tsd_alpha` | float |  | Mean incidence of the transonic flow [deg]. |
+| `nchord` | int |  | Number of chordwise aerodynamic boxes of the automatic surface. |
+| `nspan` | int |  | Number of spanwise aerodynamic boxes of the automatic surface. |
+| `tsd_reynolds` | float |  | Adds a turbulent boundary layer and wake at this Reynolds number: the shock moves forward and gets weaker, the lift drops a little. Leave it empty for inviscid flow. |
+| `tsd_reynolds_length` | float |  | Length the Reynolds number is based on [m]. The root chord when empty. |
+| `tsd_transition` | float |  | Fraction of the chord where the boundary layer turns turbulent (the trip strip in a test). 0.05 when empty. |
+| `tsd_static_q` | float |  | The wing bends and twists under its own lift at this dynamic pressure [Pa]; the transonic flow is then solved on that shape. Use the pressure of the flutter point or of the flight condition. Leave it empty for the rigid shape. |
+| `tsd_edge_quadrature` | bool |  | Include the short intervals at the leading and trailing edge when the unsteady TSD pressure is integrated. |
+| `tsd_coefficients` | str |  | Set of coefficients in the transonic small-disturbance equation. Choices: `classic` = Classic small-disturbance equation; `ames` = Modified equation with the swept-flow terms, NASA Ames coefficients; `nlr` = Modified equation with the swept-flow terms, NLR coefficients. For swept wings with shocks. |
+| `tsd_flux_scheme` | str |  | How the streamwise flux switches between subsonic and supersonic flow. The forced pitch needs Engquist-Osher; it also converges close to Mach 1, where Murman-Cole may not. Choices: `murman` = Murman-Cole type switching; `eo` = Engquist-Osher splitting (smooth switching at the sonic line). |
+| `tsd_conservative_thickness` | bool |  | Integrate the thickness flux over the cell faces, the nose included. |
+| `tsd_gamma` | float |  | Ratio of specific heats of the test gas: 1.4 for air, lower for heavy gases of wind tunnels (default 1.4). |
+| `tsd_far_growth` | float |  | largest cell growth ratio of the stretched TSD far-field grid (> 1): the outboard, normal, upstream and downstream point counts are raised until it holds, so a large far field (high aspect ratio) keeps resolved outer cells. Default: the point counts as given. |
+| `tsd_far_cell` | float |  | largest outer cell of the stretched TSD far-field grid in root chords (default 1.5; 0 = no limit): the point counts are raised until the last cell is that small. The default leaves the default-size domain (aspect ratio up to about 3) as it is and fixes high-aspect-ratio wings, whose 20-chord normal extent otherwise ends in 4-chord cells (flat plate, aspect ratio 20, k = 0.6: 49 % -> 1.5 % against the doublet lattice). |
+| `tsd_section2d` | bool |  | true two-dimensional TSD section: a rectangular unswept strip closed by a symmetry wall at both span ends (tsd_ny points across it, GAFs integrate over its width); the flow is independent of y (default false). |
+| `tsd_nx` | int |  | TSD grid points chordwise on the wing (default 24). |
+| `tsd_le_refine` | float |  | how many times finer the TSD chordwise grid is at the leading edge than on average (default 1: equal cells); the cells grow by 15 % each up to one common size, the number of points stays tsd_nx. For thin round noses at incidence, whose suction peak equal cells miss. |
+| `tsd_ny` | int |  | TSD grid points spanwise on the half wing (default 10). |
+| `tsd_nz` | int |  | TSD grid points normal to the wing (default 22). |
+| `tsd_n_up` | int |  | TSD upstream grid points (default 12). |
+| `tsd_n_down` | int |  | TSD downstream grid points (default 14). |
+| `tsd_n_out` | int |  | TSD outboard grid points (default 10). |
+| `tsd_x_up` | float |  | TSD upstream extent in root chords (default 4). |
+| `tsd_x_down` | float |  | TSD downstream extent in root chords (default 6). |
+| `tsd_y_out` | float |  | TSD outboard extent beyond the tip in root chords (default max(3, 1.5 semispan/chord)). |
+| `tsd_z_top` | float |  | TSD normal far-field distance in root chords (default max(3, 2 semispan/chord)). |
+| `tsd_tol` | float |  | TSD steady relative residual tolerance (default 1e-9). |
+| `tsd_maxiter` | int |  | TSD steady Newton iteration limit (default 40). |
+| `tsd_ptc` | bool |  | TSD pseudo-transient recovery when Newton fails (default true). |
+| `tsd_ptc_maxiter` | int |  | TSD recovery iteration limit (default 150). |
+| `tsd_pml` | bool |  | TSD absorbing far-field layer for nonzero frequency (default true). |
+| `tsd_pml_frac` | float |  | Share of the outer flow domain taken by the absorbing layer (between 0 and 1). |
+| `tsd_pml_sigma` | float |  | Strength of the absorbing layer that keeps outgoing waves from being reflected. |
+| `gaf_save` | path |  | Save the aerodynamic (GAF) tables of this run to a file for reuse. |
+| `gaf_file` | path |  | Read the aerodynamic (GAF) tables from this file instead of computing them. |
+| `gaf_mach_interp` | str |  | What to do when the stored tables do not hold the requested Mach number. Choices: `none` = Error when the stored tables do not hold the Mach number; `linear` = Interpolate linearly in Mach between the two bracketing stored Mach numbers. |
+| `qhh_file` | path |  | Nastran generalized aerodynamic matrices as the GAF table: OUTPUT4 file, binary (dense / sparse / BIGMAT, either byte order) or formatted dense, with QHH001, QHH002 ... (one nm x nm matrix per k; Q0000001 ... when nk > 999) and optional QHG001 ... (gust column), or one QHHL / QHH of nm x nm*nk (k blocks side by side, qhh_k_list order; Nastran's MKAERO1 order for one Mach). Q per unit dynamic pressure, k = omega bref / V: bref = REFC / 2. The OUTPUT4 reader is checked against Nastran-written files; the QHH block layout against FLAAP's own export only. Same models as gaf_file (default: not used). |
+| `qhh_k_list` | list |  | qhh_file: reduced frequencies of the QHH matrices in file order, k = omega bref / V with the bref of this config (required with qhh_file). Config syntax: `qhh_k_list 0.0, 0.05, 0.1, 0.2` |
+| `qhh_mach` | float |  | qhh_file: Mach number of the QHH matrices; must equal mach (default: mach). |
+| `gaf_replace_file` | path |  | your own generalized aerodynamic matrices in place of the computed ones; what the file does not hold stays computed. One file or several, separated by commas: OUTPUT4 (binary or text) or DMI cards with the names of ZAERO (QHHS0102 = symmetric, Mach number 1, reduced frequency 2; A = antisymmetric) or of Nastran (QHH002), QHH = modes x modes, QHC = modes x control surfaces, QHG = gust; or a text table gaf with the columns mach k row column re im for single entries (row / column: number of the mode, or the name of a control surface, or gust). Generalized force = q Q eta, exp(+iwt), k = omega bref / V, controls per radian, gust per w_g / V at the gust reference point; modes and units of the structure file. Pressures and loads found from them stay computed (default: not used). Config syntax: `gaf_replace_file qhc.op4` |
+| `gaf_replace_k` | list |  | gaf_replace_file with matrix names: the reduced frequencies of the numbers 1, 2, ... in the names (ZAERO puts k = 0 first when its list has no zero). Config syntax: `gaf_replace_k 0, 0.1, 0.3` |
+| `gaf_replace_mach` | list |  | gaf_replace_file with matrix names: the Mach numbers of the numbers 1, 2, ... in the names (default: number 1 is the Mach number of the run). Config syntax: `gaf_replace_mach 0.6, 0.8` |
+| `aero_cache` | path |  | directory of an on-disk aerodynamic cache (relative to the config; auto / true / on = aero_cache next to output_dir): DLM influence matrices D(k) keyed by aero mesh, symmetry, Mach and bref, and GAF tables of sonic / zona7 / machbox / piston / tsd keyed by aero mesh, mode shapes, modal model, Mach, bref, k list and every aero key; a changed input gives a new key, so nothing stale is reused (default: no cache). |
+| `aic_correction` | str |  | How the aerodynamic influence matrix is corrected to a target steady loading. Choices: `none` = No correction; `pressure` = Scale the pressure coefficients to the target loading; `downwash` = Scale the downwash to the target loading; `additive` = Carry the steady increment unchanged to every frequency. |
+| `aic_correction_source` | str |  | Where the target loading of the correction comes from. Choices: `file` = Target loading read from a file; `tsd` = Target loading from the transonic steady solution of the planform. |
+| `aic_correction_file` | path |  | AIC-correction target file (kind aic_correction_target): table boxes (mach, box, dcp_alpha) and/or table strips (mach, surface, eta or y, cl_alpha, x_cp or cm_alpha) per unit of aic_correction_motion: per radian of the angle of attack, sideslip or control deflection, or per unit generalized coordinate of a mode; key alpha_deg a = the values are those at a degrees, key amplitude q = at the amplitude q of the motion; rows of several Mach numbers allowed, the set at mach is used. |
+| `aic_correction_motion` | str |  | The motion that gives the loading in the target file. Left empty: pitch (angle of attack). |
+| `aic_correction_modes` | str |  | The motions whose aerodynamics are corrected. Left empty: every motion. |
+| `aic_correction_level` | str |  | How closely the corrected loading follows the target. Choices: `box` = Every box matches its target pressure exactly; `strip` = Fit the sectional lift slope and centre of pressure of each strip. |
+| `aic_correction_min` | float |  | lower limit of the correction factors W (default 0.2); factors at a limit are reported in aic_correction.txt and as a warning. |
+| `aic_correction_max` | float |  | upper limit of the correction factors W (default 5). |
+| `aic_correction_thickness` | str |  | Section thickness of the transonic target solution. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name or a bi-convex section). |
+| `aic_correction_tsd_grid` | list |  | aic_correction_source tsd: TSD grid points chordwise, spanwise, normal on the wing (default 24, 10, 22, as tsd_nx / tsd_ny / tsd_nz). |
+| `aic_correction_unsteady` | str |  | Whether the correction factors depend on frequency. Choices: `none` = Real factors from the steady target, the same at every frequency; `linear` = Complex factors fitted to an unsteady target, linear in frequency. |
+| `aic_correction_k_list` | list |  | aic_correction_unsteady linear with aic_correction_source tsd: reduced frequencies k = omega bref / V of the TSD harmonic target, increasing, >= 0 (required there). Config syntax: `aic_correction_k_list 0.0, 0.05, 0.1, 0.2` |
+| `aero_derivative_area` | float |  | Wing area S that the given stability derivatives were divided by, of the complete aircraft [m^2]. Empty: the reference area of this run. |
+| `aero_derivative_chord` | float |  | Chord c of the given pitching moments and pitch-rate derivatives [m]. Empty: the reference chord of this run. |
+| `aero_derivative_span` | float |  | Span b, tip to tip, of the given rolling and yawing moments and of the roll- and yaw-rate derivatives [m]. Empty: the reference span of this run. |
+| `aero_derivative_point` | list |  | Point x, y, z [m] about which the given moments were measured. Empty: the reference point of this run. Config syntax: `aero_derivative_point 3.2, 0, 0.1` |
+| `body_method` | str |  | How the bodies are modelled: potential flow (panels or line doublets) or slender-body theory (a pointed nose carries the lift, a cylinder behind it none). Choices: `zona6` = Potential flow: closed body of source panels below Mach 1 (no net lift on a closed body), line doublets on the body axis from Mach 1 up; `slender` = Slender-body theory: lift where the section area grows (a pointed nose, none on a cylinder), no Mach correction; below Mach 1 no wing-body interaction. |
+| `body_thickness` | str |  | Above Mach 1 with ZONA7: whether the lift of the bodies includes the flow that their thickness makes (shock-expansion method). It adds lift behind the nose of a long body; use it from Mach 3 up. Choices: `off` = Linear theory: the better choice below Mach 3. Above, too little lift on a long cylinder behind a nose; `shock_expansion` = Second-order shock-expansion method: lift of the thick body behind its bow shock (round bodies, from Mach 3). |
+| `body_caps` | str |  | Whether a blunt body end is closed by flat panels. Choices: `auto` = Built-in body shapes and radius profiles closed at a blunt end; section tables open (ZAERO SEGMESH); `yes` = Close every blunt body end with flat panels; `no` = Leave every body end open. |
+| `body_wake` | str |  | What the flow does behind the blunt rear end of a body (a store or missile with a cut-off tail, an engine nozzle). Needs no change for bodies with a pointed tail. Choices: `none` = No wake: the flow closes behind the body, so a blunt base loses most of the lift of the nose; `tube` = The flow separates at the base edge and leaves it as a tube (ZAERO PBODY7 wake). |
+| `body_carry_load` | bool |  | Slender-body bodies: put the load of the carry-through wing boxes on the body (the lift the wing carries over to the body); off keeps only the continued circulation. |
+| `body_carry` | str |  | Add the part of a wing inside the body when its root is at the body side, so the wing lift is carried across the body. Choices: `none` = Lifting surfaces as given; `auto` = Add the carry-through surface inside the body for a wing whose root sits at the body side. |
+| `speed_of_sound` | float |  | Measured speed of sound [m/s], for a wind-tunnel gas. The speed and the Mach number are compared with it. From the altitude when empty. |
+| `density` | float | `1.225` | Air density [kg/m^3]; takes the place of the altitude. |
+| `altitude` | float |  | Altitude in the standard atmosphere, or in the atmosphere table when one is given [m]. |
+| `velocities` | list | `10, 200, 96` | Flight-speed sweep: first speed, last speed and number of speeds [m/s]. Config syntax: `velocities 10, 300, 146` |
+| `velocity` | float |  | Flight speed [m/s]. |
+| `nlag` | int | `4` | Number of Roger lag terms of the rational approximation of the aerodynamics. |
+| `methods` | list |  | Flutter solution methods to run side by side. |
+| `weak_crossing_g` | float |  | A branch whose damping stays this close to the structural value over the whole sweep is flagged as a weak crossing, for sensitivity review. |
+| `rotor_blades` | int | `3` | number of blades (>= 3: isotropic rotor, the azimuth average is exact in axial flow). |
+| `rotor_radius` | float | `3.81` | rotor tip radius R [m]. |
+| `rotor_chord` | float | `0.356` | blade chord (constant) [m]. |
+| `rotor_root_cutout` | float | `0.15` | inner end of the lifting blade, fraction of R. |
+| `rotor_lift_slope` | float | `6.2832` | section lift-curve slope [1/rad]. |
+| `rotor_cd0` | float | `0.01` | section profile drag coefficient. |
+| `rotor_cl_max` | float | `1.6` | section \|c_l\| clip (crude stall model). |
+| `rotor_twist_deg` | float | `-25` | linear blade twist root-to-tip [deg] (theta = theta_75 + twist (r/R - 0.75)). |
+| `rotor_rpm` | float | `565` | rotor speed [rev/min]; the sign is the sense of rotation about the shaft (thrust) axis. |
+| `rotor_polar_inertia` | float | `1000` | rotor polar mass moment of inertia I_p [kg m^2]. |
+| `rotor_mass` | float | `0` | rotor mass [kg]; > 0 adds m L^2 + I_p/2 to the pylon inertias (0: inertias are totals). |
+| `rotor_thrust` | float |  | trim the collective at each speed to this thrust [N]; 0 = zero-thrust propeller, which is not windmilling (at zero thrust the rotor still absorbs shaft power; a windmilling rotor has zero shaft torque and a small negative thrust: use rotor_torque 0). |
+| `rotor_torque` | float |  | trim the collective at each speed to this aerodynamic shaft torque [N m] about the shaft axis (negative = the rotor absorbs power, positive = it drives the shaft); 0 = windmilling (free-wheeling at the set rpm); instead of rotor_thrust. |
+| `collective_deg` | float |  | fixed blade pitch at 0.75 R [deg] instead of a thrust / torque trim. |
+| `rotor_inflow` | str | `momentum` | Model of the rotor induced inflow. Choices: `momentum` = Momentum theory, re-solved in every perturbed state; `frozen` = Induced inflow frozen at the trimmed value; `none` = No induced inflow (strip theory). |
+| `rotor_aero` | str | `blade_element` | Preset of the blade-section aerodynamics. Choices: `blade_element` = Linear lift, incompressible, quasi-steady; `houbolt_reed` = Finite-blade lift-slope correction of Houbolt and Reed; `theodorsen_lag` = Theodorsen lift lag at the once-per-revolution harmonics. |
+| `rotor_lift_slope_correction` | str |  | Factor applied to the section lift-curve slope (a number, none, or a finite-blade factor). Suggestions: `none` = No correction; `aspect_ratio` = Finite-blade factor A / (A + 2) (or a number). |
+| `rotor_compressibility` | str |  | Compressibility correction of the blade sections. Choices: `none` = Incompressible sections; `prandtl_glauert` = Prandtl-Glauert correction of the section lift slope. |
+| `rotor_sound_speed` | float | `340.29` | speed of sound for rotor_compressibility [m/s]. |
+| `rotor_unsteady` | str |  | Lift lag of the blade sections at the once-per-revolution harmonics. Choices: `quasi_steady` = No lift lag; `theodorsen` = Theodorsen function: lag and magnitude; `theodorsen_phase` = Phase of the Theodorsen function only. |
+| `rotor_n_radial` | int | `16` | blade-element Gauss points along the radius. |
+| `rotor_n_azimuth` | int | `36` | azimuth stations of the average over one revolution. |
+| `rotor_tip_end` | float | `1` | outer end of the lifting blade, fraction of R (1 = full blade; 0.94 = a tip of half a chord carries no lift). |
+| `rotor_flap` | str | `rigid` | Whether the blades flap: rigid blades, hinges at an offset from the shaft, or a gimballed disc. Choices: `rigid` = Rigid blades (no flapping); `hinged` = Flap hinges at an offset: collective and two cyclic flap coordinates coupled to the pylon; `gimballed` = The disc tilts as a whole on a gimbal: two cyclic flap coordinates. |
+| `rotor_flap_offset` | float | `0` | Distance of the flap hinge from the shaft axis divided by the rotor radius. |
+| `rotor_blade_mass` | float | `0` | mass of one blade [kg] (flapping blades). |
+| `rotor_blade_static_moment` | float | `0` | static moment of one blade about its flap hinge, int m s ds [kg m] (flapping blades; s = distance from the hinge). |
+| `rotor_blade_inertia` | float | `0` | moment of inertia of one blade about its flap hinge, int m s^2 ds [kg m^2] (flapping blades). |
+| `rotor_flap_spring` | float | `0` | hinged: flap spring of each blade [N m/rad]; gimballed: gimbal (hub) spring [N m/rad] (0 = free hinge). |
+| `rotor_flap_damping` | float | `0` | damping ratio of the rotating flap mode (0 = undamped hinge). |
+| `rotor_delta3_deg` | float | `0` | Blade pitch changes by minus tan(delta 3) times the flap angle (flapping toward the thrust direction reduces the pitch for a positive angle). |
+| `rotor_twist_table` | list |  | Blade twist at several radii: the radius as a fraction of the rotor radius, then the twist in degrees relative to 75 % radius. Linear in between, constant beyond the ends. Replaces the linear blade twist. Config syntax: `rotor_twist_table 0.2, 12, 0.75, 0, 1.0, -5  (pairs r/R, twist deg)` |
+| `rotor_lag` | str | `none` | Whether the blades move in the plane of the disc about a lag hinge. Choices: `none` = No blade lag motion; `hinged` = Lag hinges outboard of the flap hinges: collective and two cyclic lag coordinates. |
+| `rotor_lag_offset` | float |  | Distance of the lag hinge from the shaft axis divided by the rotor radius; an equivalent hinge stands for an elastic blade. |
+| `rotor_lag_static_moment` | float |  | static moment of the lagging part of one blade about the lag hinge [kg m] (with rotor_lag_inertia; default: from the flap mass data, the mass outboard of the lag hinge). |
+| `rotor_lag_inertia` | float |  | lag inertia of one blade about the lag hinge [kg m^2] (with rotor_lag_static_moment). |
+| `rotor_lag_spring` | float |  | lag spring of each blade [N m/rad] (0 = free lag hinge: nu_zeta^2 = e S_zeta / I_zeta). |
+| `rotor_lag_frequency` | float |  | Lag frequency of one blade on a fixed hub, in multiples of the rotor speed (above one for a stiff in-plane blade). |
+| `rotor_lag_frequency_table` | list |  | Rotating lag frequency at several advance ratios: the flight speed divided by the tip speed, then the frequency per revolution. Linear in between, constant beyond the ends. Use it instead of one lag frequency when the frequency changes with collective pitch. Config syntax: `rotor_lag_frequency_table 0.3, 1.6, 1.0, 1.3  (pairs V/(Omega R), nu)` |
+| `rotor_lag_damping` | float | `0` | Damping of the blade lag motion as a fraction of critical. The lag damping reference sets whether the rotating or the nonrotating lag frequency is meant. |
+| `rotor_lag_damping_basis` | str | `rotating` | What the lag damping ratio refers to: the rotating lag frequency (the damper follows the rotor speed) or the nonrotating one (a damper of constant strength, as measured at rest). Choices: `rotating` = Fraction of critical at the rotating lag frequency: the damper follows the rotor speed; `nonrotating` = Fraction of critical at the lag frequency at rest: a damper of constant strength. |
+| `rotor_speed_dof` | str | `fixed` | Whether the rotor speed may change during the whirl motion. Choices: `fixed` = Constant rotor speed; `free` = Free-wheeling (windmilling) hub: the rotor speed may change, no torque reaches the support; `drivetrain` = Drive-train spring and damper between the hub and a governed shaft. |
+| `rotor_drive_stiffness` | float | `0` | drive-train torsion stiffness hub to support [N m/rad] (rotor_speed_dof drivetrain). |
+| `rotor_drive_damping` | float | `0` | drive-train torsion damping [N m s/rad] (rotor_speed_dof drivetrain). |
+| `pivot_distance` | float | `1.3` | distance L from the pivot to the hub along the shaft [m] (behind / below the hub). |
+| `pylon_pitch_stiffness` | float | `890000` | pitch spring about the pivot (y axis) [N m/rad]. |
+| `pylon_yaw_stiffness` | float | `1200000` | yaw spring about the pivot (z axis) [N m/rad] (mode forward). |
+| `pylon_roll_stiffness` | float | `1200000` | roll spring about the pivot (x axis) [N m/rad] (mode upward). |
+| `pylon_pitch_inertia` | float | `2500` | pitch inertia about the pivot [kg m^2] (incl. the rotor if rotor_mass = 0). |
+| `pylon_yaw_inertia` | float | `2500` | yaw inertia about the pivot [kg m^2] (mode forward). |
+| `pylon_roll_inertia` | float | `2500` | roll inertia about the pivot [kg m^2] (mode upward). |
+| `pylon_damping` | float | `0.01` | viscous damping ratio zeta of each pylon DOF (of the first DOF when pylon_yaw_damping / pylon_roll_damping is given). |
+| `pylon_yaw_damping` | float |  | viscous damping ratio of the yaw DOF (mode forward; default pylon_damping). |
+| `pylon_roll_damping` | float |  | viscous damping ratio of the roll DOF (mode upward; default pylon_damping). |
+| `support` | str | `pylon` | What carries the rotor hub: a pylon on springs, or the modes of an elastic wing. Choices: `pylon` = Pitch and yaw springs about a pivot behind the hub; `wing_modes` = A few modes of the wing carry a rigid pylon and the hub. |
+| `wing_pylon_mass` | float | `0` | support wing_modes: mass of the rigid pylon / nacelle (without the rotor) [kg]. |
+| `wing_pylon_cg` | list |  | Centre of gravity of the rigid pylon, without the rotor, measured from the wing reference point: x, y, z in metres. Config syntax: `wing_pylon_cg -0.19, 0, 0` |
+| `wing_pylon_inertia` | list |  | Moments of inertia of the rigid pylon, without the rotor, about the wing reference point: Ixx, Iyy, Izz in kg m^2. Config syntax: `wing_pylon_inertia 0, 257, 231` |
+| `wing_span` | float | `0` | support wing_modes: wing semi-span to the reference point [m] for the quasi-steady strip aerodynamics of the wing (0 = no wing aerodynamics). |
+| `wing_chord` | float |  | support wing_modes: wing chord [m] (constant). |
+| `wing_lift_slope` | float | `6.2832` | support wing_modes: wing section lift slope [1/rad] (finite span: e.g. 2 pi A / (A + 2)). |
+| `wing_cl0` | float | `0` | support wing_modes: trim lift coefficient of the wing (steady lift rotated by the mode motion). |
+| `wing_cd0` | float | `0` | support wing_modes: wing profile drag coefficient. |
+| `wing_ac_offset` | float | `0` | support wing_modes: aerodynamic centre aft of the elastic axis, fraction of the chord (negative = ahead). |
+| `wing_bending_exponent` | float | `2` | Shape of the bending modes along the wing: deflection grows as the span fraction to this power (default 2, a parabola). |
+| `wing_torsion_exponent` | float | `1` | Shape of the torsion along the wing: twist grows as the span fraction to this power (default 1, linear). |
+| `pivot_distance_yaw` | float |  | distance of the yaw axis from the hub [m] if it differs from pivot_distance (non-coincident pitch and yaw axes; default pivot_distance). |
+| `pivot_distance_roll` | float |  | distance of the roll axis from the hub [m] if it differs from pivot_distance (default pivot_distance). |
+| `density` | float | `1.225` | Air density [kg/m^3]; takes the place of the altitude. |
+| `altitude` | float |  | Altitude in the standard atmosphere, or in the atmosphere table when one is given [m]. |
+| `velocities` | list | `10, 200, 96` | Flight-speed sweep: first speed, last speed and number of speeds [m/s]. Config syntax: `velocities 10, 300, 146` |
+| `velocity` | float |  | Speed at which the aerodynamic derivatives and roots are reported [m/s]. |
+| `in_vacuo` | bool | `false` | no aerodynamics: the rotor blades and the wing strips carry no air loads (modes forward / upward: gyroscopic, inertial and spring terms only, e.g. a ground-resonance or whirl test in vacuo); density, altitude, the blade section aerodynamics, the thrust / collective trim and the wing strip data are not used (default false). |
+| `weak_crossing_g` | float |  | A branch whose damping stays this close to the structural value over the whole sweep is flagged as a weak crossing, for sensitivity review. |
+| `animation` | bool | `false` | write figures/anim_whirl.gif: the shaft-tip orbit of the critical mode (needs plots and Pillow). |
+| `whirl_coupling` | str |  | Which aerodynamic and gyroscopic effects are included in the whirl-flutter model. Choices: `full` = Wing aerodynamics, rotor aerodynamics and gyroscopic terms; `rotor_aero_only` = Without the wing aerodynamics; `wing_aero_only` = Without the rotor aerodynamics; `compare` = Run all three. |
+| `rpm_range` | list |  | rotor speed sweep at the speed `velocity`: \|rpm\| start, stop, count (the sense of rotation of rotor_rpm / of each rotor is kept). Modes forward / upward: replaces the speed sweep `velocities` (without `velocity` the flight speed is 0: hover / ground resonance): the roots of the fixed-system modes (frequency, decay rate) over the rotor speed, tracked by mode shape, with the first rpm of instability; rotor_rpm is not used, a rotor_lag_frequency (per rev) is turned into a lag spring at rotor_rpm and kept. Mode airframe: rotors with different rpm are scaled together. Config syntax: `rpm_range 2000, 9000, 29` |
+| `map_scales` | list |  | airframe: stability map over the nacelle mount stiffness: scale factor start, stop, count (log-spaced) on k_pitch and on k_yaw of every mount (or on the stiffness of map_modes). Config syntax: `map_scales 0.25, 4.0, 9` |
+| `map_modes` | list |  | airframe: two structural mode numbers (1-based) whose stiffness map_scales scales when no rotor has a mount (e.g. the nacelle pitch and yaw modes of the modal model). Config syntax: `map_modes 3, 4` |
+| `rotor_mirror_sense` | str |  | Sense of rotation of the mirrored rotor on a half model. Choices: `opposite` = The mirrored rotor turns the opposite way (exact mirror image); `same` = The mirrored rotor turns the same way (average over both senses). |
+| `atmosphere_file` | path |  | Air of the altitudes from a file instead of the standard atmosphere: one line per altitude with altitude [m], speed of sound [m/s], density [kg/m^3] and temperature [K], or a ZAERO deck with one ATMOS card. Values between the rows are interpolated: give a row at every altitude where the temperature gradient changes (11 km in the standard atmosphere). |
+
+## Route `transient`
+
+Transient aeroelastic response to prescribed nodal forces / moments (loadN time histories at structural nodes) on the Roger-RFA state space, in flight or in vacuo; store ejection (ejector reaction pulses + sudden release of the store mass and weight).
+
+| mode | description |
+|---|---|
+| `force` | response of the restrained or free-flying flexible vehicle to the loadN force / moment time histories: nodal displacement, velocity, acceleration, load factor, station loads (summation of forces and mode displacement), peaks |
+| `eject` | store ejection: the loadN ejector reaction pulses plus, at the release time, the removal of the store mass from the generalized mass and of its weight n_z g m_s (store_* keys or storeN, several stores with their own release times) |
+| `frequency` | frequency response (steady harmonic) to loadN rows: nodal forces / moments, control-surface rotations and prescribed motion of a structural DOF, amplitude and phase of the displacements, constraint (SPC) forces and station loads over a frequency list, on the tabulated GAFs |
+
+| key | type | default | description |
+|---|---|---|---|
+| `structure` | str | `goland` | How the structural model is obtained: a built-in model, a finite-element model solved here, or the modal results of another program. |
+| `structure_file` | path |  | File that holds the structural model: modal results of another program, a finite-element deck solved here, a CAD or mesh file. |
+| `bulk_file` | path |  | Nastran bulk data with the GRID cards when the .f06 has no bulk data echo (ECHO = NONE): .bdf / .dat, or an .f06 of the same FE model with the echo (default: a bulk file with the same name next to the .f06); openradioss_eig: starter deck *_0000.rad (SI coordinates, units, generalized masses); calculix: the ccx input deck .inp - maps 3-D-expanded shell/beam .frd nodes onto the deck nodes, gives the shell mesh for auto aero and the *BOUNDARY-clamped nodes; nastran_pch / nastran_op2: bulk data with the GRIDs (default: same name next to the .pch / .op2; an OP2 with GEOM1 needs none); abaqus: the flat .inp of the run (default: same name next to the .dat). |
+| `subcase` | int |  | nastran / nastran_pch / nastran_op2: SOL 103 SUBCASE id to read when the file holds several (default: the first); modal mode static: the SUBCASE whose LOAD and SPC sets are solved. |
+| `mode_files` | path |  | openradioss_eig: folder or <run>A001.vtk of the anim_to_vtk mode files (when structure_file is the listing). |
+| `frequency_file` | path |  | openradioss_eig: engine listing / 'mode frequency' table overriding the VTK TIME frequencies (solver units); calculix: .dat with the eigenvalue table (default: the .dat next to the .frd); nastran_pch / nastran_op2: the .f06 of the run for the generalized masses (default: the .f06 next to it). |
+| `radioss_units` | list |  | openradioss_eig: mass, length, time units of the run when no starter deck gives them (e.g. kg, mm, ms; 't' for tonne; default SI). |
+| `nmodes` | int |  | Number of structural modes used. Left empty: every mode in the file (4 for built-in models and models solved here). |
+| `rigid_modes` | bool |  | Keep the rigid-body modes of a free-free model in front of the elastic ones, for free-flying flutter and body-freedom analysis. |
+| `unsupported_cards` | str |  | What to do with deck cards that change stiffness, mass or constraints but are not modelled by the built-in finite-element solver. Choices: `error` = Stop and name the cards the finite-element model does not handle; `ignore` = Solve without them and warn (the result is then not the deck's model). |
+| `nastran_laminate_shear` | str |  | Transverse shear stiffness for PCOMP and PCOMPG bulk data. Choices: `mean` = Thickness-weighted shear stiffness times 5/6 (much too stiff for sandwich laminates); `energy` = Integrate complementary shear energy under independent unit bending gradients (MSC Nastran Reference Guide ch. 4 formula; default); `parabolic` = Integrate shear energy with a parabolic stress profile through the stack. |
+| `nastran_corner_thickness` | str |  | How the corner thicknesses of a shell element enter the finite-element model. Choices: `mean` = Constant element thickness equal to the mean of the corner thicknesses (stiffness; the mass of a quad follows the corner thicknesses); `interp` = Interpolate the corner thicknesses to the integration points. |
+| `nastran_dampers` | str |  | Whether the viscous damper elements of the deck (CDAMP1, CDAMP2, CVISC, PBUSH B) enter the flutter and response analyses as a full modal damping matrix, added to the damping ratio. Choices: `include` = Use the deck's viscous dampers (CDAMP1, CDAMP2, CVISC, PBUSH B) as a modal damping matrix; `ignore` = Leave the deck's dampers out (only the modal damping ratio applies). |
+| `nastran_reduction` | str |  | Whether the modes come from the full model or from the analysis set of the deck's ASET / OMIT cards. The reduction raises the frequencies a little; use it to repeat a Nastran run that had these cards. Choices: `none` = Modes of the full model, without the reduction cards; `guyan` = Reduce the modes to the analysis set of the ASET / OMIT cards (static condensation), as Nastran does. |
+| `spc_set` | int |  | The SPC set of the deck to apply, when it is not the one its case control selects. A half-model deck can hold a symmetric and an antisymmetric set: one run uses each. |
+| `rigid_body_axes` | list |  | Rigid-body motions (plunge, pitch, roll, surge, lateral, yaw) built from the rigid modes of a free-free model; needed for trim and free-aircraft analyses. |
+| `rigid_body_ref` | vec |  | rigid_body_axes reference point x, y, z [m] (pitch axis; default: the CG found from the rigid modes). |
+| `rigid_hz` | float |  | Modes below this frequency [Hz] count as rigid-body modes. |
+| `rigid_body_shapes` | str |  | How the rigid-body mode shapes are formed. Choices: `ideal` = Exact rigid-body motion; `modes` = Combination of the imported rigid-body modes. |
+| `damping` | float | `0` | Modal damping ratio (fraction of critical) applied to every mode. |
+| `allow_negative_damping` | bool |  | Accept a negative damping ratio (a destabilising damping, for a sensitivity study). |
+| `units` | str |  | Unit system of the structure file; it sets the length and mass scale to convert to SI. Choices: `si` = metre, kilogram, second; `mm_tonne_s` = millimetre, tonne, second; `mm_kg_s` = millimetre, kilogram, second; `cm_g_s` = centimetre, gram, second; `in_lbf_s` = inch, pound-force, second (mass in lbf s^2/in); `ft_slug_s` = foot, slug, second. |
+| `length_scale` | float | `1` | Factor that multiplies the coordinates to give metres (for example 0.0254 for inches); normally set through the unit system. |
+| `mass_scale` | float | `1` | Factor that multiplies the generalized masses to give kilograms; normally set through the unit system. |
+| `struct_mirror` | str |  | Mirror the structure about a coordinate plane before anything else is applied. Choices: `none` = Keep the structure as given; `x` = Mirror about the plane normal to x (front to back); `y` = Mirror about the plane normal to y (left to right); `z` = Mirror about the plane normal to z (up to down). |
+| `struct_rotate` | list |  | Rotate the structure about a coordinate axis by an angle in degrees (right-hand rule), after the mirror. Config syntax: `struct_rotate z, 90  (pairs may be chained: z, 90, x, 180)` |
+| `struct_translate` | vec |  | Shift the structure by dx, dy, dz [m], after scaling, mirror and rotation. |
+| `experimental_frequencies` | bool |  | AGARD 445.6: replace FE frequencies by measured ones. |
+| `measured_frequencies` | list |  | measured (ground vibration test) frequencies that replace the computed ones: mode number, Hz pairs, e.g. '1, 9.60, 2, 38.17'; mode numbers of the modal analysis (model modal). Mode shapes and generalized masses stay, so the modal stiffness follows the test; modes not listed keep the computed value. Static solutions of the FE model itself (element stresses, restrained trim) keep the model's stiffness. Config syntax: `measured_frequencies 1, 9.60, 2, 38.17   # mode, Hz, mode, Hz, ...` |
+| `fe_factors` | list |  | structure nastran with a bulk / run deck only: factors on properties of the deck, applied before the modes are solved (the file is not changed): kind:number, factor pairs, e.g. 'E:1, 1.05, T:3, 0.97'. Kinds: E stiffness and RHO density of a material (MID); T thickness of a shell / shear panel / laminate (PID); A, I, J section of a bar / beam / rod (PID); K spring or bushing (property id, CELAS2: element id); M mass and inertia of a CONM2 (EID). Config syntax: `fe_factors E:1, 1.05, T:3, 0.97` |
+| `nelem` | int |  | structure goland / goland_ctrl / beam only: number of finite elements of the beam model (mesh refinement of the preset; default 20). |
+| `beam_span` | float |  | Length of the cantilever beam from the root along the elastic axis [m]. No default. |
+| `beam_chord` | float |  | Chord of the rectangular aerodynamic planform [m]; the leading edge is at x = 0. No default. |
+| `beam_ei` | float |  | Bending stiffness EI of the beam [N m^2]. No default. |
+| `beam_gj` | float |  | Torsional stiffness GJ of the beam [N m^2]. No default. |
+| `beam_mass` | float |  | Mass per unit length of the beam [kg/m]. No default. |
+| `beam_inertia` | float |  | Pitch inertia per unit length about the elastic axis [kg m]. It must be larger than the mass per length times the squared distance between the centre of gravity and the elastic axis. No default. |
+| `beam_ea` | float |  | Position of the elastic axis as a fraction of the chord behind the leading edge (0 to 1). No default. |
+| `beam_cg` | float |  | Position of the centre of gravity as a fraction of the chord behind the leading edge (0 to 1). Without it the centre of gravity lies on the elastic axis. Left empty: on the elastic axis (no offset). |
+| `beam_sweep` | float |  | structure goland / goland_ctrl / beam only: sweep of the beam's elastic axis [deg], positive aft (default 0).  The beam (Goland: length 6.096 m, Goland section properties normal to the axis; beam: beam_span) and the planform are sheared together: streamwise chord kept, semispan span cos(sweep).  Bending slope beta and twist theta about the axis give the streamwise section rotation theta cos(sweep) - beta sin(sweep) (wash-out aft, wash-in forward: flutter vs divergence). |
+| `plate_root_le` | vec |  | plate root leading edge x, y, z [m]. |
+| `plate_root_chord` | float |  | plate root chord [m]. |
+| `plate_tip_le` | vec |  | plate tip leading edge x, y, z [m]. |
+| `plate_tip_chord` | float |  | plate tip chord [m]. |
+| `plate_nchord` | int | `8` | plate FE elements chordwise. |
+| `plate_nspan` | int | `12` | plate FE elements spanwise. |
+| `thickness` | float | `0.002` | Plate or shell thickness [m]. |
+| `material` | str | `aluminum` | Material of the plate or shell. Choices: `aluminum` = Aluminium alloy; `steel` = Steel; `titanium` = Titanium alloy; `cfrp_quasi` = Quasi-isotropic carbon-fibre laminate; `custom` = Give modulus, Poisson ratio and density. |
+| `young` | float |  | Young's modulus of a custom material [Pa]. |
+| `poisson` | float |  | Poisson ratio of a custom material. |
+| `material_density` | float |  | Density of a custom material [kg/m^3]. |
+| `clamp` | any | `y, 0.0` | clamp condition: 'y, 0.0' (axis, coordinate) or none. |
+| `clamp_range` | list |  | plate: clamp only the part of the clamp line between two coordinates [m] along it: 'lo, hi' (a partial root fixture; the rest of the root edge is free). |
+| `clamp_spring` | float |  | plate: rotational stiffness of the root fixture [N m/rad per metre of clamp line] for the rotation normal to the clamp line (a compliant fixture); unset = rigid clamp. |
+| `plate_supports` | list |  | plate: support of each edge instead of clamp: pairs of edge (root, tip, le, te or all) and support (free, clamped or simple = deflection held, rotations free), e.g. 'all simple' or 'root clamped, te simple'; an edge not named is free. |
+| `fe_type` | str | `shell` | Kind of finite elements generated from the geometry. Choices: `shell` = Shell elements on the mid-surface; `solid` = Solid tetrahedra. |
+| `mesh_size` | float |  | Target size of the finite elements [m]. Empty: chosen from the size of the geometry. |
+| `element` | str |  | Solid element used for a solid mesh. Choices: `tet10` = Ten-node tetrahedra (quadratic); `tet4` = Four-node tetrahedra (linear, stiff in bending). |
+| `clamp_group` | list |  | gmsh: physical group name(s) whose nodes are clamped (replaces clamp). |
+| `mesh_order` | int |  | Order of the generated elements. Choices: `1` = Linear elements; `2` = Quadratic elements. Left empty: as in the file. |
+| `recombine` | bool |  | gmsh: recombine surface triangles into quad4 (Mesh.RecombineAll). |
+| `mesh_dim` | int |  | Dimension of the mesh to generate. Choices: `2` = Surface mesh (shells); `3` = Volume mesh (solids). Left empty: the highest dimension in the file. |
+| `mesh_algorithm` | int |  | gmsh: Mesh.Algorithm (2-D: 1 MeshAdapt, 5 Delaunay, 6 Frontal-Delaunay, 8 quads). |
+| `group_thickness` | list |  | gmsh: per physical group shell thickness [m]: name, t, name, t, ... Config syntax: `group_thickness Skin, 0.003, Spar, 0.005  (group name, thickness [m])` |
+| `mesh_save` | path |  | gmsh: also write the FE mesh to this .msh file (relative to the config). |
+| `modal_mass` | any |  | Generalized masses of the imported modes: taken from the file when it has them, otherwise 1 (the shapes are then taken as mass-normalised) with a warning. Config syntax: `modal_mass 1.0, 1.0, 1.0  (or: unit, or: file)` |
+| `elastic_min_hz` | float |  | Modes below this frequency [Hz] are rigid-body modes and are dropped unless rigid-body modes are kept. |
+| `unv_cs_matrix` | str |  | How the 3 x 3 coordinate-system matrices of a universal file are stored. Choices: `rows` = Rows are the local x, y, z axes in global coordinates; `columns` = The transpose. Left empty: only needed when the file has rotated coordinate systems. |
+| `mass_matrix_file` | path |  | Structural mass matrix of the finite element run that gave the modes. With it the station loads include the inertia of the structure (net loads). Accepted: Nastran OUTPUT4 with MGG or MGH, DMIG cards, or an Abaqus mass matrix. Same units as the structure file. Config syntax: `mass_matrix_file mgg.op4` |
+| `mass_matrix_name` | str |  | Which matrix to use when the file holds several. Empty: MGG, then MGH, else the only one. Config syntax: `mass_matrix_name MGG` |
+| `modal_matrices_file` | path |  | Generalized mass, stiffness and damping matrices (Nastran SMHH, SKHH, SBHH as OUTPUT4 or DMI), one row and column per mode of the structure file. Each one given replaces the values that came with the modes, for example after a change of fuel or stores. Config syntax: `modal_matrices_file smhh.op4` |
+| `mode_stress_file` | path |  | Element stresses of each mode, from the program that gave the modes: a Nastran .f06 with STRESS or FORCE output, DMI cards, or a text table. With it element stresses can be computed for imported modes. Config syntax: `mode_stress_file modes.f06` |
+| `op2_backend` | str |  | Reader used for Nastran OP2 files. Choices: `auto` = Native reader, the pyNastran package for variants it does not read; `native` = Native reader only; `pynastran` = pyNastran package. |
+| `tsd_panel_loads` | bool |  | Move the TSD pressure onto the aerodynamic panels so that force, moment and modal work are kept. |
+| `tsd_increment` | str |  | Names of the surfaces of a panel-method (DLM / ZONA6) case that get the difference between a TSD solution with thickness and one without, for example wing or wing,tail:naca0006. Join the panels of a cranked wing with a plus sign: inner+outer. Wings with dihedral and vertical tails work too; draw each surface from its root to its tip. |
+| `tsd_beta` | float |  | Sideslip of the steady transonic flow [deg], positive with the wind from the right. It loads a vertical tail and wings with dihedral. Full-span models only. |
+| `tsd_interaction` | bool |  | Solve the pressure of the corrected surfaces together with the other surfaces and bodies. Needed for full-span and antisymmetric models. |
+| `tsd_interaction_rank` | int |  | Largest number of coupling shapes kept per surface. All of them when empty. |
+| `mach` | float | `0` | Free-stream Mach number. |
+| `bref` | float |  | Reference semi-chord [m] (half the mean aerodynamic chord); it only scales the reduced frequency, so flutter speeds do not depend on it as long as the largest reduced frequency still covers the frequencies of interest. Left empty: half the mean aerodynamic chord of the lifting surfaces. |
+| `symmetry` | str | `none` | Symmetry condition of the model about the y = 0 plane. Choices: `none` = Full model: the whole wing or aircraft is modelled; `symmetric` = Half model, mirrored about the y = 0 plane: pitch, plunge, symmetric gusts and flap motions; `antisymmetric` = Half model with the opposite mirror: roll, aileron and lateral motions. |
+| `ground_height` | float |  | Height [m] of the plane z = 0 of the model above flat ground (an image of the aircraft below the ground is added). Free air when empty. |
+| `control_hinge_axis` | str |  | How a control-surface deflection is applied to the lifting surface. Choices: `streamwise` = The streamwise slope change equals the deflection angle; `hinge` = Rotation about the swept hinge line. |
+| `kmax` | float | `2` | Largest reduced frequency of the aerodynamic table. |
+| `nk` | int | `20` | Number of reduced-frequency points of the aerodynamic table. |
+| `k_list` | list |  | Explicit list of reduced frequencies of the aerodynamic table. Config syntax: `k_list 0, 0.1, 0.2` |
+| `spline` | str | `auto` | How structural displacements are interpolated onto the aerodynamic boxes. Choices: `auto` = Chosen from the structure model; `ips` = Infinite-plate spline of the structural nodes over the aerodynamic boxes; `fps` = Finite-plate spline: like the infinite plate, with free edges, so the wing curls less beyond the outer structural nodes (tip, leading and trailing edge); `tps` = The same function as ips (thin plate); the name of METH TPS in a Nastran deck; `rbf` = The same function as ips (radial basis functions with the thin-plate kernel); `beam` = Beam spline along the elastic axis of a stick model; `legacy` = Inverse-distance four-corner interpolation of the original Fortran program; `volume` = Three-dimensional spline: one interpolation for wings, fins, winglets and T-tails together. Left empty: chosen from the structure model. |
+| `spline_scope` | str |  | Whether one spline covers all lifting surfaces or one spline per surface. Choices: `global` = One spline over all lifting surfaces; `surface` = One spline per lifting surface, on the structural nodes lying on that panel (multi-panel, canted or vertical surfaces). Left empty: one per surface when every surface has its own structural nodes, else one for all. |
+| `spline_parts` | str |  | Whether a flap or aileron that hangs on a hinge line of the finite element model gets its own spline. Choices: `separate` = A flap or aileron that hangs on the wing by springs or hinge links gets its own spline; `joined` = One spline over the wing and the flap; the slope jump at the hinge is smeared. |
+| `spline_tol` | float |  | Largest distance of a node from the panel plane, as a fraction of the mean chord. |
+| `spline_nodes` | int |  | Largest number of structural nodes used per surface. |
+| `align_controls` | bool |  | Move the box edges of surfaces that have controls onto the hinge line and the control ends (the box counts may change by a few boxes). |
+| `align_wakes` | str |  | Whether a surface behind another one gets its span divisions from the wake of the front surface (the number of boxes may change). Choices: `auto` = Box edges follow the wake of the surface in front where a trailing vortex would pass close to the middle of a box; `yes` = Box edges always follow the wake of the surface in front; `no` = Keep the span divisions as given; a warning names the surfaces whose load is not reliable. |
+| `spline_bulk` | path |  | spline_scope surface + structure nastran: Nastran bulk file (or ZAERO deck: SPLINE1/2 + PANLST + SET1 / SETADD + ATTACH) whose SPLINE1/2/4 + SET1 cards give the structural grids of each surface; a surface whose name ends in the CAERO1 / CAERO7 id uses exactly those grids (>= 3, not on a line): the id is the digits after the last '_' (bl15_78001), or the trailing digits of a name without '_' (caero1001).  Several splines on one panel keep their box ranges, and ATTACH boxes move rigidly with their grid, when the surface has the panel's box counts. |
+| `aero_method` | str | `auto` | Aerodynamic theory used for the unsteady forces. Choices: `auto` = Chosen from the model and the Mach number: wing-body panels with a fuselage below Mach 1, flat-surface DLM otherwise, sonic panels at Mach 1 exactly, supersonic panels above Mach 1 (both with the bodies); `dlm` = Doublet-lattice method on flat lifting surfaces, Mach below 1; `zona6` = Wing-body panel method: DLM wings and three-dimensional body panels, Mach below 1; `tsd` = Transonic small-disturbance aerodynamics (shocks and thickness), Mach below 1; `uvlm` = Linearised unsteady vortex-lattice method, Mach 0; `machbox` = Mach-box method, supersonic; `piston` = Piston theory, high supersonic Mach numbers; `zona7` = Supersonic constant-pressure panels for interfering, non-coplanar surfaces and bodies, Mach above 1; `sonic` = The same panels with the linear theory of Mach 1 exactly, for thin wings (no shocks, no thickness); `strip` = Strip theory: two-dimensional Theodorsen forces on each spanwise strip of boxes, Mach below 1. No tip loss, no downwash of one surface on another, no sweep effect. Left empty: chosen from the model and the Mach number. |
+| `mode_symmetry` | str |  | Which modes of a full-span structure to keep when the aerodynamic model is a symmetric or antisymmetric half model. Choices: `auto` = Keep only the modes whose parity about y = 0 matches the symmetry condition; `sym` = Keep only the symmetric modes; `anti` = Keep only the antisymmetric modes; `all` = Keep every mode. Left empty: the modes matching the symmetry condition. |
+| `body_auto` | bool |  | Turn the generated fuselage plates into one closed three-dimensional body fitted to the fuselage nodes. |
+| `body_n_axial` | int |  | Axial panel rows of each body. |
+| `body_n_circ` | int |  | Panels around each body section (half as many on a symmetric half model). |
+| `machbox_nx` | int |  | Number of Mach boxes along the root chord. |
+| `zona7_control` | str |  | Chord fraction at which the supersonic panels satisfy the boundary condition. Suggestions: `auto` = Chosen per strip from the leading-edge Mach number (or a chord fraction in (0, 1]). Left empty: chosen from the leading-edge Mach number. |
+| `piston_sides` | int |  | 2 for a wing with flow on both faces, 1 for a panel with flow on one face (first and second order only). |
+| `piston_order` | int |  | Order of piston theory (1, 2 or 3; 3 includes section thickness). Nastran CAERO5 NTHRY 0 / 1 / 2 = order 3 with piston / van_dyke / van_dyke_sweep coefficients; the CAERO5 cards of an aero deck set them. |
+| `piston_coefficients` | str |  | Pressure-coefficient set of third-order piston theory (Nastran CAERO5 NTHRY 0 = piston, 1 = van_dyke, 2 = van_dyke_sweep). Choices: `piston` = Classical piston-theory pressure coefficients, independent of sweep (Nastran CAERO5 NTHRY 0); `van_dyke` = Van Dyke second-order coefficients without sweep correction (NTHRY 1); `van_dyke_sweep` = Van Dyke second-order coefficients with the sweep correction of each box (NTHRY 2). |
+| `thickness_section` | list |  | Airfoil thickness shape of every lifting surface for the supersonic panel method and third-order piston theory; flat (no thickness) when empty. The word deck takes it from the PAFOIL7 cards of a ZAERO deck. Body plates stay flat; bodies keep the linear theory. Config syntax: `thickness_section naca65a004  (or: biconvex, 0.04 \| wedge, 0.04 \| bevel, 0.04, 0.2 \| a file of x/c, z/c \| deck)` |
+| `thickness_alpha` | float |  | Mean incidence of the third-order thickness term [deg]. |
+| `thickness_sweep` | str |  | How the section thickness is related to the sweep of the boxes. Choices: `normal` = Two-dimensional thickness relation in the plane normal to the box sweep line; `streamwise` = Free-stream Mach number and streamwise slope. |
+| `wake_chords` | float |  | Wake length in reference chords. |
+| `strip_theodorsen` | str |  | Lift-deficiency function of the strips: Theodorsen's exact function or the Jones approximation. Choices: `exact` = Theodorsen's function computed exactly; `jones` = W. P. Jones' two-term approximation of Theodorsen's function (as MSC Nastran example HA145D). |
+| `tsd_thickness` | str |  | Section thickness of the transonic mean flow. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name, a bi-convex section or a section file). |
+| `tsd_camber` | str |  | Camber line of the transonic mean flow. Suggestions: `flat` = No camber (or a NACA mean line or a section file). |
+| `tsd_sections` | str |  | Airfoil sections of the transonic mean flow at span stations, as pairs of span fraction (0 at the root, 1 at the tip) and section (a section file or a NACA name); they are blended linearly in between. Gives thickness and camber, so the thickness profile and the camber line are not given as well. The word deck takes the sections from the PAFOIL7 cards of a ZAERO deck. |
+| `tsd_mean_file` | path |  | Text file with the steady flow around the whole configuration from a CFD run: a line 'mach 0.85', a line with the column names x y z cp, then the points. The transonic unsteady pressures are computed about this flow, so its shocks and its interference are used. Sections, angle of attack and boundary layer are part of the file and are not given. A PLOT3D solution file (Q) can be given instead, together with its grid file. |
+| `tsd_mean_grid` | path |  | Grid file of a PLOT3D solution. Text, Fortran unformatted and C binary files, single or multi block, with or without IBLANK are recognised. Leave it empty for a text file of points. |
+| `tsd_mean_axes` | str |  | Which axis of the CFD file points along x (aft), y (right) and z (up) of this model. For a CFD model with y up: x -z y. |
+| `tsd_mean_scale` | float |  | Length of one unit of the CFD file [m]: 0.001 for millimetres, 0.0254 for inches. |
+| `tsd_mean_shift` | vec |  | Position of the origin of the CFD file in this model, x, y, z [m]. |
+| `tsd_alpha` | float |  | Mean incidence of the transonic flow [deg]. |
+| `nchord` | int |  | Number of chordwise aerodynamic boxes of the automatic surface. |
+| `nspan` | int |  | Number of spanwise aerodynamic boxes of the automatic surface. |
+| `tsd_reynolds` | float |  | Adds a turbulent boundary layer and wake at this Reynolds number: the shock moves forward and gets weaker, the lift drops a little. Leave it empty for inviscid flow. |
+| `tsd_reynolds_length` | float |  | Length the Reynolds number is based on [m]. The root chord when empty. |
+| `tsd_transition` | float |  | Fraction of the chord where the boundary layer turns turbulent (the trip strip in a test). 0.05 when empty. |
+| `tsd_static_q` | float |  | The wing bends and twists under its own lift at this dynamic pressure [Pa]; the transonic flow is then solved on that shape. Use the pressure of the flutter point or of the flight condition. Leave it empty for the rigid shape. |
+| `tsd_edge_quadrature` | bool |  | Include the short intervals at the leading and trailing edge when the unsteady TSD pressure is integrated. |
+| `tsd_coefficients` | str |  | Set of coefficients in the transonic small-disturbance equation. Choices: `classic` = Classic small-disturbance equation; `ames` = Modified equation with the swept-flow terms, NASA Ames coefficients; `nlr` = Modified equation with the swept-flow terms, NLR coefficients. For swept wings with shocks. |
+| `tsd_flux_scheme` | str |  | How the streamwise flux switches between subsonic and supersonic flow. The forced pitch needs Engquist-Osher; it also converges close to Mach 1, where Murman-Cole may not. Choices: `murman` = Murman-Cole type switching; `eo` = Engquist-Osher splitting (smooth switching at the sonic line). |
+| `tsd_conservative_thickness` | bool |  | Integrate the thickness flux over the cell faces, the nose included. |
+| `tsd_gamma` | float |  | Ratio of specific heats of the test gas: 1.4 for air, lower for heavy gases of wind tunnels (default 1.4). |
+| `tsd_far_growth` | float |  | largest cell growth ratio of the stretched TSD far-field grid (> 1): the outboard, normal, upstream and downstream point counts are raised until it holds, so a large far field (high aspect ratio) keeps resolved outer cells. Default: the point counts as given. |
+| `tsd_far_cell` | float |  | largest outer cell of the stretched TSD far-field grid in root chords (default 1.5; 0 = no limit): the point counts are raised until the last cell is that small. The default leaves the default-size domain (aspect ratio up to about 3) as it is and fixes high-aspect-ratio wings, whose 20-chord normal extent otherwise ends in 4-chord cells (flat plate, aspect ratio 20, k = 0.6: 49 % -> 1.5 % against the doublet lattice). |
+| `tsd_section2d` | bool |  | true two-dimensional TSD section: a rectangular unswept strip closed by a symmetry wall at both span ends (tsd_ny points across it, GAFs integrate over its width); the flow is independent of y (default false). |
+| `tsd_nx` | int |  | TSD grid points chordwise on the wing (default 24). |
+| `tsd_le_refine` | float |  | how many times finer the TSD chordwise grid is at the leading edge than on average (default 1: equal cells); the cells grow by 15 % each up to one common size, the number of points stays tsd_nx. For thin round noses at incidence, whose suction peak equal cells miss. |
+| `tsd_ny` | int |  | TSD grid points spanwise on the half wing (default 10). |
+| `tsd_nz` | int |  | TSD grid points normal to the wing (default 22). |
+| `tsd_n_up` | int |  | TSD upstream grid points (default 12). |
+| `tsd_n_down` | int |  | TSD downstream grid points (default 14). |
+| `tsd_n_out` | int |  | TSD outboard grid points (default 10). |
+| `tsd_x_up` | float |  | TSD upstream extent in root chords (default 4). |
+| `tsd_x_down` | float |  | TSD downstream extent in root chords (default 6). |
+| `tsd_y_out` | float |  | TSD outboard extent beyond the tip in root chords (default max(3, 1.5 semispan/chord)). |
+| `tsd_z_top` | float |  | TSD normal far-field distance in root chords (default max(3, 2 semispan/chord)). |
+| `tsd_tol` | float |  | TSD steady relative residual tolerance (default 1e-9). |
+| `tsd_maxiter` | int |  | TSD steady Newton iteration limit (default 40). |
+| `tsd_ptc` | bool |  | TSD pseudo-transient recovery when Newton fails (default true). |
+| `tsd_ptc_maxiter` | int |  | TSD recovery iteration limit (default 150). |
+| `tsd_pml` | bool |  | TSD absorbing far-field layer for nonzero frequency (default true). |
+| `tsd_pml_frac` | float |  | Share of the outer flow domain taken by the absorbing layer (between 0 and 1). |
+| `tsd_pml_sigma` | float |  | Strength of the absorbing layer that keeps outgoing waves from being reflected. |
+| `gaf_save` | path |  | Save the aerodynamic (GAF) tables of this run to a file for reuse. |
+| `gaf_file` | path |  | Read the aerodynamic (GAF) tables from this file instead of computing them. |
+| `gaf_mach_interp` | str |  | What to do when the stored tables do not hold the requested Mach number. Choices: `none` = Error when the stored tables do not hold the Mach number; `linear` = Interpolate linearly in Mach between the two bracketing stored Mach numbers. |
+| `qhh_file` | path |  | Nastran generalized aerodynamic matrices as the GAF table: OUTPUT4 file, binary (dense / sparse / BIGMAT, either byte order) or formatted dense, with QHH001, QHH002 ... (one nm x nm matrix per k; Q0000001 ... when nk > 999) and optional QHG001 ... (gust column), or one QHHL / QHH of nm x nm*nk (k blocks side by side, qhh_k_list order; Nastran's MKAERO1 order for one Mach). Q per unit dynamic pressure, k = omega bref / V: bref = REFC / 2. The OUTPUT4 reader is checked against Nastran-written files; the QHH block layout against FLAAP's own export only. Same models as gaf_file (default: not used). |
+| `qhh_k_list` | list |  | qhh_file: reduced frequencies of the QHH matrices in file order, k = omega bref / V with the bref of this config (required with qhh_file). Config syntax: `qhh_k_list 0.0, 0.05, 0.1, 0.2` |
+| `qhh_mach` | float |  | qhh_file: Mach number of the QHH matrices; must equal mach (default: mach). |
+| `gaf_replace_file` | path |  | your own generalized aerodynamic matrices in place of the computed ones; what the file does not hold stays computed. One file or several, separated by commas: OUTPUT4 (binary or text) or DMI cards with the names of ZAERO (QHHS0102 = symmetric, Mach number 1, reduced frequency 2; A = antisymmetric) or of Nastran (QHH002), QHH = modes x modes, QHC = modes x control surfaces, QHG = gust; or a text table gaf with the columns mach k row column re im for single entries (row / column: number of the mode, or the name of a control surface, or gust). Generalized force = q Q eta, exp(+iwt), k = omega bref / V, controls per radian, gust per w_g / V at the gust reference point; modes and units of the structure file. Pressures and loads found from them stay computed (default: not used). Config syntax: `gaf_replace_file qhc.op4` |
+| `gaf_replace_k` | list |  | gaf_replace_file with matrix names: the reduced frequencies of the numbers 1, 2, ... in the names (ZAERO puts k = 0 first when its list has no zero). Config syntax: `gaf_replace_k 0, 0.1, 0.3` |
+| `gaf_replace_mach` | list |  | gaf_replace_file with matrix names: the Mach numbers of the numbers 1, 2, ... in the names (default: number 1 is the Mach number of the run). Config syntax: `gaf_replace_mach 0.6, 0.8` |
+| `aero_cache` | path |  | directory of an on-disk aerodynamic cache (relative to the config; auto / true / on = aero_cache next to output_dir): DLM influence matrices D(k) keyed by aero mesh, symmetry, Mach and bref, and GAF tables of sonic / zona7 / machbox / piston / tsd keyed by aero mesh, mode shapes, modal model, Mach, bref, k list and every aero key; a changed input gives a new key, so nothing stale is reused (default: no cache). |
+| `aic_correction` | str |  | How the aerodynamic influence matrix is corrected to a target steady loading. Choices: `none` = No correction; `pressure` = Scale the pressure coefficients to the target loading; `downwash` = Scale the downwash to the target loading; `additive` = Carry the steady increment unchanged to every frequency. |
+| `aic_correction_source` | str |  | Where the target loading of the correction comes from. Choices: `file` = Target loading read from a file; `tsd` = Target loading from the transonic steady solution of the planform. |
+| `aic_correction_file` | path |  | AIC-correction target file (kind aic_correction_target): table boxes (mach, box, dcp_alpha) and/or table strips (mach, surface, eta or y, cl_alpha, x_cp or cm_alpha) per unit of aic_correction_motion: per radian of the angle of attack, sideslip or control deflection, or per unit generalized coordinate of a mode; key alpha_deg a = the values are those at a degrees, key amplitude q = at the amplitude q of the motion; rows of several Mach numbers allowed, the set at mach is used. |
+| `aic_correction_motion` | str |  | The motion that gives the loading in the target file. Left empty: pitch (angle of attack). |
+| `aic_correction_modes` | str |  | The motions whose aerodynamics are corrected. Left empty: every motion. |
+| `aic_correction_level` | str |  | How closely the corrected loading follows the target. Choices: `box` = Every box matches its target pressure exactly; `strip` = Fit the sectional lift slope and centre of pressure of each strip. |
+| `aic_correction_min` | float |  | lower limit of the correction factors W (default 0.2); factors at a limit are reported in aic_correction.txt and as a warning. |
+| `aic_correction_max` | float |  | upper limit of the correction factors W (default 5). |
+| `aic_correction_thickness` | str |  | Section thickness of the transonic target solution. Suggestions: `flat` = Flat plate; `naca65a004` = NACA 65A004 section (or a NACA section name or a bi-convex section). |
+| `aic_correction_tsd_grid` | list |  | aic_correction_source tsd: TSD grid points chordwise, spanwise, normal on the wing (default 24, 10, 22, as tsd_nx / tsd_ny / tsd_nz). |
+| `aic_correction_unsteady` | str |  | Whether the correction factors depend on frequency. Choices: `none` = Real factors from the steady target, the same at every frequency; `linear` = Complex factors fitted to an unsteady target, linear in frequency. |
+| `aic_correction_k_list` | list |  | aic_correction_unsteady linear with aic_correction_source tsd: reduced frequencies k = omega bref / V of the TSD harmonic target, increasing, >= 0 (required there). Config syntax: `aic_correction_k_list 0.0, 0.05, 0.1, 0.2` |
+| `aero_derivative_area` | float |  | Wing area S that the given stability derivatives were divided by, of the complete aircraft [m^2]. Empty: the reference area of this run. |
+| `aero_derivative_chord` | float |  | Chord c of the given pitching moments and pitch-rate derivatives [m]. Empty: the reference chord of this run. |
+| `aero_derivative_span` | float |  | Span b, tip to tip, of the given rolling and yawing moments and of the roll- and yaw-rate derivatives [m]. Empty: the reference span of this run. |
+| `aero_derivative_point` | list |  | Point x, y, z [m] about which the given moments were measured. Empty: the reference point of this run. Config syntax: `aero_derivative_point 3.2, 0, 0.1` |
+| `body_method` | str |  | How the bodies are modelled: potential flow (panels or line doublets) or slender-body theory (a pointed nose carries the lift, a cylinder behind it none). Choices: `zona6` = Potential flow: closed body of source panels below Mach 1 (no net lift on a closed body), line doublets on the body axis from Mach 1 up; `slender` = Slender-body theory: lift where the section area grows (a pointed nose, none on a cylinder), no Mach correction; below Mach 1 no wing-body interaction. |
+| `body_thickness` | str |  | Above Mach 1 with ZONA7: whether the lift of the bodies includes the flow that their thickness makes (shock-expansion method). It adds lift behind the nose of a long body; use it from Mach 3 up. Choices: `off` = Linear theory: the better choice below Mach 3. Above, too little lift on a long cylinder behind a nose; `shock_expansion` = Second-order shock-expansion method: lift of the thick body behind its bow shock (round bodies, from Mach 3). |
+| `body_caps` | str |  | Whether a blunt body end is closed by flat panels. Choices: `auto` = Built-in body shapes and radius profiles closed at a blunt end; section tables open (ZAERO SEGMESH); `yes` = Close every blunt body end with flat panels; `no` = Leave every body end open. |
+| `body_wake` | str |  | What the flow does behind the blunt rear end of a body (a store or missile with a cut-off tail, an engine nozzle). Needs no change for bodies with a pointed tail. Choices: `none` = No wake: the flow closes behind the body, so a blunt base loses most of the lift of the nose; `tube` = The flow separates at the base edge and leaves it as a tube (ZAERO PBODY7 wake). |
+| `body_carry_load` | bool |  | Slender-body bodies: put the load of the carry-through wing boxes on the body (the lift the wing carries over to the body); off keeps only the continued circulation. |
+| `body_carry` | str |  | Add the part of a wing inside the body when its root is at the body side, so the wing lift is carried across the body. Choices: `none` = Lifting surfaces as given; `auto` = Add the carry-through surface inside the body for a wing whose root sits at the body side. |
+| `speed_of_sound` | float |  | Measured speed of sound [m/s], for a wind-tunnel gas. The speed and the Mach number are compared with it. From the altitude when empty. |
+| `density` | float |  | Air density [kg/m^3]; takes the place of the altitude. |
+| `altitude` | float |  | Altitude in the standard atmosphere, or in the atmosphere table when one is given [m]. |
+| `velocities` | list |  | Flight-speed sweep: first speed, last speed and number of speeds [m/s]. Config syntax: `velocities 10, 300, 146` |
+| `velocity` | float |  | Flight speed [m/s]. |
+| `nlag` | int | `4` | Number of Roger lag terms of the rational approximation of the aerodynamics. |
+| `methods` | list |  | Flutter solution methods to run side by side. |
+| `weak_crossing_g` | float |  | A branch whose damping stays this close to the structural value over the whole sweep is flagged as a weak crossing, for sensitivity review. |
+| `in_vacuo` | bool | `false` | structural transient without aerodynamics (q = 0); velocity, mach and the aero mesh are not used (default false). |
+| `load_file` | path |  | text file of tabulated load histories for loadN shape=table col=K: columns t, F1, F2, ... (blank or comma separated; % # ! comment lines), linear interpolation, zero before the first row and held after the last. |
+| `t_end` | float |  | simulation end time [s] (default: end of the last load / release + 5 periods of the lowest elastic mode). |
+| `dt` | float |  | output time step [s] (default: min(T of the highest retained mode / 20, shortest pulse / 50)); piecewise-linear loads are integrated exactly at any dt, half-sine / 1-cos pulses by their chords. |
+| `response_nodes` | list |  | structural node ids whose displacement / velocity / acceleration histories are written (the loaded and store nodes are always included). Config syntax: `response_nodes 21, 35` |
+| `response_dofs` | list |  | nodal response components: ux, uy, uz, rx, ry, rz (default uz, plus the loaded direction at each loaded node). |
+| `modes_select` | list |  | Mode numbers (counted from 1) to keep in the solution; the others are left out. Only the rigid-body modes: a rigid aircraft. Config syntax: `modes_select 1, 2, 4` |
+| `modes_omit` | list |  | Mode numbers (counted from 1) to leave out of the solution. Config syntax: `modes_omit 3` |
+| `store_node` | int |  | eject: structural node id of the store attachment (pylon) node. |
+| `store_at` | list |  | eject: attachment point x, y, z instead of store_node (the nearest structural node is used). Config syntax: `store_at 1.2, 5.0, -0.3` |
+| `store_mass` | float |  | eject: store mass m_s [kg] (of the modelled half on a symmetric half model). |
+| `store_cg` | list |  | eject: store c.g. offset dx, dy, dz from the attachment node [m] (default 0, 0, 0). Config syntax: `store_cg 0.10, 0.0, -0.30` |
+| `store_inertia` | list |  | eject: store inertia about its c.g. Ixx, Iyy, Izz [, Ixy, Ixz, Iyz] [kg m^2] (default 0: point mass). Config syntax: `store_inertia 4.0, 60.0, 60.0` |
+| `release_time` | float |  | eject: release time [s] (default 0); the ejector loadN should start at this time. |
+| `store_in_model` | bool |  | eject: true (default) = the modal model contains the store, its mass is removed at the release (M - Phi_s^T M_s Phi_s); false = clean modal model, the store mass is added until the release. |
+| `nz` | float |  | Load factor of the trimmed flight before the store is released. |
+| `hinge_dof` | list |  | Control surfaces whose rotation is an elastic degree of freedom with its own hinge stiffness; their hinge moment and inertia then couple to the wing modes. The names refer to the controls defined in the case. Config syntax: `hinge_dof aileron, flap  (or: all)` |
+| `hinge_frequency` | list |  | Uncoupled hinge frequency of each hinged control [Hz]. The names refer to the controls defined in the case. |
+| `hinge_stiffness` | list |  | Hinge (actuator) rotational stiffness of each hinged control [N m/rad], instead of a frequency. The names refer to the controls defined in the case. |
+| `control_mass` | list |  | Mass of each hinged control surface [kg] (of the modelled half on a symmetric model), spread over its boxes. The names refer to the controls defined in the case. |
+| `hinge_inertia` | list |  | Inertia of each hinged control about its hinge [kg m^2]; alone it means a mass-balanced control. The names refer to the controls defined in the case. |
+| `hinge_static_moment` | list |  | Static moment of each control about its hinge [kg m], centre of gravity aft positive. The names refer to the controls defined in the case. |
+| `hinge_damping` | list |  | Viscous damping ratio of each hinge. The names refer to the controls defined in the case. |
+| `nonlinear_residual` | str |  | Add the static (residual) shape of each nonlinear element to the modes so that its flexibility is exact. Choices: `auto` = On when the finite-element matrices are available; `true` = Always add the residual vectors; `false` = Never. Left empty: on when the finite-element matrices are available. |
+| `nonlinear_check_tol` | float |  | modal-basis check: warn when the flexibility of the free element changes by more than this fraction (default 0.05). |
+| `actuator` | list |  | Actuator transfer function a0 / (s^3 + a2 s^2 + a1 s + a0); empty means the command acts directly. Config syntax: `actuator 394800, 12750, 188` |
+| `aero_deck` | path |  | trim (every mode), gust, maneuver, transient, flutter, ase (general plant) + structure nastran: Nastran SOL 144 / 145 / 146 deck whose aero cards define the aero model (flaap.io.nastran_aero): CAERO1 / PAERO1 / AEFACT panels, SPLINE1 (surface) / SPLINE2 (beam) / SPLINE4 (surface spline on an AELIST, METH IPS / TPS / FPS / RIS) / SPLINE5 (beam on an AELIST, modelled as the SPLINE2 beam spline: an approximation) / SPLINE6 (finite surface, modelled as a finite plate that follows the grid displacements and rotations) / SPLINE7 (finite beam, modelled as the SPLINE2 beam spline) + SET1 / SPLINE3 (constraint equations of single boxes, or of the points of a CAERO3), CAERO2 / PAERO2 bodies (-> bodyN bodies of the aero method: source panels below Mach 1, line doublets from Mach 1 up; their SPLINE grids -> body_gridsN), CAERO4 / PAERO4 strips with aero_method strip, CAERO5 / PAERO5 with piston (thickness integrals, mean incidence and NTHRY of the cards), CAERO3 / PAERO3 with machbox / zona7 / sonic; their control surfaces too (CAOC of PAERO4 / PAERO5, turned by SPLINE3 COMP 6; NCTRL 1 / 2 of PAERO3, moved by the points of LISTC1 / LISTC2), AESURF / AELIST controls, AELINK (by TRIM id / ALWAYS; u_D + C u_I = 0; several independents or ANGLEA, SIDES and rates with aero_deck_trim), GUST X0 (gust_x0 deck), ZAERO input deck (AEROZ / CAERO7 / BODY7 cards; flaap.io.zaero_deck): ACOORD, CAERO7 / PAFOIL7 camber (its thickness with thickness_section deck / tsd_sections deck), BODY7 / SEGMESH, PANLST1 / 2 / 3, SPLINE1 / 2 / 3 / 0, ATTACH, AESURFZ, AESLINK, TRIM / TRIMVAR; structure_file is then the .f06 or bulk deck of the FE model; AERO / AEROS reference values (S, c, b, moment reference RCSID -> rigid_body_ref, REFC / 2 -> bref unless given, SYMXZ -> symmetry; with SYMXZ not 0 the config may choose symmetry symmetric or antisymmetric), DMI W2GJ jig incidence; a rotated AERO / AEROS ACSID puts the case in that aero frame (the structure is moved with it); the TRIM / AESTAT cards are logged as the equivalent FLAAP keys.  The structure is the deck itself or the .f06 of its eigenvalue run (+ bulk_file for the GRIDs); the SET1 grids are looked up in it by id.  Replaces surfaceN / auto planforms and the spline keys.  Aero cards FLAAP does not model stop the run (unsupported_cards ignore to run without them); output / monitor cards are listed as skipped; the FLUTTER card is read on request (aero_deck_flutter), so are the ZAERO ASE control system (aero_deck_ase, route ase) and GLOADS / CGUST (aero_deck_gloads, route gust), without that key Mach, density and the velocities are the config's; MONPNT1 + AECOMP / AECOMPL are computed as monitor outputs by the gust, maneuver and trim routes (key monitor_points). |
+| `loads_hull_sets` | bool |  | export external net loads at bending/torsion hull vertices of discrete gust or maneuver histories. |
+| `loads_all_sets` | bool |  | export external net loads at all discrete gust or maneuver peaks of every method and component. |
+| `loads_all_gradients` | bool |  | recover net loads for all sampled discrete gust gradients. |
+| `loads_output` | bool |  | net structural loads files (flaap.loads_net): gust -> loads_gust.txt / loads_turbulence.txt (station load histories of every method, peaks with their time and the correlated loads, +/- envelope, sigma / N0 / correlation coefficients / equal-probability ellipses), trim -> loads_trim.txt (aero + inertia nodal loads, equilibrium residual), maneuver / transient -> loads_<run>.txt (peaks and correlated loads of every loads_method, method comparison). Net = aerodynamic + inertia (-M Phi eta'', rigid-body and n_z g included) from the FE mass of the structure (FLAAP FE, re-oriented FE, Nastran bulk-deck FE with CONM2); a modal-only import (.f06) gives the aerodynamic part, labelled aero (default false). |
+| `loads_method` | str |  | How net structural loads are recovered from the dynamic response. Choices: `fsm` = Force summation: box forces plus nodal inertia; `mdm` = Mode displacement method; `mam` = Mode acceleration method; `all` = All three and their comparison. |
+| `critical_load_sets` | bool |  | loads_output: write net nodal load sets loads_set_<station>_<Fz\|Mb\|Mt>_<max\|min>.bdf (Nastran FORCE/MOMENT, structure nastran) or .inp (ccx *CLOAD) at the time of each extreme (gust discrete or maneuver; continuous: the correlated equal-probability set); trim: loads_set_net_static. The inertia part is written as explicit nodal forces (no GRAV card). Needs a structure with nodal mass (default false; trim true). |
+| `monitor_points` | str |  | Nastran monitor points of the structure / aero deck (structure nastran bulk deck, aero_deck): auto computes every MONPNT1 with its AECOMP / AECOMPL (SET1 grids: box forces moved onto the grids by the spline transpose + inertia of the grids; CAERO / AELIST: box forces) about the monitor point in its CD frame, written as <name>.<comp>.aero / .inertia / .total to the time histories and monitors_<run>.txt (gust, maneuver, trim static); off skips them. MONPNT2 remains unsupported. structural MONPNT3 (SMAD) / MONDSP1 use separate CSV files (default auto). |
+| `initial_trim` | path |  | The loads of a gust, a maneuver or a transient are changes from the flight before it. Give the config file of that flight (static trim of the same aircraft at the same speed and density): its station loads are added and the total loads are written as well. Needs at least one load station. Config syntax: `initial_trim config_level_flight.txt` |
+| `element_stress` | bool |  | Recover the element stresses: the finite element model is solved for the aerodynamic, inertia and applied loads together. In a response over time each element is given at the instant of its largest stress. |
+| `stress_allowable` | float |  | Allowable stress [Pa]; the margin of safety is allowable over largest stress minus one. |
+| `stress_outputs` | list |  | Results of single elements to keep over time, as elementID.result, such as element110.von_mises. Empty: the largest stress of each kind of element. |
+| `frequency_range` | list |  | frequency response: lines f_first, f_last, step [Hz] (evenly spaced, as Nastran FREQ1 f1, df, n). |
+| `frequency_list` | list |  | frequency response: explicit list of frequencies [Hz], increasing (as Nastran FREQ). |
+| `structural_damping_g` | float |  | frequency response: hysteretic structural damping g as the complex stiffness K (1 + i g) (Nastran PARAM G / TABDMP1 type G, constant), on top of the viscous damping ratio (damping) and the viscous dampers of the deck (nastran_dampers); default 0. |
+| `gaf_interp` | str |  | frequency response: interpolation of the tabulated Q(k) in the reduced frequency: cubic (default; cubic spline) \| linear.  Above the last tabulated k the last value is held (reported). Choices: `cubic` = Cubic spline through the tabulated reduced frequencies; `linear` = Straight lines between the tabulated reduced frequencies. |
+| `reaction_dofs` | list |  | frequency response: constraint (SPC) forces as outputs: node, component pairs (e.g. 11, fz, 11, my, 11, mz; components fx .. mz, ux .. rz or 1 .. 6; deck basic axes; N / N m): K u (1 + i g) + M u'' at that DOF of the Nastran FE deck (structure nastran with a bulk deck), NASTRAN's SPCF without an applied load there. |
+| `control_mass` | list |  | Mass of each actuated control surface [kg] (modelled half), spread over its boxes. The names refer to the controls defined in the case. |
+| `hinge_inertia` | list |  | Inertia of each hinged control about its hinge [kg m^2]; alone it means a mass-balanced control. The names refer to the controls defined in the case. |
+| `hinge_static_moment` | list |  | Static moment of each control about its hinge [kg m], centre of gravity aft positive. The names refer to the controls defined in the case. |
+| `atmosphere_file` | path |  | Air of the altitudes from a file instead of the standard atmosphere: one line per altitude with altitude [m], speed of sound [m/s], density [kg/m^3] and temperature [K], or a ZAERO deck with one ATMOS card. Values between the rows are interpolated: give a row at every altitude where the temperature gradient changes (11 km in the standard atmosphere). |

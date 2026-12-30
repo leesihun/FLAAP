@@ -1,0 +1,23 @@
+% FLAAP config - 2.5 g load case of the clamped CalculiX plate wing -> ccx *CLOAD
+% The incidence is solved so that the elastic wing lifts nz * g * lift_mass; the
+% box pressures go to the structural nodes by the spline transpose (same virtual
+% work as the GAFs) and are written as nodal_loads.txt and as a *CLOAD card in the
+% deck's node ids and units (mm, tonne, s -> N, N mm).  Aerodynamic loads only:
+% add inertia relief in ccx, e.g.  *DLOAD / Eall, GRAV, 24516.6, 0., 0., -1.
+model           trim
+mode            loads
+title           CalculiX plate (mm-t-s) - 2.5 g wing loads
+structure       calculix
+structure_file  ../../../examples/calculix/plate_mm_short.frd
+units           mm_tonne_s     # mm, tonne, s  (= length_scale 0.001, mass_scale 1000)
+nmodes          4
+surface1        plate, 0, 0, 0, 0.5, 0, 1.0, 0, 0.5, 6, 12
+symmetry        symmetric      # half model: lift_mass is half the aircraft
+mach            0.0
+density         1.225
+velocity        40.0
+nz              2.5
+lift_mass       5.0            # kg on this half wing -> lift 2.5 * 9.80665 * 5 = 122.6 N
+flexible        true
+cload_file      cload_2p5g.inp
+output_dir      ../../../output/trim_calculix_loads

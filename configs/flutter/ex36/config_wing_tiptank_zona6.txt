@@ -1,0 +1,28 @@
+% FLAAP config - wing with a tip tank: ZONA6-type wing-body PK flutter (tank aerodynamics + tank modes)
+% wing_tiptank.bdf: the aluminium plate wing of configs/flutter/ex35 (0.5 x 1.5 m, t 3 mm, clamped at y = 0) with a
+% 1.5 kg tip tank (CONM2 with roll / pitch / yaw inertia on the tip grid 336 at 50 % chord).  body1 is the tank:
+% an ellipsoid of revolution 0.9 m long, radius 0.06 m, on the wing tip, attached rigidly to the structural grid
+% nearest to its centre (grid 336) - it follows the tip translations and rotations (tank pitch with wing torsion,
+% roll with wing bending).  The outboard wing boxes that lie inside the tank are carry-through boxes.
+% Compare: config_wing_tiptank_dlm.txt (tank aerodynamics left out) and configs/flutter/ex35/config_wing_clean_dlm.txt.
+model        flutter
+mode         pk
+title        Plate wing + tip tank - ZONA6-type PK flutter
+structure      nastran
+structure_file wing_tiptank.bdf
+units          si
+nmodes       6
+damping      0.0
+symmetry     symmetric
+surface1     wing, 0.0, 0.0, 0.0, 0.5, 0.0, 1.5, 0.0, 0.5, 10, 20
+bref         0.25
+mach         0.0
+aero_method  zona6
+body1        tiptank, -0.2, 1.5, 0.0, 0.9, 0.06, ellipsoid, nearest   # name, x_nose, y, z, length, radius, shape, attach
+body_n_axial 24
+body_n_circ  12
+kmax         2.0
+nk           12
+density      1.225
+velocities   5, 80, 151      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_wing_tiptank_zona6

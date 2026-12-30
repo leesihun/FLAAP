@@ -1,0 +1,28 @@
+% FLAAP config - uniform beam wing from section properties (structure beam), PK flutter, sea level
+% The numbers are the Goland wing's (flaap/models/goland.py: span 6.096 m, chord 1.8288 m, EI 9.77e6 N m^2,
+% GJ 0.987e6 N m^2, 35.71 kg/m, pitch inertia 8.64 kg m about the elastic axis, elastic axis 33 % and c.g. 43 %
+% of the chord), so this case is Goland-equivalent: same modal frequencies and the same flutter point as
+% configs/flutter/ex1 (flutter/ex1: 153.2855 m/s, 11.24785 Hz).  Change the beam_* lines for another uniform wing.
+model        flutter
+mode         pk
+title        Uniform beam wing (Goland values) - PK flutter
+structure    beam
+beam_span    6.096        # m, root to tip along the elastic axis
+beam_chord   1.8288       # m, rectangular planform, leading edge at x = 0
+beam_ei      9.77e6       # N m^2
+beam_gj      0.987e6      # N m^2
+beam_mass    35.71        # kg/m
+beam_inertia 8.64         # kg m, pitch inertia per length about the elastic axis
+beam_ea      0.33         # elastic axis, fraction of the chord behind the leading edge
+beam_cg      0.43         # c.g., fraction of the chord behind the leading edge
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
+nmodes       4
+damping      0.0
+mach         0.0
+nchord       6
+nspan        12
+kmax         2.0
+nk           20
+density      1.225
+velocities   60, 260, 101      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_beam_pk

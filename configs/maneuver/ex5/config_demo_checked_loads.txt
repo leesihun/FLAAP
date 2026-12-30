@@ -1,0 +1,20 @@
+% FLAAP config - checked pitch maneuver of the free-flying demo aircraft with the station load peaks and the
+% correlated loads (loads_maneuver.txt, loads_maneuver_nose_down.txt; flaap.loads_net)
+% Station loads = aerodynamic + inertia by force summation (the beam FE mass of the demo aircraft, rigid-body
+% and elastic accelerations included); structural damping forces are not included.
+% Moments about the station point; normal +y: Mb = Mx (bending), Mt = My (torsion, nose-up positive).
+model        maneuver
+mode         checked
+title        Demo aircraft - checked pitch maneuver, station loads
+structure    demo_aircraft
+velocity     100.0
+v_a          90.0                 # design maneuvering speed V_A [m/s]
+density      1.225
+nz_limit     2.5
+control      elevator
+control_limits  elevator, -25.0, 20.0   # control, min, max [deg]
+nlag         8                    # aerodynamic lag terms of the rational-function approximation (default 4)
+kmax         1.0                  # largest reduced frequency of the GAF table (default 2.0)
+station1     wing_root, 0.0, 0.3, 0.0, 0.0, 1.0, 0.0   # name, point, normal (torsion axis)
+loads_output true                 # peaks with time + correlated loads of the station outputs
+output_dir   ../../../output/maneuver_demo_checked_loads

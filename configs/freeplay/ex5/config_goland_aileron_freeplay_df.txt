@@ -1,0 +1,28 @@
+% FLAAP config - freeplay of the aileron hinge on the Goland wing, built by the launcher (DLM + Roger RFA)
+% model freeplay on a builder structure: the plant is the case's modal model + GAFs, the aileron rotation is an
+% explicit hinge DOF (hinge_dof) whose nominal spring (hinge_frequency 10 Hz) is replaced by the freeplay
+% nonlinear1 (half-gap 0.5 deg).  structure section / goland_flap keep the built-in plants (ex1 - ex4).
+% Result: linear flutter speed with a free hinge (V_f_gap) and with the nominal spring (V_f_nominal),
+% V_f versus hinge stiffness (curves_flutter_speed_vs_stiffness.txt), describing-function LCO amplitude and
+% frequency, and a time-marching check at tm_velocities.
+model            freeplay
+mode             describing_function
+title            Goland wing - aileron hinge freeplay LCO
+structure        goland
+symmetry         symmetric
+nmodes           4
+damping          0.0
+mach             0.0
+nchord           10
+nspan            10
+control1         aileron, goland, 0.75, 0.5, 0.8333
+hinge_dof        aileron
+hinge_frequency  10.0         # nominal hinge frequency [Hz] (K_nom inside the model)
+control_mass     3.7          # [kg] modelled half
+nonlinear1       freeplay control=aileron gap=0.5       # half-gap [deg]; outer stiffness = K_nom
+density          1.225
+velocities       30, 70, 41
+tm_velocities    50, 60
+t_end            5.0
+scan_velocities  5, 260, 131  # speed range of the V_f(stiffness) scan
+output_dir       ../../../output/freeplay_goland_aileron

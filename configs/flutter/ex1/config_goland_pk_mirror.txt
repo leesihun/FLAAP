@@ -1,0 +1,20 @@
+% FLAAP config - Goland wing flutter with the structure mirrored left <-> right
+% struct_mirror re-orients the structural model (nodes and mode shapes) without touching the source;
+% the preset aero surface follows (root/tip swapped, control eta flipped). The flutter speed must equal
+% config_goland_pk.txt - the transform is a rigid change of axes.
+model        flutter
+mode         pk
+title        Goland wing - PK flutter, structure mirrored (y)
+structure    goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
+struct_mirror y
+nmodes       4
+damping      0.0
+mach         0.0
+nchord       6
+nspan        12
+kmax         2.0
+nk           20
+density      1.225
+velocities   60, 260, 101      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_goland_pk_mirror

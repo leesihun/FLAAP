@@ -1,0 +1,23 @@
+% FLAAP config - lateral-directional flexible static trim of a free-flying aircraft read from a Nastran SOL 144
+% run deck: the forward-swept-wing / canard airplane with a vertical fin of MSC Nastran example HA144D
+% (Aeroelastic Analysis User's Guide, Listing 7-14, guide pp. 285-288), M 0.9, q = 1200 psf.
+% ha144d.bdf is written by validation/fsw_airplane/ha144d_lateral.py --write-deck (fixed 8-column cards).
+% aero_deck_trim 1 takes the deck's TRIM 1: steady roll, AILERON 0.436332 rad, YAW 0, URDD2 = URDD4 = URDD6 = 0,
+% free SIDES, ROLL, RUDDER.  aero_deck_trim 2 is the abrupt roll (free SIDES, URDD4 = roll acceleration,
+% RUDDER); the rigid-body axes lateral, roll, yaw give the antisymmetric free-flying set.
+% Compare with Listing 7-17 (p. 296 / p. 298): see validation/fsw_airplane/ha144d_lateral.py.
+model            trim
+mode             static
+title            HA144D FSW airplane from its Nastran deck - steady-roll trim at M 0.9, q 1200 psf
+structure        nastran
+structure_file   ha144d.bdf
+units            ft_slug_s
+aero_deck        ha144d.bdf
+aero_deck_trim   1
+rigid_body_axes  lateral, roll, yaw
+rigid_modes      true
+mach             0.9
+density          1.225
+velocity         306.27801
+plots            false
+output_dir       ../../../output/trim_ha144d_trim1

@@ -1,0 +1,19 @@
+% FLAAP config - lateral-directional stability derivatives (rigid / restrained / unrestrained, restrained inertial URDD2/4/6)
+% run deck: the forward-swept-wing / canard airplane with a vertical fin of MSC Nastran example HA144D
+% (Aeroelastic Analysis User's Guide, Listing 7-14, guide pp. 285-288), M 0.9, q = 1200 psf.
+% ha144d.bdf is written by validation/fsw_airplane/ha144d_lateral.py --write-deck (fixed 8-column cards).
+% Same airplane; compare with Listing 7-17 (p. 295).
+model            trim
+mode             derivatives
+title            HA144D FSW airplane from its Nastran deck - derivatives at M 0.9, q 1200 psf
+structure        nastran
+structure_file   ha144d.bdf
+units            ft_slug_s
+aero_deck        ha144d.bdf
+rigid_body_axes  lateral, roll, yaw
+rigid_modes      true
+mach             0.9
+density          1.225
+velocity         306.27801
+plots            false
+output_dir       ../../../output/trim_ha144d_derivs

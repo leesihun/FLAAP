@@ -62,16 +62,25 @@ DLM_REFERENCES_RHO102 = [
 ]
 
 
-def goland_surface(nchord: int = 8, nspan: int = 16, spacing: str = "linear") -> Surface:
-    return Surface("goland", (0.0, 0.0, 0.0), CHORD, (0.0, SPAN, 0.0), CHORD,
+def goland_surface(nchord: int = 8, nspan: int = 16, spacing: str = "linear",
+                   sweep_deg: float = 0.0) -> Surface:
+    """Goland planform.  ``sweep_deg`` (positive aft) shears it: the beam of length ``SPAN`` runs along the
+    swept elastic axis, the streamwise chord stays ``CHORD`` (semispan ``SPAN cos L``)."""
+    if float(sweep_deg) == 0.0:
+        return Surface("goland", (0.0, 0.0, 0.0), CHORD, (0.0, SPAN, 0.0), CHORD,
+                       nchord=nchord, nspan=nspan, chord_spacing=spacing)
+    lam = np.radians(float(sweep_deg))
+    return Surface("goland", (0.0, 0.0, 0.0), CHORD, (SPAN * np.sin(lam), SPAN * np.cos(lam), 0.0), CHORD,
                    nchord=nchord, nspan=nspan, chord_spacing=spacing)
 
 
-def goland_fe(nelem: int = 20, tip_store: dict | None = None) -> FEModel:
+def goland_fe(nelem: int = 20, tip_store: dict | None = None, sweep_deg: float = 0.0) -> FEModel:
+    """Goland beam; ``sweep_deg`` sweeps the elastic axis (section properties normal to the axis, a derived
+    swept-wing model, not one of the published Goland cases)."""
     y = np.linspace(0.0, SPAN, nelem + 1)
     pm = [tip_store] if tip_store else None
-    return build_beam_model(y, PROPS, point_masses=pm, name="Goland wing")
+    return build_beam_model(y, PROPS, point_masses=pm, name="Goland wing", sweep_deg=sweep_deg)
 
 
-def goland_modal(nmodes: int = 4, nelem: int = 20, damping: float = 0.0) -> ModalModel:
-    return goland_fe(nelem).modes(nmodes, damping=damping)
+def goland_modal(nmodes: int = 4, nelem: int = 20, damping: float = 0.0, sweep_deg: float = 0.0) -> ModalModel:
+    return goland_fe(nelem, sweep_deg=sweep_deg).modes(nmodes, damping=damping)

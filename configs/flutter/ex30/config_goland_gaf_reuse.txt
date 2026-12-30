@@ -1,0 +1,21 @@
+% FLAAP config - Goland wing PK flutter from stored GAF tables (no aerodynamic solve)
+% goland_gaf_tables.txt was written by configs/aero/ex7 (gaf_save).  gaf_file reads it and checks it against
+% this case before use: Mach, bref, mode count, symmetry, the aero-mesh hash and the hash of the mode shapes
+% on the boxes are errors when they differ (the structure, spline, nmodes or mesh changed: recompute), the
+% structural frequencies and mode names are warnings.  The stored k list is used (kmax / nk are not read;
+% an explicit k_list must equal it).  Same case as configs/flutter/ex1: the flutter point is identical to
+% its last digit (flutter/ex1: 153.2855 m/s, 11.24785 Hz).
+model        flutter
+mode         pk
+title        Goland wing - PK flutter with stored GAFs
+structure    goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
+nmodes       4
+damping      0.0
+mach         0.0
+nchord       6
+nspan        12
+gaf_file     goland_gaf_tables.txt
+density      1.225
+velocities   60, 260, 101      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_goland_gaf_reuse

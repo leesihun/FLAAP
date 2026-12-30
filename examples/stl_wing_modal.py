@@ -10,8 +10,8 @@ Steps
 3. Spline the modes from a planform-uniform node subset to a doublet-lattice
    mesh of the same planform (infinite-plate spline).
 4. Generalized aerodynamic forces (DLM) and PK flutter sweep at sea level.
-5. Figures: ``validation/figures/stl_wing_modes.png`` (mode shapes) and
-   ``validation/figures/stl_wing_vg.png`` (V-g / V-f).
+5. Figures: ``validation/fe_structures/output/stl_wing_modes.png`` (mode shapes) and
+   ``validation/fe_structures/output/stl_wing_vg.png`` (V-g / V-f).
 
 The default material is a light balsa/foam-like isotropic solid
 (E = 0.4 GPa, rho = 120 kg/m^3) so that this solid scale-model wing flutters
@@ -45,7 +45,7 @@ from flaap.structures.spline import surface_spline  # noqa: E402
 SEMISPAN, ROOT_CHORD, TIP_CHORD, SWEEP_LE, TC = 1.2, 0.40, 0.25, 10.0, 0.12
 LIGHT = dict(E=0.4e9, nu=0.3, rho=120.0, name="balsa-like isotropic")
 STL_PATH = os.path.join(HERE, "geometry", "wing.stl")
-FIG_DIR = os.path.join(ROOT, "validation", "figures")
+FIG_DIR = os.path.join(ROOT, "validation", "fe_structures", "output")
 
 
 def make_stl(path: str = STL_PATH, n_chord: int = 20, n_span: int = 10) -> str:

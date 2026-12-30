@@ -1,0 +1,34 @@
+% FLAAP config - store ejection with net station loads of all three recovery methods (loads_transient.txt,
+% loads_output / loads_method all; flaap.loads_net): ejector reaction pulse at the pylon node + sudden release of the
+% store mass and weight at release_time (the mass leaves the generalized mass, M -> M - Phi_s^T M_s Phi_s)
+model           transient
+mode            eject
+title           Goland wing - ejection of a 250 kg mid-span store, net station loads (fsm / mdm / mam)
+structure       goland
+symmetry        symmetric
+nmodes          12
+damping         0.02
+mach            0.0
+kmax            2.0
+nk              20
+nlag            4
+velocity        100.0
+altitude        0.0
+% the store: the preset Goland wing is clean, so the store mass is added until the release
+store_node      11           # pylon node at mid-span (y = 3.048 m)
+store_mass      250.0
+store_cg        0.10, 0.0, -0.30     # store c.g. offset from the node [m]
+store_inertia   4.0, 60.0, 60.0      # Ixx, Iyy, Izz about the store c.g. [kg m^2]
+store_in_model  false
+release_time    0.05
+nz              1.0
+% ejector reaction on the wing (+z), trapezoid starting at the release: points = t, F pairs
+load1           node=11 dof=fz shape=table t0=0.05 points=0,0,0.005,30000,0.035,30000,0.05,0 name=ejector
+t_end           1.2
+response_nodes  21
+station1        root, 0.0, 0.05, 0.0, 0.0, 1.0, 0.0
+station2        inboard, 0.0, 1.5, 0.0, 0.0, 1.0, 0.0
+% net station loads: aero + inertia (store inertia and the applied ejector force included), every method
+loads_output    true
+loads_method    all
+output_dir      ../../../output/transient_goland_store_eject_net_loads

@@ -1,0 +1,16 @@
+% FLAAP config - modes of a Nastran deck with and without its static (Guyan) reduction.
+% The deck keeps the bending motion of five grids (ASET1). nastran_reduction guyan takes the modes from that set, as a
+% Nastran run with the same cards does; none solves the full model. The study runs both, so that the frequency error
+% of the reduction is seen next to the full model: it is always upward and grows with the mode number.
+model               modal
+mode                analysis
+title               Nastran bulk deck - full model against Guyan reduction
+
+study_key           nastran_reduction
+study_values        none, guyan
+
+structure           nastran
+structure_file      spar_aset.bdf
+units               si
+nmodes              4
+output_dir          ../../../output/modal_guyan_study

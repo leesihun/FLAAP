@@ -1,0 +1,18 @@
+% FLAAP config - aerodynamic heating of a round-nosed body with cropped-delta fins at Mach 4, 20 km:
+% heat flux, recovery and wall temperature on both sides of the fins and around the body, and on the rounded
+% leading edges and nose.  The wall temperature is the one at which the skin radiates the heat it takes up.
+model        aero
+mode         heating
+title        Cropped-delta fins on an ogive body at Mach 4 - aerodynamic heating
+symmetry     symmetric
+surface1     fin, 2.2, 0.15, 0.0, 0.8, 2.6, 0.65, 0.0, 0.3, 6, 12
+body1        body, 0.0, 0.0, 0.0, 3.0, 0.15, ogive
+thickness_section1  fin, bevel, 0.04, 0.3
+leading_edge_radius fin, 0.002
+mach         4.0
+alpha        4.0
+altitude     20000.0
+heating_flow turbulent
+heating_wall radiation
+emissivity   0.8
+output_dir   ../../../output/aero_heating_missile_fin

@@ -1,0 +1,28 @@
+% FLAAP config - load survey of a Nastran deck: which flight case gives the largest wing root and hinge loads.
+% The airplane of MSC Nastran example HA144E (forward-swept wing and canard, half model).  Every flight_caseN is trimmed
+% with the flexible airplane (angle of attack and canard); the station and span loads are net loads: air load plus the
+% inertia of the deck's masses beyond the cut.  survey_loads.txt lists the largest and smallest value with its case.
+% Forces of a half model are per half.
+model            trim
+mode             survey
+title            Forward-swept wing - load survey over five flight cases
+symmetry         symmetric
+spc_set          2
+rigid_body_axes  plunge, pitch
+trim_free        alpha, ELEV
+trim_fixed       pitch_rate, 0, AILERON, 0
+structure        nastran
+structure_file   fsw_half.bdf
+units            ft_slug_s
+aero_deck        fsw_half.bdf
+rigid_modes      true
+mach             0.9
+altitude         0
+flight_case1     name=level_low  mach=0.9 altitude=0     nz=1
+flight_case2     name=pull_low   mach=0.9 altitude=0     nz=2.5
+flight_case3     name=push_low   mach=0.9 altitude=0     nz=-1
+flight_case4     name=pull_high  mach=0.9 altitude=9000  nz=2.5
+flight_case5     name=pull_slow  mach=0.6 altitude=0     nz=2.5
+span_stations    8
+station1         root, 9.144, 0, 0, 0, 1, 0, caero1100
+output_dir       ../../../output/trim_fsw_load_survey

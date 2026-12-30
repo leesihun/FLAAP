@@ -1,0 +1,21 @@
+% FLAAP config - the wing with a tip tank from Nastran aero cards (CAERO1 + CAERO2 / PAERO2)
+% wing_tiptank_aero.bdf holds the aero model of config_wing_tiptank_zona6.txt as Nastran cards: the CAERO2 body becomes the
+% source-panel body of aero_method zona6 (Nastran's slender-body method itself is not used), attached to grid 336 of its
+% SPLINE1.  The flutter point must come out close to that of config_wing_tiptank_zona6.txt.
+model        flutter
+mode         pk
+title        Plate wing + tip tank from CAERO1 / CAERO2 cards - PK flutter
+structure      nastran
+structure_file wing_tiptank.bdf
+units          si
+aero_deck      wing_tiptank_aero.bdf
+nmodes       6
+damping      0.0
+mach         0.0
+body_n_axial 24
+body_n_circ  12
+kmax         2.0
+nk           12
+density      1.225
+velocities   5, 80, 151      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_wing_tiptank_aero_deck

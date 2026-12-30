@@ -1,0 +1,37 @@
+% FLAAP config - general ASE plant: gust load alleviation with nonlinear elements in the control law
+% Goland wing + outboard flap of configs/ase/ex7.  Between the root strain gauge and the flap command the control law has
+%   dead_band   no command while the root bending moment is within +-5 kN m of steady flight
+%   authority   the command is held within +-2 deg (0.0349 rad) and 1 rad/s
+% The run gives the open loop, the linear loop (dead band and limits replaced by their linear gain, 1) and the
+% loop with the nonlinear elements, for every gust gradient.
+% Give other relations with the element types table (output over input), scale (a gain that follows a second signal)
+% and product; "python FLAAP_main.py --describe ase" lists their parameters.
+model               ase
+mode                gla
+title               Goland + flap - gust load alleviation with dead band and limited command
+structure           goland
+symmetry            symmetric
+nmodes              4
+damping             0.02
+nchord              8
+nspan               12
+kmax                2.0
+nk                  17
+density             1.225
+control1            flap, goland, 0.75, 0.5, 0.8333
+hinge_static_moment 0.6689        # [kg m] about the hinge, c.g. aft
+hinge_inertia       0.2548        # [kg m^2] about the hinge
+station1            root, 0.0, 0.01, 0.0, 0.0, 1.0, 0.0
+station2            mid, 0.0, 3.048, 0.0, 0.0, 1.0, 0.0
+actuator1           flap, 2, 20.0, 0.7
+sensor1             root_bending, load, station=root, comp=mx, method=mdm
+element1            dead_band, deadband, width=5000, in=root_bending, out=rb          # [N m]
+element2            k, gain, k=-2.0e-6, in=rb, out=wanted                             # [rad / N m]
+element3            authority, limit, max=0.0349, rate=1.0, in=wanted, out=flap_cmd   # [rad], [rad/s]
+velocity            100
+velocities          40, 250, 106
+gust_amplitude      5.0
+gust_gradients      5, 30, 3
+t_end               1.0
+dt                  5.0e-4
+output_dir          ../../../output/ase_goland_gla_limited_command

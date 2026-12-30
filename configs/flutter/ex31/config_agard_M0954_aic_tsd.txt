@@ -1,0 +1,27 @@
+% FLAAP config - AGARD 445.6 at M 0.954: DLM with a steady AIC correction to FLAAP's TSD solution, PK flutter
+% aic_correction scales the DLM so that its steady (k = 0) loading of a unit pitch reproduces a better steady
+% answer, and carries the correction to every k (Giesing, Kalman & Rodden, NASA CR-144967, 1976; Nastran /
+% OptiStruct WKK).  pressure: dCp_corr = W dCp (every column - elastic modes, gust - and every k);
+% downwash: w_corr = W w; additive: only D(0) is corrected and the increment added at every k.
+% The target here is the TSD steady solution with the 65A004 thickness (sectional cl_alpha and x_cp on the
+% TSD span stations); the factors W per box are the minimum change that matches every strip's lift and
+% moment (level strip).  Factors are limited to [aic_correction_min, aic_correction_max]; output
+% aic_correction.txt lists the factors and the DLM / target / corrected strip loading.
+% Experiment (Yates 1987, NASA TM-100492 Table II): V_f 307.4 m/s, FSI 0.3059 (density from tsd ex2).
+model          flutter
+mode           pk
+title          AGARD 445.6 - M 0.954 - DLM corrected to TSD steady, PK
+structure      agard445
+symmetry       symmetric    # half model: mirror image about y = 0 (TSD needs it)
+experimental_frequencies  true
+nmodes         4
+mach           0.954
+nchord         8
+nspan          10
+k_list         0.0001, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.9
+aic_correction           pressure
+aic_correction_source    tsd
+aic_correction_thickness naca65a004
+density        0.05802
+velocities     150, 450, 121
+output_dir     ../../../output/flutter_agard_M0954_aic_tsd

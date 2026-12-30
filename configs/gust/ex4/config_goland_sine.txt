@@ -1,0 +1,23 @@
+% FLAAP config - two-cycle sine gust on the Goland wing, gust_shape sine
+% w_g = U sin(pi s / H) over 2 H N (N = gust_ncycles full cycles of wavelength 2H), swept over the gradients
+% H like the 1-cos gust; a fixed gust_velocity is used for every H (no CS-25 U_ds(H) law).  A sine of
+% wavelength 2H excites a mode of frequency V / (2H): the response peak vs H shows the resonance.
+model           gust
+mode            discrete
+title           Goland wing - 2-cycle sine gust
+structure       goland
+symmetry        symmetric
+nmodes          4
+damping         0.02
+mach            0.0
+kmax            2.0
+nk              20
+nlag            4
+velocity        100.0
+altitude        0.0
+gust_shape      sine
+gust_ncycles    2
+gust_velocity   10.0
+gust_gradients  9, 107, 8
+station1        root, 0.0, 0.05, 0.0, 0.0, 1.0, 0.0
+output_dir      ../../../output/gust_goland_sine

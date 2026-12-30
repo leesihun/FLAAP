@@ -1,0 +1,11 @@
+% Public input import check, not a completed flutter/gust/maneuver validation.
+model modal
+mode analysis
+title NACA0012-modal: public input structural modes
+structure nastran
+structure_file ../../../validation/input_reselection_2026-12-11/sources/nastran_public/models/aero/2_mode_flutter/0012_flutter.bdf
+units si
+nmodes 2
+rigid_modes false
+unsupported_cards error
+output_dir ../../../output/modal_public_NACA0012-modal

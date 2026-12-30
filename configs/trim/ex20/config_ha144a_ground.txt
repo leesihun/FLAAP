@@ -1,0 +1,19 @@
+% FLAAP config - ground effect: HA144A airplane trimmed at 1 g close to the ground
+% ground_height is the height of the plane z = 0 of the model above flat ground (image panels below the ground, as Nastran
+% SYMXY -1 and the ZAERO ground plane).  Compare alpha and the canard angle of the two files: near the ground the same
+% lift needs a smaller angle of attack.
+model            trim
+mode             static
+title            HA144A airplane - 1 g trim with ground effect
+structure        nastran
+structure_file   ../ex15/ha144a.bdf
+units            ft_slug_s
+aero_deck        ../ex15/ha144a.bdf
+rigid_body_axes  plunge, pitch
+rigid_modes      true
+trim_free        alpha, elev
+mach             0.0
+velocity         70.0
+altitude         0.0
+ground_height    2.0                  # [m]
+output_dir       ../../../output/trim_ha144a_ground

@@ -1,0 +1,35 @@
+% FLAAP config - element stresses in gusts from imported modes: no finite element model, only files of the modal run
+% The wing of configs/gust/ex9, given by what another program writes: the modes (tank_modes.pch), the mass matrix times the
+% modes (tank_mgh.op4: inertia loads of the station loads) and the stresses of every mode (tank_mode_stress.txt: one line per
+% result, one value per mode; a Nastran .f06 with STRESS(PRINT) of the modal run works too). The stresses of the modes are
+% added up with the modal coordinates of the response. They come close to those of configs/gust/ex9, where the finite element
+% model is solved for the net loads; the difference falls as nmodes grows.
+model            gust
+mode             discrete
+title            Plate wing + tip tank - gust stresses from imported modes
+structure        nastran_pch
+structure_file   tank_modes.pch
+bulk_file        ../../flutter/ex36/wing_tiptank.bdf   # GRID cards (and the elements, for their positions)
+mass_matrix_file tank_mgh.op4
+mode_stress_file tank_mode_stress.txt
+modal_mass       unit
+units            si
+nmodes           6
+damping          0.02
+surface1         wing, 0.0, 0.0, 0.0, 0.5, 0.0, 1.5, 0.0, 0.5, 10, 20
+symmetry         symmetric
+aero_method      zona6
+body1            tiptank, -0.2, 1.5, 0.0, 0.9, 0.06, ellipsoid, nearest   # name, x_nose, y, z, length, radius, shape, attach
+body_n_axial     24
+body_n_circ      12
+mach             0.0
+density          1.225
+velocity         20.0
+gust_velocity    2.0           # U_ds [m/s TAS]
+gust_gradients   2.0, 14.0, 5  # half gust lengths [m]: from, to, number
+station1         root, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0
+loads_output     true
+element_stress   true
+stress_allowable 2.7e8         # [Pa]
+stress_outputs   element4.von_mises, element4.sy_top   # elementID.result, the names are the columns of element_stress.txt
+output_dir       ../../../output/gust_wing_tiptank_mode_stress

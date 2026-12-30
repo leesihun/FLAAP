@@ -1,0 +1,25 @@
+% FLAAP config - general ASE plant: closed-loop flutter in the frequency domain on the tabulated GAFs
+% Goland wing + outboard flap with the root strain-gauge loop of configs/ase/ex5.  The p-k iteration uses Q(ik)
+% interpolated in k (no rational approximation) and the exact loop transfer T(s) of actuator, sensor and law;
+% the open / closed-loop flutter speeds are compared with the state-space (Roger RFA) p-method values.
+model               ase
+mode                flutter_freq
+title               Goland + flap - frequency-domain closed-loop flutter (tabulated Q)
+structure           goland
+symmetry            symmetric
+nmodes              4
+damping             0.02
+nchord              8
+nspan               12
+kmax                2.0
+nk                  17
+density             1.225
+control1            flap, goland, 0.75, 0.5, 0.8333
+hinge_static_moment 0.6689
+hinge_inertia       0.2548
+station1            root, 0.0, 0.01, 0.0, 0.0, 1.0, 0.0
+actuator1           flap, 2, 20.0, 0.7
+sensor1             root_bending, load, station=root, comp=mx, method=mdm
+feedback_gains      -2.0e-6
+velocities          40, 250, 43
+output_dir          ../../../output/ase_goland_flutter_freq

@@ -1,0 +1,40 @@
+$ 15-degree swept plate wing with bevelled edges, Mach 1.3: aero model and flutter cards of a ZAERO deck.
+$ Inches, slinches (lbf s^2/in).  Same case as HA145FB of the ZAERO Applications Manual, Vol. 1, Listing 2.7.
+$ FLUTTER 100: ZONA7 panels, flat plate.  FLUTTER 200: the same points, MKAEROZ METHOD 2 = with the section thickness.
+$...1..|...2...|...3...|...4...|...5...|...6...|...7...|...8...|...9...|...10..|
+AEROZ   0       YES     NO      SLIN    IN      2.07055 11.0502 22.8800
+$
+$ wing: 10 spanwise x 8 chordwise boxes, numbered 101 to 180
+CAERO7  101     WING            11      9                       100
+        0.0     0.0     0.0     2.07055
+        1.48044 5.52510 0.0     2.07055
+PAFOIL7 100     -101    102     103     0.0     102     103     0.0
+AEFACT  101     0.0     12.5    87.5    100.0
+AEFACT  102     0.0     1.0     1.0     0.0
+AEFACT  103     0.0     0.0     0.0     0.0
+$
+SPLINE1 100     WING            101     100     0.0
+PANLST2 101     101     101     THRU    180
+SET1    100     2       4       6       8       9       11      13
+        15      18      20      22      24      25      27      29
+        31      34      36      38      40
+$
+$ flutter: number, symmetry, flight points, number of modes (0 = all), damping table
+FLUTTER 100     SYM     100     0       10
+FLUTTER 200     SYM     200     0       10
+$ structural damping g = 0.01 at every frequency (Hz, g, Hz, g)
+TABDMP1 10      G
+        0.0     0.01    1000.   0.01
+$ flight points: Mach card, density (slinch/in^3), units, then the speeds (in/s)
+FIXMDEN 100     80      0.236-07SLIN    IN      12.00   0       -2
+        14000.  15000.  16000.  16500.  17000.  17200.  17400.  17600.
+        18000.  18500.  19000.  19200.  19400.  19600.  20000.  20500.
+FIXMDEN 200     90      0.236-07SLIN    IN      12.00   0       -2
+        14000.  15000.  16000.  16500.  17000.  17200.  17400.  17600.
+        18000.  18500.  19000.  19200.  19400.  19600.  20000.  20500.
+$ Mach number, method, then the reduced frequencies
+MKAEROZ 80      1.3     0
+        0.02    0.04    0.05    0.06    0.07    0.08    0.09    0.10
+MKAEROZ 90      1.3     2
+        0.02    0.04    0.05    0.06    0.07    0.08    0.09    0.10
+ENDDATA

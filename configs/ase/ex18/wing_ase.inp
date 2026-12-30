@@ -1,0 +1,37 @@
+$ FLAAP example configs/ase/ex18: plate wing with a flap and a ZAERO ASE control system
+AEROZ   0       YES     NO      KG      M       0.4     1.2     0.48    
+CAERO7  1000    WING            7       4                               
+        0.      0.      0.      0.4                                     
+        0.      1.2     0.      0.4     
+PANLST1 60      1000    1000    1017    
+SET1    50      110     111     112     120     121     122     130     
+        131     132     140     141     142     150     151     152     
+        160     161     162     
+SPLINE1 70                      60      50      
+CORD2R  9       0       0.26667 0.      0.      0.26667 0.      1.      
+        1.26667 0.      0.      
+PANLST2 61      1000    1011    1014    1017    
+AESURFZ FLAP    SYM     9       61              10      
+ACTU    10      2.+6    40000.  250.    
+MKAEROZ 80      0.      0                                               
+        0.      0.05    0.1     0.2     0.3     0.5     0.75    1.      
+        1.5     2.      
+FLUTTER 100     SYM     100     4       0       0       
+FIXMDEN 100     80      1.225   KG      M       1.      0       0       
+        10.     15.     20.     25.     30.     35.     40.     45.     
+        50.     55.     60.     
+ASE     1       2       100             10      
+MINSTAT 10      1       
+ASECONT 2       3       4       5       6       7       
+SURFSET 3       FLAP    
+SENSET  4       30      
+ASESNSR 30      1       162     3       1.      
+TFSET   5       41      42      
+SISOTF  41      1       0       100.    100.    
+CJUNCT  42      1       1       -0.1    
+GAINSET 6       51      
+ASEGAIN 51      30      1       41      1       1.      
+CNCTSET 7       71      72      
+CONCT   71      41      1       42      1       
+CONCT   72      42      1       10      1       
+ENDDATA

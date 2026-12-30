@@ -1,0 +1,22 @@
+% FLAAP config - sharp-edged gust (step) on the Goland wing, gust_shape sharp
+% w_g = U_ds = 10 m/s from the moment the gust front reaches the gust reference point x0 (the leading edge of the
+% root chord; at x0 + x the box sees it x/V later: exp(-i k x / b)).  One run (a step has no gradient H).
+% The Roger RFA state space applies the step as the initial state x(0+) = B_wgdot U (the impulse of the
+% feed-through at t = 0 itself is not represented).  Compare with gust/ex1 (1-cos over the CS-25 gradients).
+model           gust
+mode            discrete
+title           Goland wing - sharp-edged gust
+structure       goland
+symmetry        symmetric
+nmodes          4
+damping         0.02
+mach            0.0
+kmax            2.0
+nk              20
+nlag            4
+velocity        100.0
+altitude        0.0
+gust_shape      sharp
+gust_velocity   10.0
+station1        root, 0.0, 0.05, 0.0, 0.0, 1.0, 0.0
+output_dir      ../../../output/gust_goland_sharp

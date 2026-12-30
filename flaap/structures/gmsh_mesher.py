@@ -43,13 +43,13 @@ example, a ``Physical Curve("Root")`` on the wing root edge.
 from __future__ import annotations
 
 import os
-import warnings
 from dataclasses import dataclass, field
 
 import numpy as np
 
 from .fem import FEMesh, get_material
-from .geometry_modal import CAD_EXTENSIONS, GeometryModal, _Gmsh, geometry_modal
+from ..errors import InputError
+from .geometry_modal import CAD_EXTENSIONS, DEFAULT_ELEMENTS, MAX_ELEMENTS, GeometryModal, _Gmsh, geometry_modal
 from .solid import fix_tet10_order, tet_volumes
 
 __all__ = ["GMSH_EXTENSIONS", "GmshMesh", "gmsh_mesh", "gmsh_femesh", "gmsh_modal", "group_nodes"]
@@ -110,6 +110,43 @@ def _has_mesh(gmsh) -> bool:
     return False
 
 
+def _refuse_too_fine(gmsh, path, size: float, d: int) -> None:
+    """Stop before gmsh starts on a mesh of more than MAX_ELEMENTS elements of size ``size`` (it would not end).
+
+    The bounding box bounds the count from above; only when that is too large the area / volume of the geometry is
+    measured on a coarse mesh (which is cleared again).  A script that sets its own divisions (transfinite) is left
+    alone: the size does not act there."""
+    c = 3 ** 0.5 / 4 if d == 2 else 1 / (6 * 2 ** 0.5)
+    bb = np.asarray(gmsh.model.getBoundingBox(-1, -1), float)
+    L = np.sort(np.maximum(bb[3:] - bb[:3], 0.0))[::-1]
+    if not np.all(np.isfinite(L)) or L[0] <= 0:
+        return
+    upper = float(np.prod(L)) if d == 3 else 2.0 * float(L[0] * L[1] + L[1] * L[2] + L[0] * L[2])
+    if upper / (c * size ** d) <= MAX_ELEMENTS:
+        return
+    if _ext(path) == ".geo":
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            if "transfinite" in fh.read().lower():
+                return
+    keep = {k: gmsh.option.getNumber(k) for k in ("Mesh.MeshSizeMin", "Mesh.MeshSizeMax")}
+    coarse = float(np.linalg.norm(L)) / 30.0
+    gmsh.option.setNumber("Mesh.MeshSizeMax", coarse)
+    gmsh.option.setNumber("Mesh.MeshSizeMin", coarse)
+    try:
+        gmsh.model.mesh.generate(d)
+        tags = np.concatenate([np.asarray(t, np.int64) for t in gmsh.model.mesh.getElements(d)[1]] or [np.zeros(0, np.int64)])
+        extent = float(np.sum(gmsh.model.mesh.getElementQualities(tags.tolist(), "volume"))) if tags.size else 0.0
+    finally:
+        gmsh.model.mesh.clear()
+        for k, x in keep.items():
+            gmsh.option.setNumber(k, x)
+    n = extent / (c * size ** d)
+    if n > MAX_ELEMENTS:
+        fit = (extent / (c * DEFAULT_ELEMENTS)) ** (1.0 / d)
+        raise InputError(f"The mesh size {size:g} would need about {n:.2g} elements for this geometry, more than "
+                         "can be solved.", field_name="mesh_size", hint=f"mesh_size {fit:.2g}")
+
+
 def gmsh_mesh(path, *, size: float | None = None, size_min: float | None = None, order: int | None = None,
               recombine: bool | None = None, dim: int | None = None, algorithm: int | None = None,
               options: dict | None = None, length_scale: float = 1.0, occ_unit: str | None = "M",
@@ -143,6 +180,9 @@ def gmsh_mesh(path, *, size: float | None = None, size_min: float | None = None,
             if ext == ".msh":
                 raise ValueError(f"{path}: the .msh file has no 2-D or 3-D elements")
             if size is not None:
+                top0 = max([d for d in (3, 2) if gmsh.model.getEntities(d)], default=0)
+                if top0 and float(size) > 0:
+                    _refuse_too_fine(gmsh, path, float(size), min(int(dim), top0) if dim and int(dim) >= 2 else top0)
                 gmsh.option.setNumber("Mesh.MeshSizeMax", float(size))
                 gmsh.option.setNumber("Mesh.MeshSizeMin", float(size_min if size_min else 0.1 * size))
             if recombine:
@@ -161,6 +201,15 @@ def gmsh_mesh(path, *, size: float | None = None, size_min: float | None = None,
             if d < 2 or top < 2:
                 raise ValueError(f"{path}: no surface or volume to mesh (FLAAP FE needs shells or solids)")
             gmsh.model.mesh.generate(d)
+            if d == 3:
+                rec3 = any(str(k).lower() == "mesh.recombine3dall" and float(val or 0) for k, val in
+                           (options or {}).items())
+                if order is None and not rec3:
+                    order = 2                 # tet4 locks in bending (~30 % too stiff on a coarse wing box)
+                    from ..notices import warn
+                    warn(f"{name}: solid mesh generated with second-order tetrahedra (tet10), the default for "
+                         "solids; set mesh_order 1 only for a quick look (tet4 is far too stiff in bending)",
+                         notice=True)
             if order and int(order) > 1:
                 gmsh.model.mesh.setOrder(int(order))
             generated = True
@@ -222,9 +271,15 @@ def _extract(gmsh, path, dim, scale) -> GmshMesh:
                 reduced.add(gmsh.model.mesh.getElementProperties(ty)[0])
             acc.setdefault((kind, grp), []).append(conn)
     if reduced:
-        warnings.warn(f"{os.path.basename(str(path))}: {', '.join(sorted(reduced))} elements reduced to their "
-                      "corner nodes (FLAAP has no quadratic shells / hex20)", stacklevel=3)
+        from ..notices import warn
+        warn(f"{os.path.basename(str(path))}: {', '.join(sorted(reduced))} elements reduced to their "
+             "corner nodes (FLAAP has no quadratic shells / hex20)", stacklevel=3)
 
+    if any(k == "tet4" for k, _ in acc):
+        from ..notices import warn
+        warn(f"{os.path.basename(str(path))}: linear tetrahedra (tet4) lock in bending - the frequencies of a coarse "
+             "tet4 wing come out ~10-30 % too high.  Use second-order tetrahedra: mesh_order 2 (tet10, the default "
+             "when FLAAP generates a solid mesh)", stacklevel=3)
     # keep only the nodes the elements use
     blocks = [(k, np.vstack(c), g) for (k, g), c in acc.items()]
     used = np.unique(np.concatenate([c.ravel() for _, c, _ in blocks]))
@@ -302,8 +357,12 @@ def gmsh_modal(path, nmodes: int = 10, *, material="aluminium_7075", thickness: 
     holds the gmsh counts and physical groups.
     """
     from .geometry_modal import clamp_nodes
-    gm = gmsh_mesh(path, length_scale=length_scale, verbose=verbose, **mesh_kw)
-    fe = gmsh_femesh(gm, material, thickness, group_thickness, group_material)
+    try:
+        gm = gmsh_mesh(path, length_scale=length_scale, verbose=verbose, **mesh_kw)
+        fe = gmsh_femesh(gm, material, thickness, group_thickness, group_material)
+    except MemoryError:
+        raise InputError("The finite-element mesh is too fine for the memory of this computer.",
+                         field_name="mesh_size", hint="mesh_size 0.05   # [m], larger than now") from None
     rows = []
     if clamp_group:
         rows.append(group_nodes(gm, clamp_group))

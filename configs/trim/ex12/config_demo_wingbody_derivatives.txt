@@ -1,0 +1,16 @@
+% FLAAP config - stability derivatives of the demo aircraft with a fuselage body (ZONA6-type wing-body, k = 0)
+% Compare configs/trim/ex7 (no body, DLM): CL_alpha 4.899 / Cm_alpha -0.7456 per rad (rigid), neutral point
+% 0.928 m; the fuselage raises CL_alpha and moves the neutral point forward (destabilising body moment).
+model        trim
+mode         derivatives
+title        Demo aircraft + fuselage - stability derivatives (zona6)
+structure    demo_aircraft
+nmodes       4
+aero_method  zona6
+body1        fuselage, -2.5, 0.0, 0.0, 10.0, 0.5, ogive    # name, x_nose, y, z, length, radius, shape
+body_n_axial 24
+body_n_circ  12
+velocity     100.0
+density      1.225
+mach         0.0
+output_dir   ../../../output/trim_demo_wingbody_derivatives

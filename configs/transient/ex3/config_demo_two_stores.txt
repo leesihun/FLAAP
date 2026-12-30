@@ -1,0 +1,21 @@
+% FLAAP config - sequential ejection of two stores from the free-flying demo aircraft
+% (rigid plunge / pitch + elastic wing): load factor increment at the c.g. and wing-root loads
+model           transient
+mode            eject
+title           Demo aircraft - sequential ejection of two wing stores at 100 m/s
+structure       demo_aircraft
+nmodes          10
+velocity        100.0
+density         1.225
+nz              1.0
+nlag            8                 # aerodynamic lag terms of the rational-function approximation (default 4)
+kmax            1.0               # largest reduced frequency of the GAF table (default 2.0)
+% storeN: one line per store, each with its own release time (in_model=false: added to the clean model)
+store1          node=11 mass=150 cg=0.1,0,-0.25 inertia=2,30,30 t_release=0.10 in_model=false name=inboard
+store2          node=17 mass=100 cg=0.1,0,-0.25 inertia=1,15,15 t_release=0.40 in_model=false name=outboard
+% ejector reaction pulses (half sine, 40 ms) starting at the release of each store
+load1           node=11 dof=fz shape=half_sine amp=25000 t0=0.10 dur=0.04 name=ejector_in
+load2           node=17 dof=fz shape=half_sine amp=18000 t0=0.40 dur=0.04 name=ejector_out
+t_end           2.0
+station1        root, 0.0, 0.05, 0.0, 0.0, 1.0, 0.0
+output_dir      ../../../output/transient_demo_two_stores

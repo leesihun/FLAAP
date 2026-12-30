@@ -1,0 +1,23 @@
+% FLAAP config - worst gust of each load by matched filter theory
+% For every station load the gust history that gives its largest peak among all gusts of the design turbulence energy
+% (the matched filter of the von Karman spectrum and the aircraft), with the other loads at the same instant
+% (time-correlated loads).  The peak equals the turbulence intensity times the RMS gain of the load (config_goland_continuous
+% of configs/gust/ex2 gives the same A-bar).  Same method as the ZAERO MFG module.
+model                 gust
+mode                  matched_filter
+title                 Goland wing - matched filter gust of the root loads
+structure             goland
+symmetry              symmetric
+nmodes                4
+damping               0.02
+mach                  0.0
+kmax                  2.0
+nk                    20
+nlag                  4
+velocity              100.0
+altitude              0.0
+turbulence_length     762.0
+turbulence_intensity  10.0             # [m/s]
+matched_loads         root.Mx, root.My # default: every load of the stationN rows
+station1              root, 0.0, 0.05, 0.0, 0.0, 1.0, 0.0
+output_dir            ../../../output/gust_goland_matched_filter

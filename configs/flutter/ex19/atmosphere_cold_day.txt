@@ -1,0 +1,12 @@
+# Cold winter day with a ground inversion (made up for this example, no measurement): the temperatures are chosen,
+# the density follows from them, 1030 hPa at the ground and the hydrostatic balance of dry air.
+# altitude[m]  speed_of_sound[m/s]  density[kg/m^3]  temperature[K]
+       0     315.697     1.44685    248.00
+     500     320.749     1.30977    256.00
+    1500     324.486     1.12162    262.00
+    3000     320.122     0.94516    255.00
+    5000     311.855     0.75647    242.00
+    8000     298.017     0.53188    221.00
+    9000     295.308     0.46344    217.00
+   12000     295.308     0.28899    217.00
+   14000     295.308     0.21093    217.00

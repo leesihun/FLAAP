@@ -1,0 +1,21 @@
+% FLAAP config - steady transonic pressure of a swept wing at incidence (ONERA M6, M 0.8395, alpha 3.06 deg)
+% Two settings matter for such a wing, and the defaults have neither:
+%   tsd_le_refine 4        the first chordwise cells are four times finer than the average one, so that the suction
+%                          peak of the round nose is resolved.  Equal cells miss it, and with it lift.
+%   tsd_coefficients nlr   the equation with the swept-flow terms (phi_y^2, phi_x phi_y), which the oblique shock of a
+%                          swept wing needs ("ames" is the other set; both give nearly the same pressures here).
+% Take tsd_nx 48 for a sharper shock (about twice the run time).
+% Planform and section: AGARD-AR-138 case B1 (root chord 0.8059 m, semispan 1.1963 m, 30 deg leading edge, taper 0.562).
+model            tsd
+mode             steady
+title            ONERA M6 wing - M 0.8395 - alpha 3.06 deg - swept-flow terms and refined nose
+symmetry         symmetric    # half model: mirror image about y = 0 (the TSD default)
+surface1         wing, 0.0, 0.0, 0.0, 0.8059, 0.69068, 1.1963, 0.0, 0.45292, 12, 8
+mach             0.8395
+alpha            3.06
+tsd_thickness    onera_d_airfoil.dat
+tsd_flux_scheme  eo
+tsd_coefficients nlr
+tsd_nx           32
+tsd_le_refine    4
+output_dir       ../../../output/tsd_onera_m6

@@ -1,0 +1,23 @@
+% FLAAP config - flight points from the FLUTTER card of the deck: 15-degree swept plate wing (NACA RM L55E11), Mach 3.0
+% swept15_m3_flutter_cards.inp is a ZAERO input deck with the aero model of ex52 and two flutter analyses: FLUTTER 100
+% (flat plate) and FLUTTER 200 (with thickness). aero_deck_flutter names the one to run; see the Mach 1.3 config of this
+% folder for what is read from the cards. FLUTTER 200 also needs: thickness_section deck.
+% Source: ZAERO Applications Manual Vol. 1, case HA145G (input Listing 2.9, output Listing 2.11, Table 2.4, from p. 2-66).
+% Result, flutter at the damping of the deck (g 0.01), against ZAERO (g-method):
+%   FLUTTER 100, flat plate:      765.5 m/s, 151.2 Hz;  ZAERO ZONA7  29608.57 in/s = 752.1 m/s, 149.5 Hz  (+1.8 %)
+%   FLUTTER 200, with thickness:  601.0 m/s, 148.7 Hz;  ZAERO ZONA7U 23217.16 in/s = 589.7 m/s, 148.7 Hz  (+1.9 %)
+% Test: 618.7 m/s (2030 ft/s), 146 Hz. At this Mach number the thickness decides the result: without it the flutter speed
+% is 24 % above the test, with it 3 % below.
+model              flutter
+mode               g
+title              15-deg swept plate, M 3.0 - flight points from the FLUTTER card of a ZAERO deck
+structure          nastran
+structure_file     ../ex49/ha145g.bdf
+units              in_lbf_s
+nmodes             4
+
+aero_deck          swept15_m3_flutter_cards.inp
+aero_deck_flutter  100
+aero_method        zona7
+
+output_dir         ../../../output/flutter_ex56_m3

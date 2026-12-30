@@ -1,0 +1,18 @@
+% FLAAP config - steady wing-body lift: rectangular wing (chord 1 m, semispan 2 m) through a cylindrical fuselage
+% of radius 0.4 m (r/s = 0.2).  The steady VLM loads the lifting surfaces only; with body1 FLAAP adds the
+% wing-body block of the ZONA6-type panel method at k = 0 (summary wing_body): CL_alpha of the configuration,
+% body share (carry-through boxes inside the fuselage + source-panel body), exposed wing, and the DLM wing alone
+% on the same boxes.  Slender-body theory (NACA Rep. 1307 eq. 14 / 21) for r/s = 0.2: K_W(B) 1.16, K_B(W) 0.28.
+model        aero
+mode         steady
+title        Rectangular wing through a cylinder (r/s 0.2) - steady wing-body lift
+symmetry     symmetric
+surface1     wing, 0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 1.0, 8, 15
+body1        fuselage, -6.0, 0.0, 0.0, 13.0, 0.4, ogive    # name, x_nose, y, z, length, radius, shape
+body_n_axial 40
+body_n_circ  16
+mach         0.2
+alpha        2.0
+velocity     60.0
+altitude     0.0
+output_dir   ../../../output/aero_wing_body

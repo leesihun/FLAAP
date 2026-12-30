@@ -1,0 +1,25 @@
+% FLAAP config - rotor whirl flutter, vertical shaft in edgewise flight (helicopter / tiltrotor conversion)
+% 3-bladed rigid rotor (R 3.81 m, 565 rpm) on a mast with pitch and roll springs about a pivot 1.3 m below the hub,
+% collective trimmed to 29 kN thrust at each speed; Glauert momentum inflow.  Rigid blades: air / ground resonance
+% (lead-lag) is out of scope.  No experimental reference: illustrative case (consistency-checked, not validated).
+model                  whirl
+mode                   upward
+title                  Whirl flutter - rotor shaft upward (edgewise flight)
+rotor_blades           3
+rotor_radius           3.81
+rotor_chord            0.356
+rotor_root_cutout      0.15
+rotor_twist_deg        -25.0
+rotor_rpm              565.0
+rotor_polar_inertia    1000.0       # I_p [kg m^2]
+rotor_thrust           29000.0      # [N]
+rotor_inflow           momentum
+pivot_distance         1.3          # pivot below the hub [m]
+pylon_pitch_stiffness  5.0e5        # [N m/rad] (soft mast: flutter inside mu < 0.5)
+pylon_roll_stiffness   7.0e5
+pylon_pitch_inertia    2500.0       # about the pivot, rotor included [kg m^2]
+pylon_roll_inertia     2500.0
+pylon_damping          0.01
+density                1.225
+velocities             0, 110, 56   # start, stop, count [m/s]; mu = V / (Omega R) up to 0.49
+output_dir             ../../../output/whirl_upward

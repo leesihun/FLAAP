@@ -1,0 +1,31 @@
+% FLAAP config - swept plate: the aerodynamics of the elastic modes corrected with the loading of one mode
+% The usual AIC correction (ex31) takes the loading of an angle of attack. Here the target file holds the steady
+% loading of the wing held in the shape of mode 2, the torsion mode that drives the flutter (aic_correction_motion 2).
+% aic_correction_modes elastic: only the elastic modes use the corrected matrix; the gust column and rigid motions
+% keep the computed one. aic_correction.txt lists the factors and the strip loading before and after.
+model                   flutter
+mode                    pk
+title                   Swept plate - AIC correction from a mode loading
+structure               plate
+symmetry                symmetric
+plate_root_le           0.0, 0.0, 0.0
+plate_root_chord        0.50
+plate_tip_le            0.35, 1.00, 0.0
+plate_tip_chord         0.30
+plate_nchord            8
+plate_nspan             14
+thickness               0.007
+material                aluminum
+nmodes                  6
+mach                    0.6
+nchord                  10
+nspan                   12
+kmax                    1.0
+nk                      12
+density                 1.225
+velocities              50, 350, 101
+aic_correction          pressure
+aic_correction_file     mode2_target.txt
+aic_correction_motion   2
+aic_correction_modes    elastic
+output_dir              ../../../output/flutter_plate_mode_correction

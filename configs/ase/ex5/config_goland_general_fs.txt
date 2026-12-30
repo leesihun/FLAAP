@@ -1,0 +1,27 @@
+% FLAAP config - general ASE plant: Goland wing (builder structure) + outboard flap, flutter suppression
+% The same wing, flap and root strain-gauge loop as configs/ase/ex1-3 (structure goland_flap), but built by the
+% general path: controlN gives the flap, actuator1 its 2nd-order actuator, hinge_* the flap inertia coupling
+% (uniform 1.8 kg/m flap, c.g. at 40 % of the flap chord: S = 0.669 kg m, I = 0.2548 kg m^2 for the 2.03 m flap),
+% station1 the root bending moment and sensor1 the strain-gauge reading (mode-displacement root Mx).
+model               ase
+mode                flutter_suppression
+title               Goland + flap (general plant) - flutter suppression
+structure           goland
+symmetry            symmetric
+nmodes              4
+damping             0.02
+mach                0.0
+nchord              8
+nspan               12
+kmax                2.0
+nk                  17
+density             1.225
+control1            flap, goland, 0.75, 0.5, 0.8333
+hinge_static_moment 0.6689        # [kg m] about the hinge, c.g. aft
+hinge_inertia       0.2548        # [kg m^2] about the hinge
+station1            root, 0.0, 0.01, 0.0, 0.0, 1.0, 0.0
+actuator1           flap, 2, 20.0, 0.7       # control, order, f [Hz], zeta
+sensor1             root_bending, load, station=root, comp=mx, method=mdm
+feedback_gains      -2.0e-6                  # flap_cmd = K root_bending [rad per N m]
+velocities          40, 250, 106
+output_dir          ../../../output/ase_goland_general_fs

@@ -1,0 +1,23 @@
+% FLAAP config - ground vibration test against the model: mode pairs, frequency errors, shape agreement (MAC)
+% gvt_sample.unv is made up (make_sample_test.py), not a measurement: 24 sensors normal to the plate, in mm, test-rig axes
+model              modal
+mode               correlation
+title              Swept plate - ground vibration test against the model
+structure          plate
+plate_root_le      0.0, 0.0, 0.0
+plate_tip_le       0.25, 0.8, 0.0
+plate_root_chord   0.40
+plate_tip_chord    0.25
+plate_nchord       8
+plate_nspan        12
+thickness          0.004
+young              70e9
+poisson            0.33
+material_density   2700
+clamp              y, 0.0
+clamp_spring       20000
+nmodes             8
+test_modes_file    gvt_sample.unv
+test_rotate        z, 90          # rig x axis (along the span) onto the y axis of the model
+min_mac            0.5
+output_dir         ../../../output/modal_gvt_correlation

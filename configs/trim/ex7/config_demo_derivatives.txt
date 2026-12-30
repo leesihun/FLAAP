@@ -1,0 +1,14 @@
+% FLAAP config - stability and control derivatives of the demo flexible aircraft (symmetric half model):
+% C_L and C_m with respect to alpha, the pitch rate q c_ref / 2V and the elevator, rigid, flexible restrained
+% (structure held at the reference) and flexible unrestrained (free flying, inertia relief), neutral point and
+% static margin, divergence; the velocity sweep gives the flexible / rigid ratios and the neutral point vs V.
+model        trim
+mode         derivatives
+title        Demo aircraft - stability and control derivatives
+structure    demo_aircraft
+nmodes       4
+velocity     100.0
+velocities   10.0, 160.0, 31
+density      1.225
+mach         0.0
+output_dir   ../../../output/trim_demo_derivatives

@@ -1,0 +1,23 @@
+% FLAAP config - Goland wing, matched-altitude flutter sweep in a given atmosphere (atmosphere_file)
+% The same sweep as config_goland_altitude.txt, with speed V = M a(h) and density rho(h) from a table
+% (altitude, speed of sound, density, temperature) instead of the standard atmosphere: a cold winter day with a
+% ground inversion, which no constant temperature offset (isa_delta_temp) describes.  The file may also be a
+% ZAERO deck with an ATMOS card.  Altitudes outside the table are refused.
+model        flutter
+mode         pk
+title        Goland wing - matched altitude at M 0.5, cold day
+structure    goland
+symmetry     symmetric
+nmodes       4
+damping      0.0
+mach         0.5
+nchord       10
+nspan        12
+kmax         2.5
+nk           20
+sweep        altitude
+altitudes    0, 11000, 45                       # start, stop, count [m]
+atmosphere_file  atmosphere_cold_day.txt
+design_speed    100.0                           # V_D [m/s EAS]
+damping_levels  0, 0.01, 0.02, 0.03, 0.04
+output_dir   ../../../output/flutter_goland_cold_day

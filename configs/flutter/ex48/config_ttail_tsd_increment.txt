@@ -1,0 +1,39 @@
+% FLAAP config - T-tail at Mach 0.85: panel method for all surfaces, TSD correction on the fin and both tailplane halves
+% The plate T-tail of flutter/ex38 with 3.3 times the skin thickness (fe_factors), so that it flutters at a transonic
+% speed.  aero_method dlm gives the linear flow; tsd_increment adds, on every named surface, the difference between the
+% transonic (TSD) response with a NACA 0008 thickness and that of the flat surface.  Each surface is computed in its
+% own plane, so the vertical fin works like a wing.  tsd_interaction lets the surfaces act on each other; the left and
+% right tailplane halves need it, because the model is a whole T-tail and not a symmetric half.
+% Draw every surface from its root to its tip: the tailplane is given as two halves that start at the fin.
+% Result (about 70 s): flutter at 262.1 m/s, 8.16 Hz, flight Mach 0.851 (matches mach 0.85).
+% Without tsd_increment (linear flow): 257.6 m/s, 8.29 Hz.  With the correction on the fin alone: 263.3 m/s, 8.20 Hz.
+% With a finer TSD grid (tsd_nx 28, tsd_ny 14, tsd_nz 22): 262.4 m/s, 8.16 Hz.
+% Add 'tsd_beta 2' for a mean sideslip of 2 deg (it loads the fin): 267.2 m/s, 8.08 Hz.
+% This is an example: there is no measurement or other code to compare it with.
+model             flutter
+mode              pk
+title             T-tail at Mach 0.85 - TSD correction on fin and tailplane
+structure         nastran
+structure_file    ../ex38/ttail.bdf
+units             si
+fe_factors        T:1, 3.3, T:2, 3.3    # fin and tailplane skin thickness
+nmodes            8
+damping           0.0
+symmetry          none
+%                 name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1          fin,   0.0, 0.0, 0.0, 0.6, 0.0,  0.0, 1.0, 0.6, 10, 10
+surface2          right, 0.2, 0.0, 1.0, 0.4, 0.2,  0.8, 1.0, 0.4, 7, 8
+surface3          left,  0.2, 0.0, 1.0, 0.4, 0.2, -0.8, 1.0, 0.4, 7, 8
+bref              0.3
+mach              0.85
+aero_method       dlm
+tsd_increment     fin, right, left
+tsd_interaction   true
+tsd_thickness     naca0008
+tsd_nx            20
+tsd_ny            10
+tsd_nz            16
+k_list            0.0001, 0.03, 0.06, 0.1, 0.2, 0.35, 0.5, 0.8
+altitude          8000         # the flutter speed lies at Mach 0.85 there
+velocities        100, 340, 121
+output_dir        ../../../output/flutter_ttail_tsd

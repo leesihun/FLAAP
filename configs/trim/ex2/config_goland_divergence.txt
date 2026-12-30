@@ -3,6 +3,7 @@ model        trim
 mode         divergence
 title        Goland wing - divergence
 structure    goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
 nmodes       4
 density      1.225
 output_dir   ../../../output/trim_goland_divergence

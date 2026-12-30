@@ -1,0 +1,25 @@
+% FLAAP config - Goland wing with an elastic aileron hinge (control-surface flutter), DLM + PK
+% The aileron (75 % chord hinge, 50-83 % span) is its own DOF: hinge stiffness from hinge_frequency,
+% inertia / static moment from a uniform 3.7 kg control (c.g. at 50 % of the aileron chord, aft of the hinge).
+% The aileron row/column join the GAF matrix (aerodynamic hinge moment) and its inertia couples to the wing modes.
+% Soft hinge (6 Hz): bending-aileron flutter near 34 m/s; with a stiff hinge (>= 30 Hz) or without hinge_dof the
+% wing flutters at about 154 m/s (bending-torsion), as in configs/flutter/ex1.
+model            flutter
+mode             pk
+title            Goland wing - aileron hinge flutter
+structure        goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
+nmodes           4
+damping          0.0
+mach             0.0
+nchord           8
+nspan            12
+control1         aileron, goland, 0.75, 0.5, 0.8333
+hinge_dof        aileron
+hinge_frequency  6.0          # uncoupled hinge frequency [Hz] (or hinge_stiffness [N m/rad])
+control_mass     3.7          # [kg] modelled half; or hinge_inertia / hinge_static_moment
+kmax             2.0
+nk               20
+density          1.225
+velocities       5, 260, 256
+output_dir       ../../../output/flutter_goland_hinge_pk

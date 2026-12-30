@@ -1,0 +1,30 @@
+% FLAAP config - general ASE plant: ASEOUT-style state-space export with a minimum-state RFA
+% Goland wing + outboard flap; rfa minstate fits the GAFs (and the gust column) with nlag aerodynamic states
+% for the whole model.  The control law is a lead-lag on the root strain gauge followed by a gain.  The open
+% (plant) and closed-loop A, B, C, D with their state / input / output names are written at two speeds to
+% ase_statespace.txt (config grammar) and ase_statespace.npz.
+model               ase
+mode                statespace
+title               Goland + flap - state-space export (minimum-state RFA)
+structure           goland
+symmetry            symmetric
+nmodes              4
+damping             0.02
+nchord              8
+nspan               12
+kmax                2.0
+nk                  17
+density             1.225
+rfa                 minstate
+nlag                4
+control1            flap, goland, 0.75, 0.5, 0.8333
+hinge_static_moment 0.6689
+hinge_inertia       0.2548
+station1            root, 0.0, 0.01, 0.0, 0.0, 1.0, 0.0
+actuator1           flap, 2, 20.0, 0.7
+sensor1             root_bending, load, station=root, comp=mx, method=mdm
+element1            rb_ll, leadlag, k=1.0, fz=2.0, fp=8.0, in=root_bending, out=rb_ll
+element2            k, gain, k=-2.0e-6, in=rb_ll, out=flap_cmd
+velocity            150
+statespace_velocities 100, 150
+output_dir          ../../../output/ase_goland_statespace_minstate

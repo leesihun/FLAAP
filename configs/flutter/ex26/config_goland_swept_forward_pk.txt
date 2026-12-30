@@ -1,0 +1,24 @@
+% FLAAP config - Goland wing swept forward 30 deg: flutter vs divergence (DLM + PK, sea level)
+% Swept forward, bending washes the tip IN (theta cos(L) - beta sin(L) with L < 0 adds bending to the
+% incidence), the classic route to bending-torsion divergence of forward-swept wings.  For the Goland
+% properties (EI 9.77e6, GJ 0.987e6 N m^2: stiff in bending) the divergence speed barely moves (301 m/s
+% against 299 m/s unswept) and stays well above flutter.  With EI / 10 the same sweep lowers the divergence
+% dynamic pressure from 54 kPa (unswept) to 10 kPa (V_D 298 -> 130 m/s, steady VLM, all modes).
+% Run of this file: flutter 196.7 m/s at 11.17 Hz, divergence 301.3 m/s (same file with beam_sweep 0:
+% flutter 154.9 m/s, divergence 298.6 m/s).
+model        flutter
+mode         pk
+title        Goland wing swept forward 30 deg - PK flutter and divergence
+structure    goland
+beam_sweep   -30               # [deg], - = swept forward
+symmetry     symmetric
+nmodes       4
+damping      0.0
+mach         0.0
+nchord       12
+nspan        16
+kmax         3.0
+nk           20
+density      1.225
+velocities   110, 360, 126     # start, stop, count [m/s]
+output_dir   ../../../output/flutter_goland_swept_forward

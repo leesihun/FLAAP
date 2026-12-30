@@ -1,0 +1,21 @@
+% FLAAP config - steady VLM of a tapered wing with incidence and linear washout (jig shape)
+% The jig shape changes the boundary condition, not the lattice: each box sees the normalwash of the local
+% slope incidence + twist(eta) - dz_c/dx (small angles, streamwise sections).  results.txt then carries the
+% zero-incidence lift CL0 / Cm0, the jig keys (summary.jig.*), the planform data (summary.geometry.*: area,
+% MAC, AR, sweep, dihedral, twist at root / tip) and curves_aero_spanload_jig.txt (span load of the jig alone).
+% Check: with washout the wing has induced drag at CL = 0 and its load moves inboard.  The span-mean angle
+% 2 + (-4)/2 = 0 deg, but weighted by the chord (taper 0.4) the mean is +0.29 deg, so CL0 = 0.026 > 0 and the
+% zero-lift angle is -0.29 deg (run of this file: CL0 0.02603, alpha_zero_lift -0.2873 deg).
+model        aero
+mode         steady
+title        Tapered wing with incidence 2 deg and washout -4 deg - steady VLM
+symmetry     symmetric    # half model: mirror image about y = 0
+%            name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1     wing, 0.0, 0.0, 0.0, 1.20, 0.30, 4.00, 0.0, 0.48, 8, 20
+incidence1   wing, 2.0                # rigid incidence of the surface [deg], LE up
+twist1       wing, 0.0, -4.0          # root, tip twist [deg] (linear; washout = tip below root)
+mach         0.3
+alpha        0.0                      # load case: the jig shape alone
+alphas       -4, 10, 8                # incidence sweep: CL-alpha, CL0, drag polar
+x_ref        0.30                     # moment reference x [m]
+output_dir   ../../../output/aero_twisted_tapered

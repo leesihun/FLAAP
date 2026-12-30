@@ -1,0 +1,37 @@
+% FLAAP config - store with fins on a wing whose innermost piece does not move: motion of single surfaces (attachN)
+% The plate wing and the 2 kg store of flutter/ex35, moved 0.15 m outboard so that the clamped edge is at the side of
+% a fixed root piece.  Two kinds of surface do not follow the structural nodes under them:
+%   root      the piece between the symmetry plane and the clamped edge: it belongs to the fixed mounting, carries air
+%             loads and closes the lift distribution, but it is at rest (attach1 none)
+%   fin_out, fin_in   the horizontal fins of the store: rigid pieces that move with grid 203, the wing grid that holds
+%             the store (attach2 203); there are no structural nodes near them
+% Without attach1 / attach2 these surfaces would be interpolated from the wing nodes, which is wrong for both.
+% Compare: flutter/ex35/config_wing_store_zona6.txt (the same wing and store without root piece and fins).
+model        flutter
+mode         pk
+title        Plate wing, finned store, fixed root piece - PK flutter
+structure      nastran
+structure_file ../ex35/wing_store.bdf
+struct_translate 0.0, 0.15, 0.0
+units          si
+nmodes       6
+damping      0.0
+symmetry     symmetric
+surface1     wing, 0.0, 0.15, 0.0, 0.5, 0.0, 1.65, 0.0, 0.5, 10, 20
+surface2     root, 0.0, 0.0, 0.0, 0.5, 0.0, 0.15, 0.0, 0.5, 10, 2
+surface3     fin_out, 0.45, 1.10, -0.12, 0.12, 0.50, 1.22, -0.12, 0.07, 4, 3
+surface4     fin_in, 0.50, 0.88, -0.12, 0.07, 0.45, 1.00, -0.12, 0.12, 4, 3
+attach1      none, root                # at rest
+attach2      203, fin_out, fin_in      # rigid with grid 203
+bref         0.25
+mach         0.0
+aero_method  zona6
+body1        store, -0.2, 1.05, -0.12, 0.8, 0.05, ogive, 203   # name, x_nose, y, z, length, radius, shape, attach grid
+body_carry   auto                     # joins the two fins through the body
+body_n_axial 20
+body_n_circ  10
+kmax         2.0
+nk           12
+density      1.225
+velocities   5, 80, 151      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_store_fins_fixed_root

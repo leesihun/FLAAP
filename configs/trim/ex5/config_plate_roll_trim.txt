@@ -1,0 +1,32 @@
+% FLAAP config - general static trim: steady roll of a free-flying flexible plate wing (full span).
+% Free-free plate with the rigid-body equations Fz (plunge) and Mx (roll): for a prescribed 5 deg aileron the
+% trim solves the incidence (lift = n_z W) and the steady roll rate p (rolling moment = 0) with the elastic
+% deformation of the wing.  Aileron positive = right aileron trailing edge down (left one up, antisym), which
+% rolls the aircraft to the left: p < 0 (p positive = right wing down).
+model        trim
+mode         static
+title        Plate wing - steady roll rate for a 5 deg aileron
+structure    plate
+symmetry     none                 # full span: alpha, beta and all three rates are available
+clamp        none                 # free-free plate: its rigid-body modes give plunge and roll
+plate_root_le     0.0, -1.0, 0.0
+plate_root_chord  0.40
+plate_tip_le      0.0, 1.0, 0.0
+plate_tip_chord   0.40
+plate_nchord 6
+plate_nspan  20
+thickness    0.003
+nmodes       8
+rigid_body_axes  plunge, roll     # trim equations Fz, Mx
+surface1     wing_l, 0.0, -1.0, 0.0, 0.40, 0.0, 0.0, 0.0, 0.40, 8, 10
+surface2     wing_r, 0.0, 0.0, 0.0, 0.40, 0.0, 1.0, 0.0, 0.40, 8, 10
+control1     aileron, wing_r, 0.75, 0.6, 0.95
+control2     aileron, wing_l, 0.75, 0.05, 0.4, 1.0, antisym
+trim_free    alpha, roll_rate     # solved: incidence [deg], roll rate [deg/s]
+trim_fixed   aileron, 5.0         # prescribed: aileron [deg]
+nz           1.0
+velocity     25.0
+density      1.225
+mach         0.0
+span_stations 8
+output_dir   ../../../output/trim_plate_roll

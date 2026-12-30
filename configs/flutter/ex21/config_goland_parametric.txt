@@ -1,0 +1,25 @@
+% FLAAP config - Goland wing: parametric flutter (ZAERO FLTPRAM-type) and analytic sensitivities, DLM + PK
+% variation1: tip store (point mass at x = 0.9144 m = mid-chord, 0.311 m behind the elastic axis, at the tip)
+%   added as Delta M = Phi^T m Phi on the 4 retained modes (Rayleigh-Ritz: the modes are not recomputed);
+% variation2: frequency of mode 2 (first torsion) x 0.9 / 1.0 / 1.1 -> a 5 x 3 grid of full re-solutions.
+% sensitivity: dV_f/dp, df_f/dp of every modal mass, frequency, damping, the density and the variation
+%   parameters, checked by central differences of the Newton re-solution (sensitivity_pk.txt).
+% The baseline flutter_pk.txt is the same as without the variations.
+model        flutter
+mode         pk
+title        Goland wing - tip store and torsion frequency
+structure    goland
+symmetry     symmetric
+nmodes       4
+damping      0.0
+mach         0.0
+nchord       6
+nspan        12
+kmax         2.0
+nk           20
+density      1.225
+velocities   60, 260, 81       # start, stop, count [m/s]
+variation1   point_mass, 0.9144, 6.096, 0.0, 0, 10, 20, 40, 80
+variation2   mode_frequency, 2, factor, 0.9, 1.0, 1.1
+sensitivity  true
+output_dir   ../../../output/flutter_goland_parametric

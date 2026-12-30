@@ -6,5 +6,6 @@ title           ANSYS modal import - cantilever plate
 structure       ansys
 structure_file  ../../../examples/ansys/plate_modal.out
 bulk_file       ../../../examples/ansys/plate.cdb
+units           si             # file unit system (m, kg, s)
 nmodes          6
 output_dir      ../../../output/modal_ansys_plate

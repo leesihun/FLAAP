@@ -7,6 +7,7 @@ name = "flaap"
 version = "2.0.0"
 description = "Flutter and LCO Aeroelastic Analysis Program - Python edition (DLM/TSD aero, PK/K/p flutter, RFA state space, gust/manoeuvre loads, trim, freeplay LCO, ASE, FE modal from Nastran/ANSYS/OpenRadioss/STL)"
 readme = "README.md"
+license = {file = "LICENSE"}    # NoClaude BY-NC-SA 4.0 (LicenseRef-NoClaude-BY-NC-SA-4.0); third-party parts: THIRD_PARTY_NOTICES.md
 requires-python = ">=3.9"
 dependencies = ["numpy>=1.21", "scipy>=1.7", "matplotlib>=3.4"]
 

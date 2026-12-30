@@ -1,0 +1,23 @@
+% FLAAP config - antisymmetric half of the rolling pull-up of config_fsw_right_left.txt: ailerons at 25 deg, sideslip,
+% roll rate and rudder solved for zero side force, rolling and yawing moment (steady roll).  It also runs on its own.
+model            trim
+mode             static
+title            Forward-swept wing in a steady roll: antisymmetric half
+symmetry         antisymmetric
+spc_set          1
+rigid_body_axes  lateral, roll, yaw
+trim_free        beta, roll_rate, RUDDER
+trim_fixed       AILERON, 25, yaw_rate, 0
+structure        nastran
+structure_file   fsw_half.bdf
+units            ft_slug_s
+aero_deck        fsw_half.bdf
+rigid_modes      true
+mach             0.9
+density          1.225
+velocity         306.27801
+station1         root, 9.144, 0, 0, 0, 1, 0, caero1100
+station2         fin_root, 9.144, 0, 0, 0, 0, 1, caero3100
+loads_output     true
+plots            false
+output_dir       ../../../output/trim_fsw_antisymmetric

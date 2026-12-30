@@ -1,0 +1,24 @@
+% FLAAP config - transonic flutter about a steady flow read from a file (tsd_mean_file), as a CFD program gives it
+% The unsteady transonic pressures need the steady flow around the wing: shocks and local Mach number.  Here it is not
+% solved by FLAAP but read from flow_M0954.txt (a 'mach' line, the column names x y z cp, then the points).  The file
+% replaces the section, the incidence and the steady solution.  It must hold the flow around the wing, about one chord
+% above and below, not only the wing surface.
+% flow_M0954.txt was written by make_flow.py with FLAAP's own steady solver (no outside data): this example shows the
+% use of the key, it is no validation.  config_agard_direct.txt solves the same flow itself.
+% Result: 308.24 m/s, 13.991 Hz; FLAAP's own steady flow (config_agard_direct.txt) gives 308.25 m/s, 13.991 Hz.
+model          tsd
+mode           flutter
+title          AGARD 445.6 - M 0.954 - flutter about the steady flow of a file
+structure      agard445
+symmetry       symmetric    # half model: mirror image about y = 0 (the TSD default)
+experimental_frequencies  true
+nmodes         4
+mach           0.954
+tsd_mean_file  flow_M0954.txt
+tsd_nx         20
+tsd_ny         8
+tsd_nz         14
+k_list         0.0001, 0.05, 0.1, 0.2, 0.4
+density        0.05802
+velocities     150, 450, 121
+output_dir     ../../../output/tsd_agard_flow_file

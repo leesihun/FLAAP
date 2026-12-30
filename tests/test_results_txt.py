@@ -88,9 +88,13 @@ def test_flutter_roundtrip_shared_and_per_branch_V():
          "density": 1.225, "bref": 0.9, "g_struct": 0.0,
          "points": [{"kind": "flutter", "branch": 0, "velocity": 80.0, "freq_hz": 1.0, "k": 0.3, "density": 1.225}]}
     back = read_result_text(d, "flutter")
-    _close(d, back)
+    assert back.pop("branch_base") == 1           # marker of the 1-based branch numbering in the file
+    d1 = dict(d, points=[dict(p, branch=p["branch"] + 1) for p in d["points"]])   # written 0-based, read back 1-based
+    _close(d1, back)
     d2 = dict(d, V=np.column_stack([V, V * 1.1]).tolist(), method="k")
-    _close(d2, read_result_text(d2, "flutter"))
+    back2 = read_result_text(d2, "flutter")
+    back2.pop("branch_base", None)
+    _close(dict(d2, points=d1["points"]), back2)
 
 
 def test_timehist_curves_cp_tsd_aero_mesh():
@@ -118,3 +122,23 @@ def test_text_is_human_readable():
                                   "k": [[0.2], [0.1]], "names": ["mode 1"], "points": []}, "demo")
     assert "{" not in txt and "table branch.1" in txt and "end" in txt
     assert txt.splitlines()[5].startswith("kind")
+
+
+def test_lists_of_quoted_texts():
+    """Quoted items of a list: blanks, commas and quotes inside belong to the item, blanks around it do not."""
+    from flaap.io.results_txt import _tokens
+    for items in (["a b", "c, d", "e"], ["x", 'say "hi"', ""], ["1", "true", " lead"], ["only one, with comma"]):
+        doc = TxtDoc("results", "t")
+        doc.kv("names", items)
+        assert parse_txt(doc.text())["values"]["names"] == items
+    assert len(_tokens('"a, b" , "c"', ",")) == 2
+
+
+def test_number_rows_read_as_the_cells_one_by_one(monkeypatch):
+    """The short way for rows that hold numbers only gives the values and types of the cell-by-cell reading."""
+    from flaap.io import results_txt as R
+    rows = ["1 2.5 -3", "1-2 3 4", "1 . 2", "1e 2 3", "+5 -.5 5.", "1E3 1e-3 0010", "-0 -0.0 0", "nan 1 2", "1e999 2 3", '1 "2" 3', "1 2 3 # note"]
+    text = "table a\nx y z\n" + "\n".join(rows) + "\nend\n"
+    quick = R.parse_txt(text)
+    monkeypatch.setattr(R, "_number_row", lambda s: None)
+    assert repr(quick) == repr(R.parse_txt(text))

@@ -1,0 +1,30 @@
+% FLAAP config - how much the spline between the structure and the aero panels matters for the flutter speed.
+% ips = infinite plate, fps = finite plate with free edges (Nastran METH FPS), volume = 3-D spline without a plane.
+% The structural nodes cover the whole wing here, so the three must agree closely (within 1 %); a clear
+% difference on another model means that panels lie outside the nodes, or that there are too few nodes.
+model             flutter
+mode              pk
+title             Swept aluminium plate - flutter speed with three splines
+
+study_key         spline
+study_values      ips, fps, volume
+
+structure         plate
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
+plate_root_le     0.0, 0.0, 0.0
+plate_root_chord  0.50
+plate_tip_le      0.35, 1.00, 0.0
+plate_tip_chord   0.30
+plate_nchord      8
+plate_nspan       14
+thickness         0.003
+material          aluminum
+nmodes            6
+mach              0.0
+nchord            8
+nspan             12
+kmax              1.5
+nk                16
+density           1.225
+velocities        10, 120, 111
+output_dir        ../../../output/flutter_plate_splines

@@ -1,0 +1,17 @@
+$ FLAAP example: aero cards of the plate wing with a tip tank (its GRIDs are in wing_tiptank.bdf, structure_file)
+$ CAERO1 wing with 20 x 10 boxes, SPLINE1 on the plate grids; CAERO2 / PAERO2 tip tank: ellipsoid of revolution,
+$ 0.9 m long, largest half-width 0.06 m, half-widths at 12 equal divisions (AEFACT 80), on grid 336 (SPLINE1 to
+$ a body: FLAAP moves the body with the SETG grids, one grid = rigidly)
+AERO    0               0.5     1.225   1       
+PAERO1  100     3000    
+CAERO1  1000    100     0       20      10                      1       
+        0.      0.      0.      0.5     0.      1.5     0.      0.5     
+SET1    50      12      THRU    341     
+SPLINE1 70      1000    1000    1199    50      
+AEFACT  80      0.      0.0331660.0447210.0519620.0565690.0591610.06    
+        0.0591610.0565690.0519620.0447210.0331660.      
+PAERO2  3001    ZY      0.06    1.      80      
+CAERO2  3000    3001    0       12      1                       1       
+        -0.2    1.5     0.      0.9     
+SET1    51      336     
+SPLINE1 71      3000    3000    3011    51      

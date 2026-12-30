@@ -1,0 +1,10 @@
+% FLAAP config - freeplay bifurcation: time-marching continuation up and down the speed sweep (hysteresis)
+% Vasconcellos et al. (2016) wind-tunnel section, built-in plant 'section' (see validation/typical_section)
+model           freeplay
+mode            bifurcation
+title           Typical section - freeplay bifurcation sweep
+structure       section
+freeplay_deg    1.0
+velocities      4.0, 10.0, 13
+t_end           30.0
+output_dir      ../../../output/freeplay_section_bifurcation

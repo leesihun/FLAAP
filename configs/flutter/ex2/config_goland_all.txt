@@ -4,6 +4,7 @@ mode         all
 methods      pk, k, p
 title        Goland wing - PK / K / p comparison
 structure    goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
 nmodes       4
 mach         0.0
 kmax         2.0

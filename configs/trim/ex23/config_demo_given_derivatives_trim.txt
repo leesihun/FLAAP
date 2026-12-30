@@ -1,0 +1,25 @@
+% FLAAP config - 1-g trim of the demo aircraft (ex12) with stability derivatives given from outside
+% Rows aero_derivativeN replace rigid derivatives of the panel model, for example by wind-tunnel values: the
+% forces and moments of the boxes are scaled so that the rigid derivatives become the given ones, and the elastic
+% increment then follows from the scaled loads.  A derivative that is not given keeps its computed value.
+% variable=zero is the load at zero incidence (camber, wing setting), which a flat panel model does not have.
+% THE NUMBERS BELOW ARE ILLUSTRATIVE, they are not measurements.  Computed values: CL_alpha 5.016,
+% Cm_alpha -0.450 per rad (configs/trim/ex12, mode derivatives).
+model        trim
+mode         static
+title        Demo aircraft + fuselage - 1 g trim with given stability derivatives
+structure    demo_aircraft
+nmodes       4
+aero_method  zona6
+body1        fuselage, -2.5, 0.0, 0.0, 10.0, 0.5, ogive    # name, x_nose, y, z, length, radius, shape
+body_n_axial 24
+body_n_circ  12
+aero_derivative1 variable=alpha, lift=5.3, pitch=-0.6      # per radian (per=deg: per degree)
+aero_derivative2 variable=pitch_rate, pitch=-15            # per q c / 2V
+aero_derivative3 variable=zero, lift=0.1, pitch=0.02       # CL0, Cm0
+trim_free    alpha, elevator
+velocity     100.0
+density      1.225
+mach         0.0
+nz           1.0
+output_dir   ../../../output/trim_demo_given_derivatives

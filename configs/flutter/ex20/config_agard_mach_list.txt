@@ -1,0 +1,22 @@
+% FLAAP config - AGARD 445.6 weakened 3: flutter boundary versus Mach, DLM + PK (measured frequencies)
+% mach_list: one DLM GAF table per Mach; per Mach V_f, f_f, q_f at mach_densities (test density x model mass /
+% test mass, as configs/flutter/ex10 and ex3) and the matched point V_f = M a(h) on ISA (a model-scale
+% altitude: the wind-tunnel model is not a flight vehicle, the matched point only shows the output).
+% experiment (Yates 1987, flaap.models.agard445.FLUTTER_DATA): V_f = 172.46 / 231.37 / 296.69 m/s
+model        flutter
+mode         pk
+title        AGARD 445.6 - boundary versus Mach
+structure    agard445
+symmetry     symmetric
+experimental_frequencies  true
+nmodes       4
+mach         0.499
+nchord       8
+nspan        10
+kmax         1.2
+nk           14
+density      0.3915
+velocities   100, 450, 141      # start, stop, count [m/s]
+mach_list       0.499, 0.678, 0.901
+mach_densities  0.3915, 0.1906, 0.09104
+output_dir   ../../../output/flutter_agard_mach_list

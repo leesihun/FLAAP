@@ -1,0 +1,22 @@
+% FLAAP config - flight points and control system from the ASE card of a ZAERO deck (key aero_deck_ase)
+% plate_wing.bdf: aluminium plate wing 0.4 m x 1.2 m, 3 mm thick, clamped at the root (Nastran bulk deck, FLAAP
+% solves its modes).  wing_ase.inp: a ZAERO input deck written for this example: one CAERO7 panel over the plate,
+% a trailing-edge flap on the outer half (AESURFZ FLAP, hinge at 2/3 chord, actuator ACTU 10) and ASE 1, whose
+% FLUTTER 100 / FIXMDEN 100 / MKAEROZ 80 give Mach 0, sea-level density, 10 to 60 m/s and the reduced frequencies,
+% and whose ASECONT 2 is the control system: the vertical velocity of the tip trailing-edge grid 162 (ASESNSR 30),
+% a 16 Hz low-pass 100 / (s + 100) (SISOTF 41) and the gain -0.1 rad per m/s (CJUNCT 42) into the flap actuator.
+% They become the keys mach, density, velocities, k_list, nmodes, symmetry and sensor1 / element1..4 / actuator1
+% (Studio shows them read-only on the Control loop step).  A key given here replaces the deck's value; any
+% sensorN, elementN, actuatorN or scheduleN row replaces the whole control system of the deck (CFG-NASTRAN-008).
+% Result of this run (no reference; a capability demo): open loop 33.4 m/s, closed loop 44.7 m/s.
+model           ase
+mode            flutter_suppression
+title           Plate wing + flap - control system of the ZAERO ASE card
+structure       nastran
+structure_file  plate_wing.bdf
+units           si
+aero_deck       wing_ase.inp
+aero_deck_ase   1
+nlag            6
+
+output_dir      ../../../output/ase_plate_zaero_ase_card

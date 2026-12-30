@@ -1,0 +1,27 @@
+% FLAAP config - 2.5 g load case of the clamped Nastran plate wing with a 2 kg underwing store (CONM2 on an
+% RBE2 pylon): net nodal loads = aerodynamic (spline transpose) + inertia (-n_z g M e_z, from the bulk-deck mass
+% matrix with the CONM2) on every grid, written as Nastran FORCE / MOMENT cards (loads_set_net_static.bdf) in
+% the deck's ids and units.  The inertia part is explicit nodal forces: the set needs no GRAV card.
+% loads_trim.txt holds the aero / inertia / net totals, the support reaction and the root station loads by
+% force summation (fsm), mode acceleration (mam) and mode displacement (mdm, elastic part).
+model           trim
+mode            loads
+title           Plate wing + store (Nastran bulk FE) - 2.5 g net loads
+structure       nastran
+structure_file  ../../flutter/ex35/wing_store.bdf
+units           si
+nmodes          6
+surface1        wing, 0.0, 0.0, 0.0, 0.5, 0.0, 1.5, 0.0, 0.5, 10, 20
+symmetry        symmetric      # half model: lift_mass and all loads are those of this half wing
+mach            0.0
+density         1.225
+velocity        25.0           # q = 383 Pa (divergence of this soft plate wing at q_D = 744 Pa)
+nz              2.5
+lift_mass       4.0            # kg carried by this half wing -> lift 2.5 * 9.80665 * 4 = 98.07 N
+flexible        true
+% station: name, point, normal (= torsion axis e_t); bending axis e_b = normal x e_z
+station1        root, 0.0, 0.025, 0.0, 0.0, 1.0, 0.0
+station2        pylon, 0.0, 0.825, 0.0, 0.0, 1.0, 0.0   # inboard of the pylon RBE2 (grids at y 0.85 .. 0.95)
+loads_output    true
+loads_method    all
+output_dir      ../../../output/trim_wing_store_net_loads

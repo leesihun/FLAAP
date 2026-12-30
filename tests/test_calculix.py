@@ -139,10 +139,41 @@ def test_calculix_launcher_preflight_and_run(tmp_path):
     assert "CFG-PATH-003" in codes(check("structure_file bin.frd"), Severity.ERROR)
     (tmp_path / "geo.frd").write_text(f"    1Cgeo\n    2C{'':18s}{0:12d}{'':37s}1\n -3\n9999\n")
     assert "CFG-PATH-002" in codes(check("structure_file geo.frd"), Severity.ERROR)
-    # flutter route needs surfaces + bref
+    # flutter route without surfaces / bref: the planform comes from the structural nodes, bref from its MAC
     txt = "model flutter\nmode pk\nstructure calculix\nstructure_file " + frd + "\n"
     _, rep = resolve(parse_text(txt, tmp_path / "config_f.txt"))
-    assert {"CFG-REQ-003", "CFG-REQ-004"} <= codes(rep.diagnostics, Severity.ERROR)
+    assert not codes(rep.diagnostics, Severity.ERROR)
+    assert {"CFG-DEFAULT-004", "CFG-DEFAULT-005"} <= codes(rep.diagnostics, Severity.NOTICE)
     res = run_config(os.path.join(ROOT, "configs", "modal", "ex8", "config_calculix_modal.txt"),
                      output_dir=tmp_path / "out", verbose=False, overrides={"plots": False})
     assert res["status"] == "ok" and int(res["summary"]["nmodes"]) == 6
+
+
+def test_a_missing_mode_row_is_a_warning_of_the_run(tmp_path):
+    """What a reader finds must be in results.txt, not only in the log: node 32 has no row in one mode."""
+    from pathlib import Path
+
+    from flaap.io.results_txt import read_result
+    from flaap.launcher import run_config
+    root = Path(__file__).parents[1] / "examples" / "calculix"
+    lines = (root / "plate.frd").read_text().splitlines()
+    mode2 = [k for k, s in enumerate(lines) if s.startswith(" -4  DISP")][1]
+    i = next(k for k, s in enumerate(lines) if k > mode2 and s.startswith(" -1        32"))
+    del lines[i]
+    (tmp_path / "plate.frd").write_text("\n".join(lines) + "\n")
+    cfg = tmp_path / "c.txt"
+    cfg.write_text("model modal\nmode analysis\nstructure calculix\nstructure_file plate.frd\nunits si\nnmodes 6\n")
+    run_config(str(cfg), output_dir=str(tmp_path / "out"), verbose=False, overrides={"plots": False})
+    s = read_result(tmp_path / "out" / "results.txt")["summary"]
+    assert any("node 32" in str(w) and "mode 2" in str(w) for w in s["warnings"])
+
+
+def test_a_warning_of_the_log_is_in_the_summary_once():
+    from types import SimpleNamespace
+
+    from flaap.launcher.runner import _log_warnings
+    out = SimpleNamespace(summary={"warnings": ["The wing twists by 7 deg."]},
+                          warning_lines=["  WARNING: The wing twists by 7 deg.", "  nastran: WARNING modes [1] are odd",
+                                         "  nastran: WARNING modes [1] are odd"])
+    _log_warnings(out)
+    assert out.summary["warnings"] == ["The wing twists by 7 deg.", "nastran: modes [1] are odd"]

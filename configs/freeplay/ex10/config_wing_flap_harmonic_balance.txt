@@ -1,0 +1,29 @@
+% FLAAP config - limit cycles of a Nastran plate wing with freeplay in both flap hinges, by harmonic balance
+% nonlinear1: freeplay of half-gap 0.5 deg on CELAS2 9001 (hinge station y = 0.30).
+% nonlinear2: freeplay of half-gap 0.3 deg on CELAS2 9002 (y = 0.80).
+% The wing flies at 1 deg angle of attack, so the steady load shifts the middle of the hinge motion.
+% Two elements and a steady load are beyond the one-harmonic describing function: lco_harmonics (default 7 here)
+% gives the number of harmonics of the balance.  Time marching at three speeds checks the curves.
+model            freeplay
+mode             describing_function
+title            Plate wing with flap - freeplay in two hinges at 1 deg angle of attack (harmonic balance)
+structure        nastran
+structure_file   wing_flap_hinge.bdf
+units            si
+nmodes           10
+damping          0.01
+symmetry         symmetric
+surface1         wing, 0.0, 0.0, 0.0, 0.5, 0.0, 1.0, 0.0, 0.5, 8, 12
+bref             0.25
+mach             0.0
+nonlinear1       freeplay celas=9001 gap=0.5 name=inboard_hinge
+nonlinear2       freeplay celas=9002 gap=0.3 name=outboard_hinge
+nonlinear_residual auto
+nonlinear_scan   none
+alpha0           1.0          # steady angle of attack [deg]
+density          1.225
+velocities       30.0, 120.0, 31
+tm_velocities    55.0, 70.0, 85.0
+lco_harmonics    7
+t_end            6.0
+output_dir       ../../../output/freeplay_wing_flap_harmonic

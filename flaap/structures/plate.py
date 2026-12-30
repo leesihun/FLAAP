@@ -279,19 +279,70 @@ def _assemble(n, dofs, Ke):
     return sp.coo_matrix((Ke.ravel(), (rows, cols)), shape=(n, n)).tocsr()
 
 
+PLATE_EDGES = ("root", "tip", "le", "te")
+EDGE_SUPPORTS = ("free", "clamped", "simple")
+
+
+def parse_edge_supports(value) -> dict:
+    """``plate_supports`` -> {edge: support} for the four edges of the trapezoidal plate (``root``, ``tip``, ``le``,
+    ``te``; ``all`` sets every edge) with ``free``, ``clamped`` or ``simple``.  Written as pairs, e.g.
+    ``root clamped, tip free`` or ``all, simple``; a later pair overrides an earlier one, an edge not named is free.
+    ``ValueError`` for anything else."""
+    items = value if isinstance(value, (list, tuple)) else [value]
+    tok = [t.lower() for x in items for t in str(x).replace(",", " ").split() if t]
+    if not tok or len(tok) % 2:
+        raise ValueError("give pairs of an edge and its support, e.g. 'root clamped, tip free, le simple, te simple'")
+    out = dict.fromkeys(PLATE_EDGES, "free")
+    for edge, kind in zip(tok[::2], tok[1::2]):
+        if edge not in PLATE_EDGES + ("all",) or kind not in EDGE_SUPPORTS:
+            raise ValueError(f"'{edge} {kind}': the edge is one of {', '.join(PLATE_EDGES)} or all, the support one "
+                             f"of {', '.join(EDGE_SUPPORTS)}")
+        for e in (PLATE_EDGES if edge == "all" else (edge,)):
+            out[e] = kind
+    return out
+
+
+def trapezoid_edges(n_chord: int, n_span: int) -> dict:
+    """Node numbers of the four edges of :func:`plate_mesh_trapezoid`'s mesh: root (span station 0), tip, le
+    (chord station 0), te."""
+    nc1 = n_chord + 1
+    idx = np.arange((n_span + 1) * nc1).reshape(n_span + 1, nc1)
+    return {"root": idx[0], "tip": idx[-1], "le": idx[:, 0], "te": idx[:, -1]}
+
+
 def build_plate_model(nodes: np.ndarray, quads: np.ndarray, thickness_at_nodes,
                       material: OrthotropicMaterial, clamp_y: float | None = 0.0,
                       membrane: bool = False, ngauss: int = 3, clamp_tol: float = 1e-6,
-                      name: str = "plate") -> FEModel:
+                      name: str = "plate", clamp_axis: str = "y", clamp_range=None,
+                      clamp_spring: float | None = None, supports=None) -> FEModel:
     """Assemble an MITC4 plate model into an :class:`FEModel`.
 
-    ``thickness_at_nodes`` scalar or (Nn,).  All 6 DOFs of nodes with
-    ``|y - clamp_y| < clamp_tol * size`` are fixed (``clamp_y=None``: free).
+    ``thickness_at_nodes`` scalar or (Nn,).  All 6 DOFs of nodes on the line
+    ``|<clamp_axis> - clamp_y| < clamp_tol * size`` are fixed (``clamp_axis`` ``"y"`` (default) or
+    ``"x"``; ``clamp_y`` is the coordinate of that line, ``None``: free).
     ``rz`` is always fixed; ``ux, uy`` are fixed unless ``membrane=True``.
+    ``clamp_range = (lo, hi)``: only the clamp-line nodes whose other in-plane coordinate lies in [lo, hi] are
+    fixed (a partial root fixture; the rest of the root edge is free).  ``clamp_spring`` [N m/rad per metre of
+    clamp line]: the clamped nodes keep w, rz (and the in-plane DOFs) fixed, but the rotation normal to the clamp
+    line is not fixed; it is held by an elastic support of that stiffness per unit line length (a compliant
+    root fixture; ``None`` = rigid clamp, 0 = hinge, large values approach the rigid clamp).
+    The element is flat: all nodes must lie in one plane z = const (else ``ValueError``).
+    ``supports``: list of ``(node numbers, kind)`` added to the clamp (use ``clamp_y=None`` for edge supports
+    only): ``clamped`` fixes all six DOFs, ``simple`` only the deflection w (the rotations stay free: the soft
+    simple support of a Nastran deck that SPCs component 3 on the edge), ``free`` nothing.
     """
     nodes = np.asarray(nodes, float)
     quads = np.asarray(quads, int)
     nn = nodes.shape[0]
+    size = max(np.ptp(nodes[:, 0]), np.ptp(nodes[:, 1]), 1e-12)
+    if nodes.shape[1] > 2 and np.ptp(nodes[:, 2]) > 1e-6 * size:
+        raise ValueError(
+            f"The MITC4 plate FE is flat (z = const) but its nodes span z = {nodes[:, 2].min():g} .. "
+            f"{nodes[:, 2].max():g}: the z coordinates would be dropped and a cambered, dihedral or "
+            "warped plate silently flattened. Give the corner points one common z, or model the "
+            "curved geometry as a shell FE (structure gmsh, or structure geometry / stl with fe_type shell).")
+    if clamp_axis not in ("x", "y"):
+        raise ValueError(f"plate clamp axis must be 'x' or 'y' (got {clamp_axis!r})")
     t = np.broadcast_to(np.asarray(thickness_at_nodes, float), (nn,)).copy()
     X = nodes[quads][:, :, :2]
     te = t[quads]
@@ -312,13 +363,52 @@ def build_plate_model(nodes: np.ndarray, quads: np.ndarray, thickness_at_nodes,
     else:
         fixed += [6 * np.arange(nn), 6 * np.arange(nn) + 1]
     if clamp_y is not None:
-        size = max(np.ptp(nodes[:, 0]), np.ptp(nodes[:, 1]), 1e-12)
-        cl = np.where(np.abs(nodes[:, 1] - clamp_y) < clamp_tol * size)[0]
+        ax = "xy".index(clamp_axis)
+        cl = np.where(np.abs(nodes[:, ax] - clamp_y) < clamp_tol * size)[0]
         if cl.size == 0:
-            raise ValueError(f"no nodes found at clamp_y={clamp_y}")
-        fixed.append((6 * cl[:, None] + np.arange(6)[None, :]).ravel())
+            c = nodes[:, ax]
+            raise ValueError(
+                f"no plate nodes on the clamp line {clamp_axis} = {clamp_y:g} (the mesh spans {clamp_axis} = "
+                f"{c.min():g} .. {c.max():g}; mesh lines at {clamp_axis} = "
+                f"{', '.join(f'{u:g}' for u in np.unique(np.round(c, 9))[:8])}"
+                f"{' ...' if np.unique(np.round(c, 9)).size > 8 else ''}). Set clamp to '{clamp_axis}, <one of "
+                "these>' or clamp none.")
+        oth = nodes[:, 1 - ax]
+        if clamp_range is not None:
+            lo, hi = float(clamp_range[0]), float(clamp_range[1])
+            tol = clamp_tol * size
+            cl = cl[(oth[cl] >= lo - tol) & (oth[cl] <= hi + tol)]
+            if cl.size == 0:
+                raise ValueError(f"no plate nodes on the clamp line {clamp_axis} = {clamp_y:g} inside the clamp "
+                                 f"range {lo:g} .. {hi:g}")
+        dofs_c = np.arange(6)
+        if clamp_spring is not None:
+            normal = 3 if clamp_axis == "y" else 4              # rx (line along x) or ry (line along y)
+            dofs_c = dofs_c[dofs_c != normal]
+            order = np.argsort(oth[cl])
+            s_line = oth[cl][order]
+            trib = np.zeros(cl.size)
+            if cl.size > 1:
+                gaps = np.diff(s_line)
+                trib[order] = 0.5 * (np.r_[gaps, 0.0] + np.r_[0.0, gaps])
+            kdiag = np.zeros(ndof)
+            kdiag[6 * cl + normal] = float(clamp_spring) * trib
+            K = K + sp.diags(kdiag)
+        fixed.append((6 * cl[:, None] + dofs_c[None, :]).ravel())
+    held = False
+    for idx, kind in supports or ():
+        idx = np.asarray(idx, int)
+        if kind == "clamped":
+            fixed.append((6 * idx[:, None] + np.arange(6)[None, :]).ravel())
+        elif kind == "simple":
+            fixed.append(6 * idx + 2)
+        elif kind != "free":
+            raise ValueError(f"plate edge support {kind!r}: free, clamped or simple")
+        held = held or (kind != "free" and idx.size > 0)
     fixed = np.unique(np.concatenate(fixed))
     K = 0.5 * (K + K.T)
     M = 0.5 * (M + M.T)
+    # clamp none: rz and the in-plane DOFs stay fixed, but w, rx, ry are free: 3 rigid-body modes by design
     return FEModel(nodes, K.tocsr(), M.tocsr(), fixed, name=name,
-                   elements={"quad4": quads, "thickness": t, "material": material})
+                   elements={"quad4": quads, "thickness": t, "material": material},
+                   rigid_modes=3 if clamp_y is None and not held else None)

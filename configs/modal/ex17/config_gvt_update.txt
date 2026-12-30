@@ -1,0 +1,24 @@
+% FLAAP config - model updating: Young's modulus and root-fixture stiffness fitted to the five test frequencies
+% The sample test was made with young 65e9 and clamp_spring 9000 (modal/ex16/make_sample_test.py) plus noise
+model              modal
+mode               update
+title              Swept plate - model updated to the ground vibration test
+structure          plate
+plate_root_le      0.0, 0.0, 0.0
+plate_tip_le       0.25, 0.8, 0.0
+plate_root_chord   0.40
+plate_tip_chord    0.25
+plate_nchord       8
+plate_nspan        12
+thickness          0.004
+young              70e9
+poisson            0.33
+material_density   2700
+clamp              y, 0.0
+clamp_spring       20000
+nmodes             8
+test_modes_file    ../ex16/gvt_sample.unv
+test_rotate        z, 90
+update_parameters  young, clamp_spring
+update_max_change  2.0            # the root fixture is poorly known
+output_dir         ../../../output/modal_gvt_update

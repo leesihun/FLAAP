@@ -8,5 +8,6 @@ title           CalculiX modes - cantilever plate (synthetic sample)
 structure       calculix
 structure_file  ../../../examples/calculix/plate.frd
 frequency_file  ../../../examples/calculix/plate.dat
+units           si             # file unit system (m, kg, s)
 nmodes          6
 output_dir      ../../../output/modal_calculix

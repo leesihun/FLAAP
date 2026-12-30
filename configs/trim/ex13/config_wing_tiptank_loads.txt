@@ -1,0 +1,25 @@
+% FLAAP config - restrained wing load case with a tip-tank body (aero_method zona6): nodal loads incl. body pressure
+% Structure: the plate wing + 1.5 kg tip tank of configs/flutter/ex36 (Nastran bulk deck solved by FLAAP).
+% body1 is the tip tank, attached rigidly to its nearest grid: the tank pressures of the load case go to that
+% grid as force + moment (nodal_loads.txt, force.bdf); the lift target counts the exposed wing boxes and the
+% tank.  Compare with aero_method dlm (tank aerodynamics left out).
+model           trim
+mode            loads
+title           Plate wing + tip tank - 2 g load case with body loads (zona6)
+structure       nastran
+structure_file  ../../flutter/ex36/wing_tiptank.bdf
+units           si
+nmodes          6
+surface1        wing, 0.0, 0.0, 0.0, 0.5, 0.0, 1.5, 0.0, 0.5, 10, 20
+symmetry        symmetric      # half model: lift_mass is half the aircraft
+aero_method     zona6
+body1           tiptank, -0.2, 1.5, 0.0, 0.9, 0.06, ellipsoid, nearest   # name, x_nose, y, z, length, radius, shape, attach
+body_n_axial    24
+body_n_circ     12
+mach            0.0
+density         1.225
+velocity        20.0
+nz              2.0
+lift_mass       2.0            # kg on this half wing -> lift 2 * 9.80665 * 2 = 39.2 N
+flexible        true
+output_dir      ../../../output/trim_wing_tiptank_loads

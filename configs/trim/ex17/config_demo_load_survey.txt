@@ -1,0 +1,19 @@
+% FLAAP config - load survey: V-n diagram (maneuver and gust envelope) -> trim of every corner -> critical loads
+% The flight cases are the corners of the 14 CFR 23 / 25 type V-n diagram of the demo aircraft (stall line, limit load
+% factors, gust lines) at two altitudes, and one push-over given by hand.  Each case is trimmed with the flexible aircraft;
+% survey_cases.txt lists the trims, survey_loads.txt the largest and smallest load of every station with its case, and
+% vn_diagram.txt the diagram.  Same task as a MSC FlightLoads / ZAERO trim matrix.
+model            trim
+mode             survey
+title            Demo aircraft - load survey over the V-n diagram
+structure        demo_aircraft
+trim_free        alpha, elevator
+survey_source    both                 # the V-n diagram and the flight_caseN rows
+vn_cl_max        1.4
+vn_vc            60                   # [m/s EAS]
+vn_vd            75                   # [m/s EAS]
+vn_altitudes     0, 3000              # [m]
+survey_mach_step 0.1                  # cases within 0.1 Mach share one aerodynamic solution
+flight_case1     name=push velocity=70 nz=0 altitude=1000 pitch_rate=-5
+span_stations    8
+output_dir       ../../../output/trim_demo_survey

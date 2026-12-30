@@ -1,0 +1,26 @@
+% FLAAP config - discrete gust on a wing with freeplay in the aileron hinge (nonlinear gust loads)
+% nonlinearN rows make the gust response nonlinear: exact switching between the straight-line pieces of each element.
+% The same gusts on the linear model (outer stiffness) stand next to it (series <name>:linear, peak_linear in results.txt).
+% Add steady=3.0 [N m] to the row for a hinge that carries a load in steady flight: the aileron then rests on one side
+% of the gap, gusts up and down give different loads, and both directions are run.
+model            gust
+mode             discrete
+title            Goland wing - discrete gust with aileron hinge freeplay
+structure        goland
+symmetry         symmetric
+nmodes           4
+damping          0.01
+mach             0.0
+nchord           10
+nspan            10
+control1         aileron, goland, 0.75, 0.5, 0.8333
+hinge_dof        aileron
+hinge_frequency  10.0         # nominal hinge frequency [Hz] (the outer stiffness of the freeplay)
+control_mass     3.7          # [kg] modelled half
+nonlinear1       freeplay control=aileron gap=0.5     # half-gap [deg]
+velocity         50.0
+density          1.225
+gust_velocity    8.0          # U_ds [m/s TAS]
+gust_gradients   9.0, 107.0, 6
+station1         root, 0.0, 0.05, 0.0, 0.0, 1.0, 0.0
+output_dir       ../../../output/gust_goland_aileron_freeplay

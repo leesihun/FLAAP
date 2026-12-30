@@ -1,10 +1,21 @@
-% FLAAP config - CS-25.331(c)(2) checked pitch manoeuvre to n_z = 2.5
+% FLAAP config - CS-25.331(c)(2) checked pitch maneuver to n_z = 2.5
+% v_a sets the frequency lower bound omega >= pi V / (2 V_A) of 25.331(c)(2)(i); control_limits gives the
+% maximum elevator deflection delta_1 (trailing edge up / down, deg) the input may use ((c)(2)(i)-(iii)).
+% The free demo aircraft (rigid plunge and pitch, no restoring force) has one slow real root of +0.0063 1/s (time to
+% double 110 s): the near-neutral flight-path root of this free model, set by the low-k heave / pitch GAFs, not an RFA
+% artefact; over the 0.59 s record the response grows by 0.4 %, summary.response_growth is slow (a note, no warning).
+% nlag 8 and kmax 1.0 (the defaults are 4 and 2.0) fit the rational-function approximation of the GAFs over the
+% reduced frequencies this 0.59 s maneuver excites: summary.rfa_fit_error 0.241 -> 0.0037.
 model        maneuver
 mode         checked
-title        Demo aircraft - checked pitch manoeuvre
+title        Demo aircraft - checked pitch maneuver
 structure    demo_aircraft
 velocity     100.0
+v_a          90.0                 # design maneuvering speed V_A [m/s]
 density      1.225
 nz_limit     2.5
 control      elevator
+control_limits  elevator, -25.0, 20.0   # control, min, max [deg]
+nlag         8                    # aerodynamic lag terms of the rational-function approximation (default 4)
+kmax         1.0                  # largest reduced frequency of the GAF table (default 2.0)
 output_dir   ../../../output/maneuver_demo_checked

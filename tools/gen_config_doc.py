@@ -1,16 +1,24 @@
-"""Regenerate docs/CONFIGURATION.md from flaap.launcher.specs (single source of truth).
+"""Regenerate docs/CONFIGURATION.md from flaap.launcher.specs (single source of truth) and docs/EXAMPLES.md, the list
+of the shipped configs, from the config files.
 
-    python tools/gen_config_doc.py
+    python tools/gen_config_doc.py                  # writes both
+    python tools/gen_config_doc.py --out PATH       # writes the configuration reference to PATH only (a scratch copy)
+
+The description column carries the help text, the choices of a key (value = what it does, from
+flaap.launcher.words_spec, the same sets the validators use) and the config-file syntax.
 """
 from __future__ import annotations
 
+import argparse
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from flaap.launcher.parser import format_value  # noqa: E402
+from flaap.launcher.parser import format_value, parse_config  # noqa: E402
+from flaap.launcher import words_spec as W  # noqa: E402
 from flaap.launcher.specs import BASE_DEFAULTS, COMMON_KEYS, INDEXED_PATTERNS, ROUTES  # noqa: E402
 
 HEAD = """# FLAAP configuration reference
@@ -78,10 +86,36 @@ route raises `CFG-KEY-001` with a spelling suggestion (a warning, an error under
 | CFG-DEP-001 | an optional Python module the route needs is not installed (gmsh) |
 | CFG-CONFLICT-001 | contradictory keys (e.g. `density` and `altitude`) |
 | CFG-RANGE-001/002 | non-positive or out-of-range numbers |
-| CFG-TSD-001 | TSD validity (Mach window, single surface, subsonic) |
+| CFG-TSD-001 | TSD validity (one half wing: a single surface or adjoining flat panels that share their edges) |
+| CFG-TSD-021 | `tsd_le_refine` is too large for the number of chordwise points (error; the hint gives the largest value) |
+| CFG-TSD-022 | notice: a transonic mean flow at 2 deg or more on equal chordwise cells, or a swept wing without the swept-flow terms |
+| CFG-TSD-023 | warning: Murman-Cole switching on a wing with little sweep from Mach 0.965 up, where it often does not converge |
 | CFG-DEFAULT-001..003 | notice: a default value was applied |
+| CFG-STUDY-001 | parameter study: a setting or a value that cannot be used (error) |
+| CFG-STUDY-002 | parameter study: runs whose values the case refuses; they are left out (warning; an error when no run is left) |
+| CFG-STUDY-003 | parameter study: a warning that only some of the runs give, with the values that cause it |
+| CFG-STUDY-004 | notice: how many of the runs of a large parameter study were checked before the start |
 
 Warnings marked *strict* become errors under `--strict`.
+
+## Parameter study
+
+Any case that runs can be repeated for several values of one or two of its settings. Add the study keys to the config:
+
+```text
+study_key         thickness             # the setting to change
+study_values      0.002, 0.003, 0.004   # its values
+study_key2        plate_tip_le:x        # optional: a second setting, every combination is run
+study_values2     0:0.5:6               # from:to:how many (6 values from 0 to 0.5)
+```
+
+- A setting is a config key, one number of a list key (`velocities:3` by place, `plate_tip_le:x` by name) or one
+  entry of a named list or indexed row (`deflections:aileron`, `surface1:tip_chord`).
+- The values may be numbers, words of a choice key (`aero_method`: `dlm, zona7`) or files (`structure_file`).
+- The study writes the results of all runs side by side to `study.txt`, and each run is a full result folder in
+  `cases/` ([OUTPUT_FORMAT.md](OUTPUT_FORMAT.md)). A run that fails or is refused does not stop the others.
+- Runs that share the lifting surfaces, Mach number and reduced frequencies use the same aerodynamic matrices.
+- Example: `configs/flutter/ex42/config_plate_study.txt`. In Studio the study is a card of the Run step.
 
 ## Structure sources (`structure`)
 
@@ -92,11 +126,11 @@ Warnings marked *strict* become errors under `--strict`.
 | agard445 | AGARD 445.6 weakened model 3, orthotropic MITC4 plate | `experimental_frequencies` optional |
 | demo_aircraft | free-free flexible demo aircraft (wing + tail, rigid-body modes) | - |
 | plate | trapezoidal plate FE from planform + material | `plate_*`, `thickness`, `material` |
-| nastran | MSC/NX Nastran SOL 103 `.f06` | `structure_file`, `surface1`, `bref` |
+| nastran | MSC/NX Nastran SOL 103 `.f06`, or a bulk / run deck (`.bdf` `.dat` `.nas`) whose shell FE model FLAAP solves | `structure_file`, `surface1`, `bref` |
 | ansys | ANSYS modal export (see `docs/OUTPUT_FORMAT.md`) | `structure_file`, `surface1`, `bref` |
 | openradioss | OpenRadioss starter deck (`*_0000.rad`) -> FE model -> modes | `structure_file`, `surface1`, `bref` |
 | openradioss_eig | Radioss `/EIG` modes: `anim_to_vtk` files `<run>A001.vtk ...` (folder, one file or engine listing) | `structure_file`; optional `bulk_file` (starter deck), `mode_files`, `frequency_file`, `radioss_units` |
-| calculix | CalculiX `*FREQUENCY` results: ASCII `.frd` (DISP blocks, VALUE = Hz, unit modal mass) + optional `.dat` eigenvalue table | `structure_file`; optional `frequency_file` (`.dat`), `length_scale` / `mass_scale` (ccx has no unit system) |
+| calculix | CalculiX `*FREQUENCY` results: ASCII `.frd` (DISP blocks, VALUE = Hz, unit modal mass) + optional `.dat` eigenvalue table | `structure_file`; optional `frequency_file` (`.dat`), `bulk_file` (input deck `.inp`: needed for shells/beams unless the step writes `*NODE FILE, OUTPUT=2D` - maps ccx's 3-D-expanded nodes onto the deck nodes, clamped nodes from `*BOUNDARY`), `length_scale` / `mass_scale` (ccx has no unit system) |
 | gmsh | gmsh mesher: `.geo` script (meshed with its own sizes / transfinite / Recombine), existing `.msh`, or STEP/IGES/BREP -> tri3/quad4 shells or tet4/tet10/hex8 solids -> clamped modes | `structure_file`, `thickness` (shells), material keys; `clamp_group` (physical group), `mesh_size`, `mesh_order`, `recombine`, `mesh_dim`, `mesh_algorithm`, `group_thickness`, `mesh_save` |
 | geometry / stl | STL / STEP / IGES geometry + material -> shell or tetra FE -> modes | `structure_file`, material keys |
 | legacy | original Fortran FLAAP deck folder (`LEE_input.txt`, `M_K.txt`, ...) | `structure_file` (folder) |
@@ -114,10 +148,53 @@ def _esc(t: str) -> str:
     return str(t).replace("|", "\|")
 
 
+def _cell(key: str, desc: str, route: str | None = None) -> str:
+    """Help text + choices (one plain description per value) + names defined elsewhere + config syntax."""
+    w = W.key_words(key, route)
+    parts = [_esc(desc)]
+    info = w["choice_info"]
+    if info:
+        what = "Choices" if w["choices"] else "Suggestions"
+        items = "; ".join(f"`{x['value']}` = {_esc(x['desc']).rstrip('.')}" if x["desc"] else f"`{x['value']}`" for x in info)
+        parts.append(f"{what}: {items}" + (f" ({_esc(w['choices_open'])})" if w["choices_open"] else ""))
+    if w["refers_to"]:
+        parts.append(f"The names refer to the {w['refers_to']} defined in the case.")
+    if w["auto"]:
+        parts.append(f"Left empty: {_esc(w['auto'])}.")
+    if w["syntax"]:
+        parts.append(f"Config syntax: `{_esc(w['syntax'])}`")
+    return " ".join(x if x.endswith((".", "`")) else x + "." for x in parts)
+
+
+def examples() -> str:
+    """Every shipped config by route: folder, file, mode and title (its first comment line when it has no title)."""
+    out = ["# Shipped example configs", "",
+           "> Generated by `python tools/gen_config_doc.py` from `configs/`. Do not edit by hand.", "",
+           "Run one with `python FLAAP_main.py --config configs/<route>/<example>/<file>`, or open it in Studio with "
+           "**Open case…**. The comment lines at the top of each file say what it shows and where its "
+           "numbers come from."]
+    for route in ROUTES:
+        rows = []
+        for f in (ROOT / "configs" / route).glob("*/config_*.txt"):
+            pc = parse_config(f)
+            lines = f.read_text(encoding="utf-8").splitlines()
+            first = next((x.lstrip("% ").strip() for x in lines if x.startswith("%") and x.strip("% -=")), f.stem)
+            title = pc.values.get("title") or re.sub(r"^FLAAP config\s*-\s*", "", first)
+            mode = pc.values.get("mode") or next(iter(ROUTES[route].modes))
+            n = re.search(r"\d+", f.parent.name)
+            study = ", parameter study" if pc.values.get("study_key") else ""
+            rows.append((int(n.group()) if n else 10 ** 6, f.parent.name, f.name,
+                         f"| [{f.parent.name}/{f.name}](../configs/{route}/{f.parent.name}/{f.name}) | "
+                         f"{mode}{study} | {_esc(str(title).strip().strip(chr(34)))} |"))
+        if rows:
+            out += ["", f"## `{route}`", "", "| config | mode | title |", "|---|---|---|"] + [r[-1] for r in sorted(rows)]
+    return "\n".join(out) + "\n"
+
+
 def route_section(name, spec) -> str:
     out = [f"## Route `{name}`", "", spec.description, "", "| mode | description |", "|---|---|"]
     for m, d in spec.modes.items():
-        out.append(f"| `{m}` | {d} |")
+        out.append(f"| `{m}` | {_esc(d)} |")
     req = {m: r for m, r in spec.required_by_mode.items() if r}
     if req:
         out += ["", "Required keys: " + "; ".join(f"`{m}`: {', '.join(r)}" for m, r in req.items())]
@@ -128,30 +205,37 @@ def route_section(name, spec) -> str:
         for k, (desc, typ) in grp.items():
             dv = defaults.get(k)
             dtxt = f"`{format_value(dv)}`" if dv is not None else ""
-            out.append(f"| `{k}` | {typ} | {dtxt} | {_esc(desc)} |")
+            out.append(f"| `{k}` | {typ} | {dtxt} | {_cell(k, desc, name)} |")
     return "\n".join(out) + "\n"
 
 
-def main():
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--out", help="write here instead of docs/CONFIGURATION.md")
+    args = ap.parse_args(argv)
     parts = [HEAD]
     parts.append("| pattern | values |\n|---|---|")
     for k, (_, fields) in INDEXED_PATTERNS.items():
-        parts.append(f"| `{k}N` | {fields} |")
+        parts.append(f"| `{k}N` | {_esc(fields)} |")
     parts.append("\n`hinge` is the chord fraction of the hinge line, `eta0/eta1` the span fractions "
-                 "of the control surface. Stations define load-recovery cuts (point + axis).\n")
+                 "of the control surface. Stations define load-recovery cuts (point + axis): the load is that of everything beyond the cut. Surface names after the axis limit the air load to those surfaces; the inertia is that of every grid beyond the cut.\n")
     parts.append("## Keys common to every route\n\n| key | type | default | description |\n|---|---|---|---|")
     for k, (desc, typ) in COMMON_KEYS.items():
         dv = BASE_DEFAULTS.get(k)
         dtxt = f"`{format_value(dv)}`" if dv is not None else ""
-        parts.append(f"| `{k}` | {typ} | {dtxt} | {_esc(desc)} |")
+        parts.append(f"| `{k}` | {typ} | {dtxt} | {_cell(k, desc)} |")
     parts.append("\nResults are written as key-value text files (`results.txt`, `modes.txt`, `flutter_*.txt`, ...); "
                  "see [OUTPUT_FORMAT.md](OUTPUT_FORMAT.md). `output_json true` also writes the JSON versions.\n")
     for name, spec in ROUTES.items():
         parts.append(route_section(name, spec))
-    path = ROOT / "docs" / "CONFIGURATION.md"
-    path.parent.mkdir(exist_ok=True)
+    path = Path(args.out) if args.out else ROOT / "docs" / "CONFIGURATION.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(parts), encoding="utf-8")
     print("wrote", path)
+    if not args.out:
+        path = ROOT / "docs" / "EXAMPLES.md"
+        path.write_text(examples(), encoding="utf-8")
+        print("wrote", path)
 
 
 if __name__ == "__main__":

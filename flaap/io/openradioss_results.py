@@ -100,10 +100,10 @@ from __future__ import annotations
 import glob
 import os
 import re
-import warnings
 
 import numpy as np
 
+from ..notices import warn
 from ..structures.modal import ModalModel
 from .openradioss import (UNIT_LENGTH, UNIT_MASS, UNIT_TIME, RadiossDeck, _bc_dofs, _unit,
                           radioss_mesh, read_radioss)
@@ -152,7 +152,7 @@ def read_radioss_vtk(path: str) -> dict:
         i += 1
         if kw == "DATASET":
             if tok[i].upper() != "UNSTRUCTURED_GRID":
-                warnings.warn(f"{path}: DATASET {tok[i]} (UNSTRUCTURED_GRID expected)")
+                warn(f"{path}: DATASET {tok[i]} (UNSTRUCTURED_GRID expected)")
             i += 1
         elif kw == "FIELD":
             nf = int(tok[i + 1])
@@ -239,7 +239,7 @@ def read_radioss_vtk(path: str) -> dict:
     if out["points"] is None:
         raise ValueError(f"{path}: no POINTS section")
     if out["node_ids"] is None:
-        warnings.warn(f"{path}: no NODE_ID scalars; point index + 1 used as node id")
+        warn(f"{path}: no NODE_ID scalars; point index + 1 used as node id")
         out["node_ids"] = np.arange(1, out["points"].shape[0] + 1)
     return out
 
@@ -424,7 +424,7 @@ def read_radioss_eigen(source=None, vtk_files=None, deck=None, units=None, *, li
         try:
             lst = read_radioss_frequencies(os.fspath(listing))
         except ValueError as e:
-            warnings.warn(f"listing ignored: {e}")
+            warn(f"The frequency file {os.path.basename(os.fspath(listing))} is not used: {e}")
     fr_override = None if frequencies is None else np.atleast_1d(np.asarray(frequencies, float))
 
     modes = []                               # (label, f_hz, data)
@@ -470,7 +470,7 @@ def read_radioss_eigen(source=None, vtk_files=None, deck=None, units=None, *, li
         if deck is not None and c == 0:
             miss = ids.size - np.unique(rows[ok]).size
             if miss:
-                warnings.warn(f"{miss} deck nodes have no mode data (zero shapes)")
+                warn(f"{miss} nodes of the deck have no mode shape in the result file; they are taken as not moving")
         sh[rows[ok], :3, c] = U[ok] * sl
         if R is not None:
             sh[rows[ok], 3:, c] = R[ok]
@@ -485,7 +485,7 @@ def read_radioss_eigen(source=None, vtk_files=None, deck=None, units=None, *, li
             fixed, _ = _bc_dofs(deck, mesh)
             fe = build_fe_model(mesh, fixed=fixed)
         except (KeyError, ValueError, NotImplementedError) as e:
-            warnings.warn(f"starter deck FE model not built ({e}); no deck mass matrix")
+            warn(f"No finite-element model could be built from the deck ({e}); the mass of the deck is not used")
     if not have_rot:
         if rotations == "auto" and mesh is not None:
             from ..structures.solid import rotations_from_translations
@@ -500,7 +500,7 @@ def read_radioss_eigen(source=None, vtk_files=None, deck=None, units=None, *, li
                 rot = rotations_from_translations(mesh.nodes, mesh.conns(), sh[:, :3, :], solid)
                 sh[solid, 3:, :] = rot[solid]
             if shell.any():
-                warnings.warn("no 'Rotational_DOF' in the mode files: shell-node rotations set to zero "
+                warn("no 'Rotational_DOF' in the mode files: shell-node rotations set to zero "
                               "(add /ANIM/VECT/DROT to the engine input)")
         elif rotations not in ("auto", "zero"):
             raise ValueError("rotations must be 'auto' or 'zero'")

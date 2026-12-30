@@ -1,0 +1,12 @@
+% FLAAP config - structure-only static solution of a Nastran deck with element stresses
+% spar_static.bdf: cantilever aluminium spar, SUBCASE 1 = 500 N tip load + 1 g (LOAD 10), SUBCASE 2 = tip load only.
+% Hand check of SUBCASE 2: tip deflection P L^3 / (3 E I2) = 0.16931 m, root stress P L c / I2 = 133.3 MPa.
+% CoFE / MSC Nastran SOL 101 comparison of the same path: validation/research/benchmark_search_2026-12-22/7_static_stress/COMPARE.md
+model              modal
+mode               static
+title              Cantilever spar - static solution of the deck loads
+structure          nastran
+structure_file     spar_static.bdf
+units              si
+subcase            1               # the SUBCASE whose LOAD and SPC are solved
+output_dir         ../../../output/modal_static_stress_spar

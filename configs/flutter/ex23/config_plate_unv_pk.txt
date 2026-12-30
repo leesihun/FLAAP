@@ -1,0 +1,18 @@
+% FLAAP config - PK flutter of the swept plate with its modes imported from a universal file
+% Same case as configs/flutter/ex4/config_plate_pk.txt, but the 6 modes come from examples/unv/plate_mm.unv
+% (written by FLAAP from the ex4 plate in mm-tonne-s, 6 significant digits) instead of the built-in FE model.
+% surface1 is the ex4 plate planform, so the two runs differ only by the import (units, rounding).
+model             flutter
+mode              pk
+title             Swept aluminium plate - PK flutter with modes from a universal file
+structure         unv
+structure_file    ../../../examples/unv/plate_mm.unv
+symmetry          symmetric    # half model: mirror image about y = 0
+surface1          plate, 0.0, 0.0, 0.0, 0.50, 0.35, 1.00, 0.0, 0.30, 8, 12
+nmodes            6
+mach              0.0
+kmax              1.5
+nk                16
+density           1.225
+velocities        10, 120, 111
+output_dir        ../../../output/flutter_plate_unv_pk

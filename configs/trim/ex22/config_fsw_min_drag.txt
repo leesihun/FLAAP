@@ -1,0 +1,36 @@
+% FLAAP config - 1 g level flight with one control more than the balance needs: the trim with the least drag.
+% The airplane of MSC Nastran example HA144E (forward-swept wing and canard), M 0.9, q = 40 psf, NZ = 1, pitch rate 0.
+% Incidence, canard (ELEV) and outboard flap (AILERON, positive trailing edge up) are free, two equations balance them.
+% Of all balanced states the one is taken with the smallest sum of
+%     pressure drag coefficient (pressures times surface slopes, no leading-edge suction)
+%   + (stress / 8.7415e6 Pa)^2 at the points SA1 and SB1 of bar 110 (wing root)
+% inside the control limits and with a flap hinge moment of at most 900 ft lbf (1220.2 N m).
+% Other code: ZAERO 9.2 Applications Manual Vol. 1, case 3 of section 4 (TRIMOBJ, TRIMFNC, TRIMCON), flexible airplane,
+% Table 4.8 and listing 4.6, pp. 4-37 to 4-45: ALPHA 14.17 deg, CANARD 17.03 deg, flap 15.0 deg (its limit), drag term
+% 0.3566, stress terms 0.7412 and 0.2571, objective 1.3549.  FLAAP gives 13.93, 19.37 and 15.0 deg, 0.3732, 0.7560 and
+% 0.2619, objective 1.3911.  The canard differs as in the linked case (config_fsw_flap_linked.txt).
+model             trim
+mode              static
+title             Forward-swept wing in level flight: least drag and root stress
+symmetry          symmetric
+spc_set           2
+rigid_body_axes   plunge, pitch
+nz                1
+trim_free         alpha, ELEV, AILERON
+trim_fixed        pitch_rate, 0
+trim_objective    pressure_drag
+trim_load_weights element110.sa1, 8.7415e6, element110.sb1, 8.7415e6
+control_limits    alpha, -50, 50, ELEV, -40, 40, AILERON, -15, 15
+trim_constraints  AILERON.hinge, -1220.2, 1220.2
+element_stress    true
+structure         nastran
+structure_file    fsw_half.bdf
+units             ft_slug_s
+aero_deck         fsw_half.bdf
+rigid_modes       true
+mach              0.9
+density           0.0408333333      # q = 1915.2 Pa = 40 psf
+velocity          306.27801
+station1          root, 9.144, 0, 0, 0, 1, 0, caero1100
+plots             false
+output_dir        ../../../output/trim_fsw_min_drag

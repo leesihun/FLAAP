@@ -1,0 +1,20 @@
+% Rigid aircraft in a 1-cos gust: only the rigid-body motions of the free aircraft are kept (modes_select)
+% With plunge alone the peak load factor is that of Pratt's gust formula (14 CFR 23.341, gradient 12.5 chords):
+% 2.57 g here, 2.55 g from the formula with the same mass and lift slope. Add 2 for pitch, or remove the line
+% for the flexible aircraft.
+title           Rigid aircraft in a vertical gust (plunge only)
+
+model           gust
+mode            discrete
+structure       demo_aircraft
+modes_select    1                 # modes in modes.txt: 1 plunge, 2 pitch, 3... bending / torsion
+
+mach            0.0
+velocity        80
+density         1.225
+
+gust_velocity   10
+fg              1
+gust_gradients  22.86, 22.86, 1   # 12.5 chords of 1.8288 m
+gust_refine     0
+output_dir      ../../../output/gust_rigid_aircraft

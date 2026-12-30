@@ -74,7 +74,7 @@ def _stretch(p: np.ndarray, beta: float) -> np.ndarray:
 def steady_aic(mesh: AeroMesh, mach: float = 0.0,
                receivers: np.ndarray | None = None,
                normals: np.ndarray | None = None) -> np.ndarray:
-    """Steady normalwash AIC ``D0`` (Nr x Ns), symmetry included."""
+    """Steady normalwash AIC ``D0`` (Nr x Ns), with the images of the symmetry and ground planes."""
     if mach >= 1.0:
         raise ValueError("VLM/DLM are subsonic methods (M < 1)")
     beta = np.sqrt(1.0 - mach ** 2)
@@ -88,9 +88,8 @@ def steady_aic(mesh: AeroMesh, mach: float = 0.0,
         return 0.5 * m.chord[None, :] * np.einsum("rk,rsk->rs", nrm, v)
 
     D = block(mesh)
-    if mesh.symmetry in ("symmetric", "antisymmetric"):
-        Di = block(mesh.image())
-        D = D + Di if mesh.symmetry == "symmetric" else D - Di
+    for im, f in mesh.images():                            # symmetry plane, ground plane
+        D = D + f * block(im)
     return D
 
 
@@ -100,10 +99,8 @@ def induced_velocity_matrix(mesh: AeroMesh, points: np.ndarray, mach: float = 0.
     P = _stretch(points, beta)
     v = horseshoe_velocity(P, _stretch(mesh.A, beta), _stretch(mesh.B, beta))
     v = v * 0.5 * mesh.chord[None, :, None]
-    if mesh.symmetry in ("symmetric", "antisymmetric"):
-        im = mesh.image()
+    for im, f in mesh.images():
         vi = horseshoe_velocity(P, _stretch(im.A, beta), _stretch(im.B, beta))
-        vi = vi * 0.5 * im.chord[None, :, None]
-        v = v + vi if mesh.symmetry == "symmetric" else v - vi
+        v = v + f * vi * 0.5 * im.chord[None, :, None]
     v[..., 0] /= beta
     return v

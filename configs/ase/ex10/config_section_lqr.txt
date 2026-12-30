@@ -1,0 +1,13 @@
+model               ase
+mode                synthesis
+title               Typical section - LQR flutter suppression design
+structure           section
+actuator_frequency  15.0
+actuator_damping    0.7
+sensors             pitch, pitch_rate, plunge, plunge_rate
+synthesis_method    lqr
+synthesis_q         100, 0.1, 100, 0.1
+synthesis_r         100
+velocity            12.0
+velocities          1.0, 25.0, 97
+output_dir          ../../../output/ase_section_lqr

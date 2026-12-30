@@ -1,0 +1,30 @@
+% FLAAP config - plate T-tail: fin in the x-z plane + tailplane on its tip - DLM PK flutter
+% ttail.bdf: aluminium CQUAD4 plates solved by FLAAP (fin 0.6 x 1.0 m, t 4 mm, clamped at z = 0; tailplane
+% 0.4 x 1.6 m at z = 1.0, t 3 mm, sharing the fin tip grids).  The aero boxes lie in two planes (fin 90 deg,
+% tailplane 0 deg), so one planar spline over all nodes cannot be used: without spline_scope the builder splines
+% each surface on the nodes of its own panel (notice CFG-SPLINE-001); config_ttail_volume.txt uses the 3-D
+% volume spline instead.  Flutter (run of this file): 21.92 m/s, 2.719 Hz (mode 2); volume spline 21.71 m/s,
+% 2.722 Hz.  The former single global planar spline (no longer allowed: spline_scope global now stops with
+% CFG-SPLINE-002) gave 24.73 m/s, 2.722 Hz, i.e. +13 %, because every fin box got the field of the fin nodes
+% at its own x regardless of height.  No experiment or independent analysis of this model exists: consistency
+% check only.
+model        flutter
+mode         pk
+title        Plate T-tail - DLM PK flutter (one planar spline per surface)
+structure      nastran
+structure_file ttail.bdf
+units          si
+nmodes       8
+damping      0.0
+symmetry     none
+%            name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1     fin,  0.0,  0.0, 0.0, 0.6, 0.0, 0.0, 1.0, 0.6, 10, 10
+surface2     tail, 0.2, -0.8, 1.0, 0.4, 0.2, 0.8, 1.0, 0.4, 7, 16
+bref         0.25
+mach         0.0
+aero_method  dlm
+kmax         2.0
+nk           12
+density      1.225
+velocities   5, 120, 231      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_ttail_pk

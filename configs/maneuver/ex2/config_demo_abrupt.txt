@@ -7,4 +7,7 @@ velocity       100.0
 density        1.225
 amplitude_deg  1.0
 t_end          4.0
+nlag           8                    # aerodynamic lag terms of the rational-function approximation (default 4)
+kmax           1.0                  # largest reduced frequency of the GAF table (default 2.0); with the defaults
+%                                     summary.rfa_fit_error is 0.24 for this aircraft (see maneuver/ex1)
 output_dir     ../../../output/maneuver_demo_abrupt

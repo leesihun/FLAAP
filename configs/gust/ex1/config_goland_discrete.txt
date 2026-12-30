@@ -3,6 +3,7 @@ model           gust
 mode            discrete
 title           Goland wing - 1-cos gust envelope
 structure       goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
 nmodes          4
 damping         0.02
 mach            0.0

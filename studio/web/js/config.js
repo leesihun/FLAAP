@@ -3,8 +3,8 @@
 // Model state:
 //   { header: ['% ...'], values: {key: raw}, comments: {key: '# ...'},
 //     surfaces: [{name, rle:[x,y,z], rc, tle:[x,y,z], tc, nchord, nspan}],
-//     controls: [{name, surface, hinge, eta0, eta1}],
-//     stations: [{name, p:[x,y,z], a:[x,y,z]}] }
+//     controls: [{name, surface, hinge, eta0, eta1, extra?: [gain] [antisym]}],
+//     stations: [{name, p:[x,y,z], a:[x,y,z], on:[surface name prefix, ...]}] }
 
 const RX = { surface: /^surface(\d+)$/, control: /^control(\d+)$/, station: /^station(\d+)$/ };
 const FIRST = ['model', 'mode', 'title'];
@@ -59,7 +59,8 @@ export function parseConfig(text) {
       if (!mm) continue;
       const p = splitList(raw);
       const n = { surface: 11, control: 5, station: 7 }[kind];
-      if (p.length !== n) { errors.push({ line: ln, msg: `${key} needs ${n} values` }); break; }
+      const nMax = { surface: n, control: 7, station: Infinity }[kind];     // controlN: [, gain] [, antisym]; stationN: [, surface name, ...]
+      if (p.length < n || p.length > nMax) { errors.push({ line: ln, msg: `${key} needs ${n === nMax ? n : nMax === Infinity ? `at least ${n}` : `${n} to ${nMax}`} values` }); break; }
       let item;
       if (kind === 'surface') {
         item = { name: p[0], rle: [num(p[1], 0), num(p[2], 0), num(p[3], 0)], rc: num(p[4], 1),
@@ -67,8 +68,10 @@ export function parseConfig(text) {
           nspan: Math.round(num(p[10], 10)) };
       } else if (kind === 'control') {
         item = { name: p[0], surface: p[1], hinge: num(p[2], 0.75), eta0: num(p[3], 0), eta1: num(p[4], 1) };
+        if (p.length > 5) item.extra = p.slice(5);         // gain / antisym, written back unchanged
       } else {
         item = { name: p[0], p: [num(p[1], 0), num(p[2], 0), num(p[3], 0)], a: [num(p[4], 0), num(p[5], 1), num(p[6], 0)] };
+        if (p.length > 7) item.on = p.slice(7);           // only the boxes of these surfaces count
       }
       if (comment) item.comment = comment;
       idx[kind].push([Number(mm[1]), item]);
@@ -87,20 +90,22 @@ export function parseConfig(text) {
 }
 
 /** Generate config text from the editor model. */
+const JIG_KEY = /^(incidence|twist|airfoil|twist_axis)\d+$/;
 export function generateConfig(m) {
   const keys = [...FIRST.filter((k) => k in m.values), ...Object.keys(m.values).filter((k) => !FIRST.includes(k))];
-  const rows = [];
+  const rows = [], jig = [];
   for (const k of keys) {
     const v = m.values[k];
     if (v === undefined || v === null || String(v).trim() === '') continue;
-    rows.push([k, String(v).trim(), m.comments[k]]);
+    (JIG_KEY.test(k) ? jig : rows).push([k, String(v).trim(), m.comments[k]]);
   }
   m.surfaces.forEach((s, i) => rows.push([`surface${i + 1}`,
     [s.name, ...s.rle.map(fnum), fnum(s.rc), ...s.tle.map(fnum), fnum(s.tc), s.nchord, s.nspan].join(', '), s.comment]));
+  rows.push(...jig);                          // incidenceN / twistN / airfoilN / twist_axisN after the surfaces they name
   m.controls.forEach((c, i) => rows.push([`control${i + 1}`,
-    [c.name, c.surface, fnum(c.hinge), fnum(c.eta0), fnum(c.eta1)].join(', '), c.comment]));
+    [c.name, c.surface, fnum(c.hinge), fnum(c.eta0), fnum(c.eta1), ...(c.extra || [])].join(', '), c.comment]));
   m.stations.forEach((s, i) => rows.push([`station${i + 1}`,
-    [s.name, ...s.p.map(fnum), ...s.a.map(fnum)].join(', '), s.comment]));
+    [s.name, ...s.p.map(fnum), ...s.a.map(fnum), ...(s.on || [])].join(', '), s.comment]));
   const w = Math.max(13, ...rows.map((r) => r[0].length + 2));
   const lines = [...m.header];
   for (const [k, v, c] of rows) {
@@ -138,6 +143,45 @@ export function pfPoint(s, eta, xi) {
   return [le[0] + xi * ch, le[1], le[2]];
 }
 
+// ---- planform dimensions (what a designer types: span, chords, sweep) ----
+const _r6 = (v) => Math.round(v * 1e6) / 1e6;
+/** An angle as shown everywhere in the editor: to 0.01 deg (the stored coordinates keep full precision). */
+export const fdeg = (v) => fnum(Math.round(v * 100) / 100);
+/** A fin: root and tip leading edge above each other, so its span runs along z. */
+export const pfVertical = (s) => Math.abs(s.tle[1] - s.rle[1]) < 1e-9 && Math.abs((s.tle[2] || 0) - (s.rle[2] || 0)) > 1e-9;
+/** span (projected on y; along z for a fin), root/tip chord, leading-edge sweep in the plan view (side view for a fin) [deg],
+ *  dihedral [deg], taper ratio of a planform {rle, rc, tle, tc}. */
+export function pfDims(s) {
+  if (pfVertical(s)) {
+    const h = s.tle[2] - s.rle[2];
+    return { span: h, rc: s.rc, tc: s.tc, sweep: Math.atan2(s.tle[0] - s.rle[0], Math.abs(h)) * 180 / Math.PI,
+      dih: h > 0 ? 90 : -90, taper: s.rc > 0 ? s.tc / s.rc : 0 };
+  }
+  const span = s.tle[1] - s.rle[1];
+  const sweep = span !== 0 ? Math.atan2(s.tle[0] - s.rle[0], Math.abs(span)) * 180 / Math.PI : 0;
+  const dih = span !== 0 ? Math.atan2(s.tle[2] - s.rle[2], Math.abs(span)) * 180 / Math.PI : 0;
+  return { span, rc: s.rc, tc: s.tc, sweep, dih, taper: s.rc > 0 ? s.tc / s.rc : 0 };
+}
+/** Change one dimension in place. 'span' moves the tip, 'sweep' slides the tip section along x, chords keep their leading edge. */
+export function pfApplyDim(s, key, v) {
+  if (!Number.isFinite(v)) return false;
+  const ax = pfVertical(s) ? 2 : 1, span = Math.abs(s.tle[ax] - s.rle[ax]);
+  // the tip stays on its side: a left wing stays a left wing, a ventral fin stays below
+  if (key === 'span') { if (v <= 0) return false; s.tle[ax] = _r6(s.rle[ax] + (s.tle[ax] < s.rle[ax] ? -v : v)); }
+  else if (key === 'rc') { if (v <= 0) return false; s.rc = _r6(v); }
+  else if (key === 'tc') { if (v <= 0) return false; s.tc = _r6(v); }
+  else if (key === 'taper') { if (v <= 0) return false; s.tc = _r6(s.rc * v); }
+  else if (key === 'sweep') {
+    if (Math.abs(v) >= 89) return false;
+    s.tle[0] = _r6(s.rle[0] + span * Math.tan(v * Math.PI / 180));
+  } else if (key === 'dih') {
+    // dihedral raises (or lowers) the tip; the span along y and the plan-view sweep stay
+    if (Math.abs(v) >= 89 || ax === 2) return false;
+    s.tle[2] = _r6(s.rle[2] + span * Math.tan(v * Math.PI / 180));
+  } else return false;
+  return true;
+}
+
 export function pfDerived(s) {
   const span = Math.hypot(s.tle[1] - s.rle[1], s.tle[2] - s.rle[2]);
   const area = 0.5 * (s.rc + s.tc) * span;
@@ -148,21 +192,32 @@ export function pfDerived(s) {
   const taper = s.rc > 0 ? s.tc / s.rc : 0;
   const ar = area > 0 ? span * span / area : 0;
   const mac = (2 / 3) * s.rc * (1 + taper + taper * taper) / (1 + taper || 1);
-  return { span, area, sweepLE, sweepQC, dihedral, taper, ar, mac, boxes: s.nchord * s.nspan };
+  return { span, area, sweepLE, sweepQC, dihedral, taper, ar, mac, boxes: s.nchord * pfSpan(s) };
 }
 
 /** Box indices that belong to a control (same rule as flaap.geometry.build_mesh, linear spacing). */
+/** Box-edge fractions: explicit spacing (s.cs chordwise, s.ss spanwise; n+1 values 0..1) when it matches n, else uniform. */
+export const pfXi = (s, i) => (Array.isArray(s.cs) && s.cs.length === s.nchord + 1 ? s.cs[i] : i / s.nchord);
+// s.ssFor: the box count the edges were built for (align_wakes may use a few boxes more or fewer than that)
+const builtSpan = (s) => (Array.isArray(s.ss) && (s.ssFor ?? s.ss.length - 1) === s.nspan ? s.ss : null);
+export const pfSpan = (s) => (builtSpan(s) ? s.ss.length - 1 : s.nspan);
+export const pfEta = (s, j) => (builtSpan(s) ? s.ss[j] : j / s.nspan);
+
 export function controlBoxes(s, c) {
   const out = [];
-  for (let j = 0; j < s.nspan; j++) {
-    const etaC = (j + 0.5) / s.nspan;
+  for (let j = 0; j < pfSpan(s); j++) {
+    const etaC = 0.5 * (pfEta(s, j) + pfEta(s, j + 1));
     if (etaC < c.eta0 - 1e-9 || etaC > c.eta1 + 1e-9) continue;
-    for (let i = 0; i < s.nchord; i++) if ((i + 0.5) / s.nchord > c.hinge) out.push([j, i]);
+    for (let i = 0; i < s.nchord; i++) if (0.5 * (pfXi(s, i) + pfXi(s, i + 1)) > c.hinge) out.push([j, i]);
   }
   return out;
 }
 
-export const isIndexedKey = (k) => Object.values(RX).some((rx) => rx.test(k));
+/** surfaceN / controlN / stationN: parsed into the model's lists. */
+export const isListKey = (k) => Object.values(RX).some((rx) => rx.test(k));
+/** Any indexed key: the lists above plus the transient field=value rows loadN / storeN (edited in their own
+ *  row editor, never as a plain text field). */
+export const isIndexedKey = (k) => isListKey(k) || /^(load|store)\d+$/.test(k);
 
 // ----------------------------------------------------------------- structure orientation
 // Mirrors flaap/structures/transform.py: struct_mirror (x|y|z), struct_rotate (axis, deg, ...),

@@ -1,0 +1,36 @@
+% FLAAP config - over-determined static trim: two redundant aileron pairs (outboard and inboard) for a
+% prescribed steady roll rate of a free-flying flexible plate wing.  Two equations (Fz, Mx) and three free
+% variables (alpha, ail_out, ail_in): FLAAP returns the minimum weighted deflection sum w x^2 (x in deg)
+% subject to the trim equations and the control limits.  The outboard aileron is limited to +-1.5 deg, so it
+% ends on its limit and the inboard pair supplies the rest (active_limits in results.txt).
+model        trim
+mode         static
+title        Plate wing - roll trim with redundant ailerons and limits
+structure    plate
+symmetry     none
+clamp        none
+plate_root_le     0.0, -1.0, 0.0
+plate_root_chord  0.40
+plate_tip_le      0.0, 1.0, 0.0
+plate_tip_chord   0.40
+plate_nchord 6
+plate_nspan  20
+thickness    0.003
+nmodes       8
+rigid_body_axes  plunge, roll
+surface1     wing_l, 0.0, -1.0, 0.0, 0.40, 0.0, 0.0, 0.0, 0.40, 8, 10
+surface2     wing_r, 0.0, 0.0, 0.0, 0.40, 0.0, 1.0, 0.0, 0.40, 8, 10
+control1     ail_out, wing_r, 0.75, 0.6, 0.95
+control2     ail_out, wing_l, 0.75, 0.05, 0.4, 1.0, antisym
+control3     ail_in, wing_r, 0.75, 0.1, 0.5
+control4     ail_in, wing_l, 0.75, 0.5, 0.9, 1.0, antisym
+trim_free    alpha, ail_out, ail_in
+trim_fixed   roll_rate, 30.0                        # p = 30 deg/s, right wing down
+control_limits  ail_out, -1.5, 1.5, ail_in, -10, 10  # [deg]
+trim_weights    ail_out, 1.0, ail_in, 1.0           # objective weights on (deg)^2
+nz           1.0
+velocity     25.0
+density      1.225
+mach         0.0
+span_stations 8
+output_dir   ../../../output/trim_plate_redundant

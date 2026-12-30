@@ -1,0 +1,20 @@
+% FLAAP config - 1-g trim of the demo flexible aircraft with a fuselage body (ZONA6-type wing-body, k = 0)
+% body1 is a fixed ogive fuselage of 3-D source panels around the wing root and the tail; the trim parameter
+% alpha (and pitch_rate) acts on the lifting surfaces and on the body, so the fuselage lift, its destabilising
+% moment and the carry-through boxes enter the trim.  The trimmed body force is in summary body_loads.
+% Compare: the same case without body1 (aero_method dlm): alpha 0.941 deg, elevator -0.501 deg.
+model        trim
+mode         static
+title        Demo aircraft + fuselage - 1 g trim (zona6)
+structure    demo_aircraft
+nmodes       4
+aero_method  zona6
+body1        fuselage, -2.5, 0.0, 0.0, 10.0, 0.5, ogive    # name, x_nose, y, z, length, radius, shape
+body_n_axial 24
+body_n_circ  12
+trim_free    alpha, elevator
+velocity     100.0
+density      1.225
+mach         0.0
+nz           1.0
+output_dir   ../../../output/trim_demo_wingbody

@@ -1,0 +1,25 @@
+% FLAAP config - frequency response to a harmonic control-surface rotation (the aerodynamic part is the control
+% column of the tabulated GAFs, the inertial part the control mass about its hinge): 1 deg flap rotation of the
+% Goland wing at 100 m/s, root loads and tip displacement against frequency.
+model               transient
+mode                frequency
+title               Goland + flap - frequency response to a 1 deg harmonic flap rotation at 100 m/s
+structure           goland
+symmetry            symmetric
+nmodes              4
+damping             0.02
+nchord              8
+nspan               12
+kmax                2.0
+nk                  17
+mach                0.0
+density             1.225
+velocity            100.0
+frequency_range     0.5, 30.0, 0.25
+control1            flap, goland, 0.75, 0.5, 0.8333
+hinge_static_moment 0.6689          # control inertia about the hinge (acceleration of the flap loads the wing)
+hinge_inertia       0.2548
+load1               control=flap amp=1.0 phase=0 name=flap_rotation     # amp in degrees
+response_nodes      21
+station1            root, 0.0, 0.01, 0.0, 0.0, 1.0, 0.0
+output_dir          ../../../output/transient_goland_flap_frequency

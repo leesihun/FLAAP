@@ -1,0 +1,28 @@
+% FLAAP config - AGARD 445.6 at M 0.954: DLM with an unsteady (frequency-dependent) AIC correction to FLAAP's
+% TSD harmonic solution, PK flutter
+% As flutter ex31, but aic_correction_unsteady linear: the target is the TSD time-linearised response to a
+% harmonic unit pitch about x = 0 (65A004 thickness mean flow) at the reduced frequencies aic_correction_k_list,
+% complex sectional cl and cm on the TSD span stations.  Complex box factors W(k_i) are fitted at each k_i
+% (minimum change, as the steady fit), linear in k between them and held beyond the last one.  This is
+% FLAAP's own generalisation of the Giesing, Kalman & Rodden (1976) steady factors (real factors cannot move
+% the phase).  aic_correction.txt lists W(k) per box and the DLM / target / corrected CL per k.
+% Experiment (Yates 1987, NASA TM-100492 Table II): V_f 307.4 m/s, FSI 0.3059 (density from tsd ex2).
+model          flutter
+mode           pk
+title          AGARD 445.6 - M 0.954 - DLM corrected to TSD harmonic, W(k), PK
+structure      agard445
+symmetry       symmetric    # half model: mirror image about y = 0 (TSD needs it)
+experimental_frequencies  true
+nmodes         4
+mach           0.954
+nchord         8
+nspan          10
+k_list         0.0001, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.9
+aic_correction           pressure
+aic_correction_source    tsd
+aic_correction_thickness naca65a004
+aic_correction_unsteady  linear
+aic_correction_k_list    0.0, 0.05, 0.1, 0.2, 0.4
+density        0.05802
+velocities     150, 450, 121
+output_dir     ../../../output/flutter_agard_M0954_aic_tsd_unsteady

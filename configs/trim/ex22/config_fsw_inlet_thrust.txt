@@ -1,0 +1,36 @@
+% FLAAP config - level flight of a jet airplane with a fuselage: air through the engine inlet, drag of the blunt base.
+% The airplane of MSC Nastran example HA144E (forward-swept wing and canard) as in config_fsw_thrust_level.txt, with a
+% fuselage added here (body1, body_sections1: not part of the Nastran example), at sea level.
+% body_flow1: air enters 3 m behind the nose through 0.3 m2 (80 % of the air ahead of the inlet goes in) and leaves at the
+% rear end.  This air turns with the fuselage: lift 2 x 0.8 x 0.3 m2 x alpha x q at the inlet.  base_cp: pressure on the
+% part of the rear end that the exhaust leaves free; its drag is in the equation thrust = drag.
+model            trim
+mode             static
+title            Forward-swept wing with fuselage, engine inlet and base drag: thrust against drag
+symmetry         symmetric
+spc_set          3
+rigid_body_axes  plunge, pitch, surge
+nz               1
+nx               0
+trim_drag        induced
+trim_free        alpha, ELEV, thrust
+trim_fixed       pitch_rate, 0, AILERON, 0
+aero_derivative1 variable=zero, drag=0.01
+applied_force1   name=thrust node=90 dir=-0.99939,0,0.034899 amp=1000
+structure        nastran
+structure_file   fsw_half.bdf
+units            ft_slug_s
+aero_deck        fsw_half.bdf
+rigid_modes      true
+aero_method      zona6
+body1            fuselage, -1.5, 0, 0, 13.8, 0.762      # name, x_nose, y, z, length, radius [m] (radius = first span strip of the wing)
+body_sections1   profile, 0, 0, 0.5, 0.25, 1, 0.44, 1.5, 0.57, 2, 0.66, 2.5, 0.72, 3, 0.762, 13.8, 0.762   # x from the nose, radius
+body_flow1       inlet=0.8, area=0.3, x=3.0, exit=13.8, base_cp=-0.15
+body_wake        tube
+body_n_axial     24
+body_n_circ      12
+mach             0.9
+density          1.225
+velocity         306.27801          # M 0.9 at sea level, q = 57.5 kPa
+plots            false
+output_dir       ../../../output/trim_fsw_inlet_thrust

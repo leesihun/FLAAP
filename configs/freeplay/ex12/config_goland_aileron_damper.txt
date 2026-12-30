@@ -1,0 +1,27 @@
+% FLAAP config - aileron hinge of the Goland wing with freeplay and a hydraulic damper
+% The case of ex5 with c2= on the element: a damper moment c2 v |v| (v = hinge rate), as of oil pushed through an orifice,
+% in parallel with the freeplay.  c= would add a viscous part.  The equivalent viscous damping of a motion of amplitude A
+% is 8 / (3 pi) c2 omega A, so the damper hardly acts on small motions and limits large ones.
+% Result: limit cycles over the speed by harmonic balance (the force depends on the rate, so the classical describing
+% function does not apply), and a time-marching check at tm_velocities.
+model            freeplay
+mode             describing_function
+title            Goland wing - aileron hinge with freeplay and a hydraulic damper
+structure        goland
+symmetry         symmetric
+nmodes           4
+damping          0.0
+mach             0.0
+nchord           10
+nspan            10
+control1         aileron, goland, 0.75, 0.5, 0.8333
+hinge_dof        aileron
+hinge_frequency  10.0         # nominal hinge frequency [Hz] (K_nom inside the model)
+control_mass     3.7          # [kg] modelled half
+nonlinear1       freeplay control=aileron gap=0.5 c2=2.0       # half-gap [deg], quadratic damping [N m s^2/rad^2]
+density          1.225
+velocities       30, 70, 41
+tm_velocities    50, 60
+t_end            10.0
+scan_velocities  5, 260, 131  # speed range of the V_f(stiffness) scan
+output_dir       ../../../output/freeplay_goland_damper

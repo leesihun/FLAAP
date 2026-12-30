@@ -1,0 +1,29 @@
+% FLAAP config - flutter with a changed mass: the generalized mass matrix replaces the masses of the modal run
+% The wing of configs/flutter/ex36 with 0.5 kg of the 1.5 kg tip tank burnt, without a new modal run: tank_modes.pch holds the
+% modes with the full tank, fuel_burnt_smhh.op4 the generalized mass matrix with the lighter tank (SMHH = 1 - phi^T dm phi).
+% The matrix couples the modes; FLAAP solves it for the new modes. A file may also hold SKHH (stiffness: an added spring) and
+% SBHH (dampers).
+model        flutter
+mode         pk
+title        Plate wing + tip tank, fuel burnt - flutter with a generalized mass matrix
+structure      nastran_pch
+structure_file ../../gust/ex10/tank_modes.pch
+bulk_file      ../ex36/wing_tiptank.bdf
+modal_mass     unit
+modal_matrices_file fuel_burnt_smhh.op4
+units          si
+nmodes       6
+damping      0.0
+symmetry     symmetric
+surface1     wing, 0.0, 0.0, 0.0, 0.5, 0.0, 1.5, 0.0, 0.5, 10, 20
+bref         0.25
+mach         0.0
+aero_method  zona6
+body1        tiptank, -0.2, 1.5, 0.0, 0.9, 0.06, ellipsoid, nearest   # name, x_nose, y, z, length, radius, shape, attach
+body_n_axial 24
+body_n_circ  12
+kmax         2.0
+nk           12
+density      1.225
+velocities   5, 80, 151      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_wing_tiptank_fuel_burnt

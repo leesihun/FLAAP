@@ -1,0 +1,33 @@
+% FLAAP config - store ejection while the pilot moves a control surface: the store of transient/ex2 leaves at
+% t = 0.05 s; the flap is pulsed 8 deg trailing edge up from t = 0 to 0.15 s, through its actuator.  The largest
+% wing-root bending moment is 100.4 kN m instead of the 113.8 kN m of transient/ex2, which has no flap.
+model           transient
+mode            eject
+title           Goland wing - store ejection with a flap pulse at 100 m/s
+structure       goland
+symmetry        symmetric
+nmodes          12
+damping         0.02
+mach            0.0
+kmax            2.0
+nk              20
+nlag            4
+velocity        100.0
+altitude        0.0
+control1            flap, goland, 0.75, 0.5, 0.8333
+hinge_static_moment 0.6689           # control inertia about the hinge (the moving flap loads the wing)
+store_node      11           # pylon node at mid-span (y = 3.048 m)
+store_mass      250.0
+store_cg        0.10, 0.0, -0.30     # store c.g. offset from the node [m]
+store_inertia   4.0, 60.0, 60.0      # Ixx, Iyy, Izz about the store c.g. [kg m^2]
+store_in_model  false
+release_time    0.05
+nz              1.0
+load1           node=11 dof=fz shape=table t0=0.05 points=0,0,0.005,30000,0.035,30000,0.05,0 name=ejector
+% commandN: control = control name, shape as for loadN, amp in degrees (+ = trailing edge down)
+command1        control=flap shape=half_sine amp=-8 t0=0 dur=0.15
+actuator        394800, 12750, 188   # 10 Hz, damping 0.7, lag 0.01 s: a0 / (s^3 + a2 s^2 + a1 s + a0)
+t_end           1.2
+response_nodes  21
+station1        root, 0.0, 0.05, 0.0, 0.0, 1.0, 0.0
+output_dir      ../../../output/transient_goland_store_ejection_flap

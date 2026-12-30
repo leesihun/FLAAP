@@ -1,0 +1,22 @@
+% FLAAP config - forced pitch in transonic flow with a boundary layer: rectangular NACA 0012 wing (A = 4), M 0.76
+% The wing pitches with 0.5 deg about its quarter chord at k = 0.1 (on half the root chord) around the mean incidence.
+% tsd_pitch_order 0 is the response to a small oscillation about the mean flow (time-linearised); it is the choice with
+% a boundary layer.  1 ... 10 solves the finite amplitude with that many harmonics, for inviscid flow only.
+% Results: curves_tsd_pitch_yNN.txt (first-harmonic pressure at four stations), tsd_periodic.npz (all stations).
+model          tsd
+mode           steady
+title          NACA 0012 wing A = 4 - TSD M 0.76, forced pitch k 0.1 with boundary layer
+surface1       wing, 0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 1.0, 6, 10
+symmetry       symmetric
+mach           0.76
+tsd_thickness  naca0012
+alpha          2.0
+tsd_flux_scheme eo
+tsd_nx         24
+tsd_reynolds   1e7                # on the root chord
+tsd_transition 0.05               # x/c from which the layer is turbulent
+tsd_pitch_k      0.1
+tsd_pitch_deg    0.5
+tsd_pitch_axis_x 0.25
+tsd_pitch_order  0
+output_dir     ../../../output/tsd_wing_pitch_boundary_layer

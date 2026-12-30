@@ -1,0 +1,26 @@
+% FLAAP config - element stresses of the trimmed loads: plate wing with a tip tank
+% The finite element model of the bulk deck is solved for the aerodynamic, inertia and applied loads of the trim together
+% (not only for the modal deflection), and the surface and ply stresses of every shell element are written to
+% element_stress.txt with the critical element and the margin of safety (SOL 144 stress output of a Nastran run).
+model           trim
+mode            loads
+structure       nastran
+structure_file  ../../flutter/ex36/wing_tiptank.bdf
+units           si
+nmodes          6
+surface1        wing, 0.0, 0.0, 0.0, 0.5, 0.0, 1.5, 0.0, 0.5, 10, 20
+symmetry        symmetric      # half model: lift_mass is half the aircraft
+aero_method     zona6
+body1           tiptank, -0.2, 1.5, 0.0, 0.9, 0.06, ellipsoid, nearest   # name, x_nose, y, z, length, radius, shape, attach
+body_n_axial    24
+body_n_circ     12
+mach            0.0
+density         1.225
+velocity        20.0
+nz              1.0
+lift_mass       10.0           # kg carried by this half wing: plate 6.1 + tank 1.5 + share of the fuselage -> lift 98.1 N
+flexible        true
+title           Plate wing + tip tank - element stresses in 1 g flight
+element_stress  true
+stress_allowable 2.7e8         # [Pa]
+output_dir      ../../../output/trim_wing_tiptank_stress

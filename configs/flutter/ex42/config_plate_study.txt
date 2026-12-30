@@ -1,0 +1,33 @@
+% FLAAP config - parameter study: flutter speed of the swept plate against its sweep and its thickness.
+% One case is run for every combination of the values below (4 x 3 = 12 runs). The study keys work with every
+% model and mode: take any case that runs, add study_key and study_values.
+model             flutter
+mode              pk
+title             Swept aluminium plate - sweep and thickness study
+
+% ---- the study -----------------------------------------------------------------
+study_key         plate_tip_le:x             # a key of this case; ":x" is one number of its list
+study_values      0.0, 0.2, 0.35, 0.5        # a list, or from:to:how many (0:0.5:4)
+study_key2        thickness                  # optional second setting: every combination is run
+study_values2     0.002, 0.003, 0.004
+
+% ---- the case ------------------------------------------------------------------
+structure         plate
+symmetry          symmetric                  # half model: mirror image about y = 0
+plate_root_le     0.0, 0.0, 0.0
+plate_root_chord  0.50
+plate_tip_le      0.35, 1.00, 0.0
+plate_tip_chord   0.30
+plate_nchord      8
+plate_nspan       14
+thickness         0.003
+material          aluminum
+nmodes            6
+mach              0.0
+nchord            8
+nspan             12
+kmax              1.5
+nk                16
+density           1.225
+velocities        10, 160, 151
+output_dir        ../../../output/flutter_plate_study

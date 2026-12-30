@@ -1,0 +1,25 @@
+% FLAAP config - TSD lifting mean flow with real wing sections that change along the span (M 0.8, alpha 1 deg)
+% tsd_sections gives the section at span stations: eta = 0 root, 1 tip; z_u and z_l are blended linearly in between.
+% root.dat (NACA 2412: thick, cambered), mid.dat (NACA 1410), tip.dat (NACA 0008: thin, uncambered).  The three
+% files are written by make_sections.py from FLAAP's own NACA 4-digit formulas (flaap.aero.tsd.naca4_thickness,
+% flaap.aero.tsd_lifting.naca4_camber); no outside data.  root.dat is one loop (trailing edge - upper surface -
+% leading edge - lower surface), mid.dat two blocks (upper, lower), see README.txt.  Section files are
+% looked up next to this config.  Coarse grid so that the run takes about a minute.
+% Same wing with the names of the sections instead of the files: config_wing_sections_names.txt (the
+% benchmark reference in validation/benchmarks.txt).
+model          tsd
+mode           steady
+title          Swept tapered wing - TSD M 0.8, sections along the span
+symmetry       symmetric
+%              name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1       wing, 0.0, 0.0, 0.0, 1.20, 0.80, 4.00, 0.0, 0.60, 8, 10
+mach           0.8
+alpha          1.0
+tsd_sections   0 root.dat 0.4 mid.dat 1 tip.dat
+tsd_nx         20
+tsd_ny         8
+tsd_nz         16
+tsd_n_up       10
+tsd_n_down     10
+tsd_n_out       8
+output_dir     ../../../output/tsd_wing_sections

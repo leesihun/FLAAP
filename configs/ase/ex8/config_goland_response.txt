@@ -1,0 +1,31 @@
+% FLAAP config - general ASE plant: closed-loop response to a tabulated input added at the flap command
+% Goland wing + outboard flap, root strain-gauge feedback through a notch (at the 1st torsion frequency region)
+% and a gain.  A 1-degree, 0.1 s pulse (table t, u pairs) is added to flap_cmd; the time histories of the station
+% loads, sensors and flap deflection are written to timehist_response.txt.
+model               ase
+mode                response
+title               Goland + flap - closed-loop pulse response at the flap command
+structure           goland
+symmetry            symmetric
+nmodes              4
+damping             0.02
+nchord              8
+nspan               12
+kmax                2.0
+nk                  17
+density             1.225
+control1            flap, goland, 0.75, 0.5, 0.8333
+hinge_static_moment 0.6689
+hinge_inertia       0.2548
+station1            root, 0.0, 0.01, 0.0, 0.0, 1.0, 0.0
+actuator1           flap, 2, 20.0, 0.7
+sensor1             root_bending, load, station=root, comp=mx, method=mdm
+element1            nt, notch, f=40, zeta_num=0.05, zeta_den=0.5, in=root_bending, out=rb_n
+element2            k, gain, k=-2.0e-6, in=rb_n, out=flap_cmd
+velocity            150
+response_signal     flap_cmd
+response_input      table
+response_table      0.0, 0.0, 0.01, 0.01745, 0.11, 0.01745, 0.12, 0.0     # [s, rad]
+t_end               1.0
+dt                  1.0e-3
+output_dir          ../../../output/ase_goland_response

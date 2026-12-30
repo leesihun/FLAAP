@@ -1,0 +1,47 @@
+% FLAAP config - lateral (side) 1-cos gust on a plate T-tail: gust_direction lateral
+% The T-tail of flutter/ex38 (ttail.bdf: fin in the x-z plane + tailplane on its tip, DLM, 8 modes, no
+% rigid-body modes, clamped at the fin root).  gust_direction lateral = +y: each box takes the gust normalwash
+% -(n . g) of its OWN normal, delayed by exp(-i k (x - x0)/b) at its own x.  The fin (normal along y) sees the
+% full side gust, the horizontal tailplane (normal along z) none.  The vertical gust of the same model excites
+% the tailplane only.  symmetry none (a lateral gust is antisymmetric: it cannot use a symmetric half model).
+% Run of this file (V = 15 m/s, U = 5 m/s): peak fin-root bending moment of the net load (air load
+% and inertia) finroot.Mx.fsm 71.97 N m at H = 7 m; the air load alone, finroot.Mx.aero, has 55.73 N m at
+% H = 24 m (the largest gradient of the sweep): the fin bending mode answers the short gusts.  The modal peaks are in modes 1, 2, 3, 5, 6, 8 (fin-lateral) and ~0 (<= 3e-9)
+% in modes 4 and 7 (tailplane bending).  With gust_direction vertical (same V, same run) the model excites only
+% modes 4 and 7 (peaks 0.0742, 0.00321; all other modes <= 5e-8) and the fin-root moment is zero to
+% numerical precision: the two directions come from one formula, the box normal.  Consistency check only (no
+% experiment or independent analysis of this model).
+% A fixed gust velocity (gust_velocity) with the gradient sweep: no CS-25 U_ds(H) law is applied.
+% The first station load (Fz, vertical shear) is ~0 for a lateral gust, so the critical output is the load
+% with the largest peak of the written components: finroot.Fy (net side force 97.39 N at H = 8 m; a fin
+% carries its load in Fy, Mx and Mz, not in Fz).
+% Speed: V = 15 m/s is below the flutter speed 21.9 m/s of the same model (flutter/ex38), so every root decays
+% (largest real part -0.39 1/s at 2.8 Hz, summary.response_growth none) and the peaks are gust loads, not window
+% end values of a growing response.  Net fin-root peaks of this run: Fy 97.39 N, Mx 71.97 N m, Mz 16.91 N m.
+model           gust
+mode            discrete
+title           Plate T-tail - lateral 1-cos gust on the fin
+structure       nastran
+structure_file  ../../flutter/ex38/ttail.bdf
+units           si
+nmodes          8
+damping         0.02
+symmetry        none
+%               name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1        fin,  0.0,  0.0, 0.0, 0.6, 0.0, 0.0, 1.0, 0.6, 10, 10
+surface2        tail, 0.2, -0.8, 1.0, 0.4, 0.2, 0.8, 1.0, 0.4, 7, 16
+bref            0.25
+mach            0.0
+aero_method     dlm
+kmax            2.0
+nk              16
+nlag            4
+velocity        15.0
+density         1.225
+gust_direction  lateral
+gust_shape      1-cos
+gust_velocity   5.0
+gust_gradients  2.0, 24.0, 12
+% fin root (axis z through the root): everything above the cut, the fin and the tailplane on its tip
+station1        finroot, 0.3, 0.0, 0.02, 0.0, 0.0, 1.0
+output_dir      ../../../output/gust_ttail_lateral

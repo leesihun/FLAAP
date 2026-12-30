@@ -1,0 +1,238 @@
+/* FLAAP Studio: results step (run list, summary, flutter notes, tables view). Loaded after studio.css. */
+
+/* ---------- toast (all steps): top right over the tab bar's switches, click-through, one at a time; it never
+   covers a form input or the Back / Next / Run buttons of the footer */
+.toast { top: 47px; right: 10px; bottom: auto; left: auto; transform: none; pointer-events: none; text-align: left;
+  max-width: min(440px, calc(100vw - 20px)); padding: 6px 12px; font-size: 12.5px; line-height: 1.3; }
+
+/* ---------- run list */
+.runcount { font-size: 11px; color: var(--ink3); padding: 2px 2px 4px; }
+.runtools { display: flex; gap: 4px; }
+.runtools .btn[aria-pressed="true"] { background: var(--sel); border-color: var(--green); color: var(--green); }
+.runsel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 2px 6px; font-size: 12px; color: var(--ink2); }
+.runsel .n { font-weight: 650; color: var(--ink); }
+.runsel.confirm { background: #fdf3f1; border: 1px solid var(--red); border-radius: 6px; padding: 6px 8px; }
+.list .item .rname input.rsel { margin: 0 2px 0 0; flex: none; align-self: center; }
+.list .item.chosen { background: #f1f6ee; }
+.list .item.fixed { cursor: default; }
+.list .grp.rgrp { display: flex; align-items: center; gap: 5px; cursor: pointer; z-index: 1; text-transform: none; letter-spacing: 0; font-size: 11.5px; font-weight: 650; color: var(--ink2); border-bottom: 1px solid var(--line2); }
+.list .grp.rgrp:hover { color: var(--ink); }
+.list .grp.rgrp .caret { width: 10px; color: var(--ink3); }
+.list .grp.rgrp .n { margin-left: auto; font-weight: 500; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.list .item .rname { font-size: 12.5px; display: flex; align-items: baseline; gap: 6px; }
+/* the case title, at most two lines, broken between words only (never inside a word); the folder is in the tooltip */
+/* the run name (the handle the user typed), at most two lines; then the time, always visible at the right */
+.list .item .rname .rn { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; }
+.list .item .rline { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.list .item .rline .sub { flex: 1 1 auto; min-width: 0; }
+.list .item .rline .rt { flex: none; white-space: nowrap; font-size: 11px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.list .item .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list .item .rline .chip { flex: none; font-size: 10.5px; padding: 0 5px; }
+.list .rgrp-note { font-size: 11px; color: var(--ink3); padding: 3px 8px 4px; }
+.runsel .rdel { flex: 1 1 100%; overflow-wrap: anywhere; color: var(--ink); }
+#runRenameInput { flex: 1 1 120px; min-width: 0; font: inherit; padding: 2px 6px; }
+#runRenameInput.bad { border-color: var(--red); outline-color: var(--red); }
+.runsel .rrename-msg { flex: 1 1 100%; color: var(--red); font-size: 12px; line-height: 1.3; }
+.list .item.flash { animation: rflash 1.6s ease-out 1; }
+@keyframes rflash { 0%, 30% { background: #fdf0c8; } 100% { background: transparent; } }
+#resultView .rempty h2 { margin-bottom: 4px; }
+/* the run being loaded: its row at once, with a spinner; the page says "loading <view> of <run>" until it is drawn (V33) */
+.list .item.loading .rn::after { content: ""; display: inline-block; width: 10px; height: 10px; margin-left: 6px; vertical-align: -1px;
+  border: 2px solid var(--line); border-top-color: var(--green); border-radius: 50%; animation: spin .8s linear infinite; }
+#ws-results .center { position: relative; }
+.rv-loading { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 8px;
+  max-width: calc(100% - 32px); padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel, #fff);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12); font-size: 12.5px; color: var(--ink2); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rv-loading .spin { flex: none; width: 12px; height: 12px; }
+/* compare two runs */
+.rcmp-ab { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+table.rcmp td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.rcmp td.cmpbig { font-weight: 650; color: var(--amber); }
+.rcmp-in { margin-top: 10px; }
+.rcmp-in h4 { margin: 0 0 4px; font-size: 13px; }
+.rcmp-in table.rcmp { width: auto; max-width: 100%; }
+/* V36: long values (file paths) wrap inside the panel instead of pushing the B column out of sight */
+.rcmp-in table.rcmp td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+.rcmp-in table.rcmp td.num { max-width: 34ch; }
+.rcmp-in table.rcmp td:first-child { font-size: 12.5px; }
+.list .item.failed { box-shadow: inset 3px 0 var(--red); }
+.list .item.failed .sub { color: var(--red); }
+
+/* ---------- summary */
+/* tile labels keep their case in the results (ω_n, ζ, Δ0, root.Fz would be mangled by upper-casing) */
+#ws-results .stat .l { text-transform: none; letter-spacing: .01em; font-size: 11.5px; }
+.rhead h2 .rmethod { font-weight: 500; color: var(--ink2); }
+.rhead .dim.small { overflow-wrap: anywhere; }
+.rhead > .redit { float: right; margin: 0 0 6px 12px; }
+pre.text.rerr { margin-top: 8px; color: var(--red); white-space: pre-wrap; max-height: 200px; }
+.stat.warn { border-color: var(--amber); box-shadow: inset 3px 0 var(--amber); }
+.stat.warn .v { color: var(--amber); }
+.stat.long .v { font-size: 15px; }
+.stat .tile-link { display: block; font-size: 11.5px; color: var(--green); margin-top: 2px; }
+.stat .tile-copy { margin-top: 5px; }
+details.rfold { padding: 8px 14px; max-height: 640px; }  /* a table of ~20 rows and its note show without scrolling */
+details.rfold > summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--ink); }
+details.rfold[open] > summary { margin-bottom: 6px; }
+.rscroll { overflow: auto; max-height: 340px; }
+.rscroll.runs { max-height: 640px; }          /* every run of an ordinary study without scrolling */
+.rscroll.tall { max-height: 420px; margin-top: 8px; border: 1px solid var(--line2); border-radius: 6px; background: #fff; }
+.rscroll.tall.full { max-height: max(420px, calc(100vh - 230px)); }
+table.grid.rtable th:first-child, table.grid.rtable td:first-child { text-align: left; }
+table.grid.rtable th { position: sticky; top: 0; background: var(--panel); }
+table.grid.rtable td.txt, table.grid.rtable th.txt { text-align: left; }
+table.grid.rtable td.txt.long { min-width: 20ch; }
+table.grid.rtable td.num { white-space: nowrap; }
+.rvis .anim-row { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+.rvis .anim-row img { max-height: 260px; }
+table.grid.rart th, table.grid.rart td { text-align: left; }
+table.grid.rart td:first-child { font-family: var(--mono); font-size: 11.5px; overflow-wrap: anywhere; }
+table.grid.rart tr.click { cursor: pointer; }
+table.grid.rart a { text-underline-offset: 3px; }   /* keeps the _ of file names visible */
+table.grid.rart details > summary { cursor: pointer; font-family: var(--mono); }
+.rfold { display: flex; flex-direction: column; gap: 2px; padding: 4px 0 2px 14px; max-height: 320px; overflow: auto; }
+table.grid.rart tr.click:hover td { background: #f1f6ee; }
+
+/* tile secondary line (method, e.g. "FSM (force summation)") */
+.stat .ts { font-size: 11px; color: var(--ink3); margin-top: 1px; }
+/* V16: a tile that picks the mode drawn below */
+.stat.pick { cursor: pointer; }
+.stat.pick:hover { border-color: var(--green); }
+.stat.pick:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+/* "?" next to a tile label: the solver's note on what the number is, as a popover under the tile */
+.stat { position: relative; }
+.stat .thelp { display: inline; margin-left: 5px; }
+.stat .thelp > summary { display: inline-block; list-style: none; cursor: pointer; width: 15px; height: 15px; line-height: 15px; text-align: center;
+  border-radius: 50%; border: 1px solid var(--line); color: var(--ink2); font-size: 10.5px; font-weight: 700; vertical-align: 1px; }
+.stat .thelp > summary::-webkit-details-marker { display: none; }
+.stat .thelp[open] > summary { background: var(--ink2); color: #fff; border-color: var(--ink2); }
+.stat .thelp-body { position: absolute; z-index: 20; left: 0; top: 100%; margin-top: 4px; width: min(440px, 80vw); padding: 8px 10px;
+  background: #fff; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.14);
+  font-size: 12px; line-height: 1.45; color: var(--ink); white-space: pre-wrap; text-transform: none; letter-spacing: 0; font-weight: 400; }
+/* load groups: one block per cut (station, wing root cut), headed by where it is cut and the moment point */
+.lgroup { border: 1px solid var(--line2); border-radius: 8px; padding: 6px 10px 8px; background: var(--panel); }
+.lgroup .lg-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; position: relative; }
+.lgroup .lg-t { font-weight: 600; font-size: 13px; color: var(--ink); }
+.lgroup .lg-w { font-size: 12px; color: var(--ink3); }
+.lgroup .stats { margin: 0; }
+.lgroup + .lgroup { margin-top: 8px; }
+.lgroup + .card { margin-top: 10px; }
+.lgroup.minor { padding: 4px 10px 6px; }
+.lgroup.minor .lg-t { font-size: 12px; color: var(--ink2); }
+.lgroup.minor .stat .v { font-size: 15px; }
+details.lgroup.minor > summary.lg-head { cursor: pointer; margin-bottom: 0; list-style: none; }
+details.lgroup.minor > summary.lg-head::-webkit-details-marker { display: none; }
+details.lgroup.minor > summary.lg-head::before { content: '▸'; color: var(--ink3); font-size: 11px; }
+details.lgroup.minor[open] > summary.lg-head { margin-bottom: 6px; }
+details.lgroup.minor[open] > summary.lg-head::before { content: '▾'; }
+.lg-head .thelp > summary { display: inline-block; list-style: none; cursor: pointer; width: 15px; height: 15px; line-height: 15px; text-align: center;
+  border-radius: 50%; border: 1px solid var(--line); color: var(--ink2); font-size: 10.5px; font-weight: 700; }
+.lg-head .thelp > summary::-webkit-details-marker { display: none; }
+.lg-head .thelp[open] > summary { background: var(--ink2); color: #fff; border-color: var(--ink2); }
+.lg-head .thelp-body { position: absolute; z-index: 20; left: 0; top: 100%; margin-top: 4px; width: min(520px, 86vw); padding: 8px 10px;
+  background: #fff; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.14);
+  font-size: 12px; line-height: 1.45; color: var(--ink); white-space: pre-wrap; font-weight: 400; }
+/* warnings strip under the tiles: judgement + action per line; the code is in the tooltip */
+.rwarnings { padding: 6px 12px; border-color: #e6cbb1; background: #fdf8f2; display: flex; flex-direction: column; gap: 4px; }
+/* notes only (nothing to fix): a neutral strip */
+.rwarnings.notes { border-color: var(--line); background: var(--panel); }
+.rwarn { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; color: #6f3f15; }
+.rwarn .wi { flex: none; width: 16px; height: 16px; line-height: 16px; text-align: center; border-radius: 50%;
+  background: var(--amber); color: #fff; font-weight: 700; font-size: 11px; align-self: center; }
+.rwarn .wt { flex: 1 1 auto; min-width: 0; }
+.rwarn .wact { flex: none; }
+.rwarn span.wact { font-size: 12px; color: var(--ink2); }
+.rwarn.info { color: var(--ink2); }
+.rwarn details.wdet { display: inline; margin-left: 6px; }
+.rwarn details.wdet > summary { display: inline; cursor: pointer; font-size: 11.5px; color: var(--ink3); text-decoration: underline dotted; }
+.rwarn details.wdet[open] > div { margin-top: 4px; white-space: pre-wrap; font-size: 11.5px; color: var(--ink2); }
+.rwarn.info .wi { background: #9aa3ad; font-style: italic; }
+/* the field a warning's action opened (model steps), outlined until it is edited */
+.rfix-hl { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 4px; background: #fdf8f2; }
+/* headline plot of the task (same widget as its own tab) */
+.rheadline { padding: 8px 14px 10px; }
+.rhl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.rhl-head h4 { margin: 0; font-size: 14px; }
+.rhl-body { min-width: 0; }
+.fkey { margin: 4px 0 0; color: var(--ink2); }
+/* case facts + collapsed file list in the right panel */
+table.kv.rfacts { width: 100%; font-size: 12px; margin: 2px 0 8px; }
+table.kv.rfacts td:first-child { font-family: inherit; font-size: 12px; color: var(--ink3); padding-right: 8px; white-space: nowrap; vertical-align: top; }
+table.kv.rfacts td:last-child { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+details.rfiles > summary { cursor: pointer; font-weight: 600; font-size: 12.5px; padding: 4px 0; }
+details.rvis > summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+details.rvis[open] > summary { margin-bottom: 6px; }
+
+/* ---------- time / curves info line */
+.rinfo { font-size: 12px; color: var(--ink2); margin: 6px 0 8px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* ---------- flutter view: one-line collapsible notes, meta line */
+.fmeta { font-size: 11.5px; color: var(--ink3); }
+details.notes { border: 1px solid var(--line2); border-radius: 6px; background: #fff; margin: 0 0 8px; font-size: 12px; }
+details.notes.warn { border-color: #e6cbb1; background: #fdf8f2; }
+details.notes > summary { padding: 4px 10px; cursor: pointer; color: var(--ink2); }
+details.notes > summary .nacts { display: inline-flex; gap: 6px; margin-left: 8px; vertical-align: middle; }
+details.notes.warn > summary b { color: var(--amber); }
+details.notes[open] > summary .first { display: none; }
+details.notes .note { padding: 4px 10px 6px; border-top: 1px solid var(--line2); color: var(--ink2); }
+details.notes .note.warn { color: #8a4f1c; }
+
+/* ---------- files view: every file the run wrote, with download */
+.rfiles-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; font-size: 13px; overflow-wrap: anywhere; }
+pre.text.rfiles-pre { height: calc(100% - 34px); }
+.rfiles-g { margin-top: 8px; }
+.rfiles-g h4 { margin: 0 0 3px; font-size: 12.5px; }
+.rfiles-g .desc { margin: 0 0 3px; }
+.rfiles-list .item.rfile { display: flex; align-items: baseline; gap: 6px; font-size: 12px; }
+.rfiles-list .item.rfile .fn { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: var(--mono); font-size: 11.5px; }
+.rfiles-list .item.rfile .fs { flex: none; color: var(--ink3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.rfiles-list .item.rfile .fd { flex: none; font-size: 11px; }
+.rfiles-list .item.rfile.nov { cursor: default; }
+
+/* ---------- tables view */
+.rtable-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 4px 0 6px; }
+.rtable-head h4 { margin: 0; font-size: 14px; }
+.rtable-head .desc { flex-basis: 100%; margin: 0; }
+/* GAF table Q_ij(k) pickers (B76) */
+.gafpick { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin: 8px 0; }
+.gafpick label { display: inline-flex; gap: 6px; align-items: center; }
+/* chart export (plot.js): PNG picture and CSV of the curves, top right of the chart box; faint until the box is hovered */
+.plotbox .pexp { position: absolute; top: 5px; right: 8px; display: flex; gap: 4px; opacity: .55; transition: opacity .12s; z-index: 2; }
+.plotbox:hover .pexp, .plotbox .pexp:focus-within { opacity: 1; }
+.plotbox:not(:has(.ptitle)) .pexp { opacity: 0; }
+.plotbox:not(:has(.ptitle)):hover .pexp, .plotbox:not(:has(.ptitle)) .pexp:focus-within { opacity: 1; }
+.pexp button { font: 600 10.5px var(--font); color: var(--ink2); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; cursor: pointer; }
+.pexp button:hover { color: var(--ink); border-color: var(--ink3); }
+.plotbox .ptitle { padding-right: 84px; }
+:not(.plotbox) > .pexp { display: flex; justify-content: flex-end; gap: 4px; margin-top: 2px; }
+.view3d .v3exp { position: absolute; top: 8px; right: 10px; z-index: 3; font: 600 10.5px var(--font); color: var(--ink2); background: rgba(251,250,246,.85); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; cursor: pointer; opacity: .6; }
+.view3d:hover .v3exp, .view3d .v3exp:focus { opacity: 1; }
+.view3d:has(.v3exp) .readout { right: 56px; max-width: calc(100% - 70px); white-space: normal; }
+/* damping-crossings table: one line per cell (B13); the method column may wrap at a space only */
+.fcross td { white-space: nowrap; }
+.fcross td:first-child { white-space: normal; min-width: 9em; }
+/* result view options: short labels ("part", "reduced freq."), so the select gets the width ("k = 0.4216 (flutter" was cut) */
+.workspace.results #viewCtrls .form-row { grid-template-columns: minmax(64px, 32%) minmax(0, 1fr); padding-right: 0; }
+
+/* ground vibration test: MAC matrix as a coloured table (gvt_results.js) */
+.gvtmac-box { overflow-x: auto; padding: 2px 0 4px; }
+table.gvtmac { border-collapse: separate; border-spacing: 2px; font-size: 12px; font-variant-numeric: tabular-nums; }
+table.gvtmac th { color: var(--ink3); font-weight: 600; font-size: 11px; padding: 2px 8px; text-align: center; white-space: nowrap; }
+table.gvtmac th:first-child { text-align: left; }
+table.gvtmac td { min-width: 46px; height: 26px; text-align: center; border-radius: 3px; }
+table.gvtmac td.pair { outline: 2px solid var(--ink); outline-offset: -1px; }
+
+/* parameter study: chart choices and run table (study_results.js) */
+.study-bar { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin: 6px 0 8px; }
+.study-bar label, .study-axis { display: inline-flex; gap: 8px; align-items: center; min-width: 0; }
+.study-bar label > span, .study-axis > span:first-child { color: var(--ink2); font-size: 12px; }
+.study-bar select { max-width: 380px; }
+.study-legend-title { color: var(--ink2); font-size: 12px; margin: 2px 0 0; }
+table.grid.rtable.study-table td { vertical-align: middle; }
+table.grid.rtable.study-table td.num { white-space: nowrap; }
+table.grid.rtable.study-table .study-open { position: sticky; right: 0; background: var(--panel); box-shadow: -1px 0 0 var(--line); white-space: nowrap; }
+table.grid.rtable.study-table td.study-note-cell { white-space: normal; min-width: 150px; max-width: 420px; }
+table.grid.rtable.study-table tr.bad td { color: var(--ink2); }
+table.grid.rtable.study-table tr.bad td.study-note-cell { color: var(--ink); }
+table.grid.rtable.study-table tr.bad td.study-note-cell b { color: var(--red); font-weight: 600; }
+#btnBackToStudy { margin-right: 8px; white-space: nowrap; }

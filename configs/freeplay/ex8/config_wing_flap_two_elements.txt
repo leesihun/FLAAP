@@ -1,0 +1,28 @@
+% FLAAP config - two nonlinear hinges of a Nastran plate wing with a flap (freeplay + hardening cubic), time marching
+% nonlinear1: freeplay of half-gap 0.5 deg on CELAS2 9001 (hinge station y = 0.30).
+% nonlinear2: cubic hardening of the second hinge (y = 0.80), given by its two grids and the component instead of
+% the element id: node=136 node2=233 comp=5 is the relative rotation about y of grid 233 (flap) against grid 136
+% (wing); knom = 150 is the linear stiffness the deck already contains, k3 the cubic term [N m/rad^3]
+% (scale = a typical amplitude [deg], used for step sizes and the initial deflection).
+% The limit cycles of several elements over the speed (harmonic balance): see ex10.
+% Both elements get a residual (static) vector, so the flexibility of both hinges is exact.
+model            freeplay
+mode             time
+title            Plate wing with flap - freeplay hinge + cubic hinge (Nastran deck)
+structure        nastran
+structure_file   wing_flap_hinge.bdf
+units            si
+nmodes           10
+damping          0.01
+symmetry         symmetric
+surface1         wing, 0.0, 0.0, 0.0, 0.5, 0.0, 1.0, 0.0, 0.5, 8, 12
+bref             0.25
+mach             0.0
+nonlinear1       freeplay celas=9001 gap=0.5 name=hinge1_freeplay
+nonlinear2       cubic node=136 node2=233 comp=5 knom=150 k3=1.0e6 scale=1.0 name=hinge2_cubic
+nonlinear_residual auto
+density          1.225
+velocity         60.0         # between V_f_gap and V_f_nominal [m/s]
+t_end            3.0
+nonlinear_scan   none
+output_dir       ../../../output/freeplay_wing_flap_two

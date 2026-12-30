@@ -1,0 +1,26 @@
+% FLAAP config - total wing-root loads in 1-cos gusts: level flight + and - the gust response.
+% The gust response is linear, so an up gust gives trim + increment and a down gust trim - increment. initial_trim names the
+% trim of the level flight; loads_total_gust.txt holds the envelope of both signs and all gust lengths.
+% The airplane is that of MSC Nastran example HA144E (canard, forward-swept wing), Mach 0.9 at sea level, half model.
+model            gust
+mode             discrete
+title            Forward-swept-wing airplane - 1-cos gusts, total wing-root loads
+gust_gradients   9, 107, 5
+fg               0.5                  # half the design gust speed, as at the dive speed (CS 25.341)
+damping          0.03
+nlag             8
+kmax             1.0
+structure        nastran
+structure_file   ../../trim/ex22/fsw_half.bdf
+units            ft_slug_s
+aero_deck        ../../trim/ex22/fsw_half.bdf
+spc_set          2
+symmetry         symmetric
+rigid_modes      true
+rigid_body_axes  plunge, pitch
+mach             0.9
+density          1.225
+velocity         306.27801
+station1         root, 9.144, 0, 0, 0, 1, 0, caero1100     # right wing root: y = 0, the wing panels only
+initial_trim     config_level_flight.txt
+output_dir       ../../../output/gust_total_loads

@@ -1,0 +1,27 @@
+% FLAAP config - 15-deg sweptback untapered plate wing (NACA RM L55E11, Tuovila & McCarty 1955), M = 1.3,
+% ZONA7 panels + section thickness (second/third-order local factor, flaap.aero.section_thickness) + PK
+% same wing, structure and flow as configs/flutter/ex28 (linear zona7); only the thickness keys are added
+% section (RM p. 3): plate 0.041 in thick, leading and trailing edges bevelled 1/4 in (taken normal to the LE)
+% on a 2 in normal chord -> bevel = 0.125 of the chord at both edges; streamwise chord 2.0706 in, so the
+% thickness ratio is 0.041 / 2.0706 = 0.0198 (streamwise half-thickness slope on the bevels 0.0792)
+% thickness_sweep normal: the 2-D relation in the plane normal to the 15-deg constant-chord lines,
+% M_n = 1.3 cos 15 = 1.256 (supersonic: attached-shock 2-D flow)
+% test (RM Table I row C): M 1.3, rho 0.00049 slug/ft^3, V_f 1280 ft/s (390.1 m/s), f_f 102 Hz
+model        flutter
+mode         pk
+title        15-deg swept plate RM L55E11 - M 1.3 - ZONA7 + bevel thickness PK
+structure       modal_txt
+structure_file  ../../../validation/swept15_plate/input/swept15_al_modes.txt
+nmodes       4
+symmetry     symmetric    # half model: mirror image about y = 0 (wall-mounted model assumed)
+mach         1.3
+aero_method  zona7
+thickness_section  bevel, 0.0198, 0.125
+thickness_sweep    normal
+spline       ips
+surface1     wing, 0.0, 0.0, 0.0, 0.052592, 0.037603, 0.140337, 0.0, 0.052592, 16, 24
+bref         0.026296
+k_list       0, 0.01, 0.02, 0.04, 0.06, 0.08, 0.12, 0.16, 0.24, 0.32, 0.48, 0.64
+density      0.252536
+velocities   200, 800, 301
+output_dir   ../../../output/flutter_swept15_M13_zona7_thick

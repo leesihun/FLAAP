@@ -1,0 +1,31 @@
+% FLAAP config - element stresses of a plate wing with a tip tank in 1-cos gusts
+% element_stress solves the finite element model for the net loads (air loads + inertia) of the whole response of every gust
+% length. element_stress.txt lists each element at the instant of its largest stress, with that instant and the gust;
+% timehist_element_stress.txt has the results named in stress_outputs over time.
+% The wing is clamped, so the stresses are increments to the steady flight. For total stresses name a trimmed flight with
+% initial_trim (free-flying models).
+model            gust
+mode             discrete
+title            Plate wing + tip tank - element stresses in 1-cos gusts
+structure        nastran
+structure_file   ../../flutter/ex36/wing_tiptank.bdf
+units            si
+nmodes           6
+damping          0.02
+surface1         wing, 0.0, 0.0, 0.0, 0.5, 0.0, 1.5, 0.0, 0.5, 10, 20
+symmetry         symmetric
+aero_method      zona6
+body1            tiptank, -0.2, 1.5, 0.0, 0.9, 0.06, ellipsoid, nearest   # name, x_nose, y, z, length, radius, shape, attach
+body_n_axial     24
+body_n_circ      12
+mach             0.0
+density          1.225
+velocity         20.0
+gust_velocity    2.0           # U_ds [m/s TAS]
+gust_gradients   2.0, 14.0, 5  # half gust lengths [m]: from, to, number
+station1         root, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0
+loads_output     true
+element_stress   true
+stress_allowable 2.7e8         # [Pa]
+stress_outputs   element4.von_mises, element4.sy_top   # elementID.result, the names are the columns of element_stress.txt
+output_dir       ../../../output/gust_wing_tiptank_stress

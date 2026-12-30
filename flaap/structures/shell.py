@@ -7,8 +7,13 @@ and rotated to the global 6-DOF layout ``ux, uy, uz, rx, ry, rz``::
 
     K_global = T^T K_local T,   T = blockdiag(R, R, ..., R),   R = [e1; e2; e3]
 
-Warped quadrilaterals are projected onto their mean plane (the warping
-correction is neglected; keep warp angles small).
+Warped quadrilaterals are projected onto their mean plane and the flat
+element is attached to the real (warped) nodes by rigid links
+(:func:`warp_links`, ``K <- W^T K W``; mass unchanged).  Without the links
+a rigid rotation about an in-plane axis moves the projected nodes by the
+non-rigid in-plane pattern ``(+h, -h, +h, -h)`` and strains the membrane,
+so a free-free mesh of differently warped quads keeps only its three
+translations as zero-energy modes (corrected 2026-12-14).
 
 Quadrilateral (``quad4``, 24 DOF)
 ---------------------------------
@@ -69,7 +74,7 @@ import numpy as np
 from .plate import OrthotropicMaterial, _gauss, _jac, _shape, _shear_row
 
 __all__ = ["local_frames", "material_matrices", "shell_quad_matrices", "shell_tri_matrices",
-           "dkt_bending", "allman_membrane", "mitc4_bending", "qm6_membrane"]
+           "dkt_bending", "allman_membrane", "mitc4_bending", "qm6_membrane", "warp_links", "apply_warp_links"]
 
 
 # ----------------------------------------------------------------- frames
@@ -100,6 +105,45 @@ def local_frames(X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     c = X.mean(axis=1)
     xl = np.einsum("eab,enb->ena", R[:, :2, :], X - c[:, None, :])
     return R, xl
+
+
+_WARP_TOL = 1e-10          # |h| / element size below which a quad counts as flat (links not applied)
+
+
+def warp_links(X: np.ndarray, R: np.ndarray | None = None):
+    """Rigid links from the real nodes of quads to their projections on the mean plane of
+    :func:`local_frames` (centroid ``c``, normal ``e3``).  Node ``a`` lies at the height
+    ``h_a = (X_a - c) . e3`` above that plane; its projection moves as ``u_proj = u_a + theta_a x (x_proj - X_a)
+    = u_a + h_a [e3]x theta_a`` (rotations unchanged).  Returns ``(W, warped)``: ``W`` (nw,24,24) with the flat
+    element's DOFs ``= W @`` the real nodes' DOFs (global frame, ``ux uy uz rx ry rz`` per node) for the
+    ``warped`` elements (bool (ne,), ``max |h| > 1e-10`` of the element size); flat elements need no link."""
+    X = np.asarray(X, float)
+    if R is None:
+        R, _ = local_frames(X)
+    e3 = R[:, 2]
+    h = np.einsum("enb,eb->en", X - X.mean(axis=1)[:, None, :], e3)
+    size = np.linalg.norm(X[:, 2] - X[:, 0], axis=1) + np.linalg.norm(X[:, 3] - X[:, 1], axis=1)
+    warped = np.abs(h).max(axis=1) > _WARP_TOL * size
+    e3w, hw = e3[warped], h[warped]
+    S = np.zeros((e3w.shape[0], 3, 3))                                   # [e3]x
+    S[:, 0, 1], S[:, 0, 2] = -e3w[:, 2], e3w[:, 1]
+    S[:, 1, 0], S[:, 1, 2] = e3w[:, 2], -e3w[:, 0]
+    S[:, 2, 0], S[:, 2, 1] = -e3w[:, 1], e3w[:, 0]
+    W = np.tile(np.eye(24), (e3w.shape[0], 1, 1))
+    for a in range(4):
+        W[:, 6 * a:6 * a + 3, 6 * a + 3:6 * a + 6] = hw[:, a, None, None] * S
+    return W, warped
+
+
+def apply_warp_links(K: np.ndarray, X: np.ndarray, R: np.ndarray | None = None) -> np.ndarray:
+    """``K <- W^T K W`` (:func:`warp_links`) for the warped quads of the global element stiffnesses ``K``
+    (ne,24,24); flat quads are returned unchanged (same array values)."""
+    W, warped = warp_links(X, R)
+    if not warped.any():
+        return K
+    K = K.copy()
+    K[warped] = np.einsum("eki,ekl,elj->eij", W, K[warped], W, optimize=True)
+    return K
 
 
 def _q_rot(mat: OrthotropicMaterial, theta: np.ndarray) -> np.ndarray:
@@ -405,7 +449,7 @@ def shell_quad_matrices(X, t, mat: OrthotropicMaterial, lumped: bool = False,
     midx = np.array([[6 * a, 6 * a + 1, 6 * a + 5] for a in range(4)]).ravel()
     Kl[:, midx[:, None], midx[None, :]] += Km
     Ml = _quad_mass(xl, t, mat.rho, lumped)
-    return _rotate(Kl, R), _rotate(Ml, R)
+    return apply_warp_links(_rotate(Kl, R), X, R), _rotate(Ml, R)
 
 
 def shell_tri_matrices(X, t, mat: OrthotropicMaterial, lumped: bool = False,

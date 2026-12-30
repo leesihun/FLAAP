@@ -1,0 +1,20 @@
+% FLAAP config - impulsive start of a swept, tapered wing with washout and camber (nonlinear UVLM)
+% The jig shape (incidence + twist - mean-line slope) enters every time step as a transpiration normalwash on
+% the flat rings, the same thin-surface condition as the steady VLM: CL(t) must settle on the steady VLM value
+% of the same jig at the same alpha (route aero gives CL0 + CL_alpha alpha; tests/test_geometry_details.py
+% checks UVLM vs VLM within 1 %).  timehist_uvlm.txt / curves_uvlm_spanload.txt show the build-up and the
+% washed-out (inboard-heavy) span load.  Run of this file: CL(t_end) = 0.3265, steady VLM 0.3274 (99.7 %).
+model        uvlm
+mode         impulsive
+title        Swept tapered wing with washout and camber - impulsive start at alpha 2 deg
+symmetry     symmetric
+%            name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1     wing, 0.0, 0.0, 0.0, 1.20, 1.00, 4.00, 0.0, 0.60, 6, 14
+incidence1   wing, 1.0
+twist1       wing, 0.0, -3.0          # linear washout [deg]
+airfoil1     wing, naca2412
+velocity     10.0
+density      1.225
+alpha        2.0
+t_end        1.8                      # [s] = 20 mean chords travelled
+output_dir   ../../../output/uvlm_twisted_impulsive

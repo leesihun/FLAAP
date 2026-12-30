@@ -6,110 +6,373 @@
 <title>FLAAP Studio</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23122820'/%3E%3Cpath d='M6 22 L16 8 L26 22 Z' fill='none' stroke='%23ccf48d' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/workspace.css">
+<link rel="stylesheet" href="css/results.css">
+<link rel="stylesheet" href="css/load_view.css">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="logo"></span><b>FLAAP</b>&nbsp;Studio</div>
-  <nav class="tabs" id="mainTabs">
-    <button data-tab="model" class="active">Model</button>
-    <button data-tab="results">Results</button>
-  </nav>
+  <div class="brand"><span class="logo" aria-hidden="true"></span><b>FLAAP</b> Studio</div>
+  <span id="caseTitle" class="case-title"></span>
   <div class="topstatus">
-    <span id="jobBadge" class="badge idle">idle</span>
-    <span id="serverBadge" class="badge">server …</span>
+    <button id="btnNew" class="header-action">+ New case</button>
+    <button id="btnOpenLibrary" class="header-action">Open case…</button>
+    <button id="btnSave" class="header-action" title="Save this case under studio_runs/ without running it (Ctrl+S)">Save…</button>
+    <button id="jobBadge" type="button" class="badge idle" aria-live="polite" title="No run in this window yet: open the list of earlier runs" hidden>No run yet</button>
+    <span id="serverBadge" class="badge" role="status" aria-live="polite">Connecting…</span>
   </div>
 </header>
+<div class="workbar">
+  <nav class="tabs steps" id="mainTabs" aria-label="Case workflow">
+    <button data-tab="job" class="active" aria-current="step" title="Choose an analysis and method"><i>1</i>Job</button>
+    <button data-tab="structure" title="Sketch or import the structural model"><i>2</i>Structure</button>
+    <button data-tab="aero" title="Lifting surfaces, controls, stations (2D and 3D)"><i>3</i>Aero geometry</button>
+    <button data-tab="dlm" title="Aero panel settings and checks"><i>4</i>Aero panels</button>
+    <button data-tab="spline" title="Structure to aero interpolation and checks"><i>5</i>Interpolation</button>
+    <button data-tab="analysis" title="Flight conditions and options"><i>6</i>Conditions</button>
+    <button data-tab="run" title="Validate and run"><i>7</i>Run</button>
+    <button data-tab="results" title="Plots and tables"><i>8</i>Results</button>
+  </nav>
+  <div class="panel-switches" id="panelSwitches" aria-label="Workspace layout">
+    <button data-panel-toggle="left"><span class="panel-symbol left-symbol" aria-hidden="true"></span><span>Outline</span></button>
+    <button data-panel-toggle="right"><span class="panel-symbol right-symbol" aria-hidden="true"></span><span>Inspector</span></button>
+    <button data-panel-toggle="bottom" hidden><span class="panel-symbol log-symbol" aria-hidden="true"></span>Log</button>
+    <button id="layoutReset" title="Reset panel sizes and visibility"><span aria-hidden="true">↺</span> Reset layout</button>
+    <label class="chk keys-toggle" title="Show the config key under each label (for editing config files by hand)"><input type="checkbox" id="optShowKeys"> Config keys</label>
+  </div>
+</div>
 
-<!-- ============================ MODEL WORKSPACE ============================ -->
-<main id="ws-model" class="workspace">
-  <aside class="left panel">
+<!-- ============ STEP 1: JOB ============ -->
+<main id="ws-job" class="workspace page" hidden>
+  <div class="pagebody jobbody">
+    <div class="pagecol">
+      <section class="card job-picker">
+        <h2>What do you want to compute?</h2>
+        <div class="form-row compact-job-choice"><label for="selModel">Task</label><select id="selModel"></select></div>
+        <div id="jobCards" class="jobcards"></div>
+        <button id="btnTaskExamples" class="btn small job-example-link" type="button">Browse examples for this task…</button>
+      </section>
+      <section class="card job-method" id="jobMethod">
+        <h2>How should it be computed?</h2>
+        <div class="form-row method-select"><label for="selMode">Method</label><select id="selMode"></select></div>
+        <div id="methodRows" class="methodrows" role="radiogroup" aria-label="Method"></div>
+      </section>
+    </div>
+  </div>
+  <footer class="stepnav">
+    <span class="spacer"></span>
+    <button class="btn primary" data-go="next">Next →</button>
+  </footer>
+</main>
+
+<!-- ============ STEPS 2 + 3: STRUCTURE / AERO GEOMETRY (shared planform editor, 2D and 3D) ============ -->
+<main id="ws-geom" class="workspace geom" data-step="structure" hidden>
+  <aside class="left panel" id="modelOutline" aria-label="Model outline">
     <section>
-      <h3>Config library</h3>
-      <input id="cfgFilter" class="filter" placeholder="filter configs…">
-      <div id="cfgList" class="list cfglist"></div>
-      <div class="row gap">
-        <button id="btnNew" class="btn">New</button>
-        <button id="btnReloadCfgs" class="btn ghost" title="Refresh list">↻</button>
-      </div>
-    </section>
-    <section>
-      <h3>Model tree</h3>
+      <h2>Model outline</h2>
       <div id="tree" class="tree"></div>
-      <div class="row gap wrap">
-        <button id="btnAddSurface" class="btn small">+ Surface</button>
+      <div class="row gap wrap only-2">
+        <button id="btnAddSurface" class="btn small" title="Insert a surface with default dimensions">+ Surface</button>
         <button id="btnAddControl" class="btn small">+ Control</button>
+        <button id="btnAddBody" class="btn small" title="Add a closed body (fuselage, store); its numbers are on the Aero panels step" hidden>+ Body</button>
         <button id="btnAddStation" class="btn small">+ Station</button>
       </div>
     </section>
   </aside>
 
   <section class="center">
-    <div class="toolbar" id="editorToolbar">
-      <div class="seg" id="toolSeg">
-        <button data-tool="select" class="active" title="Select / drag handles (V)">Select</button>
-        <button data-tool="draw" title="Draw surface: root LE, tip LE, tip TE, root TE (S)">Draw surface</button>
-        <button data-tool="station" title="Place monitor station (M)">Station</button>
+    <div class="toolbar" id="editorToolbar" aria-label="Drawing options">
+      <h1 class="drawing-h"><span id="drawingTitle">Structure planform</span></h1>
+      <span class="spacer"></span>
+      <div class="seg" id="viewMode" title="Drawing view">
+        <button data-view="2d" class="active" title="Top view: sketch and type dimensions">2D plan</button>
+        <button data-view="3d" title="3D view: rotate, move in x / y / z, edit height">3D</button>
       </div>
-      <label class="chk"><input type="checkbox" id="optSnap" checked> snap</label>
-      <select id="optSnapStep" title="snap step [m]">
-        <option value="auto">auto</option><option>0.001</option><option>0.005</option><option>0.01</option>
+      <div class="seg history-tools">
+        <button id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
+        <button id="btnRedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button>
+      </div>
+      <label class="chk" title="Round cursor positions to the grid"><input type="checkbox" id="optSnap" checked> Snap</label>
+      <select id="optSnapStep" title="Snap spacing [m]" aria-label="Snap spacing">
+        <option value="auto">auto grid</option><option>0.001</option><option>0.005</option><option>0.01</option>
         <option>0.05</option><option>0.1</option><option>0.25</option><option>0.5</option><option>1</option>
       </select>
-      <label class="chk"><input type="checkbox" id="optBoxes" checked> DLM boxes</label>
-      <label class="chk"><input type="checkbox" id="optMirror"> mirror</label>
-      <button id="btnFit" class="btn ghost small">Fit</button>
-      <span class="spacer"></span>
-      <span id="cursorPos" class="mono dim"></span>
+      <label class="chk only-2"><input type="checkbox" id="optBoxes" checked> Panels</label>
+      <label class="chk only-2"><input type="checkbox" id="optMirror"> Image half</label>
+      <span id="symBadge" class="badge sym only-2" title="Aerodynamic symmetry"></span>
     </div>
     <div class="viewport" id="editorWrap">
-      <canvas id="editorCanvas"></canvas>
-      <div class="hint" id="editorHint"></div>
+      <div id="g3d" class="g3d" hidden></div>
+      <div id="viewDrop" class="view-drop" hidden>
+        <div class="view-drop-box">
+          <div id="viewStart" class="view-start" hidden>
+            <h2>Where does the structure come from?</h2>
+            <div class="start-choices">
+              <button class="start-choice" id="startImport" type="button"><b>Import an FE file</b>
+                <small>Nastran .f06, or a Nastran bulk deck .bdf / .dat (FLAAP solves its modes), CalculiX .frd, ANSYS, OpenRadioss, STL / STEP geometry. Click to browse, or drop the file here.</small></button>
+              <button class="start-choice" id="startPlate" type="button"><b>Draw a plate</b>
+                <small>Flat plate wing: drag its planform, then type the exact sizes.</small></button>
+              <button class="start-choice" id="startBeam" type="button"><b>Beam</b>
+                <small>Wing as a beam: type its length, stiffness, mass and elastic axis.</small></button>
+              <button class="start-choice" id="startNone" type="button" hidden><b>Aerodynamics only</b>
+                <small>No structure: this job reads only the lifting surfaces. Draw or type them on Aero geometry.</small></button>
+              <div class="start-choice" id="startExample"><b>Built-in example</b>
+                <small>A ready wing with its reference conditions.</small><div id="startExampleList" class="start-examples"></div></div>
+            </div>
+          </div>
+          <span id="viewDropText"></span>
+          <button class="btn small" id="viewDropBrowse" type="button">Browse…</button>
+          <button class="btn small" id="viewSketchPlate" type="button" hidden>Sketch a plate</button>
+          <input type="file" id="viewDropPick" multiple hidden>
+        </div>
+      </div>
+      <div id="g3Bar" class="g3bar" hidden>
+        <div class="seg" id="g3Views">
+          <button data-v="iso" class="active">Iso</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="side">Side</button>
+        </div>
+        <label class="chk" title="Heights drawn this many times larger (display only, values stay true)">Vertical scale ×
+          <select id="g3Z"><option value="1">1</option><option value="2">2</option><option value="5">5</option><option value="10">10</option><option value="20">20</option></select></label>
+        <label class="chk jig-scale" id="g3JigWrap" hidden title="Twist, incidence and camber of the jig shape drawn this many times larger (display only, the config keeps the true angles)">Jig shape drawn
+          <input type="range" id="g3Jig" min="1" max="20" step="1" value="5" aria-label="Jig shape exaggeration factor">
+          <output id="g3JigOut" for="g3Jig">×5</output></label>
+        <label class="chk"><input type="checkbox" id="g3Grid" checked> Grid</label>
+        <button class="btn small" id="g3Fit">Fit</button>
+      </div>
+      <div id="viewPlant" class="view-plant" hidden>
+        <div id="sectionSketch" class="sec-host"></div>
+        <p class="help one">Positions in semichords b from mid-chord, positive aft.</p>
+      </div>
+      <canvas id="editorCanvas" tabindex="0" aria-label="Planform drawing area" aria-describedby="editorHint"></canvas>
+      <div class="palette seg-v" id="toolSeg" role="toolbar" aria-label="Drawing tools">
+        <button data-tool="select" class="active" title="Select and edit (V)">
+          <svg viewBox="0 0 24 24"><path d="M5 3l13 8-6 1.5L9.5 19z" fill="currentColor"/></svg><span>Select</span><kbd>V</kbd></button>
+        <button data-tool="drawPlate" class="only-1" title="Sketch the plate: drag from root leading edge to tip trailing edge (S)">
+          <svg viewBox="0 0 24 24"><path d="M4 19V8l16-3v14z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Sketch plate</span><kbd>S</kbd></button>
+        <button data-tool="draw" class="only-2" title="Sketch a wing: drag from root leading edge to tip trailing edge (S)">
+          <svg viewBox="0 0 24 24"><path d="M4 20l3-14 13-2-2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Sketch wing</span><kbd>S</kbd></button>
+        <button data-tool="outline" title="Trace a swept or tapered planform by placing the two ends of each chord (T)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 18.5 10 5.5h7.5l3 13Z"/><path d="M2 17h3v3H2zm6.5-13h3v3h-3zm7.5 0h3v3h-3zm3 13h3v3h-3z" fill="currentColor"/></svg><span>Trace outline</span><kbd>T</kbd></button>
+        <button data-tool="control" class="only-2" title="Control surface: drag a box inside a wing (C)">
+          <svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z M13 5v14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 9h8v6h-8z" fill="currentColor"/></svg><span>Control</span><kbd>C</kbd></button>
+        <button data-tool="station" class="only-2" title="Load station: click on the wing (M)">
+          <svg viewBox="0 0 24 24"><path d="M12 3l8 9-8 9-8-9z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span>Station</span><kbd>M</kbd></button>
+      </div>
+      <div id="editorHint" class="hint-pill" role="status"></div>
+      <div class="zoom-tools seg">
+        <button id="btnZoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+        <button id="btnFit" title="Fit model to view (F)">Fit</button>
+        <button id="btnZoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+      </div>
     </div>
+    <div class="canvas-status"><span class="dim" id="statusHelp">Wheel: zoom · drag empty space or right-drag: pan · F: fit · Del: delete · Esc: cancel</span><span id="cursorPos" class="mono">x, y (m)</span></div>
   </section>
 
-  <aside class="right panel">
+  <aside class="right panel" id="modelInspector" aria-label="Model inspector">
+    <!-- step 1 -->
+    <section class="only-1">
+      <h2>Structure source</h2>
+      <div id="formStructure"></div>
+    </section>
     <section>
-      <h3>Properties</h3>
+      <h2 id="inspectorTitle">Geometry</h2>
       <div id="props" class="props"></div>
     </section>
-    <section>
-      <h3>Analysis</h3>
-      <div class="form-row"><label>model</label><select id="selModel"></select></div>
-      <div class="form-row"><label>mode</label><select id="selMode"></select></div>
-      <div id="routeDesc" class="desc"></div>
-      <div id="routeForm"></div>
+    <section class="only-1" id="orientSection">
+      <details class="inspector-fold"><summary>Orientation in the aero frame</summary><div id="orientCard"></div></details>
+    </section>
+    <section class="only-2">
+      <h2>Symmetry</h2>
+      <div id="formSym"></div>
+    </section>
+    <section id="moveSection">
+      <details class="inspector-fold"><summary id="moveTitle">Move and translate</summary><div id="moveCard"></div></details>
     </section>
   </aside>
+  <div class="resizer rz-left" data-resize="left" title="Drag to resize the outline"></div>
+  <div class="resizer rz-right" data-resize="right" title="Drag to resize the inspector"></div>
 
+  <footer class="stepnav">
+    <button class="btn" data-go="prev">← Back</button>
+    <span id="stepHint" class="dim"></span>
+    <span class="spacer"></span>
+    <button class="btn primary" data-go="next">Next →</button>
+  </footer>
+</main>
+
+<!-- ============ STEP 4: AERO PANELS ============ -->
+<main id="ws-dlm" class="workspace geom verify" data-step="dlm" hidden>
+  <aside class="left panel" aria-label="Aero panel settings">
+    <section>
+      <h2><i class="num">1</i>Panel and method settings</h2>
+      <div id="formAero"></div>
+    </section>
+    <section>
+      <h2><i class="num">2</i>Panels per surface</h2>
+      <div id="dlmPanels"></div>
+    </section>
+  </aside>
+  <section class="center">
+    <div class="toolbar" aria-label="Aero panel view options">
+      <h1 class="drawing-h"><span id="dlmHeading">Aero panel model</span><small>real panels from the case builder</small></h1>
+      <span class="spacer"></span>
+      <label class="chk">Colour
+        <select id="dlmColor"><option value="surface">by surface</option><option value="aspect">by aspect ratio</option><option value="chord">by chord</option><option value="control">controls</option></select></label>
+      <div class="seg" id="dlmViews"><button data-v="iso" class="active">Iso</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="side">Side</button></div>
+      <label class="chk" title="Heights drawn this many times larger (display only, values stay true)">Vertical scale × <select id="dlmZ"><option value="1">1</option><option value="2">2</option><option value="5">5</option><option value="10">10</option></select></label>
+      <label class="chk"><input type="checkbox" id="dlmColloc" checked> Control points</label>
+      <label class="chk"><input type="checkbox" id="dlmMirror" checked> Image half</label>
+      <button class="btn small" id="dlmFit">Fit</button>
+    </div>
+    <div class="viewport" id="dlmWrap"><div id="dlmView" class="g3d"></div><div id="dlmLegend" class="legend3d" hidden></div></div>
+    <div class="canvas-status"><span class="dim" title="Shift-drag also pans">Drag: rotate · right-drag: pan · wheel: zoom · double-click: fit · hover: panel size</span><span id="dlmStatus" class="mono"></span></div>
+  </section>
+  <aside class="right panel" aria-label="Aero panel checks">
+    <section><h2>Checks</h2><div id="dlmChecks" class="checks"></div></section>
+  </aside>
+  <div class="resizer rz-left" data-resize="left" title="Drag to resize the settings"></div>
+  <div class="resizer rz-right" data-resize="right" title="Drag to resize the checks"></div>
+  <footer class="stepnav">
+    <button class="btn" data-go="prev">← Back</button>
+    <span class="dim" id="dlmFootHint">If panels look wrong, go back to Aero geometry (positions, z levels) or change the panel counts here.</span>
+    <span class="spacer"></span>
+    <button class="btn primary" data-go="next">Next: Interpolation →</button>
+  </footer>
+</main>
+
+<!-- ============ STEP 5: INTERPOLATION ============ -->
+<main id="ws-spline" class="workspace geom verify" data-step="spline" hidden>
+  <aside class="left panel" aria-label="Interpolation settings">
+    <section>
+      <h2><i class="num">1</i>Structure to aero coupling</h2>
+      <div id="formSpline"></div>
+      <div class="desc small hint-row"><span class="help one">Mode shapes from structure nodes to panels</span><details class="qmark"><summary title="More">?</summary><div class="help bubble">The interpolation carries each mode shape from the structural nodes to the aerodynamic panels. Panels far from any node, or outside the structure, get poor displacements.</div></details></div>
+    </section>
+    <section>
+      <h2><i class="num">2</i>Mode shape</h2>
+      <div class="form-row"><label for="spMode">Show</label><select id="spMode"><option value="-1">undeformed</option></select></div>
+      <div class="form-row"><label for="spAmp">Amplitude</label><input id="spAmp" type="range" min="0.2" max="3" step="0.1" value="1"></div>
+    </section>
+  </aside>
+  <section class="center">
+    <div class="toolbar" aria-label="Interpolation view options">
+      <h1 class="drawing-h"><span>Structure and aero together</span><small>nodes, panels, coupling</small></h1>
+      <span class="spacer"></span>
+      <div class="seg" id="spShow"><button data-s="both" class="active">Both</button><button data-s="struct">Structure</button><button data-s="aero">Panels</button></div>
+      <div class="seg" id="spViews"><button data-v="iso" class="active">Iso</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="side">Side</button></div>
+      <label class="chk"><input type="checkbox" id="spLinks"> Links to nearest node</label>
+      <button class="btn small" id="spFit">Fit</button>
+    </div>
+    <div class="viewport" id="spWrap"><div id="spView" class="g3d"></div><div id="spLegend" class="legend3d" hidden></div></div>
+    <div class="canvas-status"><span class="dim" title="Shift-drag also pans">Drag: rotate · right-drag: pan · wheel: zoom</span><span id="spStatus" class="mono"></span></div>
+  </section>
+  <aside class="right panel" aria-label="Interpolation checks">
+    <section><h2>Checks</h2><div id="splineChecks" class="checks"></div></section>
+  </aside>
+  <div class="resizer rz-left" data-resize="left" title="Drag to resize the settings"></div>
+  <div class="resizer rz-right" data-resize="right" title="Drag to resize the checks"></div>
+  <footer class="stepnav">
+    <button class="btn" data-go="prev">← Back</button>
+    <span class="dim">If the coupling is poor, fix the Structure orientation / translation, or choose another interpolation.</span>
+    <span class="spacer"></span>
+    <button class="btn primary" data-go="next">Next: Conditions →</button>
+  </footer>
+</main>
+
+<!-- ============ STEP 6: ANALYSIS CONDITIONS ============ -->
+<main id="ws-analysis" class="workspace page" hidden>
+  <div class="pagebody">
+    <div class="pagecol">
+      <section class="card">
+        <h2 id="analysisHead">Analysis conditions</h2>
+        <div id="analysisJob" class="desc"></div>
+      </section>
+      <section class="card"><h3>Case so far</h3><div id="caseSummary"></div></section>
+    </div>
+    <aside class="pageside">
+      <section class="card"><h2>Conditions and options</h2><div id="routeForm"></div></section>
+    </aside>
+  </div>
+  <footer class="stepnav">
+    <button class="btn" data-go="prev">← Back</button>
+    <span class="spacer"></span>
+    <button class="btn primary" data-go="next">Next: Run →</button>
+  </footer>
+</main>
+
+<!-- ============ STEP 7: RUN ============ -->
+<main id="ws-run" class="workspace runpage" hidden>
   <section class="bottom panel">
+    <div class="run-heading"><h1>Run case</h1><span class="dim small" id="cfgSource"></span></div>
     <div class="bottombar">
       <div class="seg" id="bottomSeg">
-        <button data-pane="config" class="active">Config</button>
+        <button data-pane="summary" class="active">Summary</button>
+        <button data-pane="config">Config text</button>
         <button data-pane="diag">Diagnostics <span id="diagCount" class="count"></span></button>
         <button data-pane="log">Run log</button>
       </div>
       <span class="spacer"></span>
-      <span class="dim small" id="cfgSource"></span>
-      <input id="runName" class="name" placeholder="run name" title="run name -> studio_runs/&lt;name&gt;, output/studio_&lt;name&gt;">
-      <button id="btnValidate" class="btn">Validate</button>
-      <button id="btnRun" class="btn primary">Run ▶</button>
-      <button id="btnCancel" class="btn danger" hidden>Stop</button>
-      <button id="btnOpenResult" class="btn acid" hidden>Open results</button>
+      <!-- one set of run buttons: the Run / Stop / Open results buttons on the right; these stay as hidden proxies -->
+      <span class="run-proxies" hidden>
+        <button id="btnRun" class="btn primary" tabindex="-1">Run ▶</button>
+        <button id="btnCancel" class="btn danger" tabindex="-1" hidden>Stop</button>
+        <button id="btnOpenResult" class="btn acid" tabindex="-1" hidden>Open results →</button>
+      </span>
     </div>
-    <div class="pane" data-pane="config">
-      <textarea id="cfgText" spellcheck="false" class="mono"></textarea>
+    <div class="pane runsum" data-pane="summary">
+      <section class="rs-block" aria-label="Ready to run?">
+        <h2>Ready to run?</h2>
+        <div id="runVerdict" class="runverdict"></div>
+        <ul id="runChecklist" class="runcheck"></ul>
+      </section>
+      <section class="rs-block" aria-label="Parameter study">
+        <h2>Parameter study <span class="dim small">(optional)</span></h2>
+        <div id="studyCard" class="study"></div>
+      </section>
+      <section class="rs-block" aria-label="Case summary">
+        <h2>This case</h2>
+        <div id="runSummary"></div>
+      </section>
+    </div>
+    <div class="pane" data-pane="config" hidden>
+      <textarea id="cfgText" spellcheck="false" class="mono" aria-label="Case configuration"></textarea>
     </div>
     <div class="pane" data-pane="diag" hidden><div id="diagView" class="diag"></div></div>
     <div class="pane" data-pane="log" hidden><pre id="logView" class="log mono"></pre></div>
   </section>
+  <aside class="runready" aria-label="Run">
+    <h2>Run</h2>
+    <div id="runVerdictSide" class="runverdict"></div>
+    <div class="runopts">
+      <div class="form-row"><label for="jobTitle">Case title</label><input id="jobTitle" placeholder="Case title" spellcheck="false" title="Shown on the results. Studio writes one from the task and structure until you type your own."></div>
+      <div class="form-row"><label for="runName">Run name</label><input id="runName" class="name" placeholder="Run name" spellcheck="false" title="Folder name under studio_runs/ and output/studio_"></div>
+      <div class="form-row" id="runOutRow"><span class="lbl">Output folder</span><span id="runOutDir" class="mono small" title="Studio runs always write here; an output_dir key in the case is used only by command-line runs"></span></div>
+    </div>
+    <!-- nothing above the buttons changes height: notes, the gate and the progress go below them (P42) -->
+    <div class="runcta">
+      <button id="btnValidate" class="btn">Check config</button>
+      <button id="btnRunBig" class="btn primary big">Run ▶</button>
+      <button id="btnCancelBig" class="btn danger big" hidden>Stop</button>
+      <button id="btnResultBig" class="btn acid big" hidden>Open results →</button>
+      <div id="runState" class="dim small"></div>
+    </div>
+    <div id="runProgress" class="runprog" hidden></div>
+    <div id="runGate" class="run-gate" hidden></div>
+    <div id="runNotes" class="runnotes"></div>
+    <label class="chk runanim" id="optAnimationsRow" title="Writes figures/anim_*.gif of the deformed structure. Only the run copy is changed, not the case."><input type="checkbox" id="optAnimations"> Write mode animations (slower)</label>
+  </aside>
+  <footer class="stepnav">
+    <button class="btn" data-go="prev">← Back</button>
+    <span class="spacer"></span>
+    <button class="btn" data-go="next" data-fixed="1">Browse results →</button>
+  </footer>
 </main>
 
-<!-- ============================ RESULTS WORKSPACE ============================ -->
+<!-- ============ STEP 8: RESULTS ============ -->
 <main id="ws-results" class="workspace results" hidden>
-  <aside class="left panel">
+  <aside class="left panel" id="resultRuns" aria-label="Result runs">
     <section class="grow">
-      <h3>Runs <button id="btnReloadRuns" class="btn ghost small right" title="Refresh">↻</button></h3>
-      <input id="runFilter" class="filter" placeholder="filter runs…">
+      <h3>Runs <span class="right runtools"><button id="btnSelectRuns" class="btn ghost small" aria-pressed="false" title="Select runs to delete">Select</button><button id="btnReloadRuns" class="btn ghost small" title="Refresh">↻</button></span></h3>
+      <input id="runFilter" class="filter" aria-label="Filter runs" placeholder="Filter runs…">
       <div id="runList" class="list runlist"></div>
     </section>
   </aside>
@@ -121,15 +384,24 @@
     </div>
     <div class="viewport scroll" id="resultView"></div>
   </section>
-  <aside class="right panel">
+  <aside class="right panel" id="resultInspector" aria-label="Result view options">
     <section><h3 id="ctrlTitle">View</h3><div id="viewCtrls" class="props"></div></section>
   </aside>
-  <section class="bottom panel">
+  <div class="resizer rz-left" data-resize="left" title="Drag to resize the run list"></div>
+  <div class="resizer rz-right" data-resize="right" title="Drag to resize the options"></div>
+  <div class="resizer rz-bottom" data-resize="bottom" title="Resize the results log"></div>
+  <section class="bottom panel" id="resultLog" aria-label="Result log">
     <div class="bottombar"><b class="small">log.txt</b><span class="spacer"></span><span id="runPath" class="mono dim small"></span></div>
     <div class="pane"><pre id="runLog" class="log mono"></pre></div>
   </section>
 </main>
 
+<dialog id="configLibrary" aria-labelledby="libraryTitle">
+  <header><h2 id="libraryTitle">Open case</h2><form method="dialog"><button class="btn" aria-label="Close case library">Close</button></form></header>
+  <div class="library-search"><input id="cfgFilter" class="filter" aria-label="Filter cases" placeholder="Filter by title, task, folder or structure file (e.g. bdf, f06)…" autofocus>
+    <button id="btnReloadCfgs" class="btn" title="Refresh case list">Refresh</button></div>
+  <div id="cfgList" class="list cfglist"></div>
+</dialog>
 <div id="lightbox" class="lightbox" hidden><img alt=""><div class="cap"></div></div>
 <div id="toast" class="toast" hidden></div>
 <script type="module" src="js/main.js"></script>

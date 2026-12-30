@@ -1,0 +1,25 @@
+% FLAAP config - net structural loads of a 1-cos gust: station load histories by three recovery methods
+% (force summation, mode displacement, mode acceleration), peaks with their time and the correlated loads,
+% +/- envelope, bending / torsion figure and net nodal load sets (aero + inertia) at the critical times.
+model           gust
+mode            discrete
+title           Goland wing - net gust loads and correlated loads
+structure       goland
+symmetry        symmetric    # half model: the loads are those of the modelled (right) half
+nmodes          4
+damping         0.02
+mach            0.0
+kmax            2.0
+nk              20
+nlag            4
+velocity        100.0
+altitude        0.0
+gust_gradients  9, 107, 8
+fg              1.0
+% stations: name, point, normal (= torsion axis e_t); bending axis e_b = normal x e_z
+station1        root, 0.0, 0.05, 0.0, 0.0, 1.0, 0.0
+station2        mid, 0.0, 3.05, 0.0, 0.0, 1.0, 0.0
+loads_output        true
+loads_method        all        # fsm | mdm | mam | all
+critical_load_sets  true       # loads_set_<station>_<Fz|Mb|Mt>_<max|min>.inp (ccx *CLOAD, net = aero + inertia)
+output_dir      ../../../output/gust_goland_net_loads

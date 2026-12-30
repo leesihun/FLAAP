@@ -1,0 +1,33 @@
+% FLAAP config - wing with a tip tank from Mach 0.6 to 2.0: the tank is a moving body at every Mach number
+% Structure and tank of configs/flutter/ex36, at 30 km so that the flutter speeds lie near the flight speeds.
+% aero_method auto takes, one Mach number after the other: ZONA6-type panels with the closed source-panel body below
+% Mach 1, the sonic panels at Mach 1 and the supersonic panels above, there with line doublets on the body axis and
+% panels around the body for the wing-body interference.
+% To see what the tank aerodynamics do, remove the body1 line: the tank then acts by its mass and inertia only.
+% Result at the density of 30 km, flutter speed with (without) the tank aerodynamics: Mach 0.9 184 (199) m/s,
+% Mach 1 118 (126), Mach 1.2 228 (273), Mach 1.5 322 (372), Mach 2 433 (491).  Six box counts from
+% 8 x 12 to 12 x 26 give 225 to 232 m/s with the tank at Mach 1.2.
+% The dip at Mach 1 is that of the linear theory of this unswept wing, with and without the tank.
+% An example of the feature, not a validation case: there is no measurement of this wing.
+model        flutter
+mode         pk
+title        Plate wing + tip tank through Mach 1 - PK flutter
+structure      nastran
+structure_file ../ex36/wing_tiptank.bdf
+units          si
+nmodes       6
+damping      0.0
+symmetry     symmetric
+surface1     wing, 0.0, 0.0, 0.0, 0.5, 0.0, 1.5, 0.0, 0.5, 10, 20
+bref         0.25
+mach         0.6
+mach_list    0.6, 0.9, 1.0, 1.2, 1.5, 2.0
+altitude     30000
+aero_method  auto
+body1        tiptank, -0.2, 1.5, 0.0, 0.9, 0.06, ellipsoid, nearest   # name, x_nose, y, z, length, radius, shape, attach
+body_n_axial 24
+body_n_circ  12
+kmax         2.0
+nk           12
+velocities   20, 900, 177      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_wing_tiptank_through_mach1

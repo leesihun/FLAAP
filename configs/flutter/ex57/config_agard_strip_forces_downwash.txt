@@ -1,0 +1,26 @@
+% FLAAP config - AGARD 445.6 at M 0.954: panel method corrected to CFD strip loads, compared with ZAERO
+% The downwash is weighted ("steady downwash weighting" of ZAERO, WT2AJJ).  FLAAP 0.321, 0.392; ZAERO 0.317, 0.383
+% (Table 2.12, FLUTTER 1).  ZAERO used the pressure of every box there, this case only the lift and moment of every strip.
+% Same mesh (20 x 11 boxes), same fixed speed 1035 ft/s with rising air density as the ZAERO case.
+% Speed coefficient U / (b_s w_alpha sqrt(mu)), frequency ratio w / w_alpha; b_s 0.2789 m, w_alpha 239.8 rad/s,
+% mu = 0.12764 slug / (density x 4.6034 ft3).  Wind tunnel (Yates 1987): 0.3059, 0.3807.
+% Source of the loads and of the ZAERO results: ZAERO Applications Manual Vol. 1,
+% section 2.7, Table 2.12.
+model                 flutter
+mode                  pk
+title                 AGARD 445.6 M 0.954 - downwash weighted to CFD strip loads
+structure             agard445
+symmetry              symmetric
+experimental_frequencies  true
+nmodes                4
+mach                  0.954
+speed_of_sound        330.68    # tunnel: 1035 ft/s at M 0.954
+surface1              wing, 0, 0, 0, 0.557784, 0.809396, 0.762, 0, 0.368198, 20, 11
+span_spacing1         wing, 0, 0.1645, 0.2725, 0.3775, 0.4775, 0.5715, 0.6575, 0.735, 0.80, 0.85, 0.90, 1
+k_list                0.0001, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5
+sweep                 pairs     # speed [m/s], density [kg/m3]
+sweep_pairs           315.468, 0.03, 315.468, 0.04, 315.468, 0.05, 315.468, 0.055, 315.468, 0.06, 315.468, 0.065, 315.468, 0.07, 315.468, 0.075, 315.468, 0.08, 315.468, 0.09, 315.468, 0.1
+aic_correction        downwash
+aic_correction_file   strip_loads_cfl3d.txt
+aic_correction_level  strip
+output_dir            ../../../output/flutter_agard_strip_forces_downwash

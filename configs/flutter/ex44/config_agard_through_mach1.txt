@@ -1,0 +1,27 @@
+% FLAAP config - AGARD 445.6 weakened 3: flutter boundary through Mach 1 exactly
+% aero_method auto takes a method per Mach: DLM below 1, sonic at 1, zona7 (supersonic panels) above 1.
+% At M = 1 the panels use the common limit of the subsonic and the supersonic linear theory (no shocks, no
+% thickness). At a fixed density of 0.0542 the FSI at M = 1 is 0.3049 / 0.3044 with nchord 8 / 14, while DLM and zona7
+% close to Mach 1 still move by 1 ... 4 % with the mesh.
+% Densities as configs/flutter/ex37 (test density x model mass / test mass); the one at M = 1 is interpolated linearly
+% between the test points M 0.960 and 1.072 (there is no test point at M = 1).
+% Experiment (Yates 1987, NASA TM-100492 Table II, from ex37): FSI 0.3076 / 0.3201 / 0.4031 at M 0.960 / 1.072 / 1.141.
+model        flutter
+mode         pk
+title        AGARD 445.6 - flutter boundary through Mach 1 (DLM / sonic / zona7)
+structure    agard445
+symmetry     symmetric
+experimental_frequencies  true
+nmodes       4
+mach         1.0
+nchord       10
+nspan        10
+k_list       0.0001, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.9
+density      0.0553
+velocities   100, 700, 241      # start, stop, count [m/s]
+mach_list       0.960, 1.0, 1.072, 1.141
+mach_densities  0.05802, 0.0553, 0.05047, 0.0717
+fsi_omega_alpha   239.3
+fsi_mass_density  13.1014
+fsi_b             0.2793385
+output_dir   ../../../output/flutter_agard_through_mach1

@@ -1,0 +1,45 @@
+% FLAAP config - two stores leave the forward-swept-wing aircraft one after the other: the outboard store drops at
+% 0.10 s, the inboard store is pushed off by an ejector (10000 lbf triangle, 0.2 s) at 1.00 s.  Free aircraft
+% (plunge, pitch), M 0.9, sea level, open loop; the Nastran deck of trim/ex22 carries the two stores of 18.6 slug.
+% The histories are the change from 1-g flight.
+%
+% Source: ZAERO Applications Manual (Vol. I, version 9.2), chapter 7, case E144 (Listings 7.1 and 7.2, pp. 7-5 to
+% 7-28).  With the printed 1-g root bending moment 0.44398e5 lbf ft added, FLAAP (default settings) against ZAERO:
+%   root bending moment, largest   1.115e5 lbf ft (force summation)      ZAERO 1.121e5 and 1.124e5 (its two
+%                                  1.119e5 lbf ft (mode displacement)    solutions, MD and RFA)              -0.2 to -0.8 %
+%   root bending moment, rms       4.92e4 lbf ft                         ZAERO 4.97e4                         -0.9 %
+%   vertical acceleration, largest 71.9 ft/s^2                           ZAERO 74.2 (grid 90)                 -3.1 %
+%   pitch angle, largest           -0.0125 rad                           ZAERO -0.0123 rad                    +1.8 %
+%   stress at end A of bar 110     4.28e5 lbf/ft^2 (rms 1.915e5)         ZAERO 4.32e5 (rms 1.917e5)           -1.0 %
+%   stress at end B of bar 110     2.51e5 lbf/ft^2 (rms 1.164e5)         ZAERO 2.50e5 (rms 1.163e5)           +0.2 %
+%   change of height at 2 s        0.75 m                                ZAERO 0.80 m                         -6 %
+%     (the height is the integral of V (theta - alpha): 0.05 m over the last 0.8 s is a mean angle of 0.0002 rad)
+% (rms over the 4 s of the ZAERO run, which starts 2 s before the first event; stress with the printed 1-g values
+% -0.17350e6 and -0.10599e6 lbf/ft^2 added, first recovery point of the bar.)
+% After a release the emptied grid keeps very little mass, so a mode far above the range of the aerodynamic table
+% appears; its aerodynamics is taken as quasi-static (store_release.quasi_static_modes_hz in results.txt).
+model            transient
+mode             eject
+title            Forward-swept wing - two stores ejected one after the other at M 0.9
+structure        nastran
+structure_file   ../../trim/ex22/fsw_half.bdf
+units            ft_slug_s
+aero_deck        ../../trim/ex22/fsw_half.bdf
+spc_set          2
+symmetry         symmetric
+rigid_modes      true
+rigid_body_axes  plunge, pitch
+mach             0.9
+density          1.22456             # 0.002376 slug/ft^3
+velocity         306.324             # 1005 ft/s
+nz               1.0
+% in_model=true: the deck already carries the store; it is taken away at t_release
+store1           node=121 mass=271.446 t_release=0.10 in_model=true name=outboard
+store2           node=111 mass=271.446 t_release=1.00 in_model=true name=inboard
+load1            node=111 dof=fz shape=table points=1.0,0,1.1,44482.2,1.2,0 name=ejector
+element_stress   true
+stress_outputs   element110.sa1, element110.sb1     # wing bar at the root, both ends
+dt               0.0002
+t_end            2.0
+station1         root, 9.144, 0, 0, 0, 1, 0, caero1100     # wing root cut, moment about the root quarter chord
+output_dir       ../../../output/transient_fsw_two_store_ejection

@@ -1,0 +1,23 @@
+% FLAAP config - Goland wing: Monte-Carlo flutter speed scatter under random modal stiffness
+% (model flutter, mode uq).  Every sample is a perturbed structure: one stiffness factor common to all modes
+% (2 % coefficient of variation) and an independent frequency factor per mode (1 %); DLM + PK per sample.
+% Compare the nominal result with configs/flutter/ex1/config_goland_pk.txt (153.29 m/s, 11.248 Hz).
+model        flutter
+mode         uq
+title        Goland wing - Monte-Carlo flutter scatter
+structure    goland
+symmetry     symmetric
+nmodes       4
+damping      0.0
+mach         0.0
+nchord       6
+nspan        12
+kmax         2.0
+nk           20
+density      1.225
+velocities   60, 260, 101      # same grid as ex1 (nominal result = the PK result there)
+uq_samples        40
+uq_seed           1
+uq_stiffness_cov  0.02         # common stiffness factor, 2 %
+uq_frequency_cov  0.01         # independent frequency factor per mode, 1 %
+output_dir   ../../../output/flutter_goland_uq

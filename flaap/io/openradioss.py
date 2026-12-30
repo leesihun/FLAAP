@@ -54,11 +54,11 @@ linear); composite shell properties are not supported.
 from __future__ import annotations
 
 import re
-import warnings
 from dataclasses import dataclass, field
 
 import numpy as np
 
+from ..notices import warn
 from ..structures.fem import ElementBlock, FEMesh, Material, build_fe_model, solve_modes
 from ..structures.modal import ModalModel
 from ..structures.solid import fix_tet10_order, tet_volumes
@@ -263,8 +263,8 @@ def read_radioss(path: str, units=None) -> RadiossDeck:
                     v = _reals(body[2], 2, first_int=2)
                     entry["thickness"] = v[2] * sl
             elif ptype in ("SH_SANDW", "TYPE11", "SH_COMP", "TYPE9", "PCOMPP", "TYPE51"):
-                warnings.warn(f"/PROP/{ptype}/{pid}: composite shells not supported "
-                              "(element thickness required)")
+                warn(f"/PROP/{ptype}/{pid}: composite shells not supported "
+                              "(the elements need a thickness of their own)")
             deck.props[pid] = entry
         elif key == "MAT":
             mid = int(parts[2]) if len(parts) > 2 else 0
@@ -272,9 +272,12 @@ def read_radioss(path: str, units=None) -> RadiossDeck:
             elastic = ("LAW1", "ELAST", "LAW2", "PLAS_JOHNS", "PLAS_ZERIL", "LAW36", "PLAS_TAB",
                        "LAW27", "PLAS_BRIT", "LAW44", "COWPER", "LAW22", "DAMA", "LAW23")
             if law not in elastic:
-                warnings.warn(f"/MAT/{law}/{mid}: unsupported law, trying rho / E / nu layout")
+                warn(f"/MAT/{law}/{mid}: FLAAP does not know this material law; density, E and nu are read "
+                     "from the places they have in /MAT/ELAST")
             rho = _reals(body[0], 1)[0] * s_rho
             v = _reals(body[1], 2)
+            if not v[0] > 0:
+                raise ValueError(f"/MAT/{law}/{mid}: E is {v[0]:g}; it must be above 0 (line '{body[1].strip()[:60]}')")
             deck.mats[mid] = Material(v[0] * s_E, v[1], rho, title or f"mat{mid}")
         elif key == "BCS":
             bid = int(parts[1])
@@ -301,7 +304,7 @@ def read_radioss(path: str, units=None) -> RadiossDeck:
         elif key == "SKEW":
             sid = int(parts[2])
             if sub not in ("FIX",):
-                warnings.warn(f"/SKEW/{sub}/{sid}: only /SKEW/FIX supported; ignored")
+                warn(f"/SKEW/{sub}/{sid}: only /SKEW/FIX supported; ignored")
                 continue
             vals = []
             for d in body:
@@ -367,7 +370,7 @@ def read_radioss(path: str, units=None) -> RadiossDeck:
         try:
             resolve(g)
         except (KeyError, NotImplementedError) as e:
-            warnings.warn(str(e))
+            warn(f"/GRNOD/{g} is left out: {e.args[0] if e.args else e}")
     return deck
 
 

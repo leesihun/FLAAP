@@ -1,0 +1,29 @@
+% FLAAP config - general ASE plant: SISO loop margins at one speed and versus speed (CMARGIN)
+% Goland wing + outboard flap, root strain-gauge loop (a gain element wired by name).  The loop is broken at the
+% flap command: Bode / Nyquist and gain / phase margins at 'velocity', then the margins over the sweep and the
+% speed where the 6 dB / 45 deg requirement is first lost; V_f open / closed loop also go to results.txt.
+model               ase
+mode                margins
+title               Goland + flap - loop margins versus speed
+structure           goland
+symmetry            symmetric
+nmodes              4
+damping             0.02
+nchord              8
+nspan               12
+kmax                2.0
+nk                  17
+density             1.225
+control1            flap, goland, 0.75, 0.5, 0.8333
+hinge_static_moment 0.6689
+hinge_inertia       0.2548
+station1            root, 0.0, 0.01, 0.0, 0.0, 1.0, 0.0
+actuator1           flap, 2, 20.0, 0.7
+sensor1             root_bending, load, station=root, comp=mx, method=mdm
+element1            k, gain, k=-2.0e-6, in=root_bending, out=flap_cmd
+velocity            150
+velocities          40, 250, 43
+required_gm_db      6.0
+required_pm_deg     45.0
+loop_cut            flap_cmd
+output_dir          ../../../output/ase_goland_margins_vs_speed

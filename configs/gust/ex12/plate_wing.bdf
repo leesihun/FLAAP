@@ -1,0 +1,44 @@
+$ FLAAP example: aluminium plate wing 0.4 m x 1.2 m, 3 mm, clamped at y = 0 (configs/ase/ex18, gust/ex12)
+SOL 103
+CEND
+SPC = 1
+METHOD = 10
+BEGIN BULK
+EIGRL   10                      6       
+MAT1    1       7.+10           0.33    2700.   
+PSHELL  1       1       0.003   1               1       
+GRID    100             0.      0.      0.      
+GRID    101             0.2     0.      0.      
+GRID    102             0.4     0.      0.      
+GRID    110             0.      0.2     0.      
+GRID    111             0.2     0.2     0.      
+GRID    112             0.4     0.2     0.      
+GRID    120             0.      0.4     0.      
+GRID    121             0.2     0.4     0.      
+GRID    122             0.4     0.4     0.      
+GRID    130             0.      0.6     0.      
+GRID    131             0.2     0.6     0.      
+GRID    132             0.4     0.6     0.      
+GRID    140             0.      0.8     0.      
+GRID    141             0.2     0.8     0.      
+GRID    142             0.4     0.8     0.      
+GRID    150             0.      1.      0.      
+GRID    151             0.2     1.      0.      
+GRID    152             0.4     1.      0.      
+GRID    160             0.      1.2     0.      
+GRID    161             0.2     1.2     0.      
+GRID    162             0.4     1.2     0.      
+CQUAD4  1       1       100     101     111     110     
+CQUAD4  2       1       101     102     112     111     
+CQUAD4  3       1       110     111     121     120     
+CQUAD4  4       1       111     112     122     121     
+CQUAD4  5       1       120     121     131     130     
+CQUAD4  6       1       121     122     132     131     
+CQUAD4  7       1       130     131     141     140     
+CQUAD4  8       1       131     132     142     141     
+CQUAD4  9       1       140     141     151     150     
+CQUAD4  10      1       141     142     152     151     
+CQUAD4  11      1       150     151     161     160     
+CQUAD4  12      1       151     152     162     161     
+SPC1    1       123456  100     101     102     
+ENDDATA

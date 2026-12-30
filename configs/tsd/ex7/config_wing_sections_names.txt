@@ -1,0 +1,21 @@
+% FLAAP config - reference of config_wing_sections.txt: the same wing and grid with the section names
+% (naca2412 / naca1410 / naca0008, FLAAP's analytic formulas) instead of the section files root.dat, mid.dat,
+% tip.dat.  validation/benchmarks.txt compares the two runs (level consistency).
+% Run of this file: CL 0.3012112.  The section-file run (config_wing_sections.txt) is expected to agree within
+% 0.05 % (a file with 80 points per side reproduces the analytic slopes to about 1e-4; measured 0.009 %).
+model          tsd
+mode           steady
+title          Swept tapered wing - TSD M 0.8, NACA names instead of section files (reference)
+symmetry       symmetric
+%              name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1       wing, 0.0, 0.0, 0.0, 1.20, 0.80, 4.00, 0.0, 0.60, 8, 10
+mach           0.8
+alpha          1.0
+tsd_sections   0 naca2412 0.4 naca1410 1 naca0008
+tsd_nx         20
+tsd_ny         8
+tsd_nz         16
+tsd_n_up       10
+tsd_n_down     10
+tsd_n_out       8
+output_dir     ../../../output/tsd_wing_sections_names

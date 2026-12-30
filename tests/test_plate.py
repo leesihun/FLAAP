@@ -138,3 +138,55 @@ def test_agard_flutter_data_consistency():
         fsi = A.flutter_speed_index(d["V"], d["mu"])
         assert abs(fsi / d["FSI"] - 1) < 0.002          # Yates Table II is self-consistent
         assert abs(d["V_from_FSI"] / d["V"] - 1) < 0.002
+
+
+def _strip(nl, nw, L=1.0, w=0.2, h=0.01, **kw):
+    """Cylindrical-bending strip (nu = 0): root at y = 0, tip at y = L, width w along x."""
+    nodes, quads = plate_mesh_trapezoid((0, 0), w, (0, L), w, nw, nl)
+    mat = OrthotropicMaterial.isotropic(E, 0.0, RHO)
+    return build_plate_model(nodes, quads, h, mat, **kw), nodes
+
+
+def _tip_deflection(fe, nodes, L=1.0, P=1.0):
+    n = fe.K.shape[0]
+    free = np.setdiff1d(np.arange(n), fe.fixed)
+    tip = np.where(np.abs(nodes[:, 1] - L) < 1e-9)[0]
+    F = np.zeros(n)
+    F[6 * tip + 2] = P / tip.size
+    u = np.zeros(n)
+    u[free] = np.linalg.solve(fe.K.tocsc()[free][:, free].toarray(), F[free])
+    return float(u[6 * tip + 2].mean())
+
+
+def test_clamp_spring_root_rotation_analytic():
+    """Tip deflection of a cantilever strip with a rotational root spring: P L^3 / (3 D w) + P L^2 / (k w)."""
+    L, w, h = 1.0, 0.2, 0.01
+    D = E * h ** 3 / 12.0
+    k = 3.0e4                                   # N m / rad per metre of root line
+    rigid = _tip_deflection(*_strip(10, 2, L, w, h), L)
+    np.testing.assert_allclose(rigid, L ** 3 / (3 * D * w), rtol=5e-3)   # + the small shear flexibility
+    soft = _tip_deflection(*_strip(10, 2, L, w, h, clamp_spring=k), L)
+    np.testing.assert_allclose(soft - rigid, L ** 2 / (k * w), rtol=2e-3)       # the spring adds P L^2 / (k w)
+    stiff = _tip_deflection(*_strip(10, 2, L, w, h, clamp_spring=1e12), L)
+    np.testing.assert_allclose(stiff, rigid, rtol=1e-4)
+
+
+def test_clamp_spring_lowers_frequencies_monotonically():
+    f = [_lam(_square(8, 0.01, clamp_spring=k), 0.01)[0] for k in (1e3, 1e5, 1e7)]
+    f_rigid = _lam(_square(8, 0.01), 0.01)[0]
+    assert f[0] < f[1] < f[2] < f_rigid + 1e-9
+
+
+def test_clamp_range_partial_root():
+    full = _lam(_square(8, 0.01), 0.01)[0]
+    part = _lam(_square(8, 0.01, clamp_range=(0.25, 0.75)), 0.01)[0]
+    assert part < 0.97 * full
+    nodes, quads = plate_mesh_trapezoid((0, 0), 1.0, (0, 1.0), 1.0, 8, 8)
+    fe = build_plate_model(nodes, quads, 0.01, OrthotropicMaterial.isotropic(E, NU, RHO), clamp_range=(0.25, 0.75))
+    clamped = np.where(np.abs(nodes[:, 1]) < 1e-9)[0]
+    inside = [i for i in clamped if 0.25 - 1e-9 <= nodes[i, 0] <= 0.75 + 1e-9]
+    assert all((6 * i + 2) in set(fe.fixed) for i in inside)
+    outside = [i for i in clamped if i not in inside]
+    assert outside and all((6 * i + 2) not in set(fe.fixed) for i in outside)
+    with pytest.raises(ValueError):
+        build_plate_model(nodes, quads, 0.01, OrthotropicMaterial.isotropic(E, NU, RHO), clamp_range=(5.0, 6.0))

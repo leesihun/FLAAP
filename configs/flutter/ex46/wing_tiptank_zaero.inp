@@ -1,0 +1,36 @@
+$ FLAAP example: aero model of the plate wing with a tip tank as a ZAERO input deck. The GRIDs are in
+$ configs/flutter/ex36/wing_tiptank.bdf (structure_file). Lengths in metres, mass in kg.
+$ Same model as the Nastran cards of configs/flutter/ex36/wing_tiptank_aero.bdf.
+$
+$ right half model (XZSYM YES), reference chord 0.5
+AEROZ   0       YES     NO      KG      M       0.5     1.5     0.75
+$ Mach number of the run (the reduced frequencies come from the FLAAP config)
+MKAEROZ 10      0.0
+$ wing: 21 x 11 division points = 20 x 10 boxes, box ids 1000 to 1199
+CAERO7  1000    WING            21      11
+        0.0     0.0     0.0     0.5
+        0.0     1.5     0.0     0.5
+$ tip tank: ellipsoid 0.9 m long, radius 0.06 m, nose at x = -0.2, y = 1.5; 13 stations, 7 points around
+ACOORD  20      -0.2    1.5     0.0     0.0     0.0
+BODY7   3000    TANK            20      1       300
+SEGMESH 300     13      7
+        1       0       0.0     0.
+        1       0.075   0.0     0.033166
+        1       0.15    0.0     0.044721
+        1       0.225   0.0     0.051962
+        1       0.3     0.0     0.056569
+        1       0.375   0.0     0.059161
+        1       0.45    0.0     0.060000
+        1       0.525   0.0     0.059161
+        1       0.6     0.0     0.056569
+        1       0.675   0.0     0.051962
+        1       0.75    0.0     0.044721
+        1       0.825   0.0     0.033166
+        1       0.9     0.0     0.
+$ wing boxes on the plate grids (infinite plate spline); the tank moves with grid 336
+PANLST1 60      1000    1000    1199
+SET1    50      12      THRU    341
+SPLINE1 70                      60      50
+PANLST3 61      TANK
+ATTACH  71              61      336
+ENDDATA

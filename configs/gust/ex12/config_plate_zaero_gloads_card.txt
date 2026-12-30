@@ -1,0 +1,19 @@
+% FLAAP config - continuous turbulence from the GLOADS card of a ZAERO deck (key aero_deck_gloads)
+% plate_wing.bdf: aluminium plate wing 0.4 m x 1.2 m, 3 mm thick, clamped at the root (the structure of
+% configs/ase/ex18).  wing_gloads.inp: a ZAERO input deck written for this example: one CAERO7 panel over the plate
+% and GLOADS 400, whose FLUTTER 200 / FIXMDEN 201 give the flight point (Mach 0, 20 m/s, sea-level density),
+% MKAEROZ 80 the reduced frequencies, RAAID 0 the frequency-domain solution (turbulence_method direct) and CGUST 300
+% the Dryden spectrum with scale length 30 m and RMS gust velocity 1.5 m/s.  A key given here replaces the deck's
+% value.  The root station gives the design increments A_bar x U_sigma of shear, bending and torsion.
+% Result of this run (no reference; a capability demo): root bending moment 27.4 N m (A_bar 18.25 N m per m/s).
+model             gust
+mode              continuous
+title             Plate wing - Dryden turbulence of the ZAERO GLOADS card
+structure         nastran
+structure_file    plate_wing.bdf
+units             si
+aero_deck         wing_gloads.inp
+aero_deck_gloads  400
+station1          root, 0.0, 0.01, 0.0, 0.0, 1.0, 0.0
+
+output_dir        ../../../output/gust_plate_zaero_gloads_card

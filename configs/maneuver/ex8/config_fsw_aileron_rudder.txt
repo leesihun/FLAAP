@@ -1,0 +1,33 @@
+% FLAAP config - two pilot commands at once: aileron and rudder of a forward-swept wing airplane.
+% The airplane of MSC Nastran example HA144E (forward-swept wing, canard and fin; M 0.9, q = 1200 psf) as an
+% antisymmetric half model with free side motion, roll and yaw.  The ailerons go to 1.5 deg in 0.2 s and are taken back
+% after 0.8 s; the rudder is moved with them.  Each commandN row is the time history of one control; rows of the same
+% control add up.
+% Result: bank angle, roll rate, yaw rate, sideslip, side load factor and the loads at the wing root and at the fin root
+% (timehist_maneuver.txt).  Signs: right wing up, nose left and wind from the right are positive.
+model            maneuver
+mode             command
+title            Forward-swept wing: aileron and rudder at once
+symmetry         antisymmetric
+spc_set          1
+rigid_body_axes  lateral, roll, yaw
+structure        nastran
+structure_file   ../../trim/ex22/fsw_half.bdf
+units            ft_slug_s
+aero_deck        ../../trim/ex22/fsw_half.bdf
+rigid_modes      true
+nmodes           8
+mach             0.9
+density          1.225
+velocity         306.27801
+command1         control=AILERON shape=table points=0,0,0.2,1.5,0.8,1.5,1.0,0
+command2         control=RUDDER shape=half_sine amp=-0.6 t0=0 dur=1.0
+t_end            3.0
+dt               0.002
+damping          0.02
+kmax             1.0
+nlag             6
+station1         root, 9.144, 0, 0, 0, 1, 0, caero1100
+station2         fin_root, 9.144, 0, 0, 0, 0, 1, caero3100
+loads_output     true
+output_dir       ../../../output/maneuver_fsw_aileron_rudder

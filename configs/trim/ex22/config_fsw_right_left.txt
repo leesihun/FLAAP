@@ -1,0 +1,31 @@
+% FLAAP config - loads of the right and the left wing in a rolling pull-up, from two half-model trims.
+% The airplane of MSC Nastran example HA144E (forward-swept wing, canard and fin; M 0.9, q = 1200 psf) pulls 4.8 g with
+% the ailerons at 25 deg.  This file is the symmetric half: incidence and canard for 4.8 g and the pitch rate of the
+% pull-up.  trim_other_half names the antisymmetric half (sideslip, roll rate and rudder for the aileron); FLAAP trims it
+% too and adds and subtracts the two:  right = symmetric + antisymmetric,  left = symmetric - antisymmetric.
+% Result: trim_sides.txt (control angles, hinge moments, station and spanwise loads of both sides), nodal_loads_sides.txt
+% (net force at every grid) and element_stress_right.txt / element_stress_left.txt.
+model            trim
+mode             static
+title            Forward-swept wing in a 4.8 g rolling pull-up: right and left side
+symmetry         symmetric
+spc_set          2
+rigid_body_axes  plunge, pitch
+nz               4.8
+trim_free        alpha, ELEV
+trim_fixed       pitch_rate, 6.966
+trim_other_half  config_fsw_antisymmetric.txt
+structure        nastran
+structure_file   fsw_half.bdf
+units            ft_slug_s
+aero_deck        fsw_half.bdf
+rigid_modes      true
+mach             0.9
+density          1.225
+velocity         306.27801
+station1         root, 9.144, 0, 0, 0, 1, 0, caero1100
+station2         fin_root, 9.144, 0, 0, 0, 0, 1, caero3100
+loads_output     true
+element_stress   true
+plots            false
+output_dir       ../../../output/trim_fsw_right_left

@@ -1,0 +1,26 @@
+% FLAAP config - time response to a force pulse with freeplay in the aileron hinge (nonlinear transient)
+% The wing of configs/freeplay/ex5 with a tip force pulse.  nonlinearN rows make the response nonlinear: the solver
+% switches exactly between the straight-line pieces of each element.  A linear run with every element at its outer
+% stiffness stands next to it (series <name>:linear, dashed lines in the figure, peak_linear in results.txt).
+% Result: the linear response dies out, the nonlinear one ends in the limit cycle that ex5 finds at 60 m/s.
+model            transient
+mode             force
+title            Goland wing - tip force pulse with aileron hinge freeplay at 60 m/s
+structure        goland
+symmetry         symmetric    # half model: the same load acts on the mirror image
+nmodes           4
+damping          0.0
+mach             0.0
+nchord           10
+nspan            10
+control1         aileron, goland, 0.75, 0.5, 0.8333
+hinge_dof        aileron
+hinge_frequency  10.0         # nominal hinge frequency [Hz] (the outer stiffness of the freeplay)
+control_mass     3.7          # [kg] modelled half
+nonlinear1       freeplay control=aileron gap=0.5       # half-gap [deg]
+velocity         60.0
+density          1.225
+load1            node=21 dof=fz shape=half_sine amp=2000 t0=0.0 dur=0.05 name=tip_pulse
+t_end            8.0
+station1         root, 0.0, 0.05, 0.0, 0.0, 1.0, 0.0
+output_dir       ../../../output/transient_goland_aileron_freeplay

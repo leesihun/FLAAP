@@ -1,0 +1,20 @@
+% Sectional loading of the AGARD 445.6 wing at angle of attack from CFL3D (Navier-Stokes), 11 strips
+% Source: ZAERO Applications Manual Vol. 1, section 2.7 (AGARD 445.6 with five AIC correction methods, pp. 2-150 ... 2-158),
+% forces and moments of the WT1FRC card, A1 = 57.259.
+% Converted: cl_alpha = A1 F / (strip area), x_cp from the moment about the swept quarter-chord line (axes CORD2R 10).
+% The strips are the division lines of AEFACT 10; eta is the middle of a strip.
+kind aic_correction_target
+table strips
+mach   surface  eta      cl_alpha  x_cp
+0.954  1        0.08225  3.4024    0.4425
+0.954  1        0.21850  3.7687    0.3655
+0.954  1        0.32500  4.4382    0.3190
+0.954  1        0.42750  4.7749    0.2803
+0.954  1        0.52450  4.5029    0.2691
+0.954  1        0.61450  3.9983    0.2534
+0.954  1        0.69625  3.4481    0.2313
+0.954  1        0.76750  4.3707    0.1753
+0.954  1        0.82500  3.2771    0.1621
+0.954  1        0.87500  3.8091    0.1190
+0.954  1        0.95000  2.5246    0.0939
+end

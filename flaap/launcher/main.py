@@ -32,7 +32,7 @@ def preflight(path, strict=False):
 
 def explain(pc, vals) -> str:
     lines = [f"{'key':<26s}{'value':<44s}source"]
-    for k in sorted(vals):
+    for k in sorted(k for k in vals if not k.startswith("_")):
         if k in pc.values:
             src = f"config line {pc.locations[k].line}"
         else:
@@ -46,13 +46,12 @@ def audit(folder: Path, strict: bool, color: bool) -> int:
     bad = 0
     for f in files:
         _, _, rep = preflight(f, strict)
-        e = rep.count(Severity.ERROR, strict=strict)
-        w = rep.count(Severity.WARNING, strict=strict)
+        e, w, _n = rep.root_counts(strict=strict).values()
         flag = "FAIL" if e else "ok  "
         bad += bool(e)
         print(f"  {flag} {f.relative_to(folder)}  ({e} errors, {w} warnings)")
         if e:
-            for d in rep.sorted(strict=strict):
+            for d in rep.roots(strict=strict):
                 if d.effective_severity(strict) is Severity.ERROR:
                     print(f"        [{d.code}] {d.message}")
     print(f"{len(files)} configs, {bad} failing")
@@ -71,12 +70,19 @@ def main(argv=None) -> int:
     ap.add_argument("--list-models", action="store_true")
     ap.add_argument("--describe", metavar="MODEL")
     ap.add_argument("--audit-configs", metavar="DIR")
-    ap.add_argument("--output-dir", help="override output_dir")
+    ap.add_argument("--output-dir", help="override output_dir (a relative path starts at the current folder)")
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--no-color", action="store_true")
     a = ap.parse_args(argv)
     color = _color(a.no_color)
     if a.list_models:
+        from .specs import tasks_payload
+        print("tasks (what is computed) -> methods (model / mode):")
+        for t in tasks_payload():
+            print(f"  {t['title']:<26s} {t['description']}")
+            for m in t["methods"]:
+                print(f"      model {m['model']:<9s} mode {m['mode']:<20s} {m['label']}")
+        print("\nroutes:")
         for n, s in ROUTES.items():
             print(f"{n:<10s} {s.description}")
             print(f"{'':<10s} modes: {', '.join(s.modes)}")
@@ -94,7 +100,7 @@ def main(argv=None) -> int:
         return 2
     pc, vals, rep = preflight(a.config, a.strict)
     if a.output_dir:
-        vals["output_dir"] = a.output_dir
+        vals["output_dir"] = str(Path(a.output_dir).absolute())      # output_dir of a config: from the config's folder
     print(render_report(rep, strict=a.strict, show_notices=a.show_defaults or a.explain_config, color=color))
     if a.json_report:
         rep.write_json(a.json_report, strict=a.strict)
@@ -107,18 +113,23 @@ def main(argv=None) -> int:
         return 0
     if a.dry_run:
         print()
-        for k in sorted(vals):
+        for k in sorted(k for k in vals if not k.startswith("_")):
             print(f"{k:<26s}{format_value(vals[k])}")
         return 0
     from .runner import run
-    res = run(vals, pc.base_dir, verbose=not a.quiet and vals.get("verbose", True), config_path=pc.source_path)
+    res = run(vals, pc.base_dir, verbose=not a.quiet and vals.get("verbose", True), config_path=pc.source_path,
+              preflight_warnings=[f"{d.code}: {d.message}" for d in rep.diagnostics if d.severity is Severity.WARNING])
     from ..io.results_txt import TxtDoc
     doc = TxtDoc("results")
     doc.kv("status", res["status"])
     doc.kv("elapsed_s", res["elapsed_s"])
     doc.tree(["summary"], res["summary"])
     txt = doc.text().split("\n", 6)[-1]               # drop the file banner and the kind line
-    print(txt[:4000] + (" ...\n" if len(txt) > 4000 else ""), end="")
+    if len(txt) > 4000:                                # cut at a line end, never inside a line (Studio shows this)
+        shown = txt[:4000].rsplit("\n", 1)[0]
+        print(shown + f"\n% {txt[len(shown):].count(chr(10))} more result lines are in results.txt")
+    else:
+        print(txt, end="")
     print(f"% full results: {Path(res['output_dir']) / 'results.txt'}")
     return 0 if res["status"] == "ok" else 3
 

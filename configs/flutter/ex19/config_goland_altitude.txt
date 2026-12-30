@@ -1,0 +1,22 @@
+% FLAAP config - Goland wing, matched-altitude flutter sweep at fixed Mach (ZAERO FIXMATM), DLM + PK
+% speed V = M a(h) and density rho(h) of ISA (+ isa_delta_temp) over the altitudes, one GAF table at M 0.5;
+% the critical point is the highest unstable altitude, refined by Newton on the fixed-Mach path.
+% design_speed adds the 1.15 V_D margin check (EAS); damping_levels gives the assumed-damping read-off.
+model        flutter
+mode         pk
+title        Goland wing - matched altitude at M 0.5
+structure    goland
+symmetry     symmetric
+nmodes       4
+damping      0.0
+mach         0.5
+nchord       10
+nspan        12
+kmax         2.5
+nk           20
+sweep        altitude
+altitudes    0, 11000, 45          # start, stop, count [m] (ISA troposphere: V = M a(h) falls with h)
+isa_delta_temp  0.0
+design_speed    100.0              # V_D [m/s EAS]
+damping_levels  0, 0.01, 0.02, 0.03, 0.04
+output_dir   ../../../output/flutter_goland_altitude

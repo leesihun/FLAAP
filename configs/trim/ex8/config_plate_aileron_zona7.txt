@@ -1,0 +1,27 @@
+% FLAAP config - supersonic aileron effectiveness of a clamped plate wing with ZONA51-type panels (zona7)
+% Same planform as configs/trim/ex3 (8 mm plate) at M 1.4, 20 km: effectiveness (flexible / rigid) vs speed,
+% reversal and divergence, deformed wing at 'velocity' (= M 1.4 at 20 km).  The leading edge (tan = 0.35) is
+% supersonic at M 1.4, so the control points sit at mid-box (auto rule, see the run log).
+% result: reversal q_R = 20.9 kPa (V_R = 686 m/s), no divergence; effectiveness 0.525 at 413 m/s
+model        trim
+mode         control
+title        Plate wing - supersonic aileron effectiveness - zona7 M 1.4
+structure    plate
+symmetry     symmetric    # half model: mirror image about y = 0
+plate_root_le     0.0, 0.0, 0.0
+plate_root_chord  0.50
+plate_tip_le      0.35, 1.00, 0.0
+plate_tip_chord   0.30
+thickness    0.008
+nmodes       6
+surface1     wing, 0.0, 0.0, 0.0, 0.50, 0.35, 1.00, 0.0, 0.30, 10, 14
+control1     aileron, wing, 0.75, 0.55, 0.95
+control      aileron
+effectiveness_output  lift        # lift | roll | pitch
+amplitude_deg  2.0
+mach         1.4
+aero_method  zona7
+altitude     20000.0
+velocities   100.0, 1200.0, 45
+velocity     413.0
+output_dir   ../../../output/trim_plate_control_zona7

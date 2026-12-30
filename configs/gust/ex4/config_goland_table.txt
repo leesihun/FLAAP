@@ -1,0 +1,20 @@
+% FLAAP config - tabulated gust on the Goland wing, gust_shape table + gust_profile_file
+% gust_table.txt gives w_g(t) [m/s] (time abscissa; 'abscissa distance' would give s [m]); linear between the
+% points.  Without gust_velocity the table is used as it is (m/s); gust_velocity scales it.  One run.
+model              gust
+mode               discrete
+title              Goland wing - tabulated gust
+structure          goland
+symmetry           symmetric
+nmodes             4
+damping            0.02
+mach               0.0
+kmax               2.0
+nk                 20
+nlag               4
+velocity           100.0
+altitude           0.0
+gust_shape         table
+gust_profile_file  gust_table.txt
+station1           root, 0.0, 0.05, 0.0, 0.0, 1.0, 0.0
+output_dir         ../../../output/gust_goland_table

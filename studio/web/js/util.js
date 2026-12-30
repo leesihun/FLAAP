@@ -36,7 +36,7 @@ export function fmt(v, sig = 4) {
   if (typeof v !== 'number') return String(v);
   if (v === 0) return '0';
   const a = Math.abs(v);
-  if (a >= 1e6 || a < 1e-3) return v.toExponential(Math.max(0, sig - 1)).replace('e+', 'e');
+  if (a >= 1e6 || a < 1e-3) return v.toExponential(Math.max(0, sig - 1)).replace('e+', 'e').replace(/\.?0+e/, 'e');
   const s = Number(v.toPrecision(sig));
   return String(s);
 }
@@ -46,18 +46,15 @@ export function debounce(fn, ms) {
   return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
 }
 
-export function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
 let toastTimer = null;
-export function toast(msg, isErr = false, ms = 3200) {
+/** One short message at a time, top right (a new one replaces the old); errors stay a little longer. */
+export function toast(msg, isErr = false, ms = 0) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.toggle('err', !!isErr);
   t.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, ms);
+  toastTimer = setTimeout(() => { t.hidden = true; }, ms || (isErr ? 5000 : 2800));
 }
 
 /** Size a canvas to its CSS box with devicePixelRatio; returns {w, h, dpr, ctx}. */
@@ -81,3 +78,37 @@ export const seriesColor = (i) => SERIES[i % SERIES.length];
 
 /** Surface colours in the planform editor. */
 export const SURF_COLORS = ['#126b57', '#3f6f91', '#b76b2a', '#6a4ce2', '#b84d48', '#008a17'];
+
+/** A small "?" that opens a text bubble: the place for any help longer than one line. `corner` pins it to the top
+ *  right of its (position: relative) parent, `text` may be a string or nodes. Click again or elsewhere closes it. */
+export function qmark(text, { corner = false, title = 'More' } = {}) {
+  const d = el('details.qmark' + (corner ? '.corner' : ''), {}, el('summary', { title, 'aria-label': title, tabindex: -1, text: '?' }),
+    el('div.help.bubble', {}, ...(Array.isArray(text) ? text : [text])));
+  d.addEventListener('toggle', () => {
+    const bub = d.querySelector(':scope > .help.bubble');
+    if (!d.open) { if (bub) bub.removeAttribute('style'); return; }
+    // placed against the viewport (a narrow side panel clips an absolutely placed bubble): under the "?", kept on screen
+    if (bub) {
+      const r = d.firstElementChild.getBoundingClientRect();
+      const w = Math.min(320, window.innerWidth - 16);
+      Object.assign(bub.style, { position: 'fixed', width: `${w}px`, right: 'auto', zIndex: 60,
+        left: `${Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8))}px`, top: `${r.bottom + 4}px` });
+      const b = bub.getBoundingClientRect();
+      if (b.bottom > window.innerHeight - 8) bub.style.top = `${Math.max(8, r.top - 4 - b.height)}px`;
+    }
+    const close = () => { d.open = false; document.removeEventListener('mousedown', off, true); document.removeEventListener('scroll', onScroll, true); };
+    const off = (e) => { if (!d.contains(e.target)) close(); };
+    const onScroll = (e) => { if (!(bub && bub.contains(e.target))) close(); };
+    document.addEventListener('mousedown', off, true);
+    document.addEventListener('scroll', onScroll, true);
+  });
+  d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && d.open) { d.open = false; d.firstElementChild.focus(); } });
+  return d;
+}
+
+/** "1 warning", "3 warnings" (word, optional plural form). */
+export const nOf = (n, word, many = word + 's') => `${n} ${n === 1 ? word : many}`;
+
+// A label inside a sentence: first letter small, except acronyms (TSD, RFA), names (Mach, Nastran) and "part: label" texts
+const NAMES = /^(Mach|Rayleigh|Young's|Poisson|Reynolds|Euler|Nastran|Gmsh|Studio|Newton|Murman|Engquist|Nyquist|Roger|Guyan|Dryden|Houbolt|Theodorsen|Prandtl|Van Dyke|Von K|Monte Carlo)/;
+export const inSentence = (s) => (!s || NAMES.test(s) || /^\S?[A-Z]/.test(s.slice(1)) || s.includes(':') ? s : s[0].toLowerCase() + s.slice(1));

@@ -1,0 +1,17 @@
+% FLAAP config - commanded pull-up: elevator command table through a 3rd-order actuator
+% (ZAERO MLOADS-style: command ramp to -2 deg in 0.2 s, hold, release; actuator a0/(s^3+a2 s^2+a1 s+a0))
+model          maneuver
+mode           command
+title          Demo aircraft - commanded pull-up with actuator
+structure      demo_aircraft
+velocity       100.0
+density        1.225
+control        elevator
+command_table  0.0, 0.0, 0.2, -2.0, 3.0, -2.0, 3.2, 0.0
+actuator       5000.0, 1005.0, 105.0
+t_end          6.0
+dt             0.002
+nlag           8                    # aerodynamic lag terms of the rational-function approximation (default 4)
+kmax           1.0                  # largest reduced frequency of the GAF table (default 2.0); with the defaults
+%                                     summary.rfa_fit_error is 0.24 for this aircraft (see maneuver/ex1)
+output_dir     ../../../output/maneuver_demo_command

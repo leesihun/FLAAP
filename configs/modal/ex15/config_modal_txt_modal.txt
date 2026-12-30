@@ -1,0 +1,10 @@
+% FLAAP config - FLAAP modes.txt (lossless neutral modal format) -> modal model
+% modes.txt is the output of a model modal run (here written by examples/make_import_samples.py from the
+% swept plate of configs/flutter/ex4); any program can write it - see docs/OUTPUT_FORMAT.md.
+model           modal
+mode            analysis
+title           FLAAP modes.txt - swept plate (round trip)
+structure       modal_txt
+structure_file  ../../../examples/modal_txt/modes.txt
+nmodes          6
+output_dir      ../../../output/modal_modal_txt

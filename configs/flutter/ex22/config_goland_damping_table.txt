@@ -1,0 +1,25 @@
+% FLAAP config - Goland wing: structural damping versus frequency (ZAERO / Nastran TABDMP1), PK / K / p / g
+% damping_table f [Hz], g: linear interpolation at each mode's frequency, constant beyond the ends.
+% damping_type g (structural, K (1 + i g)): PK, K and g carry it as the complex stiffness i g K; the p-method
+%   (state space) takes the equivalent viscous C_ii = g_i K_ii / omega_i (equal at omega = omega_i, notice
+%   CFG-FLUTP-001).  damping_type zeta instead: viscous for PK / p / g, g = 2 zeta for K.
+% damping_levels: assumed-damping read-off of each method's V-g curves (curves_readoff_<method>.txt).
+model        flutter
+mode         all
+methods      pk, k, p, g
+title        Goland wing - damping table
+structure    goland
+symmetry     symmetric
+nmodes       4
+mach         0.0
+nchord       6
+nspan        12
+kmax         2.0
+nk           20
+nlag         4
+density      1.225
+velocities   60, 260, 81
+damping_table   0 0.01, 20 0.02, 60 0.03
+damping_type    g
+damping_levels  0, 0.01, 0.02, 0.03, 0.04
+output_dir   ../../../output/flutter_goland_damping_table

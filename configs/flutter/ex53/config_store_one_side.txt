@@ -1,0 +1,30 @@
+% FLAAP config - store on one side only of a symmetric aircraft, from a half model
+% The free plate of ex5 (0.3048 m x 0.3048 m) with 50 g near the right tip.  The aerodynamics are those of the right half
+% (symmetry symmetric); FLAAP solves the symmetric and the antisymmetric modes together, coupled by the mass
+% (asym_mass1).  A row with y < 0 puts the store on the left side and gives the same flutter speed.
+% config_whole_model.txt is the same case with the panels of both sides.  Both give 51.437 m/s, 43.16 Hz (without the
+% store 56.798 m/s, 42.62 Hz).  Consistency check: no experiment or other analysis of this plate exists.
+model           flutter
+mode            pk
+title           Store on one side of a free plate - half model, symmetric and antisymmetric modes together
+
+structure       nastran
+structure_file  ../ex5/plate_free_free.bdf
+units           si
+nmodes          10
+rigid_modes     true
+
+%               name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1        plate, -0.1524, 0.0, 0.0, 0.1524, -0.1524, 0.1524, 0.0, 0.1524, 6, 6
+symmetry        symmetric
+bref            0.0762
+
+%               x, y, z [m], mass [kg] [, Ixx, Iyy, Izz]
+asym_mass1      0.05, 0.1524, 0.0, 0.05
+
+mach            0.0
+k_list          0.001, 0.02, 0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0
+density         1.225
+velocities      10, 200, 96
+
+output_dir      ../../../output/flutter_store_one_side

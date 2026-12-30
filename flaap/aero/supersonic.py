@@ -36,9 +36,10 @@ the small-k expansion of the exact 2-D theory, correct as M -> 1)::
 
     dCp = -(4 / beta) [hx + (M^2 - 2)/(M^2 - 1) i (k/b) h],  beta = sqrt(M^2 - 1)
 
-Third order with a mean thickness slope ``tau' = d(thickness)/dx`` per box::
+Third order with a mean thickness slope ``tau' = d(thickness)/dx`` per box and mean incidence alpha
+(Runyan & Morgan, NASA TN D-942, eq. 7, linearised about the mean slopes ``tau'/2 -+ alpha``)::
 
-    dCp = -(4 / M) [1 + (gamma+1)/2 v0 + (gamma+1)/4 v0^2] [hx + i (k/b) h],
+    dCp = -(4 / M) [1 + (gamma+1)/2 v0 + (gamma+1)/4 (v0^2 + M^2 alpha^2)] [hx + i (k/b) h],
     v0 = M tau' / 2
 
 Mach box method
@@ -66,11 +67,53 @@ removes the Mach-line singularity, and Gauss quadrature.  The self box gives
 Because the influence of a box only reaches downstream rows, the solution is
 an explicit row-by-row march.  Pressures follow from
 ``dCp = 4 (dphi/dx + i (k/b) phi) / U``, evaluated per box with the potential at
-the box edges (``phi = 0`` at the leading edge, ``phi`` interpolated at the
-trailing edge), so that the chordwise integral of ``dCp`` is exact for a
-piecewise linear potential.
+the box edges (``phi`` interpolated at the trailing edge), so that the
+chordwise integral of ``dCp`` is exact for a piecewise linear potential.
 
-Validated (``tests/test_supersonic.py``, ``validation/supersonic_validation.py``)
+Wake and a downstream surface (tandem coplanar surfaces).  ``phi`` is the
+upper-surface potential; it is odd in ``z``, so the jump is ``dphi = 2 phi``
+and the linearised pressure jump is ``dCp = 4 (phi_x + i (w/U) phi) / U``.  In
+the wake (``z = 0`` behind a trailing edge, inside the span) ``dCp = 0``, so
+``phi_x + i (w/U) phi = 0`` and ``phi(x) = phi_TE exp(-i w (x - x_TE)/U)``: the
+potential jump is convected with the free stream (in the steady case it stays
+equal to its trailing-edge value, the circulation of the strip).  The
+potential is continuous in ``x`` (a supersonic leading edge only makes its
+derivative jump), so on a surface that starts inside that wake::
+
+    phi(x_LE) = phi_wake(x_LE) = phi_TE exp(-i w (x_LE - x_TE)/U)
+
+and the first box of such a strip integrates ``dCp`` from that value, not
+from 0.  ``phi(x_LE) = 0`` holds only where the box in front is a diaphragm
+(or the strip starts at the grid edge).  Taking 0 behind a wake adds
+``4 phi_wake(x_LE) dy`` to the strip load - in the steady case the whole
+circulation of the upstream strip is counted a second time on the downstream
+surface (a coplanar tail at M 2 got the lift of wing + tail).  The normalwash
+in the wake boxes (unknown, solved so that ``phi`` takes the convected value)
+carries the upstream influence onto the downstream surface through the
+march.
+
+The wake condition is collocated at the box centres.  The potential at a
+centre sees only the front half of its own box (2-D steady:
+``phi_i - phi_(i-1) = -(w_(i-1) + w_i) dx / (2 beta)``), so an alternating
+normalwash ``w_i = -w_(i-1)`` leaves the centre values unchanged; the jump
+from the last wing box to the first wake box (trailing edge inside a box)
+excites that mode, and the downstream surface's potential carries a constant
+offset ``-w dx / (2 beta)`` from the half wake box in front of it, whose sign
+depends on where the edges fall in the grid (+-5 % tail lift scatter with
+``nx``).  The leading-edge value of a strip that starts behind a wake is
+therefore not set to the convected ``phi_wake`` but extrapolated linearly from
+the strip's own first two box centres to ``x_LE`` (as the trailing-edge
+value is): equal to ``phi_wake(x_LE)`` up to that offset, which then cancels
+in ``phi_TE - phi_LE``, the steady strip load.  A gap shorter than one box is
+not resolved (the two surfaces are contiguous on the grid).
+
+Surfaces must be coplanar (one plane ``z = const``, no dihedral); the
+kernel is the planar one, so non-coplanar surfaces are rejected (use the
+supersonic panel method, ``aero_method zona7``).  A planform may be split
+into several spanwise surfaces: a box strip centred on the joint belongs to
+the outboard surface (:func:`_span_limits`).
+
+Validated (``tests/test_supersonic.py``, ``validation/supersonic/supersonic_validation.py``)
 against Ackeret 2-D theory, the rectangular- and delta-wing lift slopes of
 linear supersonic theory, the Garrick-Rubinow 2-D oscillating-airfoil
 integral (:func:`garrick_rubinow_2d`), the piston-theory panel-flutter
@@ -108,7 +151,9 @@ def _gust_w(x, gamma, k, bref, x0):
 def piston_theory_table(mesh: AeroMesh, modes: AeroModes, mach: float, bref: float, kvals,
                         order: int = 1, van_dyke: bool = True, thickness_slope=None,
                         gust: bool = True, keep_cp: bool = True, x_gust0: float | None = None,
-                        gamma: float = GAMMA_AIR, slope: str = "central") -> GAFTable:
+                        gamma: float = GAMMA_AIR, slope: str = "central", mean_alpha: float = 0.0,
+                        coefficients: str = "piston", tan_sweep=None, sides: int = 2,
+                        thickness_slope_sq=None) -> GAFTable:
     """GAF table from (first- or third-order) piston theory on the DLM boxes.
 
     The box displacement is taken at the box centre (mean of the 1/4- and
@@ -118,7 +163,16 @@ def piston_theory_table(mesh: AeroMesh, modes: AeroModes, mach: float, bref: flo
     modes, ``h = 0``) fall back to the 3/4-chord slope ``hx_c``, which is also
     used everywhere with ``slope='colloc'`` (first-order accurate in the box
     length).  ``thickness_slope`` (scalar or per box) is the streamwise
-    derivative of the full airfoil thickness, used only with ``order=3``.
+    derivative of the full airfoil thickness, used only with ``order=3``, as is ``mean_alpha`` [rad], the
+    mean incidence of the third-order term (Runyan & Morgan, NASA TN D-942, eq. 7, linearised about the mean
+    surface slopes ``tau'/2 -+ alpha``; :mod:`flaap.aero.section_thickness`).  The slope is the streamwise one
+    and the Mach number the free-stream one also on a swept wing (the piston relation is sweep invariant).
+    ``coefficients`` (``order=3`` only): ``piston`` (default, above), ``van_dyke`` or ``van_dyke_sweep`` = the
+    Van Dyke point-pressure coefficients without / with the sweep correction of MSC Nastran CAERO5 NTHRY 1 / 2
+    (:func:`flaap.aero.section_thickness.piston_coefficients`); ``tan_sweep`` per box (default: the box sweep,
+    :func:`~flaap.aero.section_thickness.box_tan_sweep`).  ``mean_alpha`` may be given per box;
+    ``thickness_slope_sq`` = box mean of the squared HALF-thickness slope when it is known apart from the mean slope
+    (CAERO5 thickness integrals).
     """
     beta = _beta(mach)
     kvals = np.atleast_1d(np.asarray(kvals, float))
@@ -130,6 +184,8 @@ def piston_theory_table(mesh: AeroMesh, modes: AeroModes, mach: float, bref: flo
         hx = np.where(has_h & (dxs > 0), (modes.h_c - modes.h_f) / np.where(dxs > 0, dxs, 1.0), hx)
     elif slope != "colloc":
         raise ValueError("slope must be 'central' or 'colloc'")
+    if coefficients != "piston" and order != 3:
+        raise ValueError("piston coefficients van_dyke / van_dyke_sweep need order=3")
     if order == 1:
         if van_dyke:
             a0 = np.full(mesh.n, 4.0 / beta)
@@ -139,11 +195,29 @@ def piston_theory_table(mesh: AeroMesh, modes: AeroModes, mach: float, bref: flo
     elif order == 3:
         ts = np.zeros(mesh.n) if thickness_slope is None else np.broadcast_to(
             np.asarray(thickness_slope, float), (mesh.n,))
-        v0 = 0.5 * mach * ts
-        a0 = a1 = (4.0 / mach) * (1.0 + 0.5 * (gamma + 1) * v0 + 0.25 * (gamma + 1) * v0 * v0)
+        if coefficients == "piston":
+            v0 = 0.5 * mach * ts
+            v2 = v0 * v0 if thickness_slope_sq is None else mach * mach * np.asarray(thickness_slope_sq, float)
+            a0 = a1 = (4.0 / mach) * (1.0 + 0.5 * (gamma + 1) * v0 + 0.25 * (gamma + 1) * v2)
+            if np.any(mean_alpha):
+                a0 = a1 = a0 + (4.0 / mach) * 0.25 * (gamma + 1) * (mach * np.asarray(mean_alpha, float)) ** 2
+        else:
+            from .section_thickness import box_tan_sweep, check_normal_mach, piston_thickness_factor
+            tl = box_tan_sweep(mesh) if tan_sweep is None else np.broadcast_to(np.asarray(tan_sweep, float),
+                                                                                (mesh.n,))
+            check_normal_mach(mesh, mach, tl if coefficients == "van_dyke_sweep" else 0.0,
+                              f"piston_coefficients {coefficients}")
+            a0 = a1 = (4.0 / mach) * piston_thickness_factor(mach, 0.5 * ts, mean_alpha, gamma, coefficients, tl,
+                                                                   thickness_slope_sq)
     else:
         raise ValueError("piston theory order must be 1 or 3")
     x0 = float(mesh.corners[:, :, 0].min()) if x_gust0 is None else x_gust0
+    # An exposed face of an initially flat panel contributes half of the
+    # two-face pressure jump only for a linear perturbation about zero slope.
+    if sides not in (1, 2) or (sides == 1 and order != 1):
+        raise ValueError("one exposed face requires linear flat-panel piston theory")
+    if sides == 1:
+        a0, a1 = a0 * .5, a1 * .5
     HA = h * mesh.area[:, None]
     nk, nm = kvals.size, modes.nm
     Q = np.zeros((nk, nm, nm), complex)
@@ -166,24 +240,79 @@ def piston_theory_table(mesh: AeroMesh, modes: AeroModes, mach: float, bref: flo
 # =====================================================================
 # mode interpolation onto other points
 # =====================================================================
+def motion_parts(mesh: AeroMesh) -> np.ndarray:
+    """(N,) part number of each box: the boxes of one control surface (or of one set of overlapping ones) move as a
+    part of their own, 0 = the rest.  ``mesh.motion_part`` (control surfaces of a Nastran CAERO3) goes in as well."""
+    keys = [np.isfinite(np.asarray(x, float)) for x in mesh.control.values()]
+    extra = getattr(mesh, "motion_part", None)
+    if extra is not None:
+        keys.append(np.asarray(extra))
+    if not keys:
+        return np.zeros(mesh.n, int)
+    _, part = np.unique(np.stack([np.asarray(k, int) for k in keys], 1), axis=0, return_inverse=True)
+    return np.asarray(part).ravel()
+
+
+def _box_below(mesh: AeroMesh, p: np.ndarray) -> np.ndarray:
+    """Index of the box that holds each point (x, y) of a planar mesh; outside every box the nearest centre."""
+    c = mesh.corners
+    y0, y1 = c[:, 0, 1], c[:, 1, 1]
+    out = np.empty(len(p), int)
+    for i in range(0, len(p), 512):
+        x, y = p[i:i + 512, :1], p[i:i + 512, 1:2]
+        t = (y - y0) / (y1 - y0)
+        le, te = c[:, 0, 0] + t * (c[:, 1, 0] - c[:, 0, 0]), c[:, 3, 0] + t * (c[:, 2, 0] - c[:, 3, 0])
+        far = (x - mesh.center[:, 0]) ** 2 + (y - mesh.center[:, 1]) ** 2
+        inside = (t >= 0.0) & (t <= 1.0) & (x >= le) & (x <= te)
+        out[i:i + 512] = np.argmin(np.where(inside, far - 1e6 * (1.0 + far.max()), far), axis=1)
+    return out
+
+
 def aeromodes_field(mesh: AeroMesh, modes: AeroModes) -> Callable:
     """Return ``f(points) -> (h, hx)`` interpolating ``modes`` off the DLM mesh.
+
+    A mesh with control surfaces is interpolated part by part (:func:`motion_parts`): the slope of a mode jumps at the
+    hinge and at the side edges of a control, and one smooth surface through both sides would lose part of its load.
+    """
+    part = motion_parts(mesh)
+    if part.max() == 0:
+        return _smooth_field(mesh, modes, slice(None))
+    fields = [_smooth_field(mesh, modes, np.flatnonzero(part == i)) for i in range(part.max() + 1)]
+
+    def f(points):
+        p = np.asarray(points, float)[:, :2]
+        at = part[_box_below(mesh, p)]
+        h = np.zeros((len(p), modes.nm), np.result_type(modes.h_c, float))
+        hx = np.zeros_like(h)
+        for i, fi in enumerate(fields):
+            on = np.flatnonzero(at == i)
+            if on.size:
+                h[on], hx[on] = fi(p[on])
+        return h, hx
+
+    return f
+
+
+def _smooth_field(mesh: AeroMesh, modes: AeroModes, on) -> Callable:
+    """``f(points) -> (h, hx)`` from the boxes ``on`` of the mesh.
 
     ``h`` is an infinite-plate spline through the 1/4- and 3/4-chord box
     values; ``hx`` is its x-derivative plus a spline of the slope residual at
     the 3/4-chord points, so modes whose slope is not the derivative of the
     displacement (``alpha``, rate modes) are reproduced exactly.
     """
-    from ..structures.spline import ips_matrices
-    xd = np.vstack([mesh.force_point[:, :2], mesh.colloc[:, :2]])
-    vals = np.vstack([modes.h_f, modes.h_c])
-    _, Gx_c = ips_matrices(xd, mesh.colloc[:, :2])
-    resid = modes.hx_c - Gx_c @ vals
+    from ..structures.spline import ips_evaluate, ips_factor
+    xc = mesh.colloc[on, :2]
+    xd = np.vstack([mesh.force_point[on, :2], xc])
+    vals = np.vstack([modes.h_f[on], modes.h_c[on]])
+    fac, fac_c = ips_factor(xd), ips_factor(xc)     # node-only pinvs: once, not per point set
+    _, Gx_c = ips_evaluate(fac, xc)
+    resid = modes.hx_c[on] - Gx_c @ vals
 
     def f(points):
         p = np.asarray(points, float)[:, :2]
-        G, Gx = ips_matrices(xd, p)
-        G2, _ = ips_matrices(mesh.colloc[:, :2], p)
+        G, Gx = ips_evaluate(fac, p)
+        G2, _ = ips_evaluate(fac_c, p)
         return G @ vals, Gx @ vals + G2 @ resid
 
     return f
@@ -214,16 +343,66 @@ class _Trap:
 
 
 def _trapezoids(mesh_or_surfaces):
+    """Planform trapezoids of the surfaces; all of them must lie in one plane ``z = const``.
+
+    The Mach box kernel is the potential of a planar doublet sheet: surfaces at different
+    heights (or with dihedral) would be silently projected into one plane, which is wrong
+    for their interference, so they are rejected (use ``aero_method zona7``).
+    """
     surfs = mesh_or_surfaces.surfaces if isinstance(mesh_or_surfaces, AeroMesh) else list(mesh_or_surfaces)
     out = []
+    zs = []
     for s in surfs:
         r, t = np.asarray(s.root_le, float), np.asarray(s.tip_le, float)
         if abs(t[2] - r[2]) > 1e-6 * max(s.span, 1e-9):
-            raise ValueError(f"Mach box method needs planar surfaces (surface {s.name} has dihedral)")
+            raise ValueError(f"Mach box method needs planar surfaces (surface {s.name} has dihedral); "
+                             "use aero_method zona7 for non-planar configurations")
+        zs.append((s.name, 0.5 * (r[2] + t[2])))
         if t[1] >= r[1]:
             out.append(_Trap(r[0], s.root_chord, t[0], s.tip_chord, r[1], t[1]))
         else:
             out.append(_Trap(t[0], s.tip_chord, r[0], s.root_chord, t[1], r[1]))
+    if len(zs) > 1:
+        scale = max(max(abs(t.y1 - t.y0), t.c0, t.c1) for t in out)
+        z = np.array([v for _, v in zs])
+        if z.max() - z.min() > 1e-6 * max(scale, 1e-9):
+            lo, hi = zs[int(np.argmin(z))], zs[int(np.argmax(z))]
+            raise ValueError(f"Mach box method needs coplanar surfaces: {lo[0]} at z = {lo[1]:.6g} and "
+                             f"{hi[0]} at z = {hi[1]:.6g} lie in different planes; use aero_method zona7 "
+                             "(supersonic panel method) for non-coplanar configurations")
+    return out
+
+
+def _span_limits(traps, dy):
+    """Spanwise ownership of the box strips, per trapezoid: ``(lo, lo_closed, hi)``.
+
+    A strip (centre ``Y``) belongs to a trapezoid if ``lo < Y < hi``.  An *internal*
+    edge - the outboard edge of one trapezoid that coincides with the inboard edge of
+    another whose chord overlaps it there (a planform split into several surfaces) - is
+    half-open with a small tolerance: the strip whose centre lies on (or within rounding
+    of) the joint belongs to the outboard trapezoid only (``Y >= joint - tol``), the
+    inboard one stops at ``Y < joint - tol``.  Without this a strip centred exactly on
+    the joint belonged to neither surface and became a pressure-free slot.  External
+    edges (tips, roots, cut-outs) keep the strict inequality.
+    """
+    scale = max(max(abs(t.y1 - t.y0), t.c0, t.c1) for t in traps)
+    tol_edge = 1e-6 * scale
+    tol_own = 1e-9 * dy
+    out = []
+    for a in traps:
+        lo, lo_c, hi = a.y0, False, a.y1
+        for b in traps:
+            if b is a:
+                continue
+            if abs(b.y1 - a.y0) <= tol_edge:            # b inboard of a, joined at a.y0
+                y = 0.5 * (b.y1 + a.y0)
+                if max(a.le(y), b.le(y)) <= min(a.te(y), b.te(y)) + tol_edge:
+                    lo, lo_c = y - tol_own, True
+            if abs(b.y0 - a.y1) <= tol_edge:            # b outboard of a, joined at a.y1
+                y = 0.5 * (b.y0 + a.y1)
+                if max(a.le(y), b.le(y)) <= min(a.te(y), b.te(y)) + tol_edge:
+                    hi = y - tol_own
+        out.append((lo, lo_c, hi))
     return out
 
 
@@ -289,8 +468,8 @@ class MachBox:
         # per box: strip chord limits of the surface under it (for edge handling)
         self.x_le = np.full(X.shape, np.nan)
         self.x_te = np.full(X.shape, np.nan)
-        for t in self.traps:
-            inspan = (Y > t.y0) & (Y < t.y1)
+        for t, (lo, lo_c, hi) in zip(self.traps, _span_limits(self.traps, self.dy)):
+            inspan = ((Y >= lo) if lo_c else (Y > lo)) & (Y < hi)
             le, te = t.le(Y), t.te(Y)
             wing = inspan & (X >= le) & (X <= te)
             wake = inspan & (X > te) & (kind != _WING)
@@ -446,6 +625,18 @@ class MachBox:
         nxt = np.zeros_like(phi)
         nxt[:-1] = phi[1:]
         pf = np.where(self.first[..., None], 0.0, 0.5 * (prev + phi))
+        # leading edge of a surface that sits in the wake of another one: the potential there is the
+        # wake potential, not 0; it is taken from the surface's own marched potential, extrapolated
+        # linearly to x_LE like the trailing-edge value (module docstring, "wake")
+        behind = np.zeros_like(self.first)
+        behind[1:] = self.first[1:] & (self.kind[:-1] == _WAKE)
+        if behind.any():
+            nw = np.zeros_like(self.first)
+            nw[:-1] = self.wing[1:]
+            two = behind & nw
+            pf[two] = phi[two] - ((self.X[two] - self.x_le[two]) / self.dx)[:, None] * (nxt[two] - phi[two])
+            one = behind & ~nw                                   # a single-box strip keeps its centre value
+            pf[one] = phi[one]
         pa = np.where(self.last[..., None], pte, 0.5 * (phi + nxt))
         Lseg = np.where(self.wing, self.seg_len, 1.0)[..., None]
         dcp = 4.0 * ((pa - pf) / Lseg + 1j * kq * phi)

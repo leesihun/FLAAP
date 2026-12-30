@@ -1,0 +1,25 @@
+% FLAAP config - store on one side: the whole model, to check config_store_one_side.txt
+% The panels of both sides (symmetry none) and the same mass as a point mass variation: 0 and 50 g.
+model           flutter
+mode            pk
+title           Store on one side of a free plate - panels of both sides
+
+structure       nastran
+structure_file  ../ex5/plate_free_free.bdf
+units           si
+nmodes          10
+rigid_modes     true
+
+%               name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1        plate, -0.1524, -0.1524, 0.0, 0.1524, -0.1524, 0.1524, 0.0, 0.1524, 6, 12
+symmetry        none
+bref            0.0762
+
+
+mach            0.0
+k_list          0.001, 0.02, 0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0
+variation1      point_mass, 0.05, 0.1524, 0.0, 0, 0.05
+density         1.225
+velocities      10, 200, 96
+
+output_dir      ../../../output/flutter_store_whole_model

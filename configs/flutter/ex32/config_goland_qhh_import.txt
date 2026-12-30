@@ -1,0 +1,24 @@
+% FLAAP config - Goland wing PK flutter with generalized aerodynamic matrices imported from a Nastran
+% OUTPUT4 file (QHH).  goland_qhh.op4 is an ASCII dense OUTPUT4 file as FLAAP's "export op4" writes it
+% (configs/aero/ex7): matrices QHH001 ... QHH020 (nm x nm, one per k) and QHG001 ... (gust column); MHH /
+% KHH / BHH in the same file are not read (the structure comes from this config).  An OUTPUT4 file holds no
+% reduced frequencies, so qhh_k_list gives them in file order (k = omega bref / V with the bref of this
+% config; for a Nastran run: the MKAERO1 k values converted to this bref).  qhh_mach must equal mach.
+% A single matrix QHH of nm x (nm * nk) (k blocks side by side) is also accepted.  Binary OUTPUT4 is not read.
+% The mode count must equal nmodes and the mode order must be that of the structural model here.
+model        flutter
+mode         pk
+title        Goland wing - PK flutter with imported QHH (OUTPUT4)
+structure    goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
+nmodes       4
+damping      0.0
+mach         0.0
+nchord       6
+nspan        12
+qhh_file     goland_qhh.op4
+qhh_mach     0.0
+qhh_k_list   0.0, 0.01, 0.013422549052450551, 0.01801648230654411, 0.024182711751219565, 0.0324593634702017, 0.043568739839010384, 0.058480354764257315, 0.07849554304279537, 0.10536102768906645, 0.1414213562373095, 0.18982350911593698, 0.2547915362416957, 0.3419951893353393, 0.45904472045557054, 0.6161550277583344, 0.827037108400027, 1.1100946155696227, 1.4900299430344497, 2.0
+density      1.225
+velocities   60, 260, 101      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_goland_qhh_import

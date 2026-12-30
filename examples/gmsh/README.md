@@ -67,4 +67,4 @@ These commands print the element blocks, the bounding box and the physical group
   against 16.32 Hz from Euler-Bernoulli (+0.8 %, plate effect of b/h = 5).
 - `configs/flutter/ex12/config_gmsh_pk.txt`: DLM + PK, V_f = 70.585 m/s. This
   is the same as the CalculiX `.frd` model of `flutter/ex11`.
-- `validation/structures_validation.py` → `gmsh`
+- `validation/fe_structures/structures_validation.py` → `gmsh`

@@ -1,0 +1,24 @@
+% FLAAP config - abrupt aileron step on a clamped (restrained) plate wing: time response of the deformation
+% and the spanwise station loads (no rigid-body motion, so no n_z / short period)
+model        maneuver
+mode         abrupt
+title        Plate wing - abrupt aileron input
+structure    plate
+symmetry     symmetric
+plate_root_le     0.0, 0.0, 0.0
+plate_root_chord  0.50
+plate_tip_le      0.35, 1.00, 0.0
+plate_tip_chord   0.30
+thickness    0.003
+nmodes       6
+surface1     wing, 0.0, 0.0, 0.0, 0.50, 0.35, 1.00, 0.0, 0.30, 10, 14
+control1     aileron, wing, 0.75, 0.55, 0.95
+control      aileron
+amplitude_deg  5.0
+velocity     30.0
+mach         0.0
+altitude     0.0
+damping      0.02
+t_end        1.0
+span_stations  8
+output_dir   ../../../output/maneuver_plate_abrupt

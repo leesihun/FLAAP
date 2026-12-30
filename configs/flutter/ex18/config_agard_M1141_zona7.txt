@@ -1,0 +1,21 @@
+% FLAAP config - AGARD 445.6 weakened 3, M = 1.141 (supersonic), ZONA51-type panels (zona7) + PK
+% density = test density x (model mass / test mass)
+% experiment (Yates 1987): FSI 0.4031, V_f = 364.3 m/s, wf/wa 0.4593
+% same case with the Mach box: configs/flutter/ex8; zona7 takes several and non-coplanar surfaces
+% subsonic leading and trailing edges at this Mach number: control points at 95 % of the box chord (auto)
+% result (12x20 boxes): V_f = 393.9 m/s (+8.1 %), 17.93 Hz; Mach box ex8: 415.1 m/s (+13.9 %)
+model        flutter
+mode         pk
+title        AGARD 445.6 - M 1.141 - zona7 PK
+structure    agard445
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
+experimental_frequencies  true
+nmodes       4
+mach         1.141
+aero_method  zona7
+nchord       12
+nspan        20
+k_list       0.0001, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.9, 1.2
+density      0.0717
+velocities   150, 700, 221
+output_dir   ../../../output/flutter_agard_M1141_zona7

@@ -39,7 +39,6 @@ dropped with ``skip_rigid=True``.
 """
 from __future__ import annotations
 
-import warnings
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -47,7 +46,8 @@ import scipy.linalg as sla
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
-from .modal import FEModel, ModalModel
+from .modal import (FEModel, ModalModel, canonical_mode_signs, check_eigenvalues, clip_mode_count, dense_eigh,
+                    eigsh_det, note_mode_count)
 from .plate import OrthotropicMaterial
 from .shell import shell_quad_matrices, shell_tri_matrices
 from .solid import (SOLID_FACES, hex8_matrices, rotations_from_translations, tet4_matrices,
@@ -125,7 +125,9 @@ def _shell_mat(m) -> OrthotropicMaterial:
 def _solid_mat(m) -> tuple[float, float, float]:
     if isinstance(m, OrthotropicMaterial):
         if not (np.isclose(m.E1, m.E2) and np.isclose(m.G12, m.E1 / (2 * (1 + m.nu12)), rtol=1e-3)):
-            warnings.warn("orthotropic material on a solid element: isotropic E1, nu12 used")
+            from ..notices import warn
+            warn("An orthotropic material is given to solid elements, which are isotropic here: E1 and nu12 are used in "
+                 "every direction")
         return m.E1, m.nu12, m.rho
     return m.E, m.nu, m.rho
 
@@ -346,11 +348,12 @@ def solve_modes(fe: FEModel, nmodes: int, sigma: float = -1.0, rotations: str = 
     Kf = K[free][:, free]
     Mf = M[free][:, free]
     nreq = nmodes + (6 if skip_rigid else 0)
-    nreq = min(nreq, free.size - 1)
-    if free.size <= 600:
-        w2, v = sla.eigh(Kf.toarray(), Mf.toarray(), subset_by_index=[0, nreq - 1])
+    if nreq > free.size:                       # more modes than free DOFs: clipped with a warning (was silent)
+        nreq = clip_mode_count(nreq, free.size, name or fe.name)
+    if free.size <= 600 or nreq >= free.size - 1:
+        w2, v = dense_eigh(Kf.toarray(), Mf.toarray(), nreq, sigma=sigma)
     else:
-        w2, v = spla.eigsh(Kf.tocsc(), k=nreq, M=Mf.tocsc(), sigma=sigma, which="LM")
+        w2, v = eigsh_det(Kf.tocsc(), nreq, Mf.tocsc(), sigma=sigma)
     order = np.argsort(w2)
     w2, v = w2[order], v[:, order]
     if skip_rigid:
@@ -361,15 +364,8 @@ def solve_modes(fe: FEModel, nmodes: int, sigma: float = -1.0, rotations: str = 
     full[free] = v
     gm = np.einsum("in,in->n", full, M @ full)
     full /= np.sqrt(gm)
-    # sign convention: largest translation component positive.  Symmetric
-    # structures give ties (e.g. both tip corners of a torsion mode, equal to
-    # ~1e-12), so the first DOF within 1e-6 of the maximum is used: the sign
-    # must not depend on round-off of the eigensolver.
-    tr = full.reshape(-1, 6, nm)[:, :3, :].reshape(-1, nm)
-    atr = np.abs(tr)
-    pick = np.argmax(atr >= (1.0 - 1e-6) * atr.max(axis=0), axis=0)
-    sgn = np.sign(tr[pick, np.arange(nm)])
-    full *= np.where(sgn == 0, 1.0, sgn)
+    # sign convention (largest translation component positive, ties by lowest index): modal.canonical_mode_signs
+    full = canonical_mode_signs(full)
     shapes = full.reshape(-1, 6, nm)
     # rotations of nodes without rotational DOFs
     rot_act = act.reshape(-1, 6)[:, 3:].any(axis=1) | np.isin(
@@ -381,6 +377,12 @@ def solve_modes(fe: FEModel, nmodes: int, sigma: float = -1.0, rotations: str = 
         shapes[missing, 3:, :] = rot[missing]
     elif rotations not in ("lsq", "zero"):
         raise ValueError("rotations must be 'lsq' or 'zero'")
+    check_eigenvalues(w2, constrained=np.asarray(fe.fixed).size > 0, name=name or fe.name)
+    if skip_rigid and nm < nmodes:
+        from ..notices import warn
+        warn(f"nmodes {nmodes} elastic modes requested from '{name or fe.name}' but only {nm} lie above "
+             f"rigid_hz {rigid_hz:g} Hz (n_modes_returned = {nm})", stacklevel=2)
+        note_mode_count(nmodes, nm)
     omega = np.sqrt(np.maximum(w2, 0.0))
     mm = ModalModel(np.asarray(fe.nodes, float), shapes, omega, np.ones(nm),
                     damping=np.full(nm, damping), fe=fe, name=name or fe.name,

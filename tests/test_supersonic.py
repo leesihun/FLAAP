@@ -6,7 +6,7 @@ from scipy.special import ellipe
 from flaap.aero.gaf import AeroModes, rigid_aero_modes
 from flaap.aero.supersonic import (MachBox, garrick_rubinow_2d, piston_theory_table,
                                    supersonic_gaf_table)
-from flaap.geometry import Surface, build_mesh
+from flaap.geometry import ControlSurface, Surface, build_mesh
 
 
 def _alpha_field(p):
@@ -117,6 +117,26 @@ def test_panel_flutter_piston(kind, ref):
     """2-D panel flutter, Hedgepeth (1957) / Dowell (1975): lambda_cr = 343.3
     (simply supported), 636.6 (clamped)."""
     assert panel_lambda_cr(kind) == pytest.approx(ref, rel=2e-3)
+
+
+def test_machbox_control_surface():
+    """Flap lift of a control inside a wing at the steady limit: 4 / beta per radian on its own area (a flap whose Mach
+    cones stay on the wing or behind the trailing edge), against linear theory and the ZONA7 panels.  One smooth surface
+    through hinge and side edges lost 12 % of it."""
+    from flaap.aero.gaf import control_aero_mode
+    from flaap.aero.supersonic_panel import panel_mesh, zona7_gaf_table
+    M = 2.0
+    mesh = build_mesh([Surface("w", (0, 0, 0), 1.0, (0, 4.0, 0), 1.0, nchord=8, nspan=16,
+                               control_surfaces=[ControlSurface("flap", 0.75, (0.25, 0.75))])], "none")
+    S = mesh.area[np.isfinite(mesh.control["flap"])].sum()
+    lift = lambda t: abs(t.cp[0, :, 0].real @ mesh.area)                 # noqa: E731
+    mode = control_aero_mode(mesh, "flap")
+    ref = 4 / np.sqrt(M * M - 1) * S
+    assert lift(supersonic_gaf_table(mesh, mode, M, 0.5, [0.0], method="machbox", nx=60, gust=False)) == \
+        pytest.approx(ref, rel=0.02)
+    pm = panel_mesh(mesh, mach=M)
+    assert lift(zona7_gaf_table(pm, control_aero_mode(pm, "flap"), M, 0.5, [0.0], gust=False)) == \
+        pytest.approx(ref, rel=0.02)
 
 
 def test_supersonic_table_feeds_pk():

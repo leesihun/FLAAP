@@ -1,7 +1,7 @@
 """Build the FLAAP technical whitepaper (Korean) as a PDF.
 
     python tools/run_all_configs.py          # (re)generate output/* used for figures
-    python validation/report.py              # (optional) regenerate validation/REPORT.md
+    python -X utf8 validation/report.py      # validation/REPORT.md from the case folders (chapter 4)
     python docs/whitepaper/build_whitepaper.py
 
 Output: docs/FLAAP_Whitepaper.pdf.  Figures are regenerated from the run outputs
@@ -9,6 +9,7 @@ into docs/whitepaper/figures, equations are rendered with matplotlib mathtext.
 """
 from __future__ import annotations
 
+import re
 import sys
 import time
 from pathlib import Path
@@ -23,6 +24,12 @@ EQD = HERE / "eq"
 OUT = ROOT / "output"
 from flaap.io.results_txt import read_result  # noqa: E402
 VAL = ROOT / "validation"
+
+
+def vfile(name):
+    """A validation log / figure: validation/<case>/output/<name> (one folder per test case)."""
+    hits = sorted(VAL.glob(f"*/output/{name}"))
+    return hits[0] if hits else VAL / name
 PDF = ROOT / "docs" / "FLAAP_Whitepaper.pdf"
 FIG.mkdir(exist_ok=True)
 EQD.mkdir(exist_ok=True)
@@ -43,8 +50,9 @@ from reportlab.lib.units import mm  # noqa: E402
 from reportlab.pdfbase import pdfmetrics  # noqa: E402
 from reportlab.pdfbase.ttfonts import TTFont  # noqa: E402
 from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Frame, Image, KeepTogether,  # noqa: E402
-                                NextPageTemplate, PageBreak, PageTemplate, Paragraph, Preformatted,
+                                NextPageTemplate, PageBreak, PageTemplate, Preformatted,
                                 Spacer, Table, TableStyle)
+from reportlab.platypus import Paragraph as _Paragraph  # noqa: E402
 from reportlab.platypus.tableofcontents import TableOfContents  # noqa: E402
 
 # --------------------------------------------------------------------------- style
@@ -71,9 +79,33 @@ FONT_DIR = Path(r"C:\Windows\Fonts")
 pdfmetrics.registerFont(TTFont("Malgun", str(FONT_DIR / "malgun.ttf")))
 pdfmetrics.registerFont(TTFont("MalgunBd", str(FONT_DIR / "malgunbd.ttf")))
 pdfmetrics.registerFont(TTFont("Consolas", str(FONT_DIR / "consola.ttf")))
+pdfmetrics.registerFont(TTFont("SegoeUI", str(FONT_DIR / "segoeui.ttf")))
+pdfmetrics.registerFont(TTFont("SegoeUIBd", str(FONT_DIR / "segoeuib.ttf")))
+pdfmetrics.registerFont(TTFont("SymbolUI", str(FONT_DIR / "seguisym.ttf")))
 from reportlab.pdfbase.pdfmetrics import registerFontFamily  # noqa: E402
 
 registerFontFamily("Malgun", normal="Malgun", bold="MalgunBd", italic="Malgun", boldItalic="MalgunBd")
+registerFontFamily("SegoeUI", normal="SegoeUI", bold="SegoeUIBd", italic="SegoeUI", boldItalic="SegoeUIBd")
+registerFontFamily("SymbolUI", normal="SymbolUI", bold="SymbolUI", italic="SymbolUI", boldItalic="SymbolUI")
+_FALLBACK = []          # (font, pattern) for the characters that Malgun does not have; an accent takes its letter along
+_have = set(pdfmetrics.getFont("Malgun").face.charToGlyph)
+for _font, _accents in (("SegoeUI", r"[^\s<>&;][\u0300-\u036f]|"), ("SymbolUI", "")):
+    _glyphs = set(pdfmetrics.getFont(_font).face.charToGlyph)
+    _new = "".join(re.escape(chr(c)) for c in sorted(_glyphs - _have) if 0x80 <= c < 0x2c00)
+    _FALLBACK.append((_font, re.compile(f"(?:{_accents}[{_new}])+")))
+    _have |= _glyphs
+
+
+class Paragraph(_Paragraph):
+    """Paragraph whose characters missing in Malgun come from another font, with subscripts that stay on the line."""
+
+    def __init__(self, text, *args, **kw):
+        if isinstance(text, str):
+            for font, pattern in _FALLBACK:
+                text = pattern.sub(lambda m: f'<font name="{font}">{m[0]}</font>', text)
+            text = text.replace("<sub>", '<sub rise="2" size="6.6">')
+        super().__init__(text, *args, **kw)
+
 
 PAGE_W, PAGE_H = A4
 MARGIN = 20 * mm
@@ -132,7 +164,8 @@ def eq(tex, size=11.5, number=True):
     mathtext.math_to_image(f"${tex}$", str(name), dpi=300, prop=FontProperties(size=size), format="png")
     from PIL import Image as PILImage
     w, h = PILImage.open(name).size
-    img = Image(str(name), width=w * 72 / 300, height=h * 72 / 300)
+    fit = min(1.0, (TEXT_W - 38 * mm) / (w * 72 / 300))     # a long equation must not run into its number
+    img = Image(str(name), width=fit * w * 72 / 300, height=fit * h * 72 / 300)
     num = Paragraph(f"({_eq_no[0]})" if number else "", S["small"])
     t = Table([["", img, num]], colWidths=[18 * mm, TEXT_W - 36 * mm, 18 * mm])
     t.setStyle(TableStyle([("ALIGN", (1, 0), (1, 0), "CENTER"), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
@@ -234,37 +267,18 @@ def val_basis(md_text, n):
     return table(rows, [34 * mm, 136 * mm], font=7.8) if len(rows) > 1 else []
 
 
-def val_summary_rows(md_text):
-    """Chapter summary table of REPORT.md (<!-- summary | ... --> comments), numbered as in this chapter."""
-    import re
-    rows = [["절", "검증 대상 (기능)", "1순위 실험", "2순위 타 해석", "3순위 해석해", "대표 결과"]]
-    for i, ln in enumerate(re.findall(r"^<!-- summary \| (.*) -->$", md_text, flags=re.M), 1):
-        f = [c.strip() for c in ln.split(" | ")]
-        if len(f) == 5:
-            rows.append([f"4.{i}"] + [mdinline(c) for c in f])
+def case_overview(md_text):
+    """Rows of the overview table of REPORT.md ("## 요약": one row per validation case)."""
+    ch = md_text[md_text.find("\n## 요약"):]
+    ch = ch[: ch.find("\n## ", 5)]
+    rows = [_md_cells(ln) for ln in ch.splitlines() if ln.startswith("|") and not set(ln) <= set("|-: ")]
     return rows if len(rows) > 1 else None
 
 
-def md_table(md_text, after_heading, nth=0):
-    """Return the nth markdown table (list of rows) after a heading containing `after_heading`."""
-    i = md_text.find(after_heading)
-    if i < 0:
-        return None
-    lines = md_text[i:].splitlines()
-    tables, cur = [], []
-    for ln in lines[1:]:
-        if ln.startswith("#") and tables:
-            break
-        if ln.strip().startswith("|"):
-            if set(ln.replace("|", "").strip()) <= set("-: "):
-                continue
-            cur.append([mdinline(c.strip()) for c in ln.strip().strip("|").split("|")])
-        elif cur:
-            tables.append(cur)
-            cur = []
-    if cur:
-        tables.append(cur)
-    return tables[nth] if len(tables) > nth else None
+def case_total(md_text):
+    """The counting sentence of REPORT.md ("사례 N건: 실험 비교 ...")."""
+    m = _re.search(r"^사례 \d+건: .*$", md_text, flags=_re.M)
+    return m.group(0) if m else ""
 
 
 def fmt(x, nd=1):
@@ -294,14 +308,15 @@ def fig_architecture():
     box(1, 19, 21, 11, "Structure", "Goland, AGARD, plate FE\nNastran / ANSYS / Radioss / ccx\nSTL -> shell/solid FE", GREEN)
     box(1, 3, 21, 11, "Aero geometry", "surfaces, controls,\nsymmetry, stations", GREEN)
     box(27, 19, 18, 11, "Spline", "IPS / TPS / RBF\nbeam / legacy", BLUE)
-    box(27, 3, 18, 11, "Aerodynamics", "VLM + DLM (subsonic)\nTSD (transonic)", BLUE)
+    box(27, 3, 18, 11, "Aerodynamics", "VLM / UVLM, DLM, ZONA6\nTSD, Mach box, piston", BLUE)
     box(50, 11, 18, 11, "GAF  Q(k)", "modes, gust,\ncontrols, dCp", AMBER)
     box(50, 30, 18, 11, "Roger RFA", "state space\nx' = A x + B u", AMBER)
     box(73, 37, 25, 9, "Flutter", "PK / K / p, identification", "#2f3b36")
-    box(73, 26.5, 25, 9, "Gust & manoeuvre", "1-cos, von Karman, CS-25.331", "#2f3b36")
+    box(73, 26.5, 25, 9, "Gust & maneuver", "1-cos, von Karman, CS-25.331", "#2f3b36")
     box(73, 16, 25, 9, "Static aeroelastic", "trim, divergence, reversal", "#2f3b36")
     box(73, 5.5, 25, 9, "Freeplay LCO / ASE", "describing fn, servo loops", "#2f3b36")
-    box(73, -4, 25, 8, "Output contract", "JSON + PNG -> Studio, PDF", ACID, tc=INK)
+    box(73, -4, 25, 8, "Output contract", "TXT + PNG -> Studio, PDF", ACID, tc=INK)
+    box(50, -4, 18, 8, "Whirl flutter", "rotor on pylon / mast", "#2f3b36")
     arrow(11.5, 34, 11.5, 30.5)
     arrow(22.5, 24.5, 26.5, 24.5)
     arrow(22.5, 8.5, 26.5, 8.5)
@@ -553,8 +568,9 @@ class Doc(BaseDocTemplate):
                         height=(PAGE_W - 2 * MARGIN + 8 * mm) * 0.42, mask="auto")
         c.setFont("Malgun", 9)
         c.setFillColor(colors.HexColor("#9fb3aa"))
-        c.drawString(MARGIN, 30 * mm, "DLM / VLM · TSD · PK / K / p flutter · Roger RFA · gust · trim · manoeuvre")
-        c.drawString(MARGIN, 24 * mm, "control-surface freeplay · aeroservoelasticity · Nastran / ANSYS / OpenRadioss / CalculiX / STL")
+        c.drawString(MARGIN, 36 * mm, "DLM / ZONA6-type wing-body · VLM / UVLM · TSD · Mach box / piston · PK / K / p flutter")
+        c.drawString(MARGIN, 30 * mm, "Roger RFA · gust · trim · maneuver · control-surface freeplay · aeroservoelasticity · whirl flutter")
+        c.drawString(MARGIN, 24 * mm, "Nastran / ANSYS / OpenRadioss / CalculiX / gmsh / STL / STEP structural models")
         c.drawString(MARGIN, 16 * mm, time.strftime("%Y년 %m월"))
         c.restoreState()
 
@@ -615,34 +631,38 @@ def sec_summary(R, md):
     s += H1("요약")
     s.append(P(
         "FLAAP(Flutter, Loads &amp; Aeroelastic Analysis Program)는 원래 Fortran으로 작성된 아음속 공탄성 해석 "
-        "코드를 Python으로 완전히 재구현하고, 천음속·초음속 공력, VLM/UVLM 시간영역 공력, 시간영역 하중, 정적 공탄성, 조종면 비선형성, "
-        "공력-서보-탄성(ASE), 상용 FE 결과 연동 및 형상 기반 모달 해석까지 확장한 통합 공탄성 해석 "
+        "코드를 Python으로 완전히 재구현하고, 천음속·초음속 공력, 날개-동체 패널법, VLM/UVLM 시간영역 공력, 시간영역 하중, "
+        "정적 공탄성, 조종면 비선형성, 공력-서보-탄성(ASE), 프로펠러·로터 whirl flutter, 상용 FE 결과 연동 및 형상 기반 "
+        "모달 해석까지 확장한 통합 공탄성 해석 "
         "환경이다. 이 문서는 (1) FLAAP이 현재 수행하는 기능, (2) 각 기능의 이론적 근거, (3) 풍동 시험, 독립 해석, 해석해에 대한 "
         "검증 결과의 순서로 구성되며 검증 결과로 끝난다."))
     s.append(P("<b>FLAAP으로 할 수 있는 일</b>", "h3"))
     s += table([
         ["활용 목적", "사용 기능 (model / mode)", "얻는 결과"],
         ["플러터·발산 속도 예측<br/>(아음속)", "flutter / pk, k, p (DLM)", "플러터 속도·진동수, V-g / V-f 곡선, 발산 속도"],
-        ["천음속 플러터 경계와 dip", "tsd / steady, gaf, flutter", "충격파 위치·CL이 포함된 정상 해, 천음속 플러터 속도"],
-        ["초음속 플러터", "flutter (Mach box, 피스톤 이론)", "M &gt; 1 플러터 속도, 패널 플러터"],
+        ["천음속 플러터 경계", "tsd / steady, gaf, flutter", "충격파 위치·CL이 포함된 정상 해, 천음속 플러터 속도"],
+        ["Mach 1, 초음속 플러터", "flutter (sonic, zona7, Mach box, 피스톤 이론)", "M ≥ 1 플러터 속도, 패널 플러터"],
+        ["동체가 있는 기체의 플러터", "flutter (aero_method zona6 / auto)", "날개-동체 간섭이 포함된 GAF와 플러터 속도"],
+        ["비정상 공기력 표 생성", "flutter / gaf, tsd / gaf, uvlm / harmonic",
+         "모드·돌풍·조종면 GAF 표 Q(k), 모드별 ΔCp (외부 해석·제어 설계용)"],
+        ["프로펠러·로터 whirl flutter", "whirl / forward, upward, airframe", "피벗 강성·로터 회전수에 대한 whirl 안정 경계, 근궤적"],
         ["저속 하중과 와류 후류 효과", "uvlm / steady, impulsive, harmonic, gust, flutter", "CL, 유도항력, 스팬 하중, 비선형 시간응답, UVLM 플러터"],
-        ["돌풍 하중 (CS-25.341)", "gust / discrete, continuous", "1-cos 돌풍 포락선, 임계 돌풍 길이, 난류 응답 Ā, N<sub>0</sub>"],
-        ["기동 하중 (CS-25.331(c))", "maneuver / checked, abrupt", "하중배수, 조종 입력, 단면 하중 시간응답"],
-        ["1-g 트림, 조종 효율·역전", "trim / static, divergence", "트림 자세와 조종면 각, 발산 동압, 역전 속도"],
+        ["돌풍 하중 (CS-25.341)", "gust / discrete, continuous, matched_filter", "1-cos 돌풍 포락선, 임계 돌풍 길이, 난류 응답 Ā, N<sub>0</sub>"],
+        ["기동 하중 (CS-25.331(c)), 지령 기동", "maneuver / checked, abrupt, command",
+         "하중배수, 조종 입력(지령 표 + 3차 작동기), 단면 하중 시간응답; 자유 비행체(체축 강체 자유도)"],
+        ["1-g 트림, 하중 조사, 조종 효율·역전", "trim / static, survey, derivatives, control, divergence", "트림 자세와 조종면 각, 발산 동압, 역전 속도"],
         ["조종면 freeplay 허용 한도", "freeplay / describing_function, time, bifurcation", "LCO 진폭-속도 곡선, 이력(hysteresis), 시간 응답"],
-        ["플러터 억제·돌풍 완화 제어 설계", "ase / flutter_suppression, margins, gla", "폐루프 플러터 속도, Nyquist / Bode 안정여유, 하중 저감"],
+        ["플러터 억제·돌풍 완화 제어 설계", "ase / flutter_suppression, margins, gla, force, matched_filter", "폐루프 플러터 속도, Nyquist / Bode 안정여유, 제어기를 켠 돌풍·외력·장착물 분리 하중"],
         ["실제 형상 모델 해석", "modal + structure = nastran, ansys, openradioss, calculix, stl, gmsh",
          "외부 FE 결과 또는 형상 + 물성에서 구조 모달 모델 구성, 이후 모든 해석에 연결"],
         ["원본 Fortran 결과 재현", "python -m flaap legacy", "원본 입력덱 실행, 원본과 같은 형식의 출력"],
     ], [42 * mm, 62 * mm, 66 * mm], caption="활용 목적별 FLAAP 기능 (이론은 3장, 입력·출력 키는 2.4, 2.6절)", font=7.8)
     s.append(P("<b>현재 다루지 않는 것.</b> 플러터 이후의 LCO는 조종면 힌지 비선형(freeplay, bilinear, preloaded)에 한정된다. "
-               "공력 비선형(충격파 진동, 실속)이나 날개 구조의 기하 비선형에 의한 LCO, 점성 효과는 아직 포함하지 않는다(2.9절)."))
+               "공력 비선형(충격파 진동, 실속)이나 날개 구조의 기하 비선형에 의한 LCO는 아직 포함하지 않는다. 점성 효과는 TSD 경로에서 부착 유동의 난류 경계층까지만 다룬다(2.9절)."))
     s.append(CondPageBreak(110 * mm))
     s.append(P("<b>검증 요약</b> (검증 대상 기능별, 비교 기준 우선순위: 실험 &gt; 타 해석 &gt; 해석해)", "h3"))
-    rows = val_summary_rows(md)
-    if rows:
-        s += table(rows, [9 * mm, 42 * mm, 24 * mm, 27 * mm, 24 * mm, 44 * mm], font=7.0,
-                   caption="검증 결과 요약 (상세는 4장)")
+    s.append(P(mdinline(case_total(md)) + " 사례별 수치, 맞지 않는 항목의 이유, 외부 기준이 없는 기능은 4장에 있다."))
+    s += chapter_table(md, "기능별 비교 사례 수와 판정 (#n: 사례 번호)")
     return s
 
 
@@ -662,10 +682,10 @@ def sec_intro():
         "일반화 공기력 표 Q(k)를 모든 해석이 공유할 것",
         "평문 설정 파일 하나로 해석을 정의하고 사전검증(preflight) 후 실행하며, 결과는 입력과 같은 key-value 문법의 TXT 계약으로 "
         "출력하여 GUI와 보고서가 같은 데이터를 쓰도록 할 것",
-        "모든 기능을 공개 벤치마크로 검증하고, 그 과정을 재실행 가능한 스크립트로 남길 것",
+        "공개된 실험과 다른 해석 코드의 결과로 검증하고, 입력 파일과 비교 과정을 다시 실행할 수 있게 남길 것",
     ])
     s.append(P("<b>문서 구성.</b> 2장은 현재 기능(해석 경로, 공력·구조 모델, 입출력, GUI, 예제, 적용 범위), 3장은 각 기능의 이론, "
-               "4장은 검증 결과이다. 4장은 기능별로 비교 기준(실험, 타 해석, 해석해)과 자기일관성 검사를 구분하여 보인다."))
+               "4장은 검증 결과이다. 4장은 기능별로 비교 기준(실험, 타 해석, 해석해)과 수치, 차이가 나는 이유를 보인다."))
     s.append(P("좌표계와 단위: x 하류, y 우측(스팬), z 위, SI 단위. 조화 운동은 e<super>iωt</super>, 무차원 "
                "진동수 k = ωb/V (b: 기준 반코드). 조종면 변위는 뒷전 아래(TE down)가 양이다."))
     return s
@@ -681,36 +701,52 @@ def sec_func_overview():
     s += H2("2.1 해석 경로와 연산")
     s += table([
         ["model", "mode", "수행 내용 / 주요 출력"],
-        ["modal", "analysis", "구조 모달 모델 구성: 진동수, 일반화 질량, 모드형상(프리셋, 판·쉘·고체 FE, Nastran / ANSYS / OpenRadioss / "
-                              "CalculiX 입력, STL / STEP / gmsh 형상 + 물성)"],
-        ["aero", "gaf, steady", "비정상 GAF 표 Q(k)(모드별, 돌풍 열, 조종면)와 ΔCp 분포, k = 0 정상 압력"],
-        ["flutter", "pk, k, p, all", "PK / K(V-g) / p 방법 플러터. 플러터·발산 자동 식별, V-g / V-f 곡선, 원본 형식 출력"],
-        ["gust", "discrete, continuous", "CS-25.341 1-cos 돌풍 포락선과 임계 돌풍 길이, von Kármán 난류 PSD, Ā, N<sub>0</sub>"],
-        ["trim", "static, divergence", "1-g 정적 공탄성 트림, 발산 동압, 조종 효율 / 역전, 단면 하중"],
-        ["maneuver", "checked, abrupt", "CS-25.331(c) 체크 / 급격 피치 기동: 하중배수, 조종 입력, 단면 하중 시간응답"],
+        ["modal", "analysis, correlation, update, static", "구조 모달 모델 구성: 진동수, 일반화 질량, 모드형상(프리셋, 판·쉘·고체 FE, Nastran / ANSYS / OpenRadioss / "
+                              "CalculiX 입력, STL / STEP / gmsh 형상 + 물성). 지상 진동 시험과의 비교(MAC)와 모델 보정, 입력덱 하중의 정적 해석과 요소 응력"],
+        ["aero", "steady", "강체 평면형의 정상 VLM 하중 케이스(받음각, 조종면 변위, 캠버): CL, 유도항력 CDi(Trefftz 면), "
+                           "CD = c<sub>d0</sub> + CDi, Cm, 롤 모멘트, 양력·항력·모멘트, 스팬 하중, ΔCp, 미계수, 받음각 스윕과 항력 극곡선"],
+        ["flutter", "pk, k, p, g, all, gaf, uq", "PK / K(V-g) / p / g 방법 플러터. 플러터·발산 자동 식별, V-g / V-f 곡선, 원본 형식 출력. "
+                                          "gaf: 비정상 GAF 표 Q(k)(모드별, 돌풍 열, 조종면)와 모드별 ΔCp만 출력. uq: 강성 산포에 따른 플러터 속도 분포"],
+        ["gust", "discrete, continuous, matched_filter",
+         "CS-25.341 1-cos 돌풍 포락선과 임계 돌풍 길이, 연속 난류 PSD, Ā, N<sub>0</sub>, 하중별 최악 돌풍(정합 필터). "
+         "시간영역(RFA) 또는 주파수영역(공력 표 직접 사용) 해법"],
+        ["trim", "static, survey, derivatives, divergence, control, loads",
+         "전기체 정적 공탄성 트림(받음각, 옆미끄럼, 각속도, 조종면), V-n 선도의 하중 조사, 강체·유연 미계수와 정적 여유, 발산 동압, "
+         "조종 효율 / 역전, 절점 하중과 요소 응력"],
+        ["maneuver", "checked, abrupt, command",
+         "CS-25.331(c) 체크 / 급격 피치 기동 / 임의 지령(command_table, actuator) 기동: 하중배수, 조종 입력, "
+         "단면 하중 시간응답"],
         ["tsd", "steady, gaf, flutter", "3-D 천음속 TSD: 두께·캠버·받음각 비선형 평균유동(충격파 위치, CL, 받음각 스윕), 시간선형화 GAF, "
                                         "TSD 기반 PK 플러터(받음각 평균유동 포함)"],
         ["uvlm", "steady, impulsive, harmonic, gust, flutter", "정상 VLM(CL, 유도항력, 스팬하중, 공력중심), 비선형 UVLM 시간영역 "
                                                               "(급출발, 조화 피치·플런지, 돌풍, 자유후류), 선형 UVLM GAF + PK / 이산시간 플러터"],
         ["freeplay", "describing_function, time, bifurcation", "조종면 freeplay LCO: 기술함수 진폭-속도 곡선, 시간적분, 분기·이력 스윕"],
-        ["ase", "flutter_suppression, margins, gla", "작동기·센서·정적 출력 피드백 폐루프: 플러터 억제, Nyquist / Bode 안정여유, "
-                                                    "돌풍 하중 완화"],
+        ["ase", "flutter_suppression, margins, mimo_margins, gla, turbulence, matched_filter, force, response, statespace, flutter_freq, synthesis",
+         "작동기·센서·제어기 블록의 폐루프: 플러터 억제, 단일·다변수 안정여유, 돌풍 하중 완화, 폐루프 난류 응답과 하중별 최악 돌풍, 외력·장착물 분리 하중, 지령 응답, "
+         "상태공간 행렬 출력, 공력 표를 직접 쓰는 폐루프 p-k, LQR / LQG / H∞ 제어기 설계"],
+        ["whirl", "forward, upward, airframe", "탄성 파일런·마스트 위 로터의 whirl flutter(강체 블레이드, 힌지 또는 짐벌 플래핑 블레이드, "
+                                     "자이로 연성, 날개요소 허브 하중). airframe: 유연 기체 위 로터와 날개 공력의 결합"],
+        ["transient", "force, eject, frequency", "절점 외력의 시간 이력과 장착물 분리에 대한 유연 기체 응답과 단면 하중, 조화 외력·조종면 입력의 주파수 응답"],
     ], [20 * mm, 38 * mm, 112 * mm], caption="해석 경로(model)와 연산(mode)", font=7.8)
     s += H3("공력 모델 (aero_method)")
     s += table([
         ["aero_method", "적용 범위", "특징"],
-        ["dlm (기본)", "아음속 선형 M &lt; 1", "Albano-Rodden 이중격자법, 조종면·돌풍 열 포함"],
-        ["tsd", "천음속 (M ≈ 0.9-1.0)", "비선형 평균유동 위 시간선형화, 천음속 dip 재현, 받음각·캠버 평균유동 선택"],
+        ["auto (기본)", "모든 M", "M &lt; 1: 동체(bodyN 또는 자동 생성 동체 판)가 있으면 zona6, 없으면 dlm. M = 1: sonic. M &gt; 1: zona7 (둘 다 동체 포함)"],
+        ["dlm", "아음속 선형 M &lt; 1", "Albano-Rodden 이중격자법, 조종면·돌풍 열 포함 (동체는 평판으로 근사)"],
+        ["zona6", "아음속 선형 M &lt; 1", "날개-동체 패널법: DLM 날개 + 3-D 소스 패널 동체(축대칭 회전체), 간섭 연성"],
+        ["tsd", "천음속 (M ≈ 0.9-1.0)", "비선형 평균유동 위 시간선형화(비점성, 선택하면 경계층 결합), 받음각·캠버 평균유동 선택. 날개 하나"],
         ["uvlm", "비압축성 M = 0", "선형화 UVLM 상태공간(GAF + 이산시간 플러터)"],
         ["machbox / piston", "초음속 M &gt; 1", "Mach box(Evvard 끝단 효과 포함) / 피스톤 이론(1·3차, Van Dyke)"],
-        ["(Python API) strip", "2-D 극한", "Theodorsen / Sears 띠이론: 해석해 비교와 단면 모델"],
+        ["zona7", "초음속 M &gt; 1", "ZONA51형 등압 패널법: 서로 간섭하는 여러 양력면, 비공면 배치"],
+        ["sonic", "M = 1", "등압 패널법의 M → 1 극한(충격파·두께 없음)"],
+        ["strip", "M &lt; 1, 2-D 극한", "Theodorsen / Sears 띠이론: 플러터, 트림, 돌풍, 과도응답, ASE, 기동, 유격. CAERO4 카드도 이 방법으로 읽는다"],
     ], [34 * mm, 42 * mm, 94 * mm], caption="공력 모델 선택", font=7.8)
     s += H3("구조 입력 (structure)")
     s += table([
         ["structure", "내용"],
         ["goland, goland_ctrl, agard445, demo_aircraft", "내장 모델: Goland 보(조종면 포함 선택), AGARD 445.6 약화 모델 3, 날개 + 꼬리 데모 항공기"],
         ["plate", "MITC4 직교이방성 판 사다리꼴 날개(요소 수, 두께, 재료 지정)"],
-        ["nastran, ansys", "SOL 103 .f06 고유벡터 + GRID / ANSYS 모달 listing, PRNSOL, Workbench 텍스트, .cdb, .rst"],
+        ["nastran, ansys", "SOL 103 .f06 고유벡터 + GRID, 또는 벌크 덱(.bdf)을 읽어 FLAAP이 직접 고유치 해석 / ANSYS 모달 listing, PRNSOL, Workbench 텍스트, .cdb, .rst"],
         ["openradioss, openradioss_eig", "입력덱(/NODE, /SHELL, /SH3N, /BRICK, /TETRA)에서 FE 재구성 후 고유치 해석 / Radioss /EIG 결과(VTK)"],
         ["calculix", "*FREQUENCY .frd(short / long ASCII) + .dat 고유치 표"],
         ["stl, geometry, gmsh", "STL / STEP 형상 + 물성 → 쉘 또는 tet10 / gmsh .geo, .msh, CAD → quad4·tri3·tet10(Physical 그룹 구속, 두께)"],
@@ -742,7 +778,7 @@ def sec_input_keys():
         "키 설명 문구는 specs.py의 원문(영문)을 그대로 쓴다."))
     s += H3("모든 경로 공통 키")
     kor = {
-        "model": "해석 경로 선택: modal, aero, flutter, gust, trim, maneuver, tsd, uvlm, freeplay, ase (필수)",
+        "model": "해석 경로 선택: modal, aero, flutter, gust, trim, maneuver, tsd, uvlm, freeplay, ase, whirl (필수)",
         "mode": "경로 안의 연산(생략하면 그 경로의 첫 번째 mode)",
         "title": "케이스 제목(대소문자 유지, results.txt에 기록)",
         "output_dir": "출력 폴더(기본 output/&lt;설정 파일 이름&gt;)",
@@ -758,13 +794,20 @@ def sec_input_keys():
     idx_kor = {
         "surface": "양력면 정의. 키 이름 surface1, surface2, ... 값은 이름, 뿌리 앞전 좌표(rlex, rley, rlez), 뿌리 코드, "
                    "끝 앞전 좌표(tlex, tley, tlez), 끝 코드, 코드 방향 분할 수(nchord), 스팬 방향 분할 수(nspan)",
-        "control": "조종면 정의. 이름, 소속 양력면 이름, 힌지선 위치(코드 비 0-1), 스팬 시작과 끝 비율(eta0, eta1)",
-        "station": "하중 회수 단면. 이름, 단면 위치(px, py, pz), 단면 법선 축(ax, ay, az)",
+        "control": "조종면 정의. 이름, 소속 양력면 이름, 힌지선 위치(코드 비 0-1), 스팬 시작과 끝 비율(eta0, eta1), "
+                   "선택: 이득(gain, 부호 포함), antisym(좌우 반대칭). 같은 이름의 여러 줄은 하나의 연동 조종면"
+                   "(ZAERO AESLINK에 해당)이 된다. 뒷전 내림이 양(+)",
+        "station": "하중 회수 단면. 이름, 단면 위치(px, py, pz), 단면 법선 축(ax, ay, az), "
+                   "선택: 양력면 이름 접두어 목록(그 면의 패널만 합산, 예: 주익 뿌리 단면에서 꼬리날개 제외)",
+        "control_link": "이미 정의된 조종면들을 이득과 함께 묶은 하나의 입력(Nastran AELINK에 해당). 새 이름, 조종면, "
+                        "이득, 조종면, 이득, ... 구조 모델에서 가져온 조종면(예: V-꼬리 좌우 러더베이터 4개를 pitch로)을 "
+                        "trim·maneuver의 control로 쓸 때 사용한다. 묶인 열 = Σ 이득 × 각 조종면 열이고 원래 조종면도 그대로 남는다",
+        "body": "ZONA6 세장체(동체·포드). 이름, 기수 x, y, z, 길이, 반지름, 선택: 형상(ellipsoid, ogive, cylinder)",
     }
     rows = [["키 패턴", "값 (순서대로)", "설명"]]
     for k, (_, fields) in INDEXED_PATTERNS.items():
         rows.append([f"<font face='Consolas'>{k}N</font>", _esc(fields), idx_kor.get(k, "")])
-    s += table(rows, [24 * mm, 56 * mm, 90 * mm], font=7.4, caption="인덱스 키(surfaceN, controlN, stationN)")
+    s += table(rows, [24 * mm, 56 * mm, 90 * mm], font=7.4, caption="인덱스 키(surfaceN, controlN, control_linkN, stationN, bodyN)")
 
     order = ["modal", "aero", "flutter", "gust", "trim", "maneuver", "tsd", "uvlm"]
     keys_of, defs_of = {}, {}
@@ -782,8 +825,8 @@ def sec_input_keys():
     seen = set()
     titles = {
         "modal": "구조 모델과 공통 해석 키 (modal 경로에서 정의, 대부분의 경로가 공유)",
-        "aero": "공력 모델과 GAF 키 (aero 경로에서 처음 정의)",
-        "flutter": "플러터 해석 키",
+        "aero": "정적 공력(VLM) 하중 케이스 키 (aero 경로에서 처음 정의)",
+        "flutter": "비정상 공력(GAF)과 플러터 해석 키",
         "gust": "돌풍 해석 키",
         "trim": "트림, 발산 키",
         "maneuver": "기동 해석 키",
@@ -808,7 +851,8 @@ def sec_input_keys():
         s += table(rows, [27 * mm, 12 * mm, 20 * mm, 24 * mm, 87 * mm], font=6.9,
                    caption=titles[n] + f" ({len(new)}개)", keep=False)
     for n, ttl in (("freeplay", "조종면 freeplay LCO 키 (freeplay 경로 전용 플랜트)"),
-                   ("ase", "공력-서보-탄성 키 (ase 경로 전용 플랜트)")):
+                   ("ase", "공력-서보-탄성 키 (ase 경로 전용 플랜트)"),
+                   ("whirl", "프로펠러·로터 whirl flutter 키 (whirl 경로 전용)")):
         sp = ROUTES[n]
         d = dict(BASE_DEFAULTS)
         d.update(sp.defaults)
@@ -871,14 +915,20 @@ def sec_output_keys():
         ["", "table aero_h.N", "N번째 모드의 공력 박스 네 모서리의 법선 변위 h1-h4(스플라인 결과)"],
         ["aero_mesh.txt (aero_mesh)", "surfaces, symmetry, bref, mach, controls, n_boxes", "공력 격자 요약"],
         ["", "table boxes", "box, surface, area, 배치점 xc yc zc, 네 모서리 x1..z4, ctrl:&lt;이름&gt;(조종면 소속 여부)"],
-        ["cp.txt (cp)", "mach, bref, modes, k, n_boxes", "압력 분포 조건. modes 마지막 값이 gust이면 돌풍 열 포함"],
+        ["cp.txt (cp)", "mach, bref, modes, k, n_boxes", "압력 분포 조건. modes 마지막 값이 gust이면 돌풍 열 포함. "
+                                                         "aero steady는 하중 케이스, 받음각·조종면·캠버 단위 열(모드 열 없음)"],
         ["", "table cp.N", "N번째 환산진동수의 박스별 ΔCp(re:&lt;모드&gt;, im:&lt;모드&gt;). 일반화 좌표 단위당 압력차"],
         ["gaf_table.txt (gaf)", "k, Q, Qg, mach, bref, names", "복소 GAF Q(k)(F = qQη)와 돌풍 열. aero_method와 무관한 같은 배치"],
         ["flutter_&lt;pk|k|p&gt;.txt (flutter)", "method, density, bref, g_struct, names, n_velocities", "해석 방법, 밀도, 기준 길이, 구조 감쇠, 가지 이름"],
-        ["", "table points", "플러터, 발산 교차점: kind, branch, velocity, freq_hz, k, density"],
+        ["", "table points", "플러터, 발산 교차점: kind, branch, velocity, freq_hz, k, density "
+                             "(kind: flutter, divergence, unstable-at-start, hump-recovery, weak-crossing)"],
         ["", "table branch.N", "N번째 가지의 V, g(= 2ζ), freq_hz, k"],
+        ["", "table point_mode.N", "N번째 임계점의 플러터 모드형상: 모드별 복소 진폭(re, im, 최대 성분 = 1)과 참여율"],
         ["timehist_&lt;이름&gt;.txt (timehist)", "meta.*, units.*, series", "사례 정보(돌풍 길이 H, 속도 등), 단위, 계열 이름"],
         ["", "table timehist", "t와 각 계열의 시간 응답"],
+        ["spanload_&lt;이름&gt;.txt (spanload)", "method, components, units.*, meta.*", "주날개 스팬 방향 내부하중(Fz 전단, Mx 굽힘, My 비틀림). fsm = 공력 + 관성 합산. "
+                                                                                   "연속 난류(spanload_turbulence)는 포락선이 ± Ā U_σ 설계 증분"],
+        ["", "table stations / envelope / frames", "절단 위치(y, x_ref), 단면별 최대·최소 포락선, 시간별 분포"],
         ["curves_&lt;이름&gt;.txt (curves)", "xlabel, ylabel, logy, meta.*, curves", "포락선, PSD, LCO 진폭-속도, 안정여유 곡선 등의 축 정보"],
         ["", "table curves", "x와 각 곡선의 값"],
         ["tsd_steady.txt (tsd_steady)", "mach, cp_star, converged, residuals, ny, nx", "TSD 정상 해의 조건, 음속 Cp*, 수렴 이력"],
@@ -887,42 +937,50 @@ def sec_output_keys():
         ["", "y_strip, cl_c, cl_local", "스팬 하중(스트립 y, 국소 cl c / c_ref, 국소 cl)"],
         ["uvlm_wake.txt (uvlm_wake)", "shape, surfaceN, free_wake", "UVLM 최종 후류 절점 좌표와 자유후류 여부"],
     ], [38 * mm, 54 * mm, 78 * mm], font=7.0, caption="결과 파일별 키", keep=False)
-    s += H3("results.txt의 summary 키 (경로, mode별)")
+    fmt_md = (ROOT / "docs" / "OUTPUT_FORMAT.md").read_text(encoding="utf-8")
+
+    def md_table(text, head, nth=0):          # two-column tables whose 2nd cell may hold `|` inside code spans
+        i = text.find(head)
+        rows = []
+        for ln in text[i:].splitlines()[1:] if i >= 0 else []:
+            if ln.startswith("#"):
+                break
+            if not ln.strip().startswith("|"):
+                if rows:
+                    break
+                continue
+            if set(ln.replace("|", "").strip()) <= set("-: "):
+                continue
+            c0, _, c1 = ln.strip()[1:].rstrip("|").partition(" | ")
+            rows.append([mdinline(c0.strip()), mdinline(c1.strip())])
+        return rows or None
+    t = md_table(fmt_md, "## Route summaries", 0)
+    if t:
+        s += H3("results.txt의 summary 키 (경로, mode별)")
+        s.append(P("아래 두 표는 docs/OUTPUT_FORMAT.md에서 그대로 가져온다(키 이름과 설명은 원문 영문)."))
+        s += table([["경로 / mode", "summary 키"]] + t[1:], [40 * mm, 130 * mm], font=6.8,
+                   caption="summary 키 (docs/OUTPUT_FORMAT.md)", keep=False)
+    t = md_table(fmt_md, "### Files written by the freeplay", 0)
+    if t:
+        s += H3("freeplay, ase, uvlm, aero, trim control, whirl 경로가 쓰는 파일")
+        s += table([["경로 / mode", "파일"]] + t[1:], [40 * mm, 130 * mm], font=6.8,
+                   caption="경로별 추가 출력 파일 (docs/OUTPUT_FORMAT.md)", keep=False)
+    s += H3("변형 애니메이션과 변형 형상 그림")
     s += table([
-        ["경로 / mode", "summary 키"],
-        ["modal", "frequencies_hz, nmodes, n_boxes"],
-        ["aero", "nk, mach, bref, Q0_diag"],
-        ["flutter", "density, flutter_&lt;방법&gt;(velocity, frequency_hz, kind 등 임계점)"],
-        ["gust discrete", "critical_H(임계 돌풍 길이), 출력별 peak"],
-        ["gust continuous", "출력별 A_bar, N0"],
-        ["trim static", "alpha_deg, &lt;조종면&gt;_deg, loads"],
-        ["trim divergence", "q_divergence, V_divergence"],
-        ["maneuver", "short_period_wn, short_period_zeta, peak_control_deg, peak_nz, peak_loads"],
-        ["tsd steady", "converged, iterations, n_supersonic, cp_min, cp_star"],
-        ["freeplay describing_function", "V_f_linear, V_f0, V_fold, time_marching(속도별 LCO 판정과 진폭 비교)"],
-        ["freeplay time", "lco(V, kind: decay / lco / growing, amplitude_deg, mean_deg, freq_hz, growth, switches)"],
-        ["freeplay bifurcation", "bifurcation(first_lco_up, kinds_up, kinds_down). 진폭은 curves_bifurcation.txt"],
-        ["ase flutter_suppression", "flutter_open, flutter_closed, V_f_open, V_f_closed, increase"],
-        ["ase margins", "margins(V, gm_lower_db, gm_upper_db, pm_deg, nyquist_stable 등), margins_vs_V"],
-        ["ase gla", "gla(V, Uds, 행별 H, Mx_open, Mx_closed, Mx_reduction, flap_peak_deg), V_f_open, V_f_closed"],
-        ["uvlm (모든 mode)", "s_ref, c_ref, x_ref, n_panels"],
-        ["uvlm steady", "CL_alpha_per_rad, CL_alpha_per_deg, span_efficiency, aspect_ratio, x_ac, CL_max_alpha, CDi_max_alpha"],
-        ["uvlm impulsive, harmonic, gust", "velocity, density, dt, nsteps, CL_final, CD_final, Cm_final"],
-        ["uvlm impulsive", "CL_steady_vlm, CDi_steady_vlm, CL_final_over_steady"],
-        ["uvlm harmonic", "CL_mean, CL_1st_harmonic_amplitude, CL_1st_harmonic_phase_deg, CD_mean_last_cycle, CT_mean_last_cycle"],
-        ["uvlm gust", "dCL_gust_peak, t_peak, dL_gust_peak, dMy_gust_peak, CL_at_peak"],
-        ["uvlm flutter", "density, flutter_pk, flutter_uvlm_state_space(velocity, freq_hz, mode)"],
-    ], [50 * mm, 120 * mm], font=7.2, caption="summary 키 (자세한 정의는 docs/OUTPUT_FORMAT.md)", keep=False)
-    s += H3("freeplay, ase 경로가 쓰는 파일")
-    s += table([
-        ["경로 / mode", "파일"],
-        ["freeplay describing_function", "curves_lco_df.txt, curves_lco_tm_vs_df.txt, timehist_lco.txt, figures/lco_bifurcation.png"],
-        ["freeplay time", "timehist_lco.txt(힌지, 피치, 플런지 응답), figures/phase_plane.png"],
-        ["freeplay bifurcation", "curves_bifurcation.txt(속도 상승/하강 스윕의 진폭과 진동수)"],
-        ["ase flutter_suppression", "flutter_open.txt, flutter_closed.txt, figures/ase_vg_rootlocus.png"],
-        ["ase margins", "curves_bode.txt(|L|, 위상), figures/nyquist_bode.png"],
-        ["ase gla", "timehist_gla.txt(개루프, 폐루프 뿌리 Mx, Fz, 조종면 각)"],
-    ], [50 * mm, 120 * mm], font=7.6, caption="freeplay, ase 출력 파일")
+        ["파일", "경로", "내용"],
+        ["anim_gust.gif", "gust discrete", "임계 돌풍 응답 동안의 공력 격자 변형(색 = 법선 변위), 돌풍 속도, 같은 순간의 스팬 굽힘 Mx"],
+        ["anim_turbulence.gif", "gust continuous", "무작위 von Kármán 난류 한 실현(σ = U_σ)에서 뿌리 Mx 최대 구간의 변형, "
+                                                   "뿌리 Mx, ± Ā U_σ 설계 하중 띠와 스팬 Mx"],
+        ["anim_maneuver.gif", "maneuver", "탄성 변형과 조종면 변위, n_z, 스팬 Mx"],
+        ["anim_flutter_mode_&lt;방법&gt;.gif", "flutter(PK, p; DLM, TSD, Mach-box, ZONA6), tsd flutter, uvlm flutter",
+         "첫 플러터점의 모드형상 한 주기, 참여 모드의 진폭과 위상"],
+        ["anim_flutter_mode_open / closed.gif", "ase flutter_suppression", "개루프, 폐루프 임계 고유벡터(2차원 단면: 플런지, 피치, 플랩). "
+                                                                      "발산 근은 정적 형상을 진동시켜 표시"],
+        ["anim_lco.gif", "freeplay", "LCO 마지막 주기: Goland 플랩 3차원 격자 또는 2차원 단면(익형, 플랩, 플런지)"],
+        ["anim_gla.gif", "ase gla", "폐루프 변형(플랩 포함), 뿌리 Mx, 스팬 Mx"],
+        ["trim_deformed.png, divergence_mode.png", "trim", "트림 탄성 형상(색 = ΔCp)과 스팬 Mx, 정적 발산 모드형상"],
+        ["anim_whirl.gif", "whirl", "임계 whirl 모드 한 주기 동안 로터 축 끝의 궤적(전진 / 후진 whirl)"],
+    ], [42 * mm, 34 * mm, 94 * mm], font=7.2, caption="animation true(기본값)일 때 쓰는 그림. 강체 좌표는 빼고 탄성 변형만 확대해 표시")
     return s
 
 
@@ -935,19 +993,21 @@ def sec_arch(R):
         ["패키지 / 모듈", "역할"],
         ["flaap.structures", "beam, plate(MITC4), shell(quad4/tri3), solid(tet4/tet10), modal, spline"],
         ["flaap.io", "legacy 입력덱, Nastran .f06, ANSYS 모달, OpenRadioss 입력덱, Radioss /EIG 결과(anim_to_vtk), CalculiX .frd/.dat 판독, TXT 결과 입출력"],
-        ["flaap.geometry / aero", "양력면 격자, VLM, DLM, GAF, Roger/최소상태 RFA, 띠이론, TSD, UVLM, 초음속(피스톤/Mach box)"],
+        ["flaap.geometry / aero", "양력면 격자, VLM, DLM, ZONA6, GAF, Roger/최소상태 RFA, 띠이론, TSD, UVLM, 초음속(피스톤/Mach box/zona7), M = 1(sonic)"],
         ["flaap.flutter", "K / PK / p 방법과 플러터·발산 식별, legacy 출력"],
         ["flaap.timedomain, gust, maneuver, loads", "상태공간, 돌풍, 기동, 단면하중(FSM/MDM)"],
         ["flaap.trim", "정적 트림, 발산, 조종 효율/역전"],
         ["flaap.nonlinear, flaap.ase", "조종면 freeplay LCO, 공력-서보-탄성"],
+        ["flaap.aero.zona6", "날개-동체 패널법: DLM 날개 + 3-D 소스 패널 동체, 간섭 GAF"],
+        ["flaap.whirl", "강체 로터 + 탄성 파일런 whirl flutter (준정상 날개요소, 자이로 연성)"],
         ["flaap.launcher", "평문 설정 파서, 사전검증 진단, 라우트 실행, 결과 계약"],
         ["studio/", "FLAAP Studio: 브라우저 기반 CAD형 모델러와 결과 뷰어"],
     ], [52 * mm, 118 * mm], caption="주요 모듈")
     s += H2("2.3 입력: 평문 설정 파일")
     s.append(P(
         "AI-CAE4ALL 형식을 따라 한 줄에 <font face='Consolas'>key value</font> 하나를 쓴다. "
-        "<font face='Consolas'>model</font>은 해석 경로(modal, aero, flutter, gust, trim, maneuver, tsd, freeplay, "
-        "ase), <font face='Consolas'>mode</font>는 경로 내 연산을 고른다. % 는 주석 줄, # 은 행내 주석이며 쉼표로 "
+        "<font face='Consolas'>model</font>은 해석 경로(modal, aero, flutter, gust, trim, maneuver, tsd, uvlm, freeplay, "
+        "ase, whirl), <font face='Consolas'>mode</font>는 경로 내 연산을 고른다. % 는 주석 줄, # 은 행내 주석이며 쉼표로 "
         "목록을 쓴다. 양력면·조종면·하중 단면은 <font face='Consolas'>surfaceN / controlN / stationN</font> 인덱스 "
         "키로 정의한다."))
     s.append(code("""
@@ -999,20 +1059,101 @@ table branch.1                  % flutter_pk.txt: V-g / V-f of branch 1
 end
 """))
     s += sec_output_keys()
-    shots = sorted((ROOT / "studio" / "screenshots").glob("*.png")) if (ROOT / "studio" / "screenshots").exists() else []
-    if shots:
-        s += H2("2.7 FLAAP Studio (GUI)")
+    s += sec_gui()
+    return s
+
+
+def gui_walk_rows():
+    """docs/gui_walkthrough/<case>/<walk>/steps.json -> one record per walk (model, mode, variant, steps, js errors)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gui_cases", ROOT / "tools" / "gui_cases" / "cases.py")
+    cases = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cases)
+    out = []
+    for sj in sorted((ROOT / "docs" / "gui_walkthrough").glob("*/*/steps.json")):
+        d = json.loads(sj.read_text(encoding="utf-8"))
+        slug = d.get("slug", "")
+        steps = d.get("steps", [])
+        job = next((st["title"] for st in steps if "Job:" in st.get("title", "")), "")
+        m = _re.search(r"Job:\s*(\w+)\s*/\s*(\w+)", job)
+        if not m:
+            continue
+        model, mode = m.group(1), m.group(2)
+        variant = ""
+        w = cases.WALKS.get(slug)
+        if w and (ROOT / w["cfg"]).exists():
+            kv = dict(ln.split(None, 1) for ln in (ROOT / w["cfg"]).read_text(encoding="utf-8", errors="ignore").splitlines()
+                      if ln.strip() and not ln.lstrip().startswith("%") and len(ln.split(None, 1)) == 2)
+            am = kv.get("aero_method", "").split("#")[0].strip()
+            if am and am not in ("dlm", "auto"):
+                variant = am
+        st = _re.search(r"^status\s+(\S+)", d.get("summary", ""), _re.M)
+        out.append(dict(slug=slug, model=model, mode=mode, variant=variant, nsteps=len(steps),
+                        js=len(d.get("errors", [])), status=st.group(1) if st else "?", in_cases=w is not None))
+    return out
+
+
+def sec_gui():
+    s = []
+    s += H2("2.7 FLAAP Studio (GUI)와 메쏘드별 GUI 검증")
+    s.append(P(
+        "FLAAP Studio는 표준 라이브러리 HTTP 서버와 의존성 없는 JavaScript로 구현된 로컬 GUI이다. 평면도 위에서 "
+        "양력면과 조종면을 CAD처럼 그리고(격자 스냅, 핸들 편집, 수치 속성창), 설정 파일과 양방향으로 변환하며, "
+        "사전검증과 실행 로그를 확인하고, 결과를 3-D 모드 애니메이션, ΔCp 분포, V-g/V-f, 시간응답 그래프로 본다. "
+        "Job 페이지는 '무엇을 계산하는가'(작업 카드)를 먼저 고르고 그 안에서 방법(model / mode)을 고르게 되어 있다."))
+    rows = gui_walk_rows()
+    try:
+        from flaap.launcher import specs as _specs
+        all_pairs = [(r, m) for r, rs in _specs.ROUTES.items() for m in rs.modes]
+    except Exception:                                   # noqa: BLE001
+        all_pairs = []
+    if rows:
         s.append(P(
-            "FLAAP Studio는 표준 라이브러리 HTTP 서버와 의존성 없는 JavaScript로 구현된 로컬 GUI이다. 평면도 위에서 "
-            "양력면과 조종면을 CAD처럼 그리고(격자 스냅, 핸들 편집, 수치 속성창), 설정 파일과 양방향으로 변환하며, "
-            "사전검증과 실행 로그를 확인하고, 결과를 3-D 모드 애니메이션, ΔCp 분포, V-g/V-f, 시간응답 그래프로 본다."))
-        cap = {"01": "모델러: 평면도 위 양력면/조종면 그리기와 속성 편집", "02": "플러터 결과 V-g / V-f",
-               "03": "Goland 날개 3-D 모드형상 애니메이션", "04": "진동 압력분포 ΔCp", "05": "돌풍 시간응답",
-               "06": "돌풍 포락선/PSD 곡선", "07": "TSD 정상해 Cp 분포", "13": "Nastran .f06 모드형상",
-               "14": "기동 시간응답"}
-        for sp in shots:
-            if sp.stem[:2] in cap:
-                s += figure(sp, f"FLAAP Studio - {cap[sp.stem[:2]]}", max_h=85 * mm)
+            "각 해석 방법이 GUI에서 필요한 입력을 모두 받는지, 불필요한 입력을 요구하지 않는지 확인하려고 검증 케이스의 "
+            "설정을 Studio에서 처음부터 다시 만들었다(tools/gui_cases, Playwright로 Studio를 조작). 각 워크스루는 New case에서 "
+            "시작해 작업·방법 선택, 구조, 공력 형상, 조건 입력, 사전검증, 실행, 결과 화면까지 단계마다 화면을 저장하고, "
+            "끝에 GUI가 만든 설정을 배포 config와 키 단위로 비교한다(compare_cfg.py, 경로·제목 제외). "
+            "아래 표는 docs/gui_walkthrough/*/steps.json을 방법별로 모은 것이다."))
+        agg = {}
+        for r in rows:
+            k = (r["model"], r["mode"] + (f" ({r['variant']})" if r["variant"] else ""))
+            a = agg.setdefault(k, dict(n=0, steps=0, js=0, ok=0, cases=set()))
+            a["n"] += 1
+            a["steps"] += r["nsteps"]
+            a["js"] += r["js"]
+            a["ok"] += r["status"] == "ok"
+            a["cases"].add(r["slug"].split("/")[0])
+        order = {p: i for i, p in enumerate(all_pairs)}
+        keys = sorted(agg, key=lambda k: (order.get((k[0], k[1].split(" ")[0]), 999), k[1]))
+        t = [["경로", "mode", "워크스루", "단계", "실행 ok", "JS 오류", "검증 케이스"]]
+        for k in keys:
+            a = agg[k]
+            t.append([k[0], k[1], str(a["n"]), str(a["steps"]), f"{a['ok']}/{a['n']}", str(a["js"]),
+                      ", ".join(sorted(a["cases"]))])
+        n_walk = len(rows)
+        n_ok = sum(r["status"] == "ok" for r in rows)
+        n_js = sum(r["js"] for r in rows)
+        s += table(t, [18 * mm, 30 * mm, 15 * mm, 12 * mm, 15 * mm, 13 * mm, 67 * mm], font=7,
+                   caption=f"메쏘드별 GUI 워크스루 ({n_walk}개, 실행 ok {n_ok}, JS 오류 합계 {n_js})", keep=False)
+        covered = {(r["model"], r["mode"]) for r in rows}
+        missing = [f"{r} / {m}" for r, m in all_pairs if (r, m) not in covered]
+        txt = (f"전체 {len(all_pairs)}개 (경로, mode) 가운데 {len(all_pairs) - len(missing)}개를 GUI로 직접 실행했다. ")
+        if missing:
+            via = {"flutter / pk": "", "flutter / k": "flutter / all 워크스루가 K 해를 함께 계산",
+                   "flutter / p": "flutter / all 워크스루가 p 해를 함께 계산"}
+            parts = [m + (f" ({via[m]})" if via.get(m) else "") for m in missing]
+            txt += "GUI 워크스루가 없는 방법: " + ", ".join(parts) + ". "
+        txt += ("워크스루 중 발견한 GUI 결함(내장 plant 선택 불가, 구조 없는 공력 작업의 오류, 템플릿 기본값 누출, 조건 입력 전 "
+                "미리보기 실패, ZONA6 동체 bodyN 입력란 없음 등)은 Studio 쪽에서 고쳤고 그 목록과 단계별 화면은 docs/gui_walkthrough/README.md에 있다.")
+        s.append(P(txt))
+    shots = sorted((ROOT / "studio" / "screenshots").glob("*.png")) if (ROOT / "studio" / "screenshots").exists() else []
+    cap = {"01": "모델러: 평면도 위 양력면/조종면 그리기와 속성 편집", "02": "플러터 결과 V-g / V-f",
+           "03": "Goland 날개 3-D 모드형상 애니메이션", "04": "진동 압력분포 ΔCp", "05": "돌풍 시간응답",
+           "06": "돌풍 포락선/PSD 곡선", "07": "TSD 정상해 Cp 분포", "13": "Nastran .f06 모드형상",
+           "14": "기동 시간응답"}
+    for sp in shots:
+        if sp.stem[:2] in cap:
+            s += figure(sp, f"FLAAP Studio - {cap[sp.stem[:2]]}", max_h=85 * mm)
     return s
 
 
@@ -1033,7 +1174,7 @@ def sec_theory_structure():
         ["MITC4 판", "Reissner-Mindlin, 혼합보간 전단(Bathe-Dvorkin)으로 잠김 제거, 직교이방성", "AGARD 445.6, 사다리꼴 판"],
         ["평판 쉘 quad4 / tri3", "MITC4 굽힘 + 막 + drilling, 요소 국부좌표 → 전역 6자유도 변환", "STL 중립면 쉘 모델"],
         ["고체 tet4 / tet10", "등매개 사면체, 일관 질량", "덩어리형 부품, STEP 고체"],
-        ["Nastran / ANSYS / CalculiX", ".f06 SOL 103 고유벡터, ANSYS 모달 출력, CalculiX .frd 판독", "상용·오픈소스 FE 모달 연동"],
+        ["Nastran / ANSYS / CalculiX", ".f06 SOL 103 고유벡터, ANSYS 모달 출력, CalculiX .frd 판독. Nastran 벌크 덱은 직접 풀며, ASET / OMIT 카드로 모드를 축약(Guyan)할 수 있음", "상용·오픈소스 FE 모달 연동"],
         ["OpenRadioss", "입력덱(/NODE, /SHELL, /BRICK, /TETRA, 물성)으로 FE 재구성 후 고유치 해석", "충돌해석 모델 재사용"],
         ["Radioss /EIG 결과", "anim_to_vtk 변환 VTK(Displacement, Rotational_DOF)의 모드형상 + 진동수(TIME 또는 엔진 리스팅), 선택적으로 입력덱 질량행렬로 일반화 질량 계산", "상용 Radioss 고유치 해석 결과 직접 사용"],
         ["STL / STEP", "gmsh 격자 → 쉘(두께 지정) 또는 tet10 → 고유치 해석", "형상 + 물성 → 모달"],
@@ -1078,9 +1219,9 @@ def sec_theory_aero():
                "뉴턴 반복으로 푼다."))
     s.append(eq(r"\frac{\partial}{\partial x}\left[(1-M^2)\phi_x-\frac{\gamma+1}{2}M^2\phi_x^2\right]+\phi_{yy}+\phi_{zz}=0,"
                 r"\qquad C_p=-2\phi_x"))
-    s.append(P("비정상 섭동 φ = φ<sub>0</sub> + φ<sub>1</sub> e<super>i k̄ t</super>는 평균유동에 대해 선형화된다. "
+    s.append(P("비정상 섭동 φ = φ<sub>0</sub> + φ<sub>1</sub> e<super>i κ t</super>는 평균유동에 대해 선형화된다(κ는 아래 식의 무차원 진동수). "
                "계수 A가 국소 Mach 수 정보를 담아, 초음속 영역과 충격파 위치가 진동 압력에 반영된다."))
-    s.append(eq(r"\frac{\partial}{\partial x}\left[A\,\phi_{1,x}\right]+\phi_{1,yy}+\phi_{1,zz}+M^2\bar k^2\phi_1-2i\bar kM^2\phi_{1,x}=0,"
+    s.append(eq(r"\frac{\partial}{\partial x}\left[A\,\phi_{1,x}\right]+\phi_{1,yy}+\phi_{1,zz}+M^2\kappa^2\phi_1-2i\kappa M^2\phi_{1,x}=0,"
                 r"\quad A=1-M^2-(\gamma+1)M^2\phi_{0,x}"))
     s.append(P("φ<sub>0</sub> = 0이면 정확한 선형 압축성 포텐셜 방정식이 되므로 두께 0, 아음속에서 DLM과 일치해야 하며 "
                "이를 단위시험으로 확인한다. 날개면에는 Neumann 조건 φ<sub>1,z</sub> = w/V, 후류에는 순환의 대류 조건, "
@@ -1092,12 +1233,34 @@ def sec_theory_aero():
                "날개면에서는 얇은 날개 경계조건(윗면/아랫면 기울기)을, 날개 밖 상류·측면에서는 연속(U = L)과 법선 유속 연속을, "
                "후류에서는 법선 유속 연속과 뒷전 순환 U - L의 대류를 둔다."))
     s.append(eq(r"U_z=\frac{t'}{2}+z_c'-\alpha,\quad L_\zeta=\frac{t'}{2}-z_c'+\alpha\ \ (\mathrm{wing}),\qquad "
-                r"(U-L)(x)=(U-L)_{TE}\,e^{-i\bar k(x-x_{TE})}\ \ (\mathrm{wake})"))
+                r"(U-L)(x)=(U-L)_{TE}\,e^{-i\kappa(x-x_{TE})}\ \ (\mathrm{wake})"))
     s.append(P("압력은 Cp<sub>u</sub> = -2U<sub>x</sub>, Cp<sub>l</sub> = -2L<sub>x</sub>이고 압력차는 ΔCp = 2(U - L)<sub>x</sub>"
-               "(비정상에서는 2[(U<sub>1</sub> - L<sub>1</sub>)<sub>x</sub> + i k̄ (U<sub>1</sub> - L<sub>1</sub>)])이다. "
+               "(비정상에서는 2[(U<sub>1</sub> - L<sub>1</sub>)<sub>x</sub> + i κ (U<sub>1</sub> - L<sub>1</sub>)])이다. "
                "(U - L)/2가 대칭 솔버의 포텐셜 역할을 하므로 GAF, ΔCp, 뒷전 포텐셜 계산을 그대로 재사용한다. "
                "α = 0이고 캠버가 없으면 대칭 솔버와 기계 정밀도(10<super>-15</super>)로 일치해야 하며, 받음각에 따라 윗면 충격파는 뒤로 "
                "이동하고 약한 아랫면 충격파는 사라진다. 이 평균유동에 대해 선형화하면 받음각이 있는 천음속 플러터를 구할 수 있다."))
+    s.append(P("<b>둥근 앞전과 후퇴 날개 (tsd_le_refine, tsd_coefficients).</b> 받음각이 있는 둥근 앞전에는 좁은 흡입 봉우리가 생기는데, "
+               "같은 크기의 시위 방향 격자는 이를 놓친다. tsd_le_refine 4는 점의 수를 그대로 두고 앞전의 첫 칸을 평균의 1/4로 줄이며, "
+               "이후 칸은 15 %씩 커진다. 후퇴 날개의 비스듬한 충격파에는 Ames 또는 NLR 계수에 들어 있는 후퇴 흐름 항"
+               "(φ<sub>y</sub><super>2</super>, φ<sub>x</sub>φ<sub>y</sub>)도 필요하다. ONERA M6 날개(M 0.8395, α 3.06도)의 윗면 "
+               "압력을 AGARD-AR-138 실험과 비교하면, 스팬 20 ~ 95 % 여섯 단면의 평균 |ΔCp|가 고전 식과 균일 격자(시위 32점)의 "
+               "0.14 ~ 0.23에서 두 설정(시위 48점)으로 0.05 ~ 0.07로 줄었다. 스팬 99 % 단면은 0.16으로 여전히 크게 다르다. "
+               "기본값은 둘 다 끈 상태이고, 받음각 2도 이상이면 사전 점검이 알려 준다."))
+    s.append(P("<b>정적 변형을 반영한 평균유동 (tsd_static_q).</b> 날개는 자기 양력으로 휘고 비틀리며, 천음속에서는 이 변화가 충격파 위치를 "
+               "옮긴다. 동압 q에서 모달 변위 η의 정적 평형을 비선형 TSD 공력 F(η)와 함께 Newton 반복으로 풀고, 그 형상의 평균유동에 대해 "
+               "비정상 유동을 선형화한다. Q<sub>0</sub>는 k = 0의 시간선형화 일반화 공력이다. 고정 지지 모드만 쓰며 자중은 넣지 않는다. "
+               "정적 발산 동압 이상이면 안정한 형상이 없으므로 계산을 멈추고 발산 동압을 알린다."))
+    s.append(eq(r"K\eta=q\,F(\eta),\qquad\left(\frac{K}{q}-Q_0\right)\Delta\eta=F(\eta)-\frac{K\eta}{q}"))
+    s.append(P("<b>여러 양력면의 TSD 보정 (tsd_increment).</b> TSD 솔버는 반날개 하나를 풀지만, 패널법 모델에서 고른 면마다 두께가 있는 "
+               "해와 없는 해의 차이를 더하면 꼬리날개나 동체가 있는 모델에도 쓸 수 있다. 상반각이 있는 날개, 수직꼬리, 왼쪽 날개는 그 면의 "
+               "평면으로 좌표를 돌려서 푼다. x와 시위, 후퇴각, 스팬은 실제 길이 그대로이다. 면의 평균 받음각은 전기체의 받음각 α와 옆미끄럼각 β"
+               "(오른쪽에서 오는 바람이 양)를 면의 윗면 법선 u 방향으로 투영한 값이다."))
+    s.append(eq(r"\alpha_{s}=\alpha\,u_z-\beta\,u_y"))
+    s.append(P("tsd_interaction을 켜면 보정한 면의 압력을 다른 면, 동체와 함께 푼다. A는 패널법의 영향계수 행렬, x는 압력차와 동체 소스, "
+               "w는 운동이 주는 내리흐름, d<sub>i</sub>는 면 i의 압력 증분, J<sub>i</sub>는 유도 내리흐름에 대한 두 TSD 응답의 차이, "
+               "E<sub>i</sub>는 나머지 면과 동체가 면 i에 주는 영향계수, W<sub>i</sub>는 면 i가 자기 뿌리에 대해 대칭일 때의 영향계수이다. TSD 해는 뿌리에 평평한 벽을 두고 풀므로, 실제 주위와 그 벽의 "
+               "차이 A<sub>ii</sub> - W<sub>i</sub>는 외부 영향으로 들어간다. 정상 평균유동은 면마다 따로 풀며, 면 사이의 정상 간섭은 없다."))
+    s.append(eq(r"A\,x=w+\sum_i W_i\,d_i,\qquad d_i=d_i^{motion}-J_i\left[E_i\,x_{\sim i}+(A_{ii}-W_i)\,x_i\right]"))
     return s
 
 
@@ -1119,10 +1282,10 @@ def sec_theory_flutter():
     s.append(P("표로 주어진 Q(ik)를 Laplace 영역으로 확장하기 위해 Roger(1977) 근사를 최소자승으로 맞춘다. "
                "지연근 β<sub>l</sub>은 원본 기본값 1.7 k<sub>max</sub>(l/(n<sub>lag</sub>+1))<super>2</super>이다. "
                "k = 0 정확 일치 구속, Karpel 최소상태 근사도 제공한다."))
-    s.append(eq(r"\mathbf{Q}(\bar p)\approx\mathbf{A}_0+\mathbf{A}_1\bar p+\mathbf{A}_2\bar p^2+\sum_{l=1}^{n_{lag}}\mathbf{A}_{l+2}\frac{\bar p}{\bar p+\beta_l},"
-                r"\qquad \bar p=\frac{sb}{V}"))
-    s.append(P("지연 상태 y<sub>l</sub> = p̄/(p̄+β<sub>l</sub>) ξ 를 도입하면 1차 상태방정식이 된다. 입력은 돌풍 "
-               "w<sub>g</sub>, ẇ<sub>g</sub>와 조종면 δ, δ̇, δ̈이며, 단면 하중과 상자 압력도 같은 상태의 선형 출력이다."))
+    s.append(eq(r"\mathbf{Q}(s')\approx\mathbf{A}_0+\mathbf{A}_1 s'+\mathbf{A}_2 s'^2+\sum_{l=1}^{n_{lag}}\mathbf{A}_{l+2}\frac{s'}{s'+\beta_l},"
+                r"\qquad s'=\frac{sb}{V}"))
+    s.append(P("지연 상태 y<sub>l</sub> = s′/(s′+β<sub>l</sub>) ξ 를 도입하면 1차 상태방정식이 된다. 입력은 돌풍 "
+               "w<sub>g</sub>, ẇ<sub>g</sub>와 조종면 각도 δ 및 그 1차·2차 시간미분이며, 단면 하중과 상자 압력도 같은 상태의 선형 출력이다."))
     s.append(eq(r"\dot{\mathbf{x}}=\mathbf{A}(V)\mathbf{x}+\mathbf{B}\mathbf{u},\quad \mathbf{x}=[\eta,\dot\eta,y_1..y_L,z_1..z_L],"
                 r"\quad \dot y_l=\dot\xi-\frac{V}{b}\beta_l y_l"))
     return s
@@ -1139,6 +1302,11 @@ def sec_theory_loads():
                "응답 PSD를 구하고, 설계 하중 y<sub>1g</sub> ± U<sub>σ</sub> Ā와 영교차 수 N<sub>0</sub>를 계산한다."))
     s.append(eq(r"\Phi_w(\Omega)=\sigma^2\frac{L}{\pi}\frac{1+\frac{8}{3}(1.339L\Omega)^2}{\left[1+(1.339L\Omega)^2\right]^{11/6}},"
                 r"\qquad \bar A=\frac{\sigma_y}{\sigma_w},\quad N_0=\frac{1}{2\pi}\frac{\sigma_{\dot y}}{\sigma_y}"))
+    s.append(P("<b>두 가지 해법.</b> 시간영역 해법은 공력을 유리함수(RFA)로 근사한 상태공간을 적분한다. 주파수영역 해법"
+               "(gust_method direct, turbulence_method direct)은 근사 없이 공력 표를 k에 대해 보간하여 모드 응답과 단면 하중을 구한다. "
+               "돌풍이 x<sub>0</sub>에서 x까지 가는 동안 Q<sub>g</sub>에는 exp(-ik(x - x<sub>0</sub>)/b)의 위상이 곱해지므로, 길이 L인 기체의 "
+               "k 간격은 Δk L/b가 약 1.5 rad 이하가 되도록 잡는다. 연속 난류의 기본값(auto)은 표의 k 사이에서 근사 오차가 5 %를 넘으면 "
+               "주파수영역 해법을 고른다."))
     s += H2("3.8 정적 공탄성: 트림과 발산")
     s.append(P("k = 0의 GAF로 탄성·강체 모드와 트림 변수(받음각, 피치 각속도, 조종면 등) ξ를 연결한다. 자유 변수 수를 "
                "방정식 수와 같게 지정하여 푸는 Nastran SOL 144형 모달 정식화이다."))
@@ -1174,6 +1342,10 @@ def sec_theory_nonlinear_ase():
     s.append(eq(r"\frac{\delta(s)}{\delta_c(s)}=\frac{\omega_a^2}{s^2+2\zeta_a\omega_as+\omega_a^2},\qquad "
                 r"y=\mathbf{C}_s\mathbf{x},\qquad \delta_c=-K(s)\,y"))
     s.append(eq(r"\dot{\mathbf{x}}_{cl}=\mathbf{A}_{cl}(V,K)\,\mathbf{x}_{cl}+\mathbf{B}_{g}w_g,\qquad L(s)=K(s)\,G_{y\delta}(s)"))
+    s.append(P("<b>제어기를 켠 하중.</b> 같은 폐루프로 절점 외력과 장착물 분리 응답(force), 하중별 최악 돌풍(matched_filter)을 구해 "
+               "제어기가 없을 때와 비교한다. 장착물이 떨어지는 순간에는 기체 모드가 바뀌므로 변위와 속도, 공력 지연 상태, 제어기 상태를 "
+               "이어서 적분한다. 작동기의 변위·속도 한계는 이 두 연산에 들어가지 않으며, 필요한 변위와 속도를 결과에 적어 한계와 비교할 수 있게 한다. "
+               "제어기 이득이 0일 때 transient와 gust 결과로 돌아가는지로 확인했고, 외부 기준과는 비교하지 않았다."))
     return s
 
 
@@ -1202,8 +1374,8 @@ def sec_theory_vlm_supersonic():
                "단일 이산시간 계 E x<super>n+1</super> = F x<super>n</super>의 고유치가 단위원을 벗어나는 속도로 플러터를 직접 찾는다."))
     s.append(eq(r"\boldsymbol{\Gamma}^{n+1}=\mathbf{A}_a\boldsymbol{\Gamma}^{n}+\mathbf{B}_a\mathbf{u}^{n+1},\qquad "
                 r"\mathbf{Q}(k)=\mathbf{C}_a\left(z\mathbf{I}-\mathbf{A}_a\right)^{-1}\mathbf{B}_a+\mathbf{D}_a,\quad z=e^{2ik\Delta x/c}"))
-    s += H2("3.13 초음속 공력 (M > 1)")
-    s.append(P("DLM은 아음속 전용이므로 M &gt; 1에서는 두 가지 방법을 쓴다. <b>피스톤 이론</b>(Lighthill 1953, "
+    s += H2("3.13 초음속과 Mach 1 공력 (M ≥ 1)")
+    s.append(P("DLM은 아음속 전용이므로 M &gt; 1에서는 피스톤 이론, Mach box 법, 등압 패널법 가운데 하나를 쓴다. <b>피스톤 이론</b>(Lighthill 1953, "
                "Ashley &amp; Zartarian 1956)은 국소 압력이 국소 수직세에만 의존한다는 고 Mach·고 진동수 근사이다. "
                "1차(4/M), Van Dyke 형(Ackeret 4/β 강성과 (M²-2)/(M²-1) 감쇠 계수), 평균 두께 기울기를 넣은 3차 형을 제공한다."))
     s.append(eq(r"\Delta C_p=-\frac{4}{\beta}\left[\frac{\partial h}{\partial x}+\frac{M^2-2}{M^2-1}\,\frac{ik}{b}h\right],"
@@ -1211,458 +1383,356 @@ def sec_theory_vlm_supersonic():
     s.append(P("<b>Mach box 법</b>(Pines, Dugundji &amp; Neuringer 1955; Zartarian &amp; Hsu 1955)은 선형 초음속 포텐셜 "
                "방정식의 기본해(초음속 소스)를 대각선이 Mach 선과 나란한 상자(Δx = βΔy)로 적분한다. 날개 옆 diaphragm 상자는 "
                "φ = 0(압력차 없음) 조건으로 미지 수직세를 풀고(Evvard 1950), 뒷전 뒤 후류 상자는 Δp = 0으로 둔다. "
-               "상자의 영향은 하류 행에만 미치므로 행 단위의 명시적 전진으로 풀리며, 아음속 앞전과 측면 끝단 효과가 포함된다."))
+               "상자의 영향은 하류 행에만 미치므로 행 단위의 명시적 전진으로 풀리며, 아음속 앞전과 측면 끝단 효과가 포함된다. "
+               "모드 형상은 조종면과 나머지 날개를 나누어 보간하므로 힌지와 조종면 옆변에서 기울기가 끊어진다."))
     s.append(eq(r"\phi(x,y)=-\frac{1}{\pi}\iint_{\mathrm{Mach\ cone}}\frac{w(\xi,\eta)\,e^{-i\lambda(x-\xi)}\cos(\kappa R)}{R}\,d\xi\,d\eta,"
                 r"\quad R=\sqrt{(x-\xi)^2-\beta^2(y-\eta)^2},\ \lambda=\frac{\omega M^2}{U\beta^2},\ \kappa=\frac{\omega M}{U\beta^2}"))
-    s.append(P("두 방법 모두 DLM과 같은 AeroModes, 스플라인, GAF 표 형식을 출력하므로 aero_method = piston 또는 machbox로 "
-               "바꾸기만 하면 PK, K, p, 돌풍, 상태공간 해석이 그대로 동작한다. 사전검증은 M ≤ 1에서 machbox/piston을 "
+    s.append(P("<b>등압 패널법</b>(aero_method zona7, ZONA51형)은 DLM과 같은 상자와 미지수(상자마다 ΔCp 하나)를 쓰고, 초음속 이중판 핵함수를 "
+               "시위 방향은 닫힌 식으로, 날개폭 방향은 유한부로 적분한다. 서로 간섭하는 여러 양력면과 비공면 배치를 다룬다."))
+    s.append(P("<b>M = 1</b>에서는 aero_method sonic을 쓴다. 아음속과 초음속 선형 이론의 핵함수는 M → 1에서 같은 유한한 극한을 가지며, 등압 패널법의 "
+               "핵함수를 이 극한으로 바꾼 것이다. 하류로 x₀, 옆으로 r 떨어진 점에 대한 소스 해의 극한은 다음과 같고, 상류로는 영향이 없다."))
+    s.append(eq(r"\frac{e^{-i\lambda x_0}\cos(\kappa R)}{R}\ \rightarrow\ \frac{1}{2x_0}\,"
+                r"\exp\left[-\frac{i\omega}{2U}\left(x_0+\frac{r^2}{x_0}\right)\right]\quad (x_0>0),\qquad 0\quad (x_0\leq 0)"))
+    s.append(P("정상 극한은 R. T. Jones의 세장날개 이론(CL_α = πAR/2)이다. 충격파와 두께가 없는 선형 이론이므로 얇고, 세장하거나 충분히 빠르게 "
+               "진동하는 날개에 맞는다. 가로세로비가 크고 두꺼운 날개의 저주파 문제는 M = 1 바로 아래의 TSD로 푸는 편이 낫다. "
+               "정확히 M = 1에서 비교할 시험값은 없어, 이 방법은 해석해와 M = 1.001의 zona7 결과로만 확인했다."))
+    s.append(P("<b>M ≥ 1의 동체</b>(bodyN, 자동 동체, CAERO2)는 sonic과 zona7에서 구조와 함께 움직인다. 동체 축을 따라 놓은 선 이중판으로 "
+               "가로 흐름의 선형 해를 구하고(높은 진동수에서는 단면의 2차원 압축성 해로 이어짐), body_method slender이면 세장체 이론을 쓴다. "
+               "날개가 붙은 동체의 간섭은 동체를 둘러싼 등압 패널 튜브(Woodward 1968)를 날개 상자와 함께 풀어 얻고, 날개가 붙지 않은 동체(날개 아래 외부 장착물)는 동체 축에서 날개와 연성한다. 동체 안으로 들어간 날개 상자는 "
+               "동체 표면에서 잘라 쓴다. 원뿔의 엄밀해, 세장 날개-동체의 하중 이월, 반모델과 전체 모델의 일치로 확인했으며, "
+               "검증 사례 17의 날개-동체 모형(동체 정지)을 M 1.05, 1.1, 1.2에서 ZAERO 출력과 같은 격자로 비교하면 15개 점의 감쇠 부호가 모두 같고, 진동수 차이는 평균 1.6 %(최대 6.4 %), "
+               "감쇠 g 차이는 평균 0.037이다. 동체를 빼면 평균 4.4 %, 0.097로 커진다. 다만 1차 모드의 g는 이 성긴 격자에서 ZAERO보다 크게 나온다(M 1.2에서 0.21, ZAERO 0.11). "
+               "M ≥ 1의 날개-동체 시험값, 그리고 움직이는 동체나 정확히 M = 1인 경우의 외부 기준은 아직 없다."))
+    s.append(P("<b>초음속 동체의 두께</b>(body_thickness shock_expansion, M > 1의 zona7)는 단면이 원형인 동체의 양력을 2차 충격파-팽창법(Syvertson과 Dennis, "
+               "NACA TN 3527)으로 구해 선형 이론 값을 대신한다. 보고서 표 I의 원뿔-원통 시험(M 3 ~ 6.28)과 비교하면 양력 기울기 차이가 길이 3, 5 지름의 "
+               "노즈에서 0.18/rad 이하, 7 지름의 노즈에서 0.25/rad 이하이다(측정값 1.8 ~ 3.6). 보정은 정상 이론이며 진동할 때는 그 순간의 가로 흐름을 따른다. "
+               "이 준정상 가정은 외부 기준이 없고, 동체 두께가 날개에 주는 영향은 넣지 않는다. 마하 3 이상에서 쓴다. NACA Report 1307 표 II의 "
+               "동체 단독 시험(M 1.5 ~ 2.4)에서는 이 방법의 양력 기울기가 측정보다 평균 29 %, 선형 이론은 5 % 크다."))
+    s.append(P("<b>아음속 날개-동체 양력의 비교.</b> 같은 보고서의 뒤가 잘린 동체 시험 10개(M 0.5 ~ 0.9)에서 zona6 동체(body_wake tube)의 양력 기울기는 "
+               "측정보다 평균 1 % 크고(범위 -9 ~ +10 %), 압력중심 차이는 동체 길이의 0.025배 이내이다."))
+    s.append(P("<b>초음속 날개-동체 양력의 비교.</b> NACA Report 1307 표 II의 시험 42개(M 1.2 ~ 2.4, 동체 반지름/반스팬 0.14 ~ 0.6)에서 FLAAP 선형 이론의 "
+               "양력 기울기는 측정보다 평균 8 % 크고(표준편차 9 %, 범위 -11 ~ +23 %), 압력중심은 평균 동체 길이의 0.017배 뒤에 있다. 형상과 마하수가 같은 두 시험도 "
+               "서로 10 % 다르다. 원통에 붙은 날개의 파동방정식을 격자에서 직접 푼 독립 해와는 날개와 동체의 양력이 모두 4 % 안에서 맞으므로, 이 차이는 "
+               "점성과 두께가 없는 선형 이론 자체의 차이다. 표의 19번과 20번 행은 시위, 날개 위치, 가로세로비가 서로 바뀌어 있어 바로잡아 썼다."))
+    s.append(P("<b>날개-동체-꼬리날개 양력의 비교.</b> 같은 보고서 표 III의 시험은 꼬리날개가 주날개의 후류 안에 있다. 초음속 시험 20개(M 1.25 ~ 1.99) 가운데 "
+               "16개에서 양력 기울기는 측정보다 평균 3 % 크고(범위 -10 ~ +18 %), 압력중심 차이는 동체 길이의 0.04배 이내이다. 스팬이 같은 직사각형 날개와 "
+               "꼬리날개를 가진 나머지 4개에서는 14 ~ 19 % 작다. 선형 이론의 평평한 후류에는 말려 올라간 익단 와류가 없기 때문이며, 보고서의 방법도 이 와류를 "
+               "따로 넣는다. 아음속 시험 6개(형상 2개, M 0.2 ~ 0.9)에서는 1 ~ 10 % 크고, 압력중심 차이는 0.02배 이내이다."))
+    s.append(P("<b>앞 날개의 후류와 격자.</b> 꼬리날개의 스팬 분할이 앞 날개의 후류선과 맞지 않으면 하중이 상자 수에 따라 크게 달라진다. 위 보고서의 시험 107 ~ 111에서 같은 간격으로 "
+               "나누면 양력이 측정값과 -51 ~ +165 % 차이가 났다. align_wakes auto(기본값)는 후류선이 제어점 가까이 지날 때 뒤쪽 면의 분할을 후류선에 맞추고, "
+               "yes는 항상 맞추며, no는 주어진 분할을 그대로 두고 경고한다(CFG-MESH-005)."))
+    s.append(P("이 방법들은 모두 DLM과 같은 AeroModes, 스플라인, GAF 표 형식을 출력하므로 aero_method만 "
+               "바꾸면 PK, K, p, 돌풍, 상태공간 해석이 그대로 동작한다. 사전검증은 M ≤ 1에서 machbox/piston을 "
                "오류로, M &lt; 1.6에서 피스톤 이론을 경고로, M &gt; 0.3의 UVLM을 경고로 표시한다."))
     return s
 
 
-def val_intro(R, md):
+def sec_theory_zona6_whirl():
+    s = []
+    s += H2("3.14 날개-동체 비정상 패널법 (ZONA6형)")
+    s.append(P("동체가 있는 기체는 날개만의 DLM으로 동체의 부가질량과 날개-동체 간섭을 놓친다. aero_method = zona6 은 "
+               "ZONA6(Chen, Lee &amp; Liu 1993)의 구조를 따라 날개는 DLM 상자(미지수 ΔCp)로 두고, 동체는 평평한 사각 패널로 "
+               "닫힌 3-D 표면을 만들어 각 패널에 일정 세기의 비정상 소스 σ를 둔다. 두 미지수 집합을 주파수 영역에서 함께 푼다."))
+    s.append(eq(r"\mathbf{D}_{ww}\Delta\mathbf{C}_p+\mathbf{V}_{wb}\boldsymbol{\sigma}=\frac{\partial h}{\partial x}+\frac{ik}{b}h,"
+                r"\qquad \mathbf{D}_{bw}\Delta\mathbf{C}_p+\mathbf{V}_{bb}\boldsymbol{\sigma}="
+                r"\mathbf{n}\cdot\frac{\partial\mathbf{d}}{\partial x}+\frac{ik}{b}\mathbf{n}\cdot\mathbf{d}"))
+    s.append(P("D<sub>ww</sub>는 DLM 수직세 영향계수, D<sub>bw</sub>는 같은 이중격자 핵을 동체 패널 중심에서 계산한 것이다. "
+               "V<sub>wb</sub>, V<sub>bb</sub>는 단위 소스 패널이 만드는 속도이다. 압축성 자유공간 소스 "
+               "G = -exp(iW(Mx<sub>0</sub> - R))/(4πR), R² = x<sub>0</sub>² + β²(y<sub>0</sub>² + z<sub>0</sub>²) 를 "
+               "정상 Prandtl-Glauert 부분과 매끄러운 비정상 나머지로 나누어, 정상 부분은 늘린 좌표에서 Hess-Smith 식으로 "
+               "패널 위에서 정확히 적분하고 나머지는 Gauss 점으로 적분한다. 동체 압력은 소스 포텐셜과 날개 압력 이중판의 "
+               "압력장을 더해 얻는다."))
+    s.append(eq(r"C_p^{\,b}=-2\left(\frac{ik}{b}\phi+\frac{\partial\phi}{\partial x}\right)+C_p^{\,\mathrm{doublet}},"
+                r"\qquad Q_{ij}=\mathbf{h}_i^{T}\mathbf{A}\,\Delta\mathbf{C}_{p,j}-(\mathbf{n}\cdot\mathbf{d}_i)^{T}\mathbf{A}\,C^{\,b}_{p,j}"))
+    s.append(P("동체 안쪽을 지나는 날개 상자(carry-through)에는 경계조건 대신 순환의 연속을 준다. 와류는 유체 안에서 끝날 수 없으므로 "
+               "노출된 날개 뿌리 띠의 순환이 동체를 가로질러 반대쪽 뿌리까지 이어져야 한다. 이 조건이 없으면 동체 옆에 실제로는 없는 "
+               "뿌리 와류가 생겨 꼬리날개의 내리흐름이 작아진다."))
+    s.append(P("일반화 공력은 날개 상자(동체 안쪽 상자는 제외, 그 하중은 동체 압력으로 전달)와 동체 패널의 합이다. "
+               "원 ZONA6 과 달리 동체에는 소스만 두고 동체 이중판·동체 후류는 없으며, 정상 두께 효과가 없는 자유류 주위 선형 이론이다. "
+               "aero_method = auto 는 M &lt; 1에서 body 키가 있으면 zona6, 없으면 DLM 을 고른다. M ≥ 1의 동체는 3.13절에 있다."))
+
+    s += H2("3.15 프로펠러·로터 whirl flutter")
+    s.append(P("whirl 경로는 탄성 파일런(또는 마스트) 위의 강체 로터를 다룬다. 허브에서 L 만큼 뒤(아래)에 있는 피벗에 대한 "
+               "파일런의 두 기울기 자유도 q = [q<sub>1</sub>, q<sub>2</sub>]만 남긴다. forward mode 는 로터 축이 비행 방향(-x)으로 "
+               "축류를 받는 프로펠러, upward mode 는 축이 수직(+z)이고 비행 속도가 축에 수직인 로터(edgewise)이다. "
+               "피벗에 대한 운동방정식은 다음과 같다."))
+    s.append(eq(r"\mathbf{M}\ddot{\mathbf{q}}+\left(\mathbf{C}_s+\mathbf{G}+\mathbf{C}_a(V)\right)\dot{\mathbf{q}}"
+                r"+\left(\mathbf{K}_s+\mathbf{K}_a(V)\right)\mathbf{q}=0,\qquad "
+                r"G_{ij}=I_p\,\Omega\;\mathbf{a}_i\cdot(\mathbf{a}_j\times\mathbf{e}_s)"))
+    s.append(P("M = diag(I<sub>1</sub>, I<sub>2</sub>)는 피벗에 대한 파일런+로터 관성, K<sub>s</sub>와 C<sub>s</sub>는 피치·요 "
+               "스프링과 구조 감쇠, G는 로터 극관성 I<sub>p</sub>와 회전 속도 Ω에 의한 자이로 연성(반대칭)이다. 준정상 공력 강성 "
+               "K<sub>a</sub> = -∂Q/∂q 와 감쇠 C<sub>a</sub> = -∂Q/∂(dq/dt) 는 피벗에 대한 일반화 모멘트 "
+               "Q<sub>i</sub> = a<sub>i</sub>·(M<sub>hub</sub> + L e<sub>s</sub> × F<sub>hub</sub>)의 중앙 차분으로 얻는다. "
+               "허브 하중은 날개요소 적분(반경 Gauss, 방위각 평균)으로 구하며, 각 요소에서 자유류, 유도 유입, 파일런 회전에 의한 "
+               "허브 병진 속도와 회전 속도를 더하고 선형 양력 c<sub>l</sub> = aα(c<sub>l,max</sub>에서 자름)와 일정 형상항력을 쓴다. "
+               "유도 유입은 Glauert 운동량 이론(섭동마다 다시 풀기 / 트림 값 고정 / 없음 = Houbolt-Reed 고전 띠 이론)이다."))
+    s.append(P("<b>플래핑 블레이드.</b> 힌지형(오프셋 e)과 짐벌형 로터에서는 블레이드의 플래핑 각을 다중블레이드 좌표 "
+               "β<sub>k</sub> = β<sub>0</sub> + β<sub>b</sub> cos ψ<sub>k</sub> + β<sub>a</sub> sin ψ<sub>k</sub> 로 바꾸어 원추각과 원판의 두 기울기를 "
+               "자유도로 더한다. 원심력 강성, 코리올리 항, 힌지 스프링과 감쇠, 피치-플랩 연성 δ<sub>3</sub>를 포함한다."))
+    s.append(P("상태행렬의 고유치 p를 속도 sweep 에서 추적하고 p 방법과 같이 g = 2Re(p)/|Im(p)|, f = |Im(p)|/2π 로 "
+               "g = 0 교차를 찾는다(Houbolt &amp; Reed 1962, Reed 1966). 각 가지는 축 끝 궤적의 회전 방향이 Ω와 같은지로 "
+               "전진(forward) / 후진(backward) whirl 로 분류한다. 방위각 평균은 축류 중 등방 로터(날개 3개 이상)에서 정확하고, "
+               "edgewise 비행에서는 주기계의 상수 계수 근사이다."))
+    return s
+
+
+# --------------------------------------------------------------------------- validation (chapter 4)
+# Chapter 4 is rendered from validation/REPORT.md (written by validation/report.py), so the white paper and the
+# validation report always carry the same numbers.  REPORT.md chapter n -> section 4.idx (VAL_ORDER); each
+# "### n.m [level] title" subsection -> 4.idx.m with its reference level coloured.  SUPPLEMENTS add white-paper
+# figures/tables that come from the example runs (output/) rather than from the validation scripts.
+import re as _re  # noqa: E402
+import json  # noqa: E402
+import textwrap as _tw  # noqa: E402
+
+LEVELS = (("1순위 실험", GREEN), ("2순위 타 해석", BLUE), ("3순위 해석해", AMBER), ("기준 없음", GREY))
+S["vcode"] = ParagraphStyle("vcode", parent=S["code"], fontSize=6.3, leading=8.0, borderPadding=4,
+                            spaceBefore=2, spaceAfter=8)
+CODE_W = 126                       # Consolas 6.3 pt characters per line in the code box
+_SKIP = _re.compile(r"^(\*\*검증 대상|\*\*비교 기준|- \*\*(1순위|2순위|3순위|자기일관성)|\*\*판정|<!--)")
+
+def _level(tag):
+    for lab, col in LEVELS:
+        if tag.startswith(lab):
+            return col
+    return INK
+
+
+def _md_cells(ln):
+    cells = _re.split(r"(?<!\\)\|", ln.strip().strip("|"))
+    return [mdinline(c.strip().replace("\\|", "|")) for c in cells]
+
+
+def _plain_len(c):
+    return len(_re.sub(r"<[^>]+>", "", c).replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">"))
+
+
+def _fit_columns(rows, font, pad=13.0):
+    """Column widths: no word or number is broken, the rest of the width goes to the columns with long text."""
+    def width(c):
+        return pdfmetrics.stringWidth(_re.sub(r"<[^>]+>", "", c).replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">"),
+                                      "MalgunBd", font)
+    cols = list(zip(*rows))
+    low = [pad + min(95.0, max(width(w) for c in col for w in (c.split() or [""]))) for col in cols]
+    low = [max(lo, pad + max(width(c) for c in col)) if max(map(_plain_len, col)) <= 9 else lo for lo, col in zip(low, cols)]
+    full = [pad + max(width(c) for c in col) for col in cols]
+    if sum(low) >= TEXT_W:
+        return [TEXT_W * x / sum(low) for x in low]
+    extra = [max(0.0, f - lo) ** 0.6 for f, lo in zip(full, low)]
+    k = (TEXT_W - sum(low)) / (sum(extra) or 1.0)
+    return [lo + k * e for lo, e in zip(low, extra)] if sum(extra) else [TEXT_W * x / sum(low) for x in low]
+
+
+def md_table_flow(lines, consistency, ref):
+    rows = [_md_cells(ln) for ln in lines if not set(ln.replace("|", "").strip()) <= set("-: ")]
+    if not rows:
+        return []
+    n = max(len(r) for r in rows)
+    rows = [r + [""] * (n - len(r)) for r in rows]
+    out = []
+    note = None
+    if consistency and len(rows) > 21:
+        note = f"(표의 나머지 {len(rows) - 19}행은 생략: validation/REPORT.md {ref}절 참조)"
+        rows = rows[:19]
+    font = 7.2 if n <= 6 else 6.8
+    col_w = _fit_columns(rows, font)
+    out += table(rows, col_w, font=font, keep=len(rows) < 16)
+    if note:
+        out.append(P(note, "small"))
+    return out
+
+
+def md_code_flow(lines, consistency, ref):
+    body = []
+    for ln in lines:
+        if ln.lstrip().startswith("figure:"):
+            continue
+        ln = ln.rstrip()
+        if len(ln) <= CODE_W:
+            body.append(ln)
+        else:
+            ind = len(ln) - len(ln.lstrip())
+            body += _tw.wrap(ln, CODE_W, subsequent_indent=" " * (ind + 4), break_on_hyphens=False,
+                             break_long_words=True)
+    while body and not body[-1].strip():
+        body.pop()
+    if not body:
+        return []
+    limit = 30 if consistency else 80
+    out = []
+    cut = len(body) - limit
+    if cut > 0:
+        body = body[:limit]
+    out.append(Preformatted("\n".join(body), S["vcode"]))
+    if cut > 0:
+        out.append(P(f"(로그의 나머지 {cut}줄은 생략: validation/REPORT.md {ref}절 참조)", "small"))
+    return out
+
+
+def md_blocks(lines, seen, consistency=False, ref="", title=""):
+    """REPORT.md block lines -> flowables (paragraphs, bullets, tables, logs, figures)."""
+    out, para, i = [], [], 0
+
+    def flush():
+        if para:
+            out.append(P(mdinline(" ".join(para))))
+            para.clear()
+    while i < len(lines):
+        ln = lines[i]
+        st = ln.strip()
+        if st.startswith("```"):
+            flush()
+            j = i + 1
+            while j < len(lines) and not lines[j].strip().startswith("```"):
+                j += 1
+            out += md_code_flow(lines[i + 1:j], consistency, ref)
+            i = j + 1
+            continue
+        if st.startswith("|"):
+            flush()
+            j = i
+            while j < len(lines) and lines[j].strip().startswith("|"):
+                j += 1
+            out += md_table_flow(lines[i:j], consistency, ref)
+            i = j
+            continue
+        m = _re.match(r"^!\[([^\]]*)\]\(([^)]+)\)", st)
+        if m:
+            flush()
+            name = Path(m.group(2)).name
+            if name not in seen:
+                seen.add(name)
+                cap = mdinline(m.group(1)) or mdinline(title)
+                out += figure(VAL / m.group(2), cap, max_h=95 * mm)
+            i += 1
+            continue
+        if st.startswith("- "):
+            flush()
+            out += bullets([mdinline(st[2:])])
+            i += 1
+            continue
+        if not st:
+            flush()
+        elif _re.match(r"^\*\*[^*]+\*\*$", st):          # a bold line on its own: heading of the table below it
+            flush()
+            out.append(Paragraph(mdinline(st), ParagraphStyle("bh", parent=S["body"], keepWithNext=1)))
+        else:
+            para.append(st)
+        i += 1
+    flush()
+    return out
+
+
+def _summary_fields(md):
+    rows = []
+    for ln in _re.findall(r"^<!-- summary \| (.*) -->$", md, flags=_re.M):
+        f = [c.strip() for c in ln.split(" | ")]
+        if len(f) == 5:
+            rows.append(f)
+    return rows
+
+
+def chapter_table(md, caption):
+    """Number of compared cases per reference level and the verdict of every capability chapter."""
+    rows = [["절", "검증 기능", "실험", "타 해석", "해석해", "판정"]]
+    for i, f in enumerate(_summary_fields(md), 1):
+        rows.append([f"4.{i}"] + [mdinline(c) for c in f])
+    return table(rows, [9 * mm, 44 * mm, 14 * mm, 15 * mm, 15 * mm, 73 * mm], font=7.2, caption=caption) if len(rows) > 1 else []
+
+
+def fig_differences():
+    """Dot plot of every compared number (case.txt ``table compare``), one row per case, colour = reference level."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("val_report", VAL / "report.py")
+    rep = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rep)
+    cases = [c for c in rep.load_cases()[0] if any(isinstance(r.get("diff_pct"), (int, float)) for r in c["compare"])]
+    if not cases:
+        return None
+    col = {"experiment": GREEN, "other code": BLUE, "analytic": AMBER, "none": GREY}
+    lim = 40.0
+    fig, ax = plt.subplots(figsize=(8.6, 0.23 * len(cases) + 1.1))
+    for y, c in enumerate(cases):
+        d = np.array([r["diff_pct"] for r in c["compare"] if isinstance(r.get("diff_pct"), (int, float))], float)
+        ax.plot(np.clip(d, -lim, lim), np.full(d.size, y), "o", ms=4.2, alpha=0.65, mew=0, color=col[c["level"]])
+        for side in (-1, 1):
+            n = int(np.sum(side * d > lim))
+            if n:
+                ax.annotate(f"{n}", (side * lim, y), xytext=(side * 7, 0), textcoords="offset points", fontsize=7, color=INK, ha="center", va="center")
+    ax.axvspan(-5, 5, color=GREEN, alpha=0.08, lw=0)
+    ax.axvline(0, color=INK, lw=0.7)
+    ax.set_yticks(range(len(cases)), [f"#{int(c['number'])}" for c in cases], fontsize=7.5)
+    ax.set_ylim(len(cases) - 0.4, -0.6)
+    ax.set_xlim(-lim - 3, lim + 3)
+    ax.set_xlabel("FLAAP / reference - 1  [%]", fontsize=8.5)
+    ax.tick_params(axis="x", labelsize=8)
+    ax.grid(axis="x", lw=0.4, alpha=0.4)
+    for k in ("top", "right"):
+        ax.spines[k].set_visible(False)
+    names = {"experiment": "experiment", "other code": "other code", "analytic": "analytic"}
+    h = [plt.Line2D([], [], marker="o", ls="", ms=5, color=col[k], label=names[k]) for k in names if any(c["level"] == k for c in cases)]
+    ax.legend(handles=h, fontsize=8, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=False)
+    fig.tight_layout()
+    f = FIG / "validation_differences.png"
+    fig.savefig(f, dpi=200)
+    plt.close(fig)
+    return f
+
+
+def val_intro(md):
     s = []
     s += H1("4. 검증")
-    s.append(P("모든 결과는 저장소의 설정 파일과 스크립트로 재생성된다(configs/*, validation/report.py, "
-               "tools/run_all_configs.py). 표의 수치는 이 백서를 만들 때의 검증 보고서(validation/REPORT.md)와 실행 결과에서 "
-               "자동으로 읽어 온다."))
-    s.append(P("<b>검증 원칙.</b> 각 절의 제목은 <b>어떤 해석 기능을 검증했는지</b>이며, Goland 날개나 AGARD 445.6 같은 사례는 "
-               "그 아래 항목이다. 비교 기준은 우선순위 순으로 <b>1순위 실험, 2순위 독립된 다른 해석·코드, 3순위 해석해</b>를 쓰고, "
-               "상위 기준이 없으면 그 사실과 이유를 적는다. 코드 내부 비교(극한 일치, 해법 간 일치, 입력 경로 왕복)는 "
-               "<b>자기일관성</b>으로 따로 표시하며 검증 근거로 세지 않는다."))
-    rows = val_summary_rows(md)
+    s.append(P("이 장은 validation/REPORT.md에서 자동으로 만든다. 사례마다 폴더 하나(validation/&lt;번호_이름&gt;/)에 입력 파일, 결과, 설명, "
+               "비교표(case.txt), 사용 예제 PPT가 있으며 모든 수치는 저장소의 설정 파일로 다시 계산할 수 있다."))
+    s.append(P("<b>검증 원칙.</b> 각 절의 제목은 <b>검증한 해석 기능</b>이고 사례는 그 아래 항목이다. 비교 기준의 우선순위는 "
+               f"<font color='{GREEN}'><b>1순위 실험</b></font>, <font color='{BLUE}'><b>2순위 독립된 다른 해석·코드</b></font>, "
+               f"<font color='{AMBER}'><b>3순위 해석해</b></font>이다. 차이는 (FLAAP − 기준) / 기준이다. 약 5 %를 넘는 차이에는 이유를 적고, "
+               "그 이유를 하나씩 바꿔 계산해 확인했으면 '확인됨', 그럴듯하지만 시험하지 않았으면 '유력한 후보', 찾지 못했으면 '모름'으로 적는다."))
+    s.append(P(mdinline(case_total(md)) + " 판정 기준: 일치 = 대표값이 모두 5 % 안, 대체로 일치 = 15 % 안이고 경향이 같음, 그 밖은 "
+               "차이 큼 또는 일부만 비교."))
+    s += chapter_table(md, "기능별 비교 사례 수와 판정 (#n: 사례 번호)")
+    f = fig_differences()
+    if f:
+        s += figure(f, "모든 비교값의 차이. 한 줄이 한 사례, 점 하나가 비교값 하나이다. 옅은 띠는 ±5 %이고, 양 끝의 숫자는 ±40 %를 넘는 값의 개수이다",
+                    max_h=200 * mm)
+    rows = case_overview(md)
     if rows:
-        s += table(rows, [9 * mm, 42 * mm, 24 * mm, 27 * mm, 24 * mm, 44 * mm], font=7.0,
-                   caption="검증 대상별 비교 기준과 대표 결과 (4.1-4.11)")
+        s += table([r[:4] + r[5:] for r in rows], [10 * mm, 84 * mm, 28 * mm, 18 * mm, 30 * mm], font=7.2,
+                   caption="검증 사례 목록 (대표 결과는 각 절의 첫 문단)", keep=False)
     return s
 
 
-def val_dlm_head(R, md):
+def val_chapter(md, n, seen):
+    ch = md_chapter(md, n)
+    if not ch:
+        return []
+    lines = ch.splitlines()
+    title = _re.sub(rf"^## {n}\.\s*", "", lines[0]).strip()
     s = []
-    s += H2("4.2 선형 DLM 플러터 검증 (아음속, DLM + PK)")
-    s += val_basis(md, 2)
+    s.append(CondPageBreak(90 * mm))
+    s += H2(f"4.{n} {mdinline(title)}")
+    pre, subs, cur = [], [], None
+    for ln in lines[1:]:
+        m = _re.match(r"^### \d+\.(\d+) \[([^\]]+)\]\s*(.*)$", ln)
+        if m:
+            cur = [m.group(1), m.group(2), m.group(3), []]
+            subs.append(cur)
+            continue
+        (cur[3] if cur else pre).append(ln)
+    if subs:
+        s += val_basis(md, n)
+    s += md_blocks([ln for ln in pre if not _SKIP.match(ln.strip())], seen, title=title)
+    for sub, tag, ttl, body in subs:
+        s += H3(f"4.{n}.{sub} <font color='{_level(tag)}'>[{mdinline(tag)}]</font> {mdinline(ttl)}")
+        s += md_blocks(body, seen, ref=f"{n}.{sub}", title=ttl)
     return s
 
 
-def val_goland(R, md):
-    s = []
-    s += H3("[2순위 타 해석] Goland 날개 3-D 플러터 (ρ = 1.02 kg/m³)")
-    s.append(P("Goland(1945) 균일 외팔보 날개(반스팬 6.096 m, 코드 1.829 m, 탄성축 33 % 코드, 무게중심 43 % 코드)는 "
-               "굽힘-비틀림 플러터의 대표적 벤치마크이다. 20개 보 요소 모델의 고유진동수는 Goland(1945) 해석해"
-               "(Savino et al. 2021 Table 2에 수록)와 ±0.15 % 이내로 일치한다. 플러터는 두 가지로 비교한다. "
-               "(1) Goland 원 논문과 같은 띠이론(Theodorsen)을 같은 보 모드에 적용해 ρ = 1.225 kg/m³에서 137.2 m/s / "
-               "70.7 rad/s와 비교하고, (2) 3-D 양력면 결과는 문헌들이 사용한 ρ = 1.02 kg/m³에서 각 문헌값"
-               "(Murua 2012, Wang 2006, Savino 2021)과 개별 비교한다."))
-    gt = md_table(md, "### 2.2 ", 0)
-    if gt:
-        s += table(gt, [40 * mm, 50 * mm, 35 * mm, 30 * mm],
-                   caption="Goland 날개 3-D 공력 플러터, ρ = 1.02 kg/m³ (문헌값과 개별 비교)")
-    fm = fig_modes("modal_goland", "goland")
-    if fm:
-        s += figure(fm, "Goland 날개 진동 모드 (보 모델 → 보 스플라인 → DLM 격자 6×12)", max_h=55 * mm)
-    fv = fig_flutter_compare("flutter_goland_all", "goland")
-    if fv:
-        s += figure(fv, "Goland 날개 V-g / V-f. 실선 PK, 점 K, 파선 p 방법. ★: 플러터점. 세 방법이 0.2 % 이내로 일치하며 "
-                        "DLM의 3-D 팁 효과로 띠이론(137 m/s)보다 높다 (해면 밀도).", max_h=110 * mm)
-    fc = fig_cp("flutter_goland_pk", "goland", 0.3, (1, 2))
-    if fc:
-        s += figure(fc, "Goland 날개 진동 압력분포 ΔCp (k ≈ 0.3, 2·3차 모드 단위 일반화 좌표당, 실수/허수부)", max_h=60 * mm)
-    return s
-
-
-def val_agard(R, md):
-    s = []
-    s += H3("[1순위 실험] AGARD 445.6 플러터 경계 (Yates 1987)")
-    s.append(P("AGARD 445.6 약화 모델 3은 45° 후퇴 NACA 65A004 날개의 풍동 플러터 시험(Yates 1987, NASA TM-100492)이다. "
-               "기준값은 TM-100492 Table II의 공기 중 시험점이며, FSI와 진동수비는 Yates와 같이 b<sub>s</sub> = 0.2794 m, "
-               "ω<sub>α</sub> = 239.3 rad/s로 무차원화한다(이 값으로 표의 V, μ, FSI가 0.1 % 이내로 서로 일치함을 확인). "
-               "흔히 '실험값'으로 인용되는 38.17 / 48.35 / 91.54 Hz는 Yates의 FE 모델 값이고, 지상진동시험 측정값은 "
-               "9.60 / 38.10 / 50.70 / 98.50 Hz이다. 시험의 질량비를 맞추기 위해 ρ<sub>eq</sub> = ρ m<sub>model</sub>/m<sub>test</sub>를 "
-               "쓰고 플러터 속도 지수 FSI = V<sub>f</sub>/(b<sub>s</sub> ω<sub>α</sub> √μ)로 비교한다."))
-    fm = fig_modes("modal_agard", "agard")
-    if fm:
-        s += figure(fm, "AGARD 445.6 모드 (MITC4 직교이방성 판, IPS 스플라인)", max_h=55 * mm)
-    at = md_table(md, "### 2.1 ", 0)
-    if at:
-        s += table(at, None, caption="AGARD 445.6 FSI, 측정 진동수 + FE 모드형상 (DLM + PK)")
-    s += figure(VAL / "figures" / "agard_fsi.png", "AGARD 445.6 FSI와 진동수비. M ≤ 0.9에서 1-3 % 일치, M > 0.95 천음속 영역에서 "
-                                                    "선형 DLM은 dip을 놓친다.", max_h=80 * mm)
-    fc = fig_cp("flutter_agard_M0901", "agard", 0.1, (0, 1))
-    if fc:
-        s += figure(fc, "AGARD 445.6, M = 0.901, k ≈ 0.1의 모드 1·2 ΔCp", max_h=60 * mm)
-    return s
-
-
-def val_tsd(R, md):
-    s = []
-    s += H2("4.4 TSD 천음속 플러터 검증 (비선형 TSD 평균류 + 시간선형화 비정상 해 + PK)")
-    s += val_basis(md, 4)
-    s += H3("[1순위 실험] AGARD 445.6 천음속 플러터 경계 (Yates 1987)")
-    tt = md_table(md, "### 4.1 ", 0)
-    if tt:
-        s += table(tt, None, caption="DLM vs TSD 플러터 (측정 진동수)", font=7.2)
-    s += figure(VAL / "figures" / "agard_tsd_fsi.png", "AGARD 445.6 FSI: 실험, DLM, TSD. TSD는 M = 0.954에서 실험과 +0.2 %, "
-                                                        "M 0.901-0.960에서 -3.5~+1.1 %로 천음속 dip을 재현한다.", max_h=75 * mm)
-    t2 = md_table(md, "### 4.2 ", 0)
-    if t2:
-        s += H3("[자기일관성] 두께 0 TSD vs DLM")
-        s += table(t2, None, caption="두께 0 TSD와 DLM의 FSI 비교 (검증 근거 아님)", font=7.6)
-    ft = fig_tsd_steady()
-    if ft:
-        s += figure(ft, "TSD 정상해, M = 0.954, NACA 65A004 두께 유동. 검은 선은 음속선(Cp*)으로 날개 상면에 초음속 영역이 형성된다.",
-                    max_h=70 * mm)
-    return s
-
-
-def val_legacy(R, md):
-    s = []
-    s += H3("[2순위 타 해석] 원본 Fortran FLAAP.exe (Conyers 판 날개, 같은 입력 덱)")
-    s.append(P("동일 입력덱(Conyers 판 날개, 4-corner legacy 스플라인 + DLM + PK)에서 Python 판과 Fortran FLAAP.exe의 "
-               "pk_results_mode*.dat를 비교했다. 저속 구간 모드 8-10은 감쇠 수 %, 진동수 1-3 %로 일치한다. 120 m/s 이상에서 "
-               "모드 7-8이 결합하는 구간은 두 프로그램의 가지 추적 규칙 차이로 레이블이 달라진다."))
-    lt = md_table(md, "### 2.3 ", 0)
-    if lt:
-        s += table(lt, None, caption="원본 Fortran 대비 PK 결과", font=7.4)
-    s += figure(VAL / "figures" / "legacy_vs_fortran.png", "원본 Fortran FLAAP(점) vs Python(선) V-g / V-f", max_h=85 * mm)
-    return s
-
-
-def val_gust(R, md):
-    s = []
-    s += H2("4.10 돌풍 응답 검증 (1-cos 이산 돌풍, 연속 난류) — 자기일관성 검사")
-    s += val_basis(md, 10)
-    s.append(P("같은 1-cos 돌풍(H = 20 m, U = 10 m/s, V = 100 m/s)에 대해 RFA 상태공간 시간적분과, 표로 된 GAF를 "
-               "직접 쓰는 주파수영역 해(FFT)를 비교하면 최대/최소 응답이 1 % 이내로 일치한다. 이는 RFA 근사와 시간적분이 "
-               "정확함을 보인다."))
-    gt = md_table(md, "### 10.1 ", 0)
-    if gt:
-        s += table(gt, None, caption="돌풍 응답: 시간영역 vs 주파수영역", font=7.6)
-    s += figure(VAL / "figures" / "goland_gust.png", "Goland 날개 1-cos 돌풍 응답: 시간영역(RFA)과 주파수영역(GAF + FFT)", max_h=80 * mm)
-    fe = fig_curves("gust_goland_discrete", "curves_gust_envelope.txt", ["root.Fz", "root.Mx", "root.My", "eta:mode 1"],
-                    "gust_env", "CS-25.341(a) 1-cos 돌풍 포락선 (정규화)", normalise=True)
-    if fe:
-        s += figure(fe, "돌풍 길이 H에 대한 최대 응답 포락선 (V = 100 m/s, 해면)", max_h=65 * mm)
-    fp = fig_curves("gust_goland_continuous", "curves_turbulence_psd.txt", ["eta:mode 1", "eta:mode 2", "etadd:mode 1"],
-                    "psd", "von Kármán 난류 응답 PSD")
-    if fp:
-        s += figure(fp, "연속 난류 응답 PSD (L = 762 m)", max_h=65 * mm)
-    return s
-
-
-def val_trim(R, md):
-    s = []
-    s += H2("4.11 정적 공탄성 트림·기동하중 — 자기일관성 검사")
-    s += val_basis(md, 11)
-    s.append(P("날개 + 꼬리날개 데모 항공기(자유-자유 탄성 모드 + 강체 플런지/피치)로 1-g 트림과 CS-25.331(c)(2) 체크 "
-               "기동을 계산했다. 트림 양력이 반중량과 정확히 일치하고, 체크 기동은 지정 한계 하중배수 2.5에 도달하도록 "
-               "조종 입력이 스케일된다."))
-    tr = R.get("trim/ex1/config_demo_trim.txt", {}).get("summary", {})
-    mn = R.get("maneuver/ex1/config_demo_checked.txt", {}).get("summary", {})
-    dv = R.get("trim/ex2/config_goland_divergence.txt", {}).get("summary", {})
-    rows = [["항목", "값"]]
-    if tr:
-        rows += [["1-g 트림 받음각", f"{fmt(tr.get('alpha_deg'), 3)} deg"],
-                 ["1-g 트림 승강타", f"{fmt(tr.get('elevator_deg'), 3)} deg"],
-                 ["날개뿌리 굽힘모멘트 Mx (1 g)", f"{fmt((tr.get('loads') or {}).get('root.Mx'), 0)} N·m"]]
-    if mn:
-        rows += [["단주기 ω<sub>n</sub> / ζ", f"{fmt(mn.get('short_period_wn'), 2)} rad/s / {fmt(mn.get('short_period_zeta'), 3)}"],
-                 ["체크 기동 최대 승강타", f"{fmt(mn.get('peak_control_deg'), 2)} deg"],
-                 ["체크 기동 증분 Mx (FSM)", f"{fmt((mn.get('peak_loads') or {}).get('root.Mx.fsm'), 0)} N·m"]]
-    if dv:
-        rows += [["Goland 날개 발산 속도 (해면)", f"{fmt(dv.get('V_divergence'))} m/s"]]
-    if len(rows) > 1:
-        s += table(rows, [80 * mm, 60 * mm], caption="정적 공탄성 및 기동 결과")
-    fth = fig_timehist("maneuver_demo_checked", "timehist_maneuver.txt",
-                       ["elevator [deg]", "n_z", "root.Mx.fsm", "root.My.fsm"], "maneuver",
-                       "CS-25.331(c)(2) checked manoeuvre, V = 100 m/s")
-    if fth:
-        s += figure(fth, "체크 피치 기동 시간응답: 승강타, 하중배수, 날개뿌리 굽힘/비틀림 하중", max_h=95 * mm)
-    return s
-
-
-def val_freeplay(R, md):
-    s = []
-    s += H2("4.8 조종면 프리플레이 비선형 LCO 검증")
-    s += val_basis(md, 8)
-    s.append(P("Conner et al.(1997)의 3자유도(h, α, β) 전형 단면(Vasconcellos 2016 매개변수, δ<sub>fp</sub> = 1°)에서 "
-               "시간적분(TM)과 기술함수(DF) 해를 비교했다. 선형 플러터 속도는 9.232 m/s(문헌 9.2 m/s)이며, freeplay는 "
-               "K<sub>eq</sub> → 0인 3.05 m/s부터 LCO를 만들고 DF 안정 가지는 1.88 m/s의 아임계 fold까지 이어진다. "
-               "TM 피크 진폭은 DF보다 3-4 % 크고(고조파 성분), 진동수는 1.5 % 이내로 일치한다. 진폭은 δ<sub>fp</sub>에 "
-               "정확히 비례한다(δ<sub>fp</sub> 2° / 1° 비 2.0000). 문헌과 정량 비교한 것은 선형 플러터 속도뿐이며, LCO 진폭·진동수는 "
-               "TM-DF 상호검증이다. Vasconcellos(2016)의 실험 LCO(δ<sub>fp</sub> ±3.57°, 측정 감쇠행렬, 5차 피치 강성 다항식, "
-               "실험 U<sub>f</sub> 15.2 m/s)는 실험 장치 고유의 비선형 강성을 포함하므로 향후 과제로 남긴다."))
-    fs = R.get("freeplay/ex1/config_section_df.txt", {}).get("summary", {})
-    rows = [["V [m/s]", "TM A [deg]", "TM A<sub>1</sub> [deg]", "DF A [deg]", "ΔA", "TM f [Hz]", "DF f [Hz]", "Δf"]]
-    for r in fs.get("time_marching", []):
-        if r.get("A_df_deg"):
-            rows.append([fmt(r["V"], 1), fmt(r["A_tm_deg"], 3), fmt(r.get("A1_tm_deg"), 3), fmt(r["A_df_deg"], 3),
-                         f"{100 * (r['A_tm_deg'] / r['A_df_deg'] - 1):+.1f} %", fmt(r["f_tm_hz"], 3),
-                         fmt(r["f_df_hz"], 3), f"{100 * (r['f_tm_hz'] / r['f_df_hz'] - 1):+.1f} %"])
-    if len(rows) > 1:
-        s += table(rows, None, font=7.4,
-                   caption=f"전형 단면 freeplay LCO, config freeplay/ex1: TM vs DF (선형 V<sub>f</sub> "
-                           f"{fmt(fs.get('V_f_linear'), 3)}, K = 0 V<sub>f</sub> {fmt(fs.get('V_f0'), 3)}, "
-                           f"fold {fmt(fs.get('V_fold'), 2)} m/s). A: 피크, A<sub>1</sub>: 1차 고조파")
-    s += figure(VAL / "figures" / "freeplay_keq.png",
-                "기술함수 등가 강성 K<sub>eq</sub>(A)/K<sub>h</sub>와 이에 따른 선형 플러터 속도", max_h=60 * mm)
-    s += figure(VAL / "figures" / "freeplay_bifurcation.png",
-                "분기 선도: DF 가지(선)와 TM 상승/하강 연속 스윕(점). 2-3 m/s에서 상승 스윕은 감쇠, 하강 스윕은 "
-                "LCO를 유지하는 이력(hysteresis)을 재현한다.", max_h=75 * mm)
-    s += figure(VAL / "figures" / "freeplay_time_history.png",
-                "LCO 시간응답: 조종면 회전이 유격 경계(±δ<sub>fp</sub>)를 넘나들며 일정 진폭으로 수렴", max_h=70 * mm)
-    s += figure(VAL / "figures" / "freeplay_phase_plane.png", "LCO 위상평면", max_h=60 * mm)
-    fg = R.get("freeplay/ex3/config_goland_flap_df.txt", {}).get("summary", {})
-    s.append(P("<b>Goland 날개 + 플랩.</b> 50-83 % 스팬, 75 % 코드 힌지 플랩(K<sub>h</sub> = 9340 N·m/rad)을 붙인 Goland "
-               f"날개(DLM 모달 공력)에서 δ<sub>fp</sub> = 0.5°일 때 선형 V<sub>f</sub> = {fmt(fg.get('V_f_linear'))} m/s, "
-               f"K = 0 V<sub>f</sub> = {fmt(fg.get('V_f0'))} m/s이다. 145 m/s에서 TM/DF 진폭비 1.066/1.062, "
-               "진동수 76.48/76.49 rad/s로 0.4 % 이내 일치한다. 150 m/s 이상에서는 고조파 기여로 TM 진폭이 더 크다."))
-    s += figure(VAL / "figures" / "goland_freeplay_lco.png",
-                "Goland + 플랩 freeplay LCO 진폭/진동수: DF(선) vs TM(점)", max_h=70 * mm)
-    return s
-
-
-def val_ase(R, md):
-    s = []
-    s += H2("4.9 공력서보탄성 (ASE) 플러터 억제·돌풍하중 완화 — 자기일관성 검사")
-    s += val_basis(md, 9)
-    s.append(P("같은 전형 단면에 2차 작동기(15 Hz, ζ 0.7)와 h, α, dh/dt, dα/dt 센서를 두고 정적 출력 피드백을 걸었다. "
-               "K = 0 폐루프는 개루프 p 방법 V<sub>f</sub> = 9.245 m/s를 정확히 재현하여 결합이 올바름을 보인다. "
-               "피치+피치율 법칙(A)은 12.97 m/s(+40 %), 전 출력 피드백(B)은 17.40 m/s(+88 %)로 플러터 속도를 높인다."))
-    fa = R.get("ase/ex1/config_section_afs.txt", {}).get("summary", {})
-    fmg = R.get("ase/ex2/config_section_margins.txt", {}).get("summary", {})
-    rows = [["항목", "값"],
-            ["개루프 V<sub>f</sub>", f"{fmt(fa.get('V_f_open'), 2)} m/s"],
-            ["폐루프 V<sub>f</sub> (법칙 B)", f"{fmt(fa.get('V_f_closed'), 2)} m/s "
-                                         f"(+{fmt(100 * (fa.get('increase') or 0), 1)} %)"]]
-    mg = fmg.get("margins") or {}
-    if mg:
-        rows += [[f"V = {fmt(mg.get('V'), 1)} m/s 개루프 불안정 극점 P / Nyquist N<sub>ccw</sub>",
-                  f"{mg.get('P')} / {mg.get('N_ccw')}"],
-                 ["하한 이득여유 GM<sub>low</sub>", f"{fmt(mg.get('gm_lower_db'), 2)} dB"],
-                 ["위상여유 PM", f"{fmt(mg.get('pm_deg'), 1)} deg @ {fmt(mg.get('w_pm'), 1)} rad/s"]]
-    s += table(rows, [95 * mm, 60 * mm], caption="능동 플러터 억제와 안정여유 (전형 단면, 법칙 B, config ase/ex1-2)")
-    s.append(P("개루프가 불안정한 12-17 m/s에서도 Nyquist 판정(N<sub>ccw</sub> = P)과 폐루프 고유치가 일치한다. "
-               "17 m/s에서 위상여유가 0.9°로 줄고 18 m/s에서 판정이 불안정으로 바뀌어 V<sub>f</sub> = 17.40 m/s와 정합한다."))
-    s += figure(VAL / "figures" / "ase_vg_rootlocus.png", "개루프/폐루프 V-g와 속도 근궤적", max_h=75 * mm)
-    s += figure(VAL / "figures" / "ase_bode_nyquist.png", "루프 전달함수 L(iω)의 Bode/Nyquist 선도 (법칙 B)", max_h=75 * mm)
-    gl = R.get("ase/ex3/config_goland_gla.txt", {}).get("summary", {})
-    s.append(P("<b>돌풍 하중 완화(GLA).</b> Goland + 플랩 날개에서 날개뿌리 굽힘 변형률 게이지 신호를 플랩에 되먹임"
-               "(k = -2×10<super>-6</super> rad/N·m, V = 100 m/s, U<sub>ds</sub> = 5 m/s)하면 1-cos 돌풍의 뿌리 "
-               f"굽힘모멘트가 12-25 % 줄고, 플러터 속도도 {fmt(gl.get('V_f_open'))} → {fmt(gl.get('V_f_closed'))} m/s로 "
-               "높아진다."))
-    rows = [["H [m]", "Mx 개루프 [N·m]", "Mx GLA [N·m]", "Mx 감소", "Fz 감소", "플랩 최대 [deg]"]]
-    for r in (gl.get("gla") or {}).get("rows", []):
-        fz = 1 - r["Fz_closed"] / r["Fz_open"] if r.get("Fz_open") else None
-        rows.append([fmt(r.get("H"), 1), fmt(r.get("Mx_open"), 0), fmt(r.get("Mx_closed"), 0),
-                     f"{fmt(100 * r['Mx_reduction'], 1)} %", f"{fmt(100 * fz, 1) if fz is not None else '-'} %",
-                     fmt(r.get("flap_peak_deg"), 2)])
-    if len(rows) > 1:
-        s += table(rows, None, caption="Goland + 플랩 GLA 결과 (config ase/ex3)", font=7.6)
-    s += figure(VAL / "figures" / "ase_gla_goland.png", "GLA 개루프/폐루프 돌풍 응답", max_h=75 * mm)
-    return s
-
-
-def val_struct(R, md):
-    s = []
-    s += H2("4.1 구조 고유진동 해석 검증 (판·쉘·보·고체 FE와 외부 모델 입력)")
-    s += val_basis(md, 1)
-    s += H3("[1순위 실험] AGARD 445.6 판 날개 고유진동수 (MITC4 판 16×16)")
-    t11 = md_table(md, "### 1.1 ", 0)
-    if t11:
-        s += table(t11, None, caption="AGARD 445.6 고유진동수 [Hz]: 측정(Yates 1987), FLAAP, Yates FE 모델", font=7.8)
-    s += H3("[2순위 타 해석] 직사각형 외팔 판 (CFFF, a/h = 100): Leissa (1973)")
-    t12 = md_table(md, "### 1.2 ", 0)
-    if t12:
-        s += table(t12, None, caption="무차원 고유치 λ = ωa²√(ρh/D): 쉘 요소 vs Leissa", font=7.2)
-    s += H3("[3순위 해석해] Goland 보 정확해와 Timoshenko 보 이론 (고체 요소)")
-    t13 = md_table(md, "### 1.3 ", 0)
-    if t13:
-        s += table(t13, None, caption="Goland 날개 보 FE 고유진동수 vs 정확해(Goland 1945)", font=7.8)
-    t13b = md_table(md, "### 1.3 ", 1)
-    if t13b:
-        s += table([r[:5] for r in t13b], None, caption="외팔 강철 보: 고체 요소 vs Timoshenko 보", font=7.4)
-    s += H3("[자기일관성] 입력 경로 왕복과 외부 FE 결과")
-    s.append(P("새 구조 요소와 입력 경로를 해석해와 교차 검증으로 확인했다. 외팔 정사각 판의 무차원 진동수 "
-               "λ = ωa²√(ρh/D)는 Leissa(1969) 값과, 외팔 직사각 보는 Timoshenko 보 이론과 비교한다 "
-               "(validation/structures_validation.py)."))
-    s += table([
-        ["검증 항목", "기준", "결과"],
-        ["쉘 quad4 / tri3 16×16, 외팔 판 λ<sub>1-5</sub>", "Leissa (1969)", "오차 0.7 % 이내"],
-        ["고체 hex8 20×2×2 / tet10 16×2×2, 외팔 보 f<sub>1-3</sub>", "Timoshenko 보 (수렴 1-D FE)", "+0.7~1.4 % / +0.7~0.9 %"],
-        ["tet4 40×4×4 (참고)", "Timoshenko 보", "+19~28 % (전단 잠김, tet10 권장)"],
-        ["자유-자유 강체 모드 6개", "0 Hz", "최대 0.003 Hz"],
-        ["OpenRadioss 입력덱 (/SHELL, /SH3N, /BRICK, /TETRA10)", "Leissa / Timoshenko", "판 0.6 %, 보 1.5 % 이내"],
-        ["ANSYS 모달 (MAPDL listing, PRNSOL, mm-t 단위, Workbench)", "기준 FE 모달", "Δf 0.001 %, MAC = 1.000"],
-        ["Radioss /EIG VTK (합성 샘플 A001-A006)", "입력덱 FE 모달", "진동수 일치(Δf &lt; 0.001 %)"],
-        ["CalculiX .frd (long SI + .dat / short mm-t-s, 정적 스텝·강체 모드 포함)", "기준 FE 모달",
-         "Δf ≤ 0.0003 %, MAC = 1.000"],
-        ["CalculiX .frd → DLM + PK 플러터 (flutter/ex11)", "같은 판의 FLAAP FE", "V<sub>f</sub> 70.585 m/s 일치"],
-        ["gmsh .geo 판 (transfinite 6×12, Recombine → quad4)", "판 FE 기준 모드", "Δf 3·10<super>-5</super> %, .msh 왕복 일치"],
-        ["gmsh .geo OCC 막대 (tet10, Physical Root 구속)", "Euler-Bernoulli 1차 굽힘", "+0.8 % (b/h = 5 판 효과)"],
-        ["gmsh .geo 판 → DLM + PK (flutter/ex12)", "CalculiX .frd 모델 (ex11)", "V<sub>f</sub> 70.585 m/s 일치"],
-        ["STL 상자 → tet10, h = 0.02 m", "Timoshenko 보", "+0.26~0.34 %"],
-        ["STEP 상자 (mm 단위) → tet10", "Timoshenko 보", "+0.27~0.35 %"],
-        ["STL 판 → gmsh tri3 쉘", "Leissa (1969)", "오차 0.74 % 이내"],
-    ], [78 * mm, 36 * mm, 56 * mm], caption="구조 요소와 모델 입력 검증")
-    s += figure(VAL / "figures" / "structures_shell_convergence.png", "외팔 판 쉘 요소 수렴 (Leissa 대비 오차)", max_h=70 * mm)
-    s += figure(VAL / "figures" / "structures_plate_modes.png", "외팔 판 모드형상 (quad4 16×16)", max_h=65 * mm)
-    s += figure(VAL / "figures" / "structures_beam_modes.png", "외팔 보 고체 요소 모드형상", max_h=65 * mm)
-    ma = R.get("modal/ex4/config_ansys_modal.txt", {}).get("summary", {})
-    mr = R.get("modal/ex5/config_openradioss_modal.txt", {}).get("summary", {})
-    ms = R.get("modal/ex6/config_stl_modal.txt", {}).get("summary", {})
-    me = R.get("modal/ex7/config_openradioss_eig.txt", {}).get("summary", {})
-    mc = R.get("modal/ex8/config_calculix_modal.txt", {}).get("summary", {})
-    mg = R.get("modal/ex9/config_gmsh_plate.txt", {}).get("summary", {})
-    mgs = R.get("modal/ex10/config_gmsh_solid.txt", {}).get("summary", {})
-    fl = R.get("flutter/ex7/config_stl_wing_pk.txt", {}).get("summary", {})
-
-    def flist(sm, n=6):
-        return ", ".join(fmt(f, 2) for f in (sm.get("frequencies_hz") or [])[:n]) or "-"
-    rows = [["예제 (configs/)", "입력", "진동수 [Hz]"],
-            ["modal/ex4 ANSYS", "plate_modal.out + plate.cdb", flist(ma)],
-            ["modal/ex5 OpenRadioss", "plate_cantilever_0000.rad", flist(mr)],
-            ["modal/ex6 STL", "wing.stl + E 0.4 GPa, ν 0.3, ρ 120 kg/m³, tet10", flist(ms)],
-            ["modal/ex7 Radioss /EIG", "plate_cantileverA001-A006.vtk + 입력덱(질량)", flist(me)],
-            ["modal/ex8 CalculiX", "plate.frd + plate.dat (ccx *FREQUENCY)", flist(mc)],
-            ["modal/ex9 gmsh 판", "plate_wing.geo (quad4, clamp_group Root)", flist(mg)],
-            ["modal/ex10 gmsh 고체", "box_beam.geo (OCC, tet10)", flist(mgs)]]
-    s += table(rows, [38 * mm, 62 * mm, 70 * mm], caption="외부 모델 입력 예제의 모달 결과", font=7.4)
-    pk = fl.get("flutter_pk") or {}
-    s.append(P("<b>형상 → 모달 → 플러터.</b> NACA 단면 STL 날개(반스팬 1.2 m, 코드 0.40-0.21 m)에 물성만 주면 gmsh로 "
-               "tet10 격자(7672 절점)를 만들어 고유치 해석을 하고, 평면 위 절점 201개로 IPS 스플라인하여 DLM + PK 해석을 "
-               f"이어서 수행한다. M = 0.3, 해면에서 플러터 속도 {fmt(pk.get('velocity'))} m/s, "
-               f"{fmt(pk.get('freq_hz'), 2)} Hz(굽힘-비틀림 결합)이며 전체 계산은 약 11 s이다(config flutter/ex7)."))
-    s += figure(VAL / "figures" / "stl_wing_modes.png", "STL 날개 tet10 모드형상", max_h=70 * mm)
-    s += figure(VAL / "figures" / "stl_wing_vg.png", "STL 날개 V-g / V-f (DLM + PK, M = 0.3)", max_h=80 * mm)
-    return s
-
-
-def val_uvlm(R, md):
-    s = []
-    s += H2("4.7 VLM / UVLM 공력 및 UVLM 플러터 검증")
-    s += val_basis(md, 7)
-    s.append(P("정상 VLM, 비선형 UVLM, 선형 UVLM을 고전 해석해와 문헌값으로 검증했다(validation/uvlm_validation.py, "
-               "tests/test_uvlm.py). 2차원 결과는 가로세로비 1000의 띠 날개로 얻었다."))
-    s += table([
-        ["검증 항목", "기준", "결과"],
-        ["타원 날개 A 4 / 8, 12×48: 스팬 효율 e", "양력선 e = 1", "1.0001 / 1.0009"],
-        ["타원 날개 A 8: CL<sub>α</sub>", "Helmbold 4.906", "4.812-4.832 (-1.5~-1.9 %)"],
-        ["A 1000 띠 날개: CL<sub>α</sub>", "얇은 익형 2π", "6.2748 (-0.13 %)"],
-        ["직사각 A 4: CL<sub>α</sub>, e, x<sub>ac</sub>/c", "양력면 이론 3.6-3.7, 0.98-0.99", "3.628, 0.991, 0.232"],
-        ["Wagner 지시 양력 (nc 20)", "Wagner 함수", "s ≥ 2에서 0.7 %, s ≥ 10에서 0.02 % 이내"],
-        ["Küssner 돌풍 양력 (nc 12)", "Küssner 함수", "s ≥ 4에서 1.8 %, s = 20에서 0.06 %"],
-        ["조화 피치 |CL| (k 0.5 / 1), nc → ∞", "Theodorsen", "비 1.0006 / 1.0016 (Richardson)"],
-        ["조화 플런지 평균 추력 (k 0.1-1)", "Garrick (1936)", "-0.05~-1.6 %"],
-        ["선형 UVLM GAF (nc 32, k ≤ 1)", "Theodorsen", "최대 1.8 % (nc에 1차 수렴)"],
-        ["3-D 직사각 A 4 급출발 (α 5°)", "정상 VLM CL", "99.6 % 도달, 자유후류 차이 &lt; 0.1 %"],
-    ], [70 * mm, 46 * mm, 54 * mm], caption="VLM / UVLM 검증 요약")
-    s.append(P("<b>Goland 날개 플러터(ρ = 1.02 kg/m³).</b> 같은 4개 보 모드로 선형 UVLM + PK를 격자 세분화하면 "
-               "8×12 / 16×12 / 32×12에서 172.7 / 170.0 / 168.5 m/s이며 Richardson 외삽값 167.0 m/s는 Murua et al.(2012)의 "
-               "UVLM 결과 165.0 m/s와 1.2 % 차이이다. 같은 8×12 격자의 이산시간 상태공간 고유치 해석은 173.2 m/s, "
-               "10.67 Hz로 PK(172.7 m/s, 10.63 Hz)와 일치하여 주파수영역과 시간영역 정식화의 일관성을 보인다. "
-               "같은 모드의 DLM 8×12 + PK는 165.1 m/s이다."))
-    s += figure(VAL / "figures" / "uvlm_validation.png",
-                "VLM / UVLM 검증: 타원 날개 스팬 하중, Wagner/Küssner, 피치 수렴, Garrick 추력, GAF 오차, Goland 감쇠",
-                max_h=120 * mm)
-    rows = [["예제 (configs/uvlm)", "내용", "주요 결과"]]
-    for cfg, name, f in [
-        ("uvlm/ex1/config_rect_wing_steady.txt", "정상 VLM, A 8 직사각",
-         lambda m: f"CLα {fmt(m.get('CL_alpha_per_rad'), 3)}/rad, e {fmt(m.get('span_efficiency'), 4)}"),
-        ("uvlm/ex2/config_rect_wing_impulsive.txt", "급출발, A 4, α 5°",
-         lambda m: f"CL {fmt(m.get('CL_final'), 4)} = 정상 VLM의 {fmt(100 * (m.get('CL_final_over_steady') or 0), 1)} %"),
-        ("uvlm/ex3/config_plunge_thrust.txt", "2-D 플런지 k 0.5",
-         lambda m: f"C_T {m.get('CT_mean_last_cycle', 0):.3e} (Garrick 7.466e-04)"),
-        ("uvlm/ex4/config_pitch_theodorsen.txt", "2-D 피치 k 0.5, 1°",
-         lambda m: f"|CL| {fmt(m.get('CL_1st_harmonic_amplitude'), 4)} (Theodorsen 0.0800)"),
-        ("uvlm/ex5/config_gust_1cos.txt", "1-cos 돌풍, V 20 m/s",
-         lambda m: f"ΔCL peak {fmt(m.get('dCL_gust_peak'), 4)} @ {fmt(m.get('t_peak'), 3)} s"),
-        ("uvlm/ex6/config_goland_uvlm_flutter.txt", "Goland 선형 UVLM",
-         lambda m: f"PK {fmt((m.get('flutter_pk') or {}).get('velocity'), 1)} m/s, 상태공간 "
-                   f"{fmt((m.get('flutter_uvlm_state_space') or {}).get('velocity'), 1)} m/s"),
-    ]:
-        sm = R.get(cfg, {}).get("summary", {})
-        rows.append([cfg.split("/")[1], name, f(sm) if sm else "-"])
-    s += table(rows, [24 * mm, 46 * mm, 100 * mm], caption="UVLM 예제의 시간영역 결과", font=7.4)
-    p = fig_timehist("uvlm_gust", "timehist_uvlm.txt", ["CL", "CD", "Cm"], "uvlm_gust_hist")
-    if p:
-        s += figure(p, "1-cos 돌풍 UVLM 양력/항력/모멘트 계수 시간 이력 (configs/uvlm/ex5)", max_h=70 * mm)
-    return s
-
-
-def val_ss(R, md):
-    s = []
-    s += H2("4.6 초음속 공력·플러터 검증 (Mach box, piston theory)")
-    s += val_basis(md, 6)
-    s.append(P("피스톤 이론과 Mach box를 정상 해석해, 2-D 진동 평판 엄밀해, 패널 플러터 문헌값, AGARD 445.6 초음속 시험과 "
-               "비교했다(validation/supersonic_validation.py)."))
-    s += table([
-        ["검증 항목", "기준", "결과"],
-        ["피스톤 이론 (Van Dyke), M 2 정상 양력", "Ackeret 4/β", "0.00 %"],
-        ["Mach box 직사각 A 40 / A 2, nx 80", "Ackeret / Evvard 끝단 보정", "+0.01 % / +0.15 %"],
-        ["Mach box 삼각 날개 (아음속 앞전, m 0.69)", "원뿔 유동 해", "+0.17 %"],
-        ["2-D 진동 평판 GAF, M 1.2 / 2, k ≤ 1", "Garrick-Rubinow", "최대 0.024 % (nx 80)"],
-        ["패널 플러터 λ<sub>cr</sub>: 2-D 단순지지 / 고정", "Hedgepeth 343.3 / Dowell 636.6", "343.30 / 636.51"],
-        ["패널 플러터 λ<sub>cr</sub>: 정사각 단순지지", "Dowell 512.6", "512.36"],
-        ["AGARD 445.6 M 1.072 / 1.141 FSI (측정 진동수)", "Yates 0.3201 / 0.4031", "0.3474 / 0.4593 (+8.5 / +13.9 %)"],
-    ], [70 * mm, 50 * mm, 50 * mm], caption="초음속 공력 검증 요약")
-    s.append(P("AGARD 445.6의 초음속 점에서 피스톤 이론은 적용 범위 밖(M 1.07-1.14)이어서 플러터를 찾지 못하거나 크게 "
-               "벗어난다. 선형 포텐셜 이론인 Mach box는 시험보다 8-14 % 높으며, 이는 낮은 초음속에서 두께와 점성 효과가 "
-               "선형 이론에 없기 때문이다(DLM의 M 0.954 오차 +10.6 %와 같은 성격). 예제 flutter/ex9의 M 2 평판은 "
-               "피스톤 이론 588.3 m/s, Mach box 538.3 m/s로 고 Mach 근사 차이가 약 9 %이다."))
-    s += figure(VAL / "figures" / "supersonic_validation.png", "초음속 공력 검증", max_h=110 * mm)
-    return s
-
-
-def val_strip(R, md):
-    s = []
-    s += H2("4.3 스트립 이론 (Theodorsen) 플러터 검증")
-    s += val_basis(md, 3)
-    s += H3("[2순위 타 해석] Goland 날개, ρ = 1.225 kg/m³")
-    t = md_table(md, "### 3.1 ", 0)
-    if t:
-        s += table(t, [70 * mm, 40 * mm, 40 * mm], caption="Goland 날개 플러터, 띠이론 + PK: Goland (1945), Patil et al. (2001)")
-    s.append(P("같은 모델에서 3-D 날개끝 효과를 포함한 DLM은 153 m/s로 띠이론(137 m/s)보다 높다(4.2절 자기일관성 비교). "
-               "띠이론 검증은 Goland 1945가 쓴 공력 모델과 같은 가정에서 구조 모달 모델과 PK 해석 체인이 올바름을 확인하는 데 의미가 있다."))
-    return s
-
-
-def val_lifting(R, md):
-    s = []
-    s += H2("4.5 양력 TSD 평균류 검증 (받음각·캠버, 충격파 위치)")
-    s += val_basis(md, 5)
-    s += H3("[2순위 타 해석] NACA 0012, M = 0.8: AGARD-AR-211 Euler 합의값 대비")
-    t = md_table(md, "### 5.2 ", 0)
-    if t:
-        s += table(t, None, caption="NACA 0012 직사각 날개(A = 16) 뿌리 단면의 받음각 스윕 vs Euler", font=7.4)
-    s += H3("[3순위 해석해] 선형 극한 양력 기울기 (M 0.5, 평판, A = 8)")
-    t = md_table(md, "### 5.3 ", 0)
-    if t:
-        s += table(t, [60 * mm, 50 * mm], caption="CL<sub>α</sub>: 양력 TSD vs Helmbold", font=7.8)
-    s += H3("[자기일관성] 정확 일치 검사와 받음각 평균유동 위 플러터 경향")
-    t = md_table(md, "### 5.4 ", 0)
-    if t:
-        s += table(t, [70 * mm, 90 * mm], caption="양력 TSD 일치 검사 (검증 근거 아님)", font=7.6)
-    t = md_table(md, "### 5.4 ", 1)
-    if t:
-        s += table(t, None, caption="AGARD 445.6, M = 0.954: 평균 받음각에 따른 플러터 (α = 0만 실험 있음)", font=7.8)
-    s += figure(VAL / "figures" / "tsd_lifting.png",
-                "양력 TSD: 받음각 스윕의 Cp, 충격파 위치, CL과 받음각 평균유동 위 플러터", max_h=105 * mm)
-    return s
-
-
-def val_gaps(R, md):
-    s = []
-    s += H2("4.12 실험 비교가 없는 항목과 향후 과제")
-    s.append(P("검증 근거의 강도는 기능마다 다르다. 아래 항목은 현재 1순위(실험) 비교가 없거나 자기일관성에만 의존하므로, "
-               "필요한 실험 또는 독립 코드 자료를 함께 적는다. 이 표가 현재 검증의 한계이며 다음 검증의 우선순위이다."))
-    t = md_table(md, "## 12. ", 0)
-    if t:
-        s += table(t, [46 * mm, 44 * mm, 80 * mm], caption="실험 비교 공백과 필요한 자료", font=7.6)
-    s += [Spacer(1, 6)]
-    s.append(P("<b>종합.</b> 구조 FE(AGARD 445.6 판 진동수), 선형 DLM 플러터(AGARD 445.6 M ≤ 0.9, +1.2~+3.3 %), TSD 천음속 플러터"
-               "(M 0.954에서 +0.2 %, 천음속 dip 재현), 초음속 Mach box(M 1.07 / 1.14에서 +8.5 / +13.9 %)는 시험 측정값(진동 시험, 풍동 플러터 시험)과 직접 비교했다. "
-               "UVLM, 스트립 이론, 패널 플러터, VLM은 문헌의 독립된 해석 또는 해석해와 일치한다. 프리플레이 LCO 진폭, ASE, 돌풍, "
-               "트림·기동은 자기일관성 수준이며, 양력 TSD의 충격파 위치는 Euler 해와만 비교했다."))
+def sec_validation(md):
+    s = val_intro(md)
+    seen = set()
+    for n in (int(x) for x in _re.findall(r"^## (\d+)\. ", md, flags=_re.M)):
+        s += val_chapter(md, n, seen)
     return s
 
 
@@ -1681,11 +1751,12 @@ def sec_examples(R):
                 break
         if not key:
             if "V_divergence" in sm:
-                key = f"V_div = {fmt(sm['V_divergence'])} m/s"
+                key = (f"V_div = {fmt(sm['V_divergence'])} m/s" if isinstance(sm["V_divergence"], (int, float))
+                       else "해석한 범위에서 발산 없음")
             elif "alpha_deg" in sm:
                 key = f"α = {fmt(sm['alpha_deg'], 3)}°, δ_e = {fmt(sm.get('elevator_deg'), 3)}°"
             elif "peak_nz" in sm:
-                key = f"n_z,max = {fmt(sm['peak_nz'], 2)}, δ_max = {fmt(sm.get('peak_control_deg'), 2)}°"
+                key = f"n_z,max = {fmt(sm['peak_nz'], 2)}, δ_max = {fmt(abs(sm.get('peak_control_deg') or 0.0), 2)}°"
             elif "cp_min" in sm:
                 key = f"Cp_min = {fmt(sm['cp_min'], 3)}, 초음속 격자 {sm.get('n_supersonic')}"
             elif "critical_H" in sm:
@@ -1694,7 +1765,9 @@ def sec_examples(R):
                 key = f"A-bar(root.Mx) = {fmt(sm['A_bar'].get('root.Mx'), 0)}"
             elif "V_f_closed" in sm:
                 key = f"V_f 개루프 {fmt(sm['V_f_open'], 2)} → 폐루프 {fmt(sm['V_f_closed'], 2)} m/s"
-                red = [100 * r["Mx_reduction"] for r in (sm.get("gla") or {}).get("rows", [])]
+                # rows carry Mx_reduction (built-in law) or root.Mx.fsm:reduction (general controller: one column per output)
+                red = [100 * r.get("Mx_reduction", r.get("root.Mx.fsm:reduction")) for r in (sm.get("gla") or {}).get("rows", [])
+                       if r.get("Mx_reduction", r.get("root.Mx.fsm:reduction")) is not None]
                 if red:
                     key += f", GLA Mx -{fmt(min(red))}~{fmt(max(red))} %"
             elif "margins" in sm:
@@ -1717,7 +1790,27 @@ def sec_examples(R):
                 key = "f = " + ", ".join(fmt(f, 2) for f in sm["frequencies_hz"][:4]) + " Hz"
         s_ok = "정상" if r["status"] == "ok" else r["status"]
         rows.append([cfg, s_ok, fmt(r.get("elapsed_s")), key])
-    s += table(rows, [62 * mm, 14 * mm, 14 * mm, 80 * mm], caption="예제 설정 실행 결과", font=7.2)
+    s += table(rows, [62 * mm, 14 * mm, 14 * mm, 80 * mm], caption="예제 설정 실행 결과", font=7.2, keep=False)
+    s += example_figures(R)
+    return s
+
+
+def example_figures(R):
+    """Figures of example runs: they show what the output looks like, not its accuracy (that is chapter 4)."""
+    s = [P("<b>예제 결과 그림.</b> 아래 그림은 출력의 모양을 보이는 예이며 정확도의 근거가 아니다.", "h3")]
+    for fn, args, cap, h in (
+            (fig_modes, ("modal_agard", "agard"), "AGARD 445.6 날개의 고유 모드를 공력 격자에 보간한 모습 (예제 modal)", 55),
+            (fig_cp, ("flutter_agard_M0901", "agard", 0.1, (0, 1)), "AGARD 445.6, M = 0.901, k ≈ 0.1의 모드별 진동 압력 ΔCp (실수부, 허수부)", 60),
+            (fig_flutter_compare, ("flutter_goland_all", "goland"), "Goland 날개의 V-g / V-f (예제 flutter/ex2). 실선 PK, 점 K, 파선 p 방법. ★: 플러터점", 105),
+            (fig_tsd_steady, (), "TSD 정상해, AGARD 445.6 M = 0.954. 검은 선은 음속선", 70),
+            (fig_timehist, ("uvlm_gust", "timehist_uvlm.txt", ["CL", "CD", "Cm"], "uvlm_gust_hist"), "1-cos 돌풍에 대한 UVLM 계수의 시간 이력 (예제 uvlm/ex5)", 70),
+            (fig_curves, ("gust_goland_continuous", "curves_turbulence_psd.txt", ["eta:mode 1", "eta:mode 2", "etadd:mode 1"], "psd", "von Kármán 난류 응답 PSD"),
+             "연속 난류 응답의 PSD (예제 gust/ex2)", 65),
+            (fig_timehist, ("maneuver_demo_checked", "timehist_maneuver.txt", ["elevator [deg]", "n_z", "root.Mx.fsm", "root.My.fsm"], "maneuver_wp",
+                            "CS-25.331(c)(2) checked maneuver, V = 100 m/s"), "체크 피치 기동의 시간 이력 (예제 maneuver/ex1)", 95)):
+        f = fn(*args)
+        if f:
+            s += figure(f, cap, max_h=h * mm)
     return s
 
 
@@ -1725,23 +1818,27 @@ def sec_limits():
     s = []
     s += H2("2.9 적용 범위와 한계")
     s += bullets([
-        "DLM은 아음속 선형 이론이다. M &gt; 0.9에서는 TSD 경로를, M &gt; 1에서는 Mach box(또는 M ≳ 1.6에서 피스톤 이론)를 써야 한다. "
-        "초음속 방법은 선형 이론이라 낮은 초음속에서 두께·점성 효과를 포함하지 않는다.",
+        "DLM은 아음속 선형 이론이다. M &gt; 0.9에서는 TSD 경로를, M = 1에서는 sonic, M &gt; 1에서는 zona7이나 Mach box(또는 M ≳ 1.6에서 피스톤 이론)를 써야 한다. "
+        "sonic과 초음속 방법은 선형 이론이라 M = 1과 낮은 초음속에서 두께·점성 효과를 포함하지 않는다.",
         "UVLM/VLM은 비압축성, 얇은 양력면, 부착 유동 가정이다. 박리, 실속, 두께 효과는 포함하지 않는다.",
-        "TSD 솔버는 단일 양력면과 고전 TSD 계수를 쓴다(Ames 항 없음). 받음각·캠버가 있는 평균유동(양력 TSD)에서 윗면 충격파는 "
-        "Euler 해보다 약 0.035 c 앞에 놓이고 약한 아랫면 충격파는 α &gt; 0.5°에서 사라진다. 점성(충격파-경계층 간섭)은 "
-        "포함하지 않으며 충격파 위치의 실험 비교는 아직 없다.",
-        "Roger RFA의 정확도는 k 범위와 지연항 수에 좌우된다. 사전검증은 kmax와 nlag를 경고 대상으로 다룬다.",
+        "TSD 솔버는 평면 반날개(꺾인 날개는 여러 사다리꼴을 이은 것) 하나를 푼다(계수는 고전, Ames, NLR 가운데 고른다). 여러 면이 있는 모델은 면마다 보정을 더하며(tsd_increment), 면 사이의 정상 간섭은 없다. 기본은 비점성이다. tsd_reynolds를 주면 난류 경계층을 "
+        "함께 풀지만(NASA TP-3197의 지연 유입법) 부착 유동에 한정되고, 강한 충격파로 박리가 뒷전까지 이어지면 해를 얻지 못한다. 따라서 천음속에서 "
+        "감쇠가 급히 줄어드는 구간의 정량 예측에는 한계가 있다(4장의 천음속 사례).",
+        "Roger RFA의 정확도는 k 범위와 지연항 수에 좌우된다. 긴 기체의 돌풍 하중은 꼬리까지의 위상 지연 때문에 k 간격이 성기면 크게 "
+        "틀릴 수 있다. FLAAP은 표의 k 사이에서도 근사 오차와 위상 간격을 확인해 경고하며, 이때는 공력 표를 직접 쓰는 주파수영역 해법을 쓴다.",
         "외부 모달 결과의 단위는 사용자가 length_scale, mass_scale로 맞춰야 한다(예: in → m 0.0254).",
         "STL 형상의 쉘 모델은 중립면 추출과 균일 두께를 가정한다. 복잡한 조립체는 tet10 고체 또는 상용 FE를 권장한다.",
-        "freeplay LCO는 단일 조종면 힌지의 구간선형 강성을 다룬다. 마찰, 다중 비선형성은 시간적분 경로로만 가능하다.",
+        "freeplay LCO는 단일 조종면 힌지의 구간선형 강성을 다룬다. 마찰과 여러 비선형 요소, 고차 조화항은 시간적분과 조화균형법(lco_harmonics)으로 다룬다.",
+        "ZONA6형 날개-동체 패널법은 M &lt; 1 선형 이론이고 동체에는 소스만 둔다(동체 이중판·후류 없음). M ≥ 1의 동체는 축 이중판과 간섭 튜브로 다루며, 동체 두께의 영향과 동체 와류는 없다.",
+        "whirl 경로의 forward / upward mode 는 파일런 2 자유도와 강체 또는 플래핑 블레이드를 다룬다. 블레이드의 리드래그와 비틀림, 회전수 변동은 "
+        "없다. 유한 블레이드의 양력 감소(가로세로비, 비정상 지연)를 켜지 않은 기본 띠 이론은 프로펠러 시험보다 플러터 속도를 낮게 준다(4장).",
     ])
     return s
 
 
 def sec_refs():
     s = []
-    s += H2("3.14 참고문헌")
+    s += H2("3.16 참고문헌")
     refs = [
         "Albano, E., Rodden, W.P., A doublet-lattice method for calculating lift distributions on oscillating surfaces in subsonic flows, AIAA J. 7(2), 1969.",
         "Rodden, W.P., Taylor, P.F., McIntosh, S.C., Further refinement of the subsonic doublet-lattice method, J. Aircraft 35(5), 1998.",
@@ -1766,6 +1863,9 @@ def sec_refs():
         "Bathe, K.J., Dvorkin, E.N., A four-node plate bending element based on Mindlin/Reissner plate theory and a mixed interpolation, IJNME 21, 1985.",
         "Tang, D., Dowell, E.H., Flutter and limit-cycle oscillations of a wing with control surface freeplay, J. Aircraft / AIAA papers, 1990s-2010s.",
         "Conner, M.D., Tang, D.M., Dowell, E.H., Virgin, L.N., Nonlinear behavior of a typical airfoil section with control surface freeplay, J. Fluids Struct. 11, 1997.",
+        "Ricketts, R.H., Doggett, R.V., Wind-tunnel experiments on divergence of forward-swept wings, NASA TP-1685, 1980.",
+        "Vasconcellos, R., Abdelkefi, A., Marques, F.D., Hajj, M.R., Airfoil control surface discontinuous nonlinearity experimental assessment and numerical model validation, J. Vib. Control 22(6), 2016.",
+        "Sutherland, A.N., A demonstration of pitch-plunge flutter suppression using LQG control, ICAS 2010; Aeroservoelastic analysis, design and wind tunnel testing of a three degree-of-freedom binary flutter model, MSc dissertation, Univ. of the Witwatersrand, 2011.",
         "Katz, J., Plotkin, A., Low-Speed Aerodynamics, 2nd ed., Cambridge University Press, 2001.",
         "Simpson, R.J.S., Palacios, R., Murua, J., Induced-drag calculations in the unsteady vortex lattice method, AIAA J. 51(7), 2013.",
         "Wagner, H., Über die Entstehung des dynamischen Auftriebes von Tragflügeln, ZAMM 5(1), 1925.",
@@ -1777,6 +1877,17 @@ def sec_refs():
         "Garrick, I.E., Rubinow, S.I., Flutter and oscillating air-force calculations for an airfoil in a two-dimensional supersonic flow, NACA Report 846, 1946.",
         "Dowell, E.H., Aeroelasticity of Plates and Shells, Noordhoff, 1975.",
         "EASA CS-25 Amendment 27: 25.331, 25.341, 25.629; FAA AC 25.629-1B.",
+        "Weber, J., Brebner, G.G., Low-speed tests on 45-deg swept-back wings, Part I: pressure measurements on wings of aspect ratio 5, ARC R&amp;M 2882, 1958.",
+        "Bland, S.R., Bennett, R.M., Wind-tunnel measurement of propeller whirl-flutter speeds and static-stability derivatives and comparison with theory, NASA TN D-1807, 1963.",
+        "Houbolt, J.C., Reed, W.H., Propeller-nacelle whirl flutter, J. Aerospace Sci. 29(3), 1962.",
+        "Reed, W.H., Propeller-rotor whirl flutter: a state-of-the-art review, J. Sound Vib. 4(3), 1966.",
+        "Rodden, W.P., Johnson, E.H., MSC.Nastran Aeroelastic Analysis User's Guide (example HA146A: BAH wing discrete gust), MSC Software, 1994.",
+        "Chen, P.C., Lee, H.W., Liu, D.D., Unsteady subsonic aerodynamics for bodies and wings with external stores including wake effect, J. Aircraft 30(5), 1993.",
+        "Hess, J.L., Smith, A.M.O., Calculation of potential flow about arbitrary bodies, Prog. Aerosp. Sci. 8, 1967.",
+        "Lamb, H., Hydrodynamics, 6th ed., Cambridge University Press, 1932.",
+        "Yates, E.C. et al., Compendium of unsteady aerodynamic measurements / AGARD-AR-211, Test cases for inviscid flow field methods, 1985.",
+        "Landahl, M.T., Unsteady Transonic Flow, Pergamon, 1961.",
+        "Jones, R.T., Properties of low-aspect-ratio pointed wings at speeds below and above the speed of sound, NACA Report 835, 1946.",
     ]
     for i, r in enumerate(refs, 1):
         s.append(Paragraph(f"[{i}] {r}", S["small"]))
@@ -1823,11 +1934,10 @@ def build():
     story += sec_theory_loads()
     story += sec_theory_nonlinear_ase()
     story += sec_theory_vlm_supersonic()
+    story += sec_theory_zona6_whirl()
     story += sec_refs()
     story += [PageBreak()]
-    for fn in (val_intro, val_struct, val_dlm_head, val_agard, val_goland, val_legacy, val_strip, val_tsd,
-               val_lifting, val_ss, val_uvlm, val_freeplay, val_ase, val_gust, val_trim, val_gaps):
-        story += fn(R, md)
+    story += sec_validation(md)
     doc = Doc(PDF)
     doc.multiBuild(story)
     print("wrote", PDF, f"({PDF.stat().st_size / 1e6:.1f} MB, {_fig_no[0]} figures, {_eq_no[0]} equations)")

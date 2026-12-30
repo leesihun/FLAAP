@@ -61,6 +61,18 @@ def test_solid_tet10_bar_against_beam_theory():
     assert res.modal.freq_hz[0] == pytest.approx(f_eb, rel=0.02)         # plate effect of b/h = 5: +0.8 %
 
 
+def test_far_too_fine_size_is_refused_before_meshing():
+    from flaap.errors import InputError
+    bar = os.path.join(GDIR, "box_beam.geo")
+    with pytest.raises(InputError, match="more than can be solved") as e:
+        G.gmsh_mesh(bar, size=2.5e-5)
+    assert e.value.field_name == "mesh_size"
+    fit = float(e.value.hint.split()[1])                           # the proposed size works
+    assert 1000 < G.gmsh_mesh(bar, size=fit).nelem < 100_000
+    # transfinite divisions fix the mesh of the plate: the size does not act and is no reason to stop
+    assert G.gmsh_mesh(os.path.join(GDIR, "plate_wing.geo"), size=1e-6).nelem == 72
+
+
 def test_unsupported_and_bad_input(tmp_path):
     with pytest.raises(ValueError, match="gmsh input"):
         G.gmsh_mesh(os.path.join(ROOT, "examples", "geometry", "wing.stl"))
@@ -93,7 +105,9 @@ def test_gmsh_launcher_preflight_and_run(tmp_path):
     vals, d = diags(f"structure_file {geo}", "clamp_group Root", "group_thickness Skin, 0.003")
     assert not errors(d) and vals["clamp_group"] == "Root" and vals["group_thickness"] == ["Skin", 0.003]
     assert errors(diags(f"structure_file {geo}", "clamp_group Tip")[1]) == {"CFG-PATH-004"}
-    assert errors(diags(f"structure_file {geo}", "group_thickness Skin")[1]) == {"CFG-VALUE-007"}
+    short = [x for x in diags(f"structure_file {geo}", "group_thickness Skin")[1]
+             if x.severity is Severity.ERROR and not x.caused_by]
+    assert [x.code for x in short] == ["CFG-TYPE-002"] and "Skin, 0.003" in short[0].hint
     assert "CFG-VALUE-007" in errors(diags("structure_file ../../examples/geometry/wing.stl")[1])
     assert "CFG-VALUE-001" in errors(diags(f"structure_file {geo}", "mesh_order 3")[1])
     assert any("no clamp_group" in x.message for x in diags(f"structure_file {geo}")[1])
@@ -105,3 +119,24 @@ def test_gmsh_launcher_preflight_and_run(tmp_path):
          .replace(",", " ").split()] if not isinstance(res["summary"]["frequencies_hz"], list) \
         else res["summary"]["frequencies_hz"]
     np.testing.assert_allclose(f, PLATE_HZ, rtol=2e-5)
+
+
+def test_meshing_from_several_threads_at_once():
+    """gmsh keeps one global model: two meshes at once used to end the whole process (Studio previews run in threads).
+
+    In a process of its own, so that a crash fails this test and not the test run."""
+    import subprocess
+    code = ("import sys, threading\n"
+            f"sys.path.insert(0, {ROOT!r})\n"
+            "from flaap.structures.geometry_modal import mesh_geometry\n"
+            f"p = {os.path.join(ROOT, 'examples', 'geometry', 'wing.stl')!r}\n"
+            "out = {}\n"
+            "def one(i):\n"
+            "    out[i] = mesh_geometry(p, kind='solid', element='tet4', size=0.05 + 0.01 * i).nn\n"
+            "ths = [threading.Thread(target=one, args=(i,)) for i in range(3)]\n"
+            "[t.start() for t in ths]; [t.join() for t in ths]\n"
+            "alone = [mesh_geometry(p, kind='solid', element='tet4', size=0.05 + 0.01 * i).nn for i in range(3)]\n"
+            "print([out.get(i) for i in range(3)] == alone, alone)\n")
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr[-800:]
+    assert r.stdout.strip().splitlines()[-1].startswith("True"), r.stdout

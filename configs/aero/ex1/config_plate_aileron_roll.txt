@@ -1,0 +1,15 @@
+% FLAAP config - static aerodynamics (steady VLM): rolling moment of an aileron pair
+% symmetry antisymmetric mirrors the half wing with the opposite deflection (left aileron up, right down)
+% The planform is drawn directly (surface1); no structure is needed for rigid static aerodynamics.
+model        aero
+mode         steady
+title        Swept wing - aileron roll (steady VLM)
+symmetry     antisymmetric
+surface1     wing, 0.0, 0.0, 0.0, 0.50, 0.35, 1.00, 0.0, 0.30, 10, 14
+control1     aileron, wing, 0.75, 0.55, 0.95
+mach         0.3
+alpha        0.0
+deflections  aileron, 10.0
+velocity     60.0
+altitude     0.0
+output_dir   ../../../output/aero_plate_roll

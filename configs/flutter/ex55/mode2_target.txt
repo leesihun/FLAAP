@@ -1,0 +1,14 @@
+% Steady sectional loading of the plate deformed in mode 2 (torsion), per unit generalized coordinate, M 0.6.
+% Example numbers made up for this case (about 10 % less lift than the panel method, centre of pressure moved aft
+% by 1 to 2 % of the chord); they are neither a measurement nor a CFD result.
+% In your own file: the lift slope and centre of pressure of a wind-tunnel or CFD run with the wing held in the
+% deformed shape. "amplitude q" says that the values were taken at the coordinate q instead of 1.
+kind aic_correction_target
+table strips
+mach  surface  eta    cl_alpha  x_cp
+0.6   1        0.05   -4.0      0.385
+0.6   1        0.25   -5.6      0.340
+0.6   1        0.50   -8.8      0.270
+0.6   1        0.75   -11.2     0.227
+0.6   1        0.95   -8.5      0.177
+end

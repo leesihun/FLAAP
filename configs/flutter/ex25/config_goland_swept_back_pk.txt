@@ -1,0 +1,24 @@
+% FLAAP config - Goland wing swept back 30 deg: flutter vs divergence (DLM + PK, sea level)
+% beam_sweep shears the Goland wing (elastic axis and planform) by 30 deg with the streamwise chord kept; the
+% beam bends and twists about its own swept axis, and the beam spline gives the streamwise slope
+% theta cos(L) - beta sin(L) (bending enters the angle of attack).  Swept back, bending washes the tip out:
+% the wing does not diverge, and the flutter speed rises above the unswept value.
+% Run of this file: flutter 170.1 m/s at 12.26 Hz, no divergence (same file with beam_sweep 0: flutter
+% 154.9 m/s at 11.12 Hz, divergence 298.6 m/s).
+% Compare configs/flutter/ex26 (swept forward) and configs/flutter/ex1 (unswept).
+model        flutter
+mode         pk
+title        Goland wing swept back 30 deg - PK flutter and divergence
+structure    goland
+beam_sweep   30                # [deg], + = swept back
+symmetry     symmetric
+nmodes       4
+damping      0.0
+mach         0.0
+nchord       12
+nspan        16
+kmax         3.0
+nk           20
+density      1.225
+velocities   110, 360, 126     # start, stop, count [m/s]
+output_dir   ../../../output/flutter_goland_swept_back

@@ -1,0 +1,18 @@
+% FLAAP config - trim with an applied force (thrust line below the c.g.), a control schedule and an unknown tail force
+% The thrust acts forward (-x) at (3.0, 0, -0.5), below the c.g., and pitches the nose up.  The elevator follows alpha by a
+% schedule (it is not free), so the force "tail", which has no amp, is the variable that closes the pitching moment.
+% applied_forceN = ZAERO LOADMOD / Nastran AEFORCE, control_scheduleN = Nastran CSSCHD.
+model             trim
+mode              static
+title             Demo aircraft - trim with thrust, scheduled elevator and an unknown tail force
+structure         demo_aircraft
+trim_free         alpha, tail
+applied_force1    name=thrust at=3.0,0,-0.5 dof=fx amp=-600     # [N], thrust forward (-x)
+applied_force2    name=tail at=6.5,0,0 dof=fz                    # no amp: its size is a trim variable
+control_schedule1 elevator, alpha, 0, 0, 2, -1, 10, -9           # elevator [deg] against alpha [deg]
+nz                1.0
+velocity          60.0
+altitude          0.0
+mach              0.2
+span_stations     8
+output_dir        ../../../output/trim_demo_thrust_schedule

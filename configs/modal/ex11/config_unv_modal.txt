@@ -1,0 +1,11 @@
+% FLAAP config - I-DEAS universal file (.unv) -> modal model
+% plate_mm.unv is written by FLAAP's own writer (examples/make_import_samples.py) from the swept plate of
+% configs/flutter/ex4: dataset 164 (mm-tonne-s), 2411 nodes, 2412 quads, one 2414 dataset per mode.
+% The units come from dataset 164 - no units line is needed (a units line overrides the file).
+model           modal
+mode            analysis
+title           Universal file modes - swept plate (FLAAP-written sample in mm-tonne-s)
+structure       unv
+structure_file  ../../../examples/unv/plate_mm.unv
+nmodes          6
+output_dir      ../../../output/modal_unv

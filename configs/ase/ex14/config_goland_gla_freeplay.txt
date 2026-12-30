@@ -1,0 +1,35 @@
+% FLAAP config - gust load alleviation with freeplay between the actuator and the flap
+% hinge_dof gives the flap its own rotation behind a spring: the actuator moves the far end of that spring, and the flap
+% follows through it. The nonlinear1 row puts a gap into the spring. The loop then runs with exact switching between the
+% straight-line pieces of the element; the same loop without the gap stands next to it (<load>:linear, peak_linear).
+% Add actuator_limit [deg] / actuator_rate_limit [deg/s] to have the limits of the actuator act together with the gap.
+model               ase
+mode                gla
+title               Goland + flap - gust load alleviation with freeplay in the flap drive
+structure           goland
+symmetry            symmetric
+nmodes              4
+damping             0.02
+nchord              8
+nspan               12
+kmax                2.0
+nk                  17
+density             1.225
+control1            flap, goland, 0.75, 0.5, 0.8333
+hinge_dof           flap          # the flap rotation is a degree of freedom of its own
+hinge_frequency     15.0          # [Hz] stiffness of the drive (actuator held)
+hinge_static_moment 0.6689        # [kg m] about the hinge, modelled half
+hinge_inertia       0.2548        # [kg m^2] about the hinge, modelled half
+nonlinear1          freeplay control=flap gap=0.5      # half-gap [deg]
+station1            root, 0.0, 0.01, 0.0, 0.0, 1.0, 0.0
+actuator1           flap, 2, 20.0, 0.7                 # second order, 20 Hz
+sensor1             root_bending, load, station=root, comp=mx, method=fsm
+sensor2             tip_acc, acc, at=0.6035, 5.79, 0.0, dir=0, 0, 1
+feedback_gains      -2.0e-6, 0.0                       # flap_cmd [rad] = K [root_bending, tip_acc]
+velocity            100
+velocities          40, 250, 22
+gust_amplitude      5.0           # [m/s]
+gust_gradients      5, 30, 3      # [m]
+t_end               1.0
+dt                  5.0e-4
+output_dir          ../../../output/ase_goland_gla_freeplay

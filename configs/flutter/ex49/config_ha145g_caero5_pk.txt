@@ -1,0 +1,27 @@
+% FLAAP config - piston theory read from the CAERO5 / PAERO5 cards of a Nastran deck: MSC Nastran example HA145G,
+% 15-degree swept magnesium plate wing, Mach 3.0 (MSC Nastran Aeroelastic Analysis User's Guide 2023.1, PDF p.524-540).
+% Deck -> keys (deck units lb-in-s, WTMASS .0025901):
+%   CAERO5 101 / 201 / 301 / 401      leading-edge bevel, two middle parts, trailing-edge bevel; 6 strips each
+%   AEFACT 601 .. 604 (NTHICK)         thickness integrals I1 .. I6 -> thickness slopes of the boxes
+%   NTHRY 2                            piston_order 3, piston_coefficients van_dyke_sweep (set by the deck)
+%   PAERO5 LALPHA 701                  mean incidence 0 deg at Mach 3
+%   SPLINE1 100 .. 400, SET1 100       20 grids of the plate
+%   KDAMP +1, TABDMP1 2000 g 0.01      damping 0.005 (critical damping ratio)
+% Density: wind-tunnel test point 0.00093 slug/ft3 = 0.479301 kg/m3 (NACA RM L55E11, Table I row A).
+% Printed results: guide PK 2077 ft/s, 148.6 Hz (PDF p.528); test 2030 ft/s, 146 Hz.
+model              flutter
+mode               pk
+title              MSC Nastran HA145G - swept plate, piston theory from CAERO5, Mach 3.0
+structure          nastran
+structure_file     ha145g.bdf
+units              in_lbf_s
+aero_deck          ha145g.bdf
+aero_method        piston
+nmodes             5
+damping            0.005
+mach               3.0
+speed_of_sound     206.26
+density            0.479301
+k_list             0, 0.002, 0.005, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.15, 0.2, 0.4, 0.8, 1.2
+velocities         400, 900, 251
+output_dir         ../../../output/flutter_ex49

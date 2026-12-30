@@ -1,17 +1,25 @@
-% FLAAP config - MSC Nastran SOL 103 modes (.f06) + user aero surface
-% 20.f06: CQUAD4 plate of the original Fortran snapshot, legacy_fortran/ (units illustrative)
+% FLAAP config - MSC Nastran-format bulk deck of a FREE-FREE plate (no SPC): FLAAP solves the 6 rigid-body modes and
+% the elastic modes itself and flies them with the plate's DLM aerodynamics (flutter with rigid-body freedom).
+% plate_free_free.bdf: 0.1524 x 0.3048 m (6 x 12 in) 1 mm aluminium plate, 72 CQUAD4, 0.12 kg payload on the leading
+% edge at mid-span (c.g. at 25 % chord).  Modes: 0 x 6 (rigid), 45.7, 67.5, 103.8, 153.6 Hz.
+% rigid_modes true keeps the rigid-body modes in the flutter problem (without them an elastic-only model cannot show
+% the coupling with the free body, and the antisymmetric torsion divergence of the plate at V_D = 146 m/s is the
+% only instability).  Result: flutter V = 56.7 m/s, f = 42.6 Hz, k = 0.36 (mode 7, bending/torsion).
+% The old example read legacy_fortran/20.f06; see config_nastran_f06_pk.txt (a 1 mm plate of 6 x 12 METRES).
 model           flutter
 mode            pk
-title           Nastran 20.f06 plate - PK flutter
+title           Free-free plate from a Nastran deck - PK flutter with rigid-body modes
 structure       nastran
-structure_file  ../../../legacy_fortran/20.f06
+structure_file  plate_free_free.bdf
+units           si
 nmodes          4
-surface1        plate, -6.0, 0.0, 0.0, 6.0, -6.0, 12.0, 0.0, 6.0, 6, 12
-symmetry        none
-bref            1.5
+rigid_modes     true
+surface1        plate, -0.1524, -0.1524, 0.0, 0.1524, -0.1524, 0.1524, 0.0, 0.1524, 6, 12
+symmetry        none           # full plate, y from -0.1524 to 0.1524
+bref            0.0762         # semi-chord
 mach            0.0
 kmax            1.0
 nk              12
 density         1.225
-velocities      1, 40, 157
+velocities      10, 250, 241
 output_dir      ../../../output/flutter_nastran

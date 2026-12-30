@@ -34,7 +34,9 @@ from typing import Callable
 
 import numpy as np
 
+from ..errors import InputError
 from ..geometry import AeroMesh
+from ..notices import say
 
 _FOUR_PI = 4.0 * np.pi
 
@@ -42,23 +44,31 @@ _FOUR_PI = 4.0 * np.pi
 # ======================================================================
 # Biot-Savart kernels
 # ======================================================================
-def _seg_kernel(P, A, B, core):
-    """(n,m,3) velocity at P (n,3) from unit segments A->B (m,3).
+_BLOCK_P, _BLOCK = 64, 16384          # points / point-segment pairs handled at once: the arrays stay in the cache
+
+
+def _seg_parts(P, A, B, core):
+    """``r1 x r2`` (three (n,m) arrays) and the factor ``f`` (n,m) of the velocity ``f (r1 x r2)`` at P (n,3)
+    from unit segments A->B (m,3).
 
     ``core`` is a cut-off radius (Rankine-like regularisation
     ``d^2 -> d^2 + core^2``); points on the segment line give zero.
     """
-    r1 = P[:, None, :] - A[None, :, :]
-    r2 = P[:, None, :] - B[None, :, :]
-    r0 = (B - A)[None, :, :]
-    cr = np.cross(r1, r2)
-    cr2 = np.einsum("nmk,nmk->nm", cr, cr)
-    l2 = np.einsum("nmk,nmk->nm", r0, r0)
-    n1 = np.maximum(np.sqrt(np.einsum("nmk,nmk->nm", r1, r1)), 1e-300)
-    n2 = np.maximum(np.sqrt(np.einsum("nmk,nmk->nm", r2, r2)), 1e-300)
-    num = np.einsum("nmk,nmk->nm", r0, r1) / n1 - np.einsum("nmk,nmk->nm", r0, r2) / n2
-    f = num / (_FOUR_PI * (cr2 + core * core * l2) + 1e-300)
-    return cr * f[..., None]
+    x1, y1, z1 = (P[:, k:k + 1] - A[:, k] for k in range(3))
+    x2, y2, z2 = (P[:, k:k + 1] - B[:, k] for k in range(3))
+    x0, y0, z0 = (B - A).T
+    cx, cy, cz = y1 * z2 - z1 * y2, z1 * x2 - x1 * z2, x1 * y2 - y1 * x2
+    n1 = np.maximum(np.sqrt(x1 * x1 + y1 * y1 + z1 * z1), 1e-300)
+    n2 = np.maximum(np.sqrt(x2 * x2 + y2 * y2 + z2 * z2), 1e-300)
+    f = (x0 * x1 + y0 * y1 + z0 * z1) / n1 - (x0 * x2 + y0 * y2 + z0 * z2) / n2
+    f /= _FOUR_PI * (cx * cx + cy * cy + cz * cz + core * core * (x0 * x0 + y0 * y0 + z0 * z0)) + 1e-300
+    return cx, cy, cz, f
+
+
+def _seg_kernel(P, A, B, core):
+    """(n,m,3) velocity at P (n,3) from unit segments A->B (m,3); see :func:`_seg_parts`."""
+    cx, cy, cz, f = _seg_parts(P, A, B, core)
+    return np.stack([cx * f, cy * f, cz * f], axis=-1)
 
 
 def _mirror(p):
@@ -76,16 +86,21 @@ def _with_images(A, B, G, symmetry):
             np.concatenate([G, s * G]))
 
 
-def segment_velocity(P, A, B, G, core=1e-9, symmetry="none", chunk=1_500_000):
+def segment_velocity(P, A, B, G, core=1e-9, symmetry="none"):
     """Velocity (n,3) at points P from segments A->B with strengths G."""
     P = np.atleast_2d(np.asarray(P, float))
     A, B, G = _with_images(np.asarray(A, float), np.asarray(B, float), np.asarray(G, float), symmetry)
     out = np.zeros_like(P)
     if A.shape[0] == 0 or P.shape[0] == 0:
         return out
-    step = max(1, chunk // max(A.shape[0], 1))
-    for i in range(0, P.shape[0], step):
-        out[i:i + step] = np.einsum("nmk,m->nk", _seg_kernel(P[i:i + step], A, B, core), G)
+    step = max(1, _BLOCK // min(P.shape[0], _BLOCK_P))
+    for i in range(0, P.shape[0], _BLOCK_P):
+        Pi, o = P[i:i + _BLOCK_P], out[i:i + _BLOCK_P]
+        for j in range(0, A.shape[0], step):
+            *cr, f = _seg_parts(Pi, A[j:j + step], B[j:j + step], core)
+            f *= G[j:j + step]
+            for k in range(3):
+                o[:, k] += np.einsum("nm,nm->n", cr[k], f)
     return out
 
 
@@ -187,11 +202,12 @@ class Lattice:
     colloc: np.ndarray     # (N,3)
     normal: np.ndarray     # (N,3)
     area: np.ndarray       # (N,) panel area
-    ring_area: np.ndarray  # (N,)
-    ring_center: np.ndarray
+    ring_area: np.ndarray  # (N,) area that carries the ring's potential jump (unsteady dGamma/dt load)
+    ring_center: np.ndarray  # (N,3) centre of that area
     width: np.ndarray      # (N,) span width of the ring leading segment (y-z projection)
     prev: np.ndarray       # (N,) index of the ring ahead (-1 at the LE)
     te: np.ndarray         # (Nstrip,) TE ring index per strip (surface order)
+    p_dx: np.ndarray | None = None  # (N,) x offset of ring_center from the collocation point (TE row only)
 
     @classmethod
     def from_mesh(cls, mesh: AeroMesh) -> "Lattice":
@@ -209,8 +225,17 @@ class Lattice:
         colloc = mesh.colloc.copy()
         normal = _quad_normals(pc)
         lead = rings[:, 1] - rings[:, 0]
-        return cls(mesh, grids, rings, colloc, normal, _quad_area(pc), _quad_area(rings),
-                   rings.mean(axis=1), np.hypot(lead[:, 1], lead[:, 2]), prev, np.array(te, int))
+        te = np.array(te, int)
+        # The potential jump Gamma_i of ring i covers the ring area, but the TE ring overhangs the trailing
+        # edge by 1/4 panel; the unsteady pressure rho dGamma/dt acts only on the surface, so the TE ring's
+        # jump area stops at the panel TE (rings[0], rings[1], panel corners 2, 3).  Integrating it over the
+        # overhang was an O(dx) error of the unsteady lift and moment (audit A3/U3).
+        jump = rings.copy()
+        jump[te, 2], jump[te, 3] = pc[te, 2], pc[te, 3]
+        r_area, r_cen = _quad_area(jump), jump.mean(axis=1)
+        p_dx = r_cen[:, 0] - rings.mean(axis=1)[:, 0]
+        return cls(mesh, grids, rings, colloc, normal, _quad_area(pc), r_area,
+                   r_cen, np.hypot(lead[:, 1], lead[:, 2]), prev, te, p_dx)
 
     @property
     def symmetry(self):
@@ -245,22 +270,31 @@ class SteadyVLMResult:
     cl_c: np.ndarray          # (nalpha, nstrip) local lift coefficient x chord / c_ref
     cl_local: np.ndarray      # (nalpha, nstrip) local section lift coefficient
     x_ac: float               # aerodynamic centre (x of the CL_alpha line of action)
+    CL0: float = 0.0          # jig shape (twist / incidence / camber) at alpha 0; 0 for a flat mesh
+    Cm0: float = 0.0
+    dcp: np.ndarray | None = None   # (N, nalpha) box pressure coefficient difference, positive for lift (lift = dcp A n_z q)
 
 
 def steady_vlm(mesh: AeroMesh, alpha_deg, mach: float = 0.0, x_ref: float | None = None,
-               c_ref: float | None = None) -> SteadyVLMResult:
+               c_ref: float | None = None, jig: bool = True) -> SteadyVLMResult:
     """Steady VLM (horseshoes on the box 1/4 chord, Prandtl-Glauert for M > 0).
 
     The induced drag is evaluated in the Trefftz plane,
     ``D_i = -rho/2 sum Gamma w_T dy`` with ``w_T`` the normalwash of the
     trailing legs far downstream.  Coefficients refer to the modelled
     area (the half wing for symmetric meshes, i.e. the full-wing values).
+    With ``jig`` the jig shape of the mesh (``mesh.jig_slope``: incidence, twist, camber) adds its normalwash
+    ``-jig_slope`` to every incidence (``CL0`` / ``Cm0`` = values at alpha 0).
     """
+    from .gaf import jig_normalwash
     from .vlm import steady_aic
     alpha = np.atleast_1d(np.asarray(alpha_deg, float))
     D0 = steady_aic(mesh, mach)
     nz = mesh.normal[:, 2]
     W = -np.outer(nz, np.radians(alpha))                 # normalwash for incidence alpha (w/U)
+    wj = jig_normalwash(mesh) if jig else None
+    if wj is not None:
+        W = W + wj[:, None]
     dcp = np.linalg.solve(D0, W)                          # (N, na)
     S = mesh.total_area
     strips = [idx for _, idx in mesh.strips()]
@@ -276,48 +310,75 @@ def steady_vlm(mesh: AeroMesh, alpha_deg, mach: float = 0.0, x_ref: float | None
     # Trefftz plane: Gamma/U per strip, piecewise-linear sheet (see trefftz_drag)
     gam_box = 0.5 * mesh.chord[:, None] * dcp
     gam = np.array([gam_box[idx].sum(0) for idx in strips])            # (ns, na)
-    edges = [(mesh.A[idx[0], 1:], mesh.B[idx[0], 1:], int(mesh.surface_id[idx[0]])) for idx in strips]
-    CDi = np.array([trefftz_drag(edges, gam[:, j], mesh.symmetry) for j in range(alpha.size)]) / S
+    edges = [(mesh.A[idx[0]], mesh.B[idx[0]], int(mesh.surface_id[idx[0]])) for idx in strips]
+    CDi = np.array([trefftz_drag(edges, gam[:, j], mesh.symmetry, ground_z=mesh.ground_z) for j in range(alpha.size)]) / S
     y_strip = np.array([mesh.force_point[idx, 1].mean() for idx in strips])
     chord_strip = np.array([mesh.chord[idx].sum() for idx in strips])
     lstrip = np.array([F[idx].sum(0) for idx in strips]) / width[:, None]     # cl * c
     a = np.radians(alpha)
+    CL0 = Cm0 = 0.0
+    if wj is not None:
+        d0 = np.linalg.solve(D0, wj) * (mesh.area * nz)
+        CL0 = float(d0.sum() / S)
+        Cm0 = float(-((mesh.force_point[:, 0] - x_ref) * d0).sum() / (S * c_ref))
     if alpha.size > 1:
         cla = float(np.polyfit(a, CL, 1)[0])
         cma = float(np.polyfit(a, Cm, 1)[0])
     else:
-        cla = float(CL[0] / a[0]) if a[0] != 0 else float("nan")
-        cma = float(Cm[0] / a[0]) if a[0] != 0 else float("nan")
+        cla = float((CL[0] - CL0) / a[0]) if a[0] != 0 else float("nan")
+        cma = float((Cm[0] - Cm0) / a[0]) if a[0] != 0 else float("nan")
     x_ac = x_ref - cma / cla * c_ref if np.isfinite(cla) and cla != 0 else float("nan")
     with np.errstate(divide="ignore", invalid="ignore"):
         e = CL ** 2 / (np.pi * A_ratio * CDi)
     e_val = float(np.nanmedian(e[np.abs(alpha) > 1e-9])) if np.any(np.abs(alpha) > 1e-9) else float("nan")
     return SteadyVLMResult(alpha, CL, CDi, Cm, cla, e_val, A_ratio, S, c_ref, x_ref, y_strip,
-                           (lstrip / c_ref).T, (lstrip / chord_strip[:, None]).T, x_ac)
+                           (lstrip / c_ref).T, (lstrip / chord_strip[:, None]).T, x_ac, CL0, Cm0, dcp)
 
 
-def trefftz_drag(edges, gam, symmetry="none", refine: int = 24) -> float:
+def trefftz_drag(edges, gam, symmetry="none", refine: int = 24, ground_z: float | None = None) -> float:
     """Induced drag / (q) in the Trefftz plane for strip circulations ``gam`` (Gamma / U).
 
-    ``edges`` = [(inboard (y, z), outboard (y, z), surface id)] per strip.
+    ``edges`` = [(inboard (y, z), outboard (y, z), surface id)] per strip
+    (or (x, y, z) points; x only helps to pair trace ends).
     The strip values are joined by a piecewise-linear ``Gamma(s)`` along each
     surface trace (``Gamma -> 0`` at free ends, zero slope on the symmetry
-    plane), split into ``refine`` sub-panels per strip and integrated with
-    discrete trailing vortices, ``D_i / q = -sum Gamma w_T ds``.  This removes
+    plane, continuous where the end of a trace meets the end of exactly one
+    other trace: the root of a full model, a crank, a winglet), split into ``refine`` sub-panels per strip and integrated with
+    discrete trailing vortices, ``D_i / q = -sum Gamma w_T ds`` (``ground_z``: with their images in the ground).  This removes
     the O(1/n) bias of evaluating a step-wise loading at the strip midpoints.
     """
     gam = np.asarray(gam, float)
     sym = symmetry in ("symmetric", "antisymmetric")
     vort_p, vort_g, pts, pg, pds, pn = [], [], [], [], [], []
     sids = [e[2] for e in edges]
-    for sid in dict.fromkeys(sids):
-        idx = [i for i, s_ in enumerate(sids) if s_ == sid]
+    traces = {sid: [i for i, s_ in enumerate(sids) if s_ == sid] for sid in dict.fromkeys(sids)}
+    # junctions: the end of one trace on the end of exactly one other (wing + wing_l at y = 0 of a full
+    # model, the panels of a cranked wing, a wing and its winglet) carry the circulation across; without this
+    # both ends would drop to Gamma = 0 and shed a spurious vortex pair at the joint.  The strip circulation
+    # changes sign with the trace direction, so two starts (or two ends) meeting flip the sign.
+    # Edge points may be (x, y, z) (the bound-vortex ends): x then separates a wing root from a coplanar tail
+    # root on the same (y, z); only (y, z) enters the Trefftz plane.
+    ends = []
+    for sid, idx in traces.items():
+        ends.append((sid, True, np.asarray(edges[idx[0]][0], float), gam[idx[0]]))
+        ends.append((sid, False, np.asarray(edges[idx[-1]][1], float), gam[idx[-1]]))
+    edges = [(np.asarray(e[0], float)[-2:], np.asarray(e[1], float)[-2:], e[2]) for e in edges]
+    w_min = min(float(np.linalg.norm(np.subtract(e[1], e[0]))) for e in edges)
+    joint = {}
+    for a, (sa, st_a, pa, ga) in enumerate(ends):
+        near = [b for b, (sb, _, pb, _) in enumerate(ends) if b != a and sb != sa
+                and np.linalg.norm(pb - pa) < 1e-3 * w_min]
+        if len(near) == 1:
+            sb, st_b, _, gb = ends[near[0]]
+            joint[sa, st_a] = 0.5 * (ga + (-gb if st_a == st_b else gb))
+    for sid, idx in traces.items():
         P0 = np.array([edges[i][0] for i in idx])
         P1 = np.array([edges[i][1] for i in idx])
         mid = 0.5 * (P0 + P1)
         nodes = np.vstack([P0[:1], mid, P1[-1:]])
         on_plane0 = sym and abs(P0[0, 0]) < 1e-6 * max(1.0, abs(P1[-1, 0]))
-        g = np.r_[gam[idx[0]] if on_plane0 else 0.0, gam[idx], 0.0]
+        g = np.r_[gam[idx[0]] if on_plane0 else joint.get((sid, True), 0.0), gam[idx],
+                  joint.get((sid, False), 0.0)]
         seg = np.diff(nodes, axis=0)
         L = np.linalg.norm(seg, axis=1)
         s_nodes = np.r_[0.0, np.cumsum(L)]
@@ -343,10 +404,16 @@ def trefftz_drag(edges, gam, symmetry="none", refine: int = 24) -> float:
     if sym:
         V = np.vstack([V, V * np.array([-1.0, 1.0])])
         Gv = np.r_[Gv, -Gv if symmetry == "symmetric" else Gv]
+    if ground_z is not None:                                  # the images in the ground turn the other way
+        V = np.vstack([V, np.column_stack([V[:, 0], 2.0 * ground_z - V[:, 1]])])
+        Gv = np.r_[Gv, -Gv]
     C, Gc, ds, nn = np.vstack(pts), np.concatenate(pg), np.concatenate(pds), np.vstack(pn)
     dy = C[:, None, 0] - V[None, :, 0]
     dz = C[:, None, 1] - V[None, :, 1]
-    r2 = dy * dy + dz * dz
+    # coplanar surfaces (wing and tail at the same z) can put a sub-panel midpoint exactly on a trailing vortex
+    # of the other trace: a tiny core makes that self-coincident term zero instead of 0/0 (no effect elsewhere)
+    eps = 1e-6 * float(ds.min())
+    r2 = dy * dy + dz * dz + eps * eps
     vy = (-dz / (2 * np.pi * r2)) @ Gv
     vz = (dy / (2 * np.pi * r2)) @ Gv
     wn = vy * nn[:, 0] + vz * nn[:, 1]
@@ -426,11 +493,19 @@ class UVLMResult:
 
 
 class UVLM:
-    """Nonlinear unsteady vortex-lattice method (rigid lifting surfaces)."""
+    """Nonlinear unsteady vortex-lattice method (rigid lifting surfaces).
 
-    def __init__(self, mesh: AeroMesh, core: float | None = None, wake_core: float | None = None):
+    The jig shape of the mesh (``mesh.jig_slope``: incidence, twist, camber) enters every step as the
+    transpiration normalwash ``-U jig_slope`` on the (flat) rings, the same thin-surface boundary condition as
+    the steady VLM, so the converged impulsive start reproduces :func:`steady_vlm` of the twisted wing.  Pass
+    ``jig=False`` to march the flat planform."""
+
+    def __init__(self, mesh: AeroMesh, core: float | None = None, wake_core: float | None = None,
+                 jig: bool = True):
+        from .gaf import jig_normalwash
         self.lat = Lattice.from_mesh(mesh)
         self.mesh = mesh
+        self.w_jig = jig_normalwash(mesh) if jig else None       # w/U (N,) or None
         dx = np.mean([np.mean(g["G"][-1, :, 0] - g["G"][-2, :, 0]) for g in self.lat.grids])
         self.dx_te = float(dx)
         self.c_ref = self.lat.s_ref / float(self.lat.width[self.lat.te].sum())
@@ -449,6 +524,9 @@ class UVLM:
         sym = lat.symmetry
         dt = self.default_dt(U) if dt is None else float(dt)
         nsteps = int(round(t_end / dt))
+        if nsteps < 1:
+            raise InputError(f"The simulated time {t_end:g} s is shorter than one time step ({dt:g} s).",
+                             field_name="t_end")
         xr = kin.x_ref if x_ref is None else x_ref
         pref = np.array([xr, 0.0, 0.0])
         q = 0.5 * rho * U * U
@@ -515,6 +593,8 @@ class UVLM:
 
             vw = segment_velocity(col, WA, WB, WG, self.core, sym)
             rhs = -np.einsum("nk,nk->n", vfree(col) + vw, nrm)
+            if self.w_jig is not None:                 # jig shape: rhs / U is the normalwash w/U of the VLM
+                rhs = rhs + U * self.w_jig
             gam = lu_solve(lu, rhs)
             # ---- loads (Simpson et al. 2013)
             BA, BB, BG = [], [], []
@@ -557,7 +637,7 @@ class UVLM:
             te_prev = [gam[b[-1]] for b in boxes]
             gam_prev = gam
             if verbose and n % max(1, nt // 10) == 0:
-                print(f"  UVLM step {n}/{nsteps}  CL = {out['CL'][n]:.4f}")
+                say(verbose, f"  UVLM step {n}/{nsteps}  CL = {out['CL'][n]:.4f}")
         t = np.arange(nt) * dt
         y_strip, _ = lat.strip_y()
         return UVLMResult(t[1:], out["CL"][1:], out["CD"][1:], out["CY"][1:], out["Cm"][1:], out["L"][1:],
@@ -612,7 +692,8 @@ class LinearUVLM:
         dp_i = rho [ U (Gamma_i - Gamma_ahead) w_i / A_i + dGamma_i/dt ]
 
     (Katz & Plotkin 2001, eq. 13.37, linearised); the first part acts at the
-    box 1/4 chord (``h_f``), the second at the ring centre (``h_c``).
+    box 1/4 chord (``h_f``), the second over the ring area on the surface (the TE ring stops at the
+    trailing edge) at its centre (``h_c``, shifted by ``Lattice.p_dx`` with ``hx_c`` on the TE row).
     """
 
     def __init__(self, mesh: AeroMesh, modes=None, bref: float = 1.0, wake_chords: float = 30.0,
@@ -674,6 +755,7 @@ class LinearUVLM:
         cpg = np.zeros((kvals.size, self.N), complex) if (keep_cp and gust) else None
         Hf = modes.h_f
         Hc = modes.h_c
+        Hp = Hc + lat.p_dx[:, None] * modes.hx_c          # displacement at the jump-area centre
         for i, k in enumerate(kvals):
             z = np.exp(1j * k * self.dx_wake / b)
             Aeff = self.A + self._wake_sum(z)
@@ -683,8 +765,8 @@ class LinearUVLM:
                 W = np.hstack([W, wg[:, None]])
             G = np.linalg.solve(Aeff, W)                     # Gamma / U
             Fkj = 2.0 * (self.Ks @ G)                        # F / q, at 1/4 chord
-            Fu = 2.0 * (1j * k / b) * lat.ring_area[:, None] * G   # F / q, ring centre
-            Qall = Hf.T @ Fkj + Hc.T @ Fu
+            Fu = 2.0 * (1j * k / b) * lat.ring_area[:, None] * G   # F / q, jump-area centre
+            Qall = Hf.T @ Fkj + Hp.T @ Fu
             Q[i] = Qall[:, :nm]
             if gust:
                 Qg[i] = Qall[:, nm]
@@ -730,11 +812,12 @@ class LinearUVLM:
         F[iw + later, iw + src] = 1.0
         # structure  M a + C v + K q - Q_aero = 0
         Ar = self.lat.ring_area
+        Hp = Hc + self.lat.p_dx[:, None] * Hx           # displacement at the jump-area centre
         E[iq:iv, iq:iv] = K
         E[iq:iv, iv:ia] = C
         E[iq:iv, ia:] = M
-        E[iq:iv, ib:iw] = -(rho * U * Hf.T @ self.Ks + rho / dt * (Hc.T * Ar[None, :]))
-        F[iq:iv, ib:iw] = -(rho / dt) * (Hc.T * Ar[None, :])
+        E[iq:iv, ib:iw] = -(rho * U * Hf.T @ self.Ks + rho / dt * (Hp.T * Ar[None, :]))
+        F[iq:iv, ib:iw] = -(rho / dt) * (Hp.T * Ar[None, :])
         # Newmark
         I = np.eye(m)
         E[iv:ia, iq:iv] = I
@@ -749,15 +832,29 @@ class LinearUVLM:
         self._idx = (ib, iw, iq, iv, ia, m)
         return E, F, dt
 
-    def eigen(self, U, rho, M, K, C=None, modes=None, guess=None, nev: int = 4):
+    WAKE_STRUCT_RATIO = 0.1      # without a previous speed: a root with a smaller structural share than this (of the largest) is a wake root
+    TRACK_STRUCT_RATIO = 0.1     # with one: smaller than this (of the same branch at the previous speed)
+
+    def eigen(self, U, rho, M, K, C=None, modes=None, guess=None, nev: int = 4, prev=None, return_state: bool = False):
         """Structural eigenvalues ``lambda = ln(z) / dt`` of the coupled discrete-time system.
 
         Sparse shift-invert around ``z0 = exp(lambda_guess dt)`` for each
         structural root (``guess`` defaults to the in-vacuo frequencies
         ``i omega_j``; pass the previous speed's roots to track branches).
         Returns ``lam (m,)`` ordered like ``guess``.
+
+        The roots found around all shifts are assigned to the branches together (optimal assignment), by the
+        distance to the guess and, when ``prev`` (the state returned by ``return_state=True`` at the previous
+        speed: modal vectors and structural shares of the branches) is given, by the continuity of the modal
+        eigenvector (MAC with the previous one) and of the structural share.  Those two replace the fixed
+        structural-share limit of the first speed: the share of a structural root differs between branches by a
+        factor of 10 (modal coordinates of different units: bending 0.096 of torsion on the Goland wing), so a
+        limit relative to the strongest root rejected the true bending root of validation 119 and the torsion root
+        took its place (branches swapped), while no limit lets in spurious roots.  ``return_state=True`` returns
+        ``(lam, state)``.
         """
         import scipy.sparse as sp
+        from scipy.optimize import linear_sum_assignment
         from scipy.sparse.linalg import LinearOperator, eigs, splu
         E, F, dt = self.state_space(U, rho, M, K, C, modes)
         ib, iw, iq, iv, ia, m = self._idx
@@ -765,26 +862,36 @@ class LinearUVLM:
             from scipy.linalg import eigh
             w2 = eigh(np.atleast_2d(K), np.atleast_2d(M), eigvals_only=True)
             guess = 1j * np.sqrt(np.maximum(w2, 1e-12))
+        guess = np.asarray(guess, complex)
         Es, Fs = sp.csc_matrix(E), sp.csc_matrix(F)
         n = E.shape[0]
-        out = np.zeros(len(guess), complex)
-        for j, lg in enumerate(guess):
+        lams, structs, qvecs, smax = [], [], [], []
+        for lg in guess:
             z0 = np.exp(lg * dt)
             lu = splu((Fs - z0 * Es).tocsc())
             op = LinearOperator((n, n), matvec=lambda x, lu=lu: lu.solve(Es @ x), dtype=complex)
             mu, vec = eigs(op, k=min(nev, n - 2), which="LM", tol=1e-10)
-            z = z0 + 1.0 / mu
-            lam = np.log(z) / dt
-            struct = np.linalg.norm(vec[iq:iv], axis=0) * np.abs(lam)
-            # nearest root to the prediction; wake-dominated roots are rejected
-            score = np.abs(lam - lg) / max(abs(lg), 1e-9)
-            score[struct < 0.1 * np.max(struct)] += 10.0
-            score[lam.imag <= 0] += 10.0
-            for i in np.argsort(score):                  # skip roots taken by another branch
-                if not np.any(np.abs(out[:j] - lam[i]) < 1e-6 * abs(lam[i])):
-                    out[j] = lam[i]
-                    break
-        return out
+            lam = np.log(z0 + 1.0 / mu) / dt
+            st = np.linalg.norm(vec[iq:iv], axis=0) * np.abs(lam)
+            for i in range(lam.size):                    # the same root is found from several shifts: keep one
+                if not any(abs(lam[i] - x) < 1e-6 * abs(x) for x in lams):
+                    lams.append(lam[i]); structs.append(st[i]); qvecs.append(vec[iq:iv, i]); smax.append(st.max())
+        L, S_, Q, Sm = np.array(lams), np.array(structs), np.array(qvecs), np.array(smax)
+        cost = np.abs(L[:, None] - guess[None, :]) / np.maximum(np.abs(guess), 1e-9)[None, :]
+        cost[L.imag <= 0] += 10.0
+        if prev is None:
+            cost[S_ < self.WAKE_STRUCT_RATIO * Sm] += 10.0     # wake-dominated roots
+        else:
+            pq, ps = prev
+            num = np.abs(Q.conj() @ pq) ** 2             # (candidate, branch)
+            mac = num / (np.sum(np.abs(Q) ** 2, axis=1)[:, None] * np.sum(np.abs(pq) ** 2, axis=0)[None, :])
+            cost += 2.0 * (1.0 - mac)
+            cost[S_[:, None] < self.TRACK_STRUCT_RATIO * ps[None, :]] += 10.0
+        out = guess.copy()
+        sel_q, sel_s = np.zeros((m, guess.size), complex), np.zeros(guess.size)
+        for i, j in zip(*linear_sum_assignment(cost)):
+            out[j], sel_q[:, j], sel_s[j] = L[i], Q[i], S_[i]
+        return (out, (sel_q, sel_s)) if return_state else out
 
     def simulate(self, U, rho, M, K, C=None, t_end=1.0, q0=None, qd0=None, gust: Callable | None = None,
                  modes=None, x_gust0=None):
@@ -833,37 +940,39 @@ def uvlm_gaf_table(mesh: AeroMesh, modes, bref: float, kvals, gust: bool = True,
     return LinearUVLM(mesh, modes, bref, wake_chords).gaf_table(kvals, gust=gust, keep_cp=keep_cp)
 
 
-def flutter_eigen_sweep(lin: LinearUVLM, rho, M, K, velocities, C=None, modes=None):
+def flutter_eigen_sweep(lin: LinearUVLM, rho, M, K, velocities, C=None, modes=None, on_speed=None):
     """Discrete-time eigenvalue sweep with branch tracking. Returns (V, lam (nV, m)).
 
     Each speed is predicted by linear extrapolation of the two previous
     roots; when a root lands far from its prediction (a likely branch swap
     between close frequencies) the speed step is bisected, down to 1/16 of
     the requested spacing, and the intermediate roots are used only for
-    tracking.
+    tracking.  ``on_speed(done, total)`` (optional) is called after each requested speed.
     """
     V = np.asarray(velocities, float)
     tol, max_depth = 0.08, 3
 
-    def solve(v, guess):
-        return lin.eigen(v, rho, M, K, C, modes, guess=guess)
+    def solve(v, guess, state=None):
+        return lin.eigen(v, rho, M, K, C, modes, guess=guess, prev=state, return_state=True)
 
-    def advance(v0, l0, slope, v1, depth=0):
+    def advance(v0, l0, s0, slope, v1, depth=0):
         pred = None if l0 is None else l0 + (0 if slope is None else slope * (v1 - v0))
-        g = solve(v1, pred)
+        g, st = solve(v1, pred, s0)
         if pred is not None and depth < max_depth and np.any(np.abs(g - pred) > tol * np.abs(pred)):
             vm = 0.5 * (v0 + v1)
-            gm = advance(v0, l0, slope, vm, depth + 1)
-            return advance(vm, gm, (gm - l0) / (vm - v0), v1, depth + 1)
-        return g
+            gm, sm = advance(v0, l0, s0, slope, vm, depth + 1)
+            return advance(vm, gm, sm, (gm - l0) / (vm - v0), v1, depth + 1)
+        return g, st
 
-    lam, prev, slope, vprev = [], None, None, None
+    lam, prev, state, slope, vprev = [], None, None, None, None
     for v in V:
-        g = solve(v, None) if prev is None else advance(vprev, prev, slope, v)
+        g, st = solve(v, None) if prev is None else advance(vprev, prev, state, slope, v)
         if prev is not None:
             slope = (g - prev) / (v - vprev)
         lam.append(g)
-        prev, vprev = g, v
+        prev, state, vprev = g, st, v
+        if on_speed is not None:
+            on_speed(len(lam), V.size)
     return V, np.array(lam)
 
 

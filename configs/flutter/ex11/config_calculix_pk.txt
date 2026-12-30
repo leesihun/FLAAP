@@ -6,8 +6,7 @@ mode            pk
 title           CalculiX plate (mm-t-s) - PK flutter
 structure       calculix
 structure_file  ../../../examples/calculix/plate_mm_short.frd
-length_scale    0.001          # mm -> m
-mass_scale      1000           # tonne -> kg
+units           mm_tonne_s     # mm, tonne, s  (= length_scale 0.001, mass_scale 1000)
 nmodes          4
 surface1        plate, 0, 0, 0, 0.5, 0, 1.0, 0, 0.5, 6, 12
 symmetry        symmetric

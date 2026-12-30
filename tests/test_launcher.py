@@ -41,9 +41,10 @@ def test_duplicate_and_bom():
 
 def test_unknown_key_suggestion():
     _, _, rep = _check("model flutter\nmode pk\nvelocites 60, 260, 101\n")
-    d = [d for d in rep.diagnostics if d.code == "CFG-KEY-001"]
-    assert d and d[0].severity is Severity.WARNING
-    assert rep.has_errors(strict=True) and not rep.has_errors(strict=False)
+    # a misspelt key that has a close match is an error: it would silently keep its default (CFG-KEY-004)
+    d = [d for d in rep.diagnostics if d.code == "CFG-KEY-004"]
+    assert d and d[0].severity is Severity.ERROR
+    assert rep.has_errors(strict=False)
     assert "velocities" in (d[0].hint or "") + d[0].message
 
 

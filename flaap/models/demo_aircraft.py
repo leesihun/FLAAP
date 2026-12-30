@@ -1,4 +1,4 @@
-"""Simple flexible "aircraft" for trim / manoeuvre / gust demonstrations.
+"""Simple flexible "aircraft" for trim / maneuver / gust demonstrations.
 
 Half model (symmetric): the Goland wing (elastic beam, clamped to the
 fuselage) + a rigid horizontal tail with elevator + a lumped fuselage

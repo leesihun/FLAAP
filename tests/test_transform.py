@@ -104,7 +104,7 @@ def test_transform_rules_in_preflight():
 
 
 def test_half_model_symmetry_warning():
-    pc = parse_text("model aero\nmode gaf\nsurface1 wing, 0,-3,0, 1, 0,0,0, 1, 4, 6\nsymmetry symmetric\n")
+    pc = parse_text("model aero\nmode steady\nsurface1 wing, 0,-3,0, 1, 0,0,0, 1, 4, 6\nsymmetry symmetric\n")
     _, rep = resolve(pc)
     assert any(d.code == "CFG-SYM-001" for d in rep.diagnostics)
 
@@ -126,3 +126,17 @@ def test_half_model_image_equals_full_model(sym, wash, moment):
         return np.sum(cp * wt)
     for k in (0.0, 0.4, 1.5):
         assert 2 * load(half, k) == pytest.approx(load(full, k), rel=3e-2)
+
+
+def test_transform_from_matrix():
+    """A rotation matrix back to axis rotations: a single axis when it is one, ZYX otherwise; improper refused."""
+    from flaap.structures.transform import transform_from_matrix
+    T = transform_from_matrix(np.diag([-1.0, 1.0, -1.0]), (0.5, 0.0, 0.0))
+    assert len(T.rotations) == 1 and T.rotations[0][0] == "y" and abs(T.rotations[0][1]) == pytest.approx(180.0)
+    assert np.allclose(T.matrix, np.diag([-1.0, 1.0, -1.0]))
+    Q = rotation_matrix("z", 30) @ rotation_matrix("y", -20) @ rotation_matrix("x", 75)
+    T = transform_from_matrix(Q)
+    assert np.allclose(T.matrix, Q)
+    assert transform_from_matrix(np.eye(3)).identity
+    with pytest.raises(ValueError):
+        transform_from_matrix(np.diag([1.0, 1.0, -1.0]))          # a mirror is not a rotation

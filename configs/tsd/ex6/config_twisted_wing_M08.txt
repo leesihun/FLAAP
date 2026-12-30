@@ -1,0 +1,19 @@
+% FLAAP config - TSD lifting mean flow of a tapered, swept wing with washout and cambered sections at M 0.8
+% The jig shape enters the TSD wing boundary condition as the local slope alpha + incidence + twist(eta) -
+% dz_c/dx (the grid stays flat; small-disturbance theory).  incidence1 is equivalent to alpha (identical
+% CL in tests/test_geometry_details.py); twist and camber vary per strip and per chord point.  The thickness
+% (tsd_thickness) is one section for the whole span.  Run of this file (~95 s): CL = 0.2777, 12 Newton
+% iterations, root upper shock at x/c = 0.60.
+model          tsd
+mode           steady
+title          Tapered swept wing with washout and NACA 2412 mean line - TSD M 0.8
+symmetry       symmetric
+%              name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1       wing, 0.0, 0.0, 0.0, 1.20, 0.80, 4.00, 0.0, 0.60, 8, 10
+incidence1     wing, 1.0
+twist1         wing, 0.0, -3.0
+airfoil1       wing, naca2412, naca0012
+mach           0.8
+tsd_thickness  naca0010
+alpha          1.0
+output_dir     ../../../output/tsd_twisted_wing_M08

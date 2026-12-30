@@ -152,7 +152,7 @@ def theodorsen_flap_gaf(b: float, a: float, c: float, kvals, span: float = 1.0,
         if gust:
             # an upward gust acts like a downward plunge velocity: f += w_g
             Qg[i] = span * (T @ (4 * np.pi * b * S[i] * np.exp(-1j * kk) * R))
-    return GAFTable(k, Q, Qg, 0.0, b, list(names))
+    return GAFTable(k, Q, Qg, 0.0, b, list(names), sectional=True)
 
 
 # ----------------------------------------------------------------------

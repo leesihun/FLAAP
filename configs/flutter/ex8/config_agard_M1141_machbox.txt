@@ -6,6 +6,7 @@ model        flutter
 mode         pk
 title        AGARD 445.6 - M 1.141 - Mach box PK
 structure    agard445
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
 experimental_frequencies  true
 nmodes       4
 mach         1.141

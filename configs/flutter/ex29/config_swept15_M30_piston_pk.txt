@@ -1,0 +1,25 @@
+% FLAAP config - 15-deg sweptback untapered plate wing (NACA RM L55E11, Tuovila & McCarty 1955), M = 3.0, piston theory + PK
+% the model of MSC Nastran HA145G; validation case validation/swept15_plate (README there)
+% structure: modes.txt written by validation/swept15_plate/swept15_flutter.py (magnesium plate, FE frequencies
+% 40.6 / 239.9 / 273.5 / 684.7 Hz; measured 37 / 218 / 270 Hz, RM Table I row A)
+% piston_order 2 = Van Dyke 2nd order (4/beta, damping x (M^2-2)/(M^2-1)); no thickness term
+% test (RM Table I row A): M 3.0, rho 0.00093 slug/ft^3, V_f 2030 ft/s (618.7 m/s), f_f 146 Hz
+% this config (FE frequencies): V_f 2300 ft/s (701.0 m/s, +13.3 %), f_f 155.7 Hz (+6.7 %)
+% (the validation script with the measured frequencies: 2056 ft/s, +1.3 %; zona7 gives 1887 ft/s, -7 %)
+model        flutter
+mode         pk
+title        15-deg swept plate RM L55E11 - M 3.0 - piston theory PK
+structure       modal_txt
+structure_file  ../../../validation/swept15_plate/input/swept15_mg_modes.txt
+nmodes       4
+symmetry     symmetric    # half model: mirror image about y = 0 (wall-mounted model assumed)
+mach         3.0
+aero_method  piston
+piston_order 2
+spline       ips
+surface1     wing, 0.0, 0.0, 0.0, 0.052592, 0.037603, 0.140337, 0.0, 0.052592, 16, 32
+bref         0.026296
+k_list       0, 0.01, 0.02, 0.04, 0.06, 0.08, 0.12, 0.16, 0.24, 0.32, 0.48, 0.64
+density      0.479302
+velocities   300, 1200, 301
+output_dir   ../../../output/flutter_swept15_M30_piston

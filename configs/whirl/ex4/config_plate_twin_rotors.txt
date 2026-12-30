@@ -1,0 +1,46 @@
+% FLAAP config - whirl flutter of twin counter-rotating propellers on a full-span flexible plate wing
+% Aluminium plate wing (span 2 m, chord 0.4 m, 4 mm) clamped along the centre line y = 0.  Two 3-bladed
+% propellers (R 0.15 m) on nacelles at y = -0.6 / +0.6 m turn in opposite senses (rpm -6000 / +6000 about the
+% thrust axis -x: mirror images), hubs 0.25 m ahead of the pivots at the leading edge.  Rotor mass and nacelles
+% are not in the plate model; each nacelle hangs on pitch / yaw mounts.  The full-span model carries both rotors
+% exactly (no mirror assumption).  Speed sweep at 6000 rpm, then a rotor speed sweep at V = 22 m/s.
+% Illustrative case: no experimental or independent-code reference.
+model                  whirl
+mode                   airframe
+title                  Plate wing + twin counter-rotating propellers - whirl flutter
+structure              plate
+symmetry               none             # full span: both rotors in the model
+clamp                  y, 0.0           # wing clamped along the centre line
+plate_root_le          0.0, -1.0, 0.0
+plate_root_chord       0.40
+plate_tip_le           0.0, 1.0, 0.0
+plate_tip_chord        0.40
+plate_nchord           6
+plate_nspan            20
+thickness              0.004
+material               aluminum
+nmodes                 8
+damping                0.01
+mach                   0.0
+nchord                 6
+nspan                  20
+kmax                   3.0
+nk                     20
+density                1.225
+velocities             10, 60, 51       # start, stop, count [m/s]
+whirl_coupling         full
+rpm_range              2000, 9000, 29   # |rpm| sweep at `velocity`
+velocity               22.0
+% rotor data shared by both rotors (fields not on the rotorN lines)
+rotor_blades           3
+rotor_radius           0.15
+rotor_chord            0.025
+rotor_root_cutout      0.2
+rotor_twist_deg        -20.0
+rotor_polar_inertia    0.002
+rotor_thrust           0.0              # windmilling
+rotor_inflow           momentum
+% left rotor: rpm < 0 (opposite sense about -x) = mirror image of the right rotor
+rotor1                 name=left at=0.0,-0.6,0 hub=-0.25,0,0 rpm=-6000 in_model=false mass=0.5 mount=25,25 mount_inertia=0.003,0.003,0.0005 nacelle_mass=0.4 nacelle_cg=-0.1,0,0
+rotor2                 name=right at=0.0,0.6,0 hub=-0.25,0,0 rpm=6000 in_model=false mass=0.5 mount=25,25 mount_inertia=0.003,0.003,0.0005 nacelle_mass=0.4 nacelle_cg=-0.1,0,0
+output_dir             ../../../output/whirl_plate_twin

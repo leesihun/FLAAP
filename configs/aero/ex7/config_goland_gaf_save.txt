@@ -1,0 +1,21 @@
+% FLAAP config - compute the DLM generalized aerodynamic forces once and save them for reuse
+% gaf_save writes Q(k) and the gust column with their metadata (Mach, bref, k list, symmetry, mode names,
+% hashes of the aero mesh and of the mode shapes on the boxes, structural frequencies) to a text file
+% (".npz" for binary).  A later run reads it with gaf_file and skips the aerodynamic solve after checking
+% that it matches the case (see configs/flutter/ex30).  export op4 also writes the same tables as Nastran
+% OUTPUT4 QHH001 ... / QHG001 ... matrices (export/matrices.op4, read back by qhh_file: configs/flutter/ex32).
+% The k list and mesh are those of configs/flutter/ex1, so a reuse there reproduces its flutter point.
+model        flutter
+mode         gaf
+title        Goland wing - DLM GAF table saved for reuse
+structure    goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
+nmodes       4
+mach         0.0
+nchord       6
+nspan        12
+kmax         2.0
+nk           20
+gaf_save     auto         # = <output_dir>/gaf_tables.txt
+export       op4
+output_dir   ../../../output/aero_goland_gaf_save

@@ -1,0 +1,20 @@
+% FLAAP config - Goland wing flutter, DLM + g method (sea level)
+% g method (damping perturbation, Chen 2000): same flutter point as PK (ex1), damping correct to first
+% order in g off the boundary, and the aerodynamic lag root that becomes the static divergence
+% (K = q Q(0): 298 m/s) appears as an extra branch
+% reference: 3-D lifting-surface flutter speed 145-178 m/s (strip theory 137 m/s)
+model        flutter
+mode         g
+title        Goland wing - g-method flutter
+structure    goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
+nmodes       4
+damping      0.0
+mach         0.0
+nchord       6
+nspan        12
+kmax         2.0
+nk           20
+density      1.225
+velocities   60, 320, 131      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_goland_g

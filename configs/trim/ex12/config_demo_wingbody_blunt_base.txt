@@ -1,0 +1,18 @@
+% FLAAP config - stability derivatives of the demo aircraft with a fuselage that ends in a blunt base (nozzle)
+% body_wake tube: the flow separates at the base edge and leaves it as a tube, so the nose keeps its lift.
+% With body_wake none the flow closes behind the base: less body lift, a larger nose-up body moment.
+model        trim
+mode         derivatives
+title        Demo aircraft, blunt fuselage base with wake - stability derivatives
+structure    demo_aircraft
+nmodes       4
+aero_method  zona6
+body1        fuselage, -2.5, 0.0, 0.0, 10.0, 0.5    # name, x_nose, y, z, length, radius
+body_sections1 profile, 0, 0, 0.5, 0.22, 1.0, 0.35, 1.5, 0.44, 2.0, 0.485, 2.5, 0.5, 10.0, 0.5    # x, radius from the nose
+body_wake    tube
+body_n_axial 24
+body_n_circ  12
+velocity     100.0
+density      1.225
+mach         0.0
+output_dir   ../../../output/trim_demo_wingbody_blunt_base

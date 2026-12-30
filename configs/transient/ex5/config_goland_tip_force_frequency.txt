@@ -1,0 +1,22 @@
+% FLAAP config - frequency response to a harmonic nodal force (counterpart of MSC Nastran SOL 146 RLOAD1 + DAREA + FREQ,
+% ZAERO frequency response): unit-amplitude vertical force at the wing tip, in flight.
+% Amplitude and phase of the tip displacement, of the root shear / bending / torsion and of the modal coordinates
+% over 0.5 .. 30 Hz; the aerodynamics are the tabulated GAFs Q(k) at every frequency (no rational approximation).
+model             transient
+mode              frequency
+title             Goland wing - frequency response to a 1000 N harmonic tip force at 100 m/s
+structure         goland
+symmetry          symmetric       # half model: the same load acts on the mirror image
+nmodes            6
+damping           0.02
+mach              0.0
+kmax              2.0
+nk                20
+velocity          100.0
+altitude          0.0
+frequency_range   0.5, 30.0, 0.25
+% loadN: node = structural node id (21 = wing tip); amp [N]; phase [deg]; t0 = time delay [s]
+load1             node=21 dof=fz amp=1000 phase=0 name=tip_force
+response_nodes    21, 11
+station1          root, 0.0, 0.05, 0.0, 0.0, 1.0, 0.0
+output_dir        ../../../output/transient_goland_tip_force_frequency

@@ -1,0 +1,12 @@
+% FLAAP config - stability derivatives with the unsteady (dynamic) derivatives of plunge, pitch and the controls
+% dynamic_derivatives adds C_L and C_m per alpha_dot and q at the reduced frequency dynamic_k, from the oscillatory GAFs.
+model               trim
+mode                derivatives
+title               Demo aircraft - steady and dynamic stability derivatives
+structure           demo_aircraft
+dynamic_derivatives true
+dynamic_k           0.02
+velocity            60.0
+altitude            0.0
+mach                0.2
+output_dir          ../../../output/trim_demo_dynamic_derivatives

@@ -1,0 +1,24 @@
+$ FLAAP example configs/gust/ex12: plate wing in Dryden turbulence from a ZAERO GLOADS card
+AEROZ   0       YES     NO      KG      M       0.4     1.2     0.48    
+CAERO7  1000    WING            7       4                               
+        0.      0.      0.      0.4                                     
+        0.      1.2     0.      0.4     
+PANLST1 60      1000    1000    1017    
+SET1    50      110     111     112     120     121     122     130     
+        131     132     140     141     142     150     151     152     
+        160     161     162     
+SPLINE1 70                      60      50      
+CORD2R  9       0       0.26667 0.      0.      0.26667 0.      1.      
+        1.26667 0.      0.      
+PANLST2 61      1000    1011    1014    1017    
+AESURFZ FLAP    SYM     9       61              10      
+ACTU    10      2.+6    40000.  250.    
+MKAEROZ 80      0.      0                                               
+        0.      0.05    0.1     0.2     0.3     0.5     0.75    1.      
+        1.5     2.      2.5     3.      4.      5.      
+FLUTTER 200     SYM     201     4       0       0       
+FIXMDEN 201     80      1.225   KG      M       1.      0       0       
+        20.     
+CGUST   300     DRY     30.     0.05                            1.5     
+GLOADS  400             200                     300     
+ENDDATA

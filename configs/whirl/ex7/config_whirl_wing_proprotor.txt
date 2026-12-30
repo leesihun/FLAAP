@@ -1,0 +1,51 @@
+% FLAAP config - proprotor whirl flutter on the modes of a cantilever wing (tiltrotor in airplane mode)
+% 3-bladed gimballed, stiff in-plane proprotor (R 3.82 m, 458 rpm, windmilling) at the tip of a wing whose first
+% three modes (vertical bending q1, chordwise bending q2, torsion p) carry a rigid pylon.  Coupled model
+% (flaap.whirl_coupled): gimbal flap (two cyclic DOFs), blade lag at an equivalent hinge (two cyclic + collective
+% lag DOFs, rotating lag frequency 1.4 /rev), free-wheeling rotor speed and quasi-steady wing strip aerodynamics.
+% The wing-mode data are of the size of the Bell 25-ft rotor / wing of NASA TN D-7677 (validation case
+% validation/82_whirl_tiltrotor_wing_tnd7677, which documents every value and its source); this example rounds them
+% and is illustrative only.
+% Wing modes: the wing reference point (tip elastic axis) lies pivot_distance behind the hub on the shaft; per unit
+% modal coordinate it moves by translation [m] and rotates by rotation [rad] (x downstream, y right, z up).
+model                  whirl
+mode                   forward
+title                  Whirl flutter - gimballed proprotor on wing modes
+rotor_blades           3
+rotor_radius           3.82
+rotor_chord            0.356
+rotor_root_cutout      0.10
+rotor_lift_slope       5.7
+rotor_cd0              0.0065
+rotor_twist_table      0.1, 32, 0.3, 17, 0.5, 7, 0.75, 0, 1.0, -5   # pairs r/R, theta - theta_75 [deg]
+rotor_rpm              458.0        # sign = sense of rotation about the thrust axis
+rotor_polar_inertia    0.0          # hub only: the blades come from the blade data
+rotor_torque           0.0          # windmilling (zero shaft torque)
+rotor_inflow           momentum
+rotor_flap             gimballed
+rotor_blade_mass       60.0         # one blade [kg]
+rotor_blade_static_moment 65.5      # about the flap (gimbal) axis [kg m]
+rotor_blade_inertia    142.0        # about the flap axis [kg m^2]
+rotor_flap_spring      17400.0      # gimbal spring [N m/rad]
+rotor_delta3_deg       -15.0
+rotor_lag              hinged       # equivalent lag hinge of the elastic blade
+rotor_lag_offset       0.118        # e_zeta / R
+rotor_lag_static_moment 38.5        # [kg m] about the lag hinge
+rotor_lag_inertia      95.1         # [kg m^2] about the lag hinge
+rotor_lag_frequency    1.4          # rotating lag frequency [per rev] (stiff in-plane)
+rotor_lag_damping      0.0025
+rotor_speed_dof        free         # free-wheeling hub (windmilling rotor)
+support                wing_modes
+pivot_distance         1.31         # hub to the wing reference point [m]
+wing_mode1             name=wing_beamwise mass=860 stiffness=9.2e6 damping=9000 translation=0,0,5.09 rotation=1.74,0,0
+wing_mode2             name=wing_chordwise mass=860 stiffness=2.5e7 damping=27000 translation=5.09,0,0 rotation=0,0,-1.74
+wing_mode3             name=wing_torsion mass=3.0 stiffness=1.77e6 damping=955 rotation=0,1,0
+wing_pylon_mass        630.0        # pylon / nacelle without the rotor [kg]
+wing_pylon_cg          -0.19, 0, 0  # from the wing reference point [m]
+wing_pylon_inertia     0, 257, 231  # Ixx, Iyy, Izz about the reference point [kg m^2]
+wing_span              5.09         # semi-span to the reference point [m] (wing strip aerodynamics)
+wing_chord             1.58
+wing_lift_slope        4.8          # finite-span wing lift slope [1/rad]
+density                1.225
+velocities             15, 110, 20  # start, stop, count [m/s]
+output_dir             ../../../output/whirl_wing_proprotor

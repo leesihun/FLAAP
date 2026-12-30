@@ -1,0 +1,44 @@
+% FLAAP config - transonic wing on a fuselage: panel method for wing + body, TSD correction on the wing
+% A swept aluminium plate wing with a NACA 0006 fairing starts at the side of a fuselage (y = 0.15 m).
+% aero_method zona6 gives the linear flow of wing and body.  tsd_increment adds, on the wing, the difference between
+% the transonic (TSD) response with the wing thickness and that of the flat wing; tsd_interaction lets the changed
+% wing pressures and the body act on each other.  The TSD flow takes a flat wall at the wing root.
+% body_carry auto adds the panels that carry the wing lift through the fuselage.
+% Result (about 50 s): flutter at 273.2 m/s (Mach 0.90, a matched point), 12.4 Hz.
+% Without tsd_increment (linear flow): 307.5 m/s, 14.2 Hz.  Without tsd_interaction: 270.8 m/s, 12.3 Hz.
+% A finer TSD grid (28 x 14 x 22) gives 271.4 m/s, 0.7 % lower.  Without body_carry: 279.2 m/s.
+% This is an example: there is no measurement or other code to compare it with.
+model             flutter
+mode              pk
+title             Swept wing on a fuselage at Mach 0.9 - TSD correction on the wing
+structure         plate
+symmetry          symmetric    # half model: mirror image about y = 0
+plate_root_le     0.0, 0.15, 0.0
+plate_root_chord  0.50
+plate_tip_le      0.35, 1.15, 0.0
+plate_tip_chord   0.30
+plate_nchord      8
+plate_nspan       14
+thickness         0.008
+material          aluminum
+clamp             y, 0.15     # the root line at the fuselage side
+nmodes            4
+damping           0.0
+mach              0.9
+aero_method       zona6
+surface1          wing, 0.0, 0.15, 0.0, 0.50, 0.35, 1.15, 0.0, 0.30, 10, 12
+body1             fuselage, -0.8, 0.0, 0.0, 2.2, 0.15, ogive   # name, x_nose, y, z, length, radius, shape
+body_grids1       none        # the fuselage is at rest
+body_n_axial      24
+body_n_circ       12
+body_carry        auto
+tsd_increment     wing
+tsd_interaction   true
+tsd_thickness     naca0006
+tsd_nx            20
+tsd_ny            10
+tsd_nz            16
+k_list            0.0001, 0.03, 0.06, 0.1, 0.2, 0.35, 0.5, 0.8, 1.2, 1.6   # up to the k of mode 4 at the lowest speed
+altitude          9000         # the flutter speed lies at Mach 0.9 there
+velocities        150, 320, 69
+output_dir        ../../../output/flutter_wing_body_tsd

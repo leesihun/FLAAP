@@ -7,6 +7,7 @@ model          tsd
 mode           flutter
 title          AGARD 445.6 - M 0.954 - alpha 1 deg - TSD PK
 structure      agard445
+symmetry     symmetric    # half model: mirror image about y = 0 (the TSD default)
 experimental_frequencies  true
 nmodes         4
 mach           0.954

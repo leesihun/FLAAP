@@ -6,6 +6,7 @@ model             flutter
 mode              pk
 title             Swept plate M 2 - piston theory PK
 structure         plate
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
 plate_root_le     0.0, 0.0, 0.0
 plate_root_chord  0.50
 plate_tip_le      0.35, 1.00, 0.0

@@ -1,0 +1,31 @@
+% FLAAP config - wing with an underwing store: ZONA6-type wing-body PK flutter (store aerodynamics + store modes)
+% wing_store.bdf: aluminium plate wing 0.5 x 1.5 m, t 3 mm, clamped at y = 0 (FLAAP solves the bulk deck), with a
+% 2 kg store (CONM2 with roll / pitch / yaw inertia on grid 900, 0.12 m below the wing at 40 % chord, y = 0.9 m)
+% hung on an RBE2 "pylon" from wing grid 203.  body1 is the store body: an ogive of revolution 0.8 m long, radius
+% 0.05 m, attached rigidly to grid 203 (the RBE2 independent grid; grid 900 follows it rigidly and is not kept in
+% the modal model) - it moves with the 3 translations and 3 rotations of that grid in every mode (store pitch /
+% yaw / lateral motion), so its unsteady lift, side force and moments enter the GAFs.
+% The half model (symmetry symmetric) mirrors the store with the wing.
+% Compare: config_wing_store_dlm.txt (same structure, store aerodynamics left out) and
+%          config_wing_clean_dlm.txt (wing without the store).
+model        flutter
+mode         pk
+title        Plate wing + underwing store - ZONA6-type PK flutter
+structure      nastran
+structure_file wing_store.bdf
+units          si
+nmodes       6
+damping      0.0
+symmetry     symmetric
+surface1     wing, 0.0, 0.0, 0.0, 0.5, 0.0, 1.5, 0.0, 0.5, 10, 20
+bref         0.25
+mach         0.0
+aero_method  zona6
+body1        store, -0.2, 0.9, -0.12, 0.8, 0.05, ogive, 203   # name, x_nose, y, z, length, radius, shape, attach grid
+body_n_axial 20
+body_n_circ  10
+kmax         2.0
+nk           12
+density      1.225
+velocities   5, 80, 151      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_wing_store_zona6

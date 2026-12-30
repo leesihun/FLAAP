@@ -1,0 +1,19 @@
+% FLAAP config - steady VLM of a swept, tapered wing with washout and cambered sections
+% twist_axis normal: the twist table is given in planes normal to the 25 % chord line (a rotation about the
+% swept axis), and FLAAP turns it into the streamwise twist theta_s = theta_n cos(Lambda_25).
+% airfoil1 root, tip: the NACA 4-digit mean lines are interpolated linearly in eta (camber slope at the
+% 3/4-chord points of the boxes).  The camber gives CL0 > 0 and a nose-down Cm0; the washout unloads the tip.
+model        aero
+mode         steady
+title        35 deg swept wing with washout and camber - steady VLM
+symmetry     symmetric
+%            name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1     wing, 0.0, 0.0, 0.0, 2.00, 3.50, 5.00, 0.0, 0.80, 10, 24
+twist1       wing, 0:0, 0.4:-1, 1:-4  # eta:deg pairs (piecewise linear), measured normal to the 25 % chord line
+twist_axis1  wing, normal, 0.25
+airfoil1     wing, naca2412, naca0012 # root mean line, tip mean line
+mach         0.5
+alpha        2.0
+alphas       -4, 10, 8
+cd0          0.008
+output_dir   ../../../output/aero_swept_washout_camber

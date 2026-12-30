@@ -1,0 +1,25 @@
+% FLAAP config - the wing with a tip tank from a ZAERO input deck (CAERO7 + BODY7)
+% wing_tiptank_zaero.inp holds the aero model of configs/flutter/ex36/config_wing_tiptank_aero_deck.txt as ZAERO cards:
+% AEROZ, CAERO7, BODY7 / SEGMESH, PANLST1 / PANLST3, SPLINE1 and ATTACH. aero_deck reads it as it is; the structure
+% comes from the Nastran bulk deck, as in ZAERO. Flight conditions and method are those of this file.
+% The flutter point must come out close to that of the Nastran cards. The deck is a half model (XZSYM YES), so symmetry
+% chooses the motion here.
+model        flutter
+mode         pk
+title        Plate wing + tip tank from a ZAERO deck - PK flutter
+structure      nastran
+structure_file ../ex36/wing_tiptank.bdf
+units          si
+aero_deck      wing_tiptank_zaero.inp
+symmetry       symmetric
+nmodes       6
+damping      0.0
+mach         0.0
+aero_method  zona6
+body_n_axial 24
+body_n_circ  12
+kmax         2.0
+nk           12
+density      1.225
+velocities   5, 80, 151      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_wing_tiptank_zaero_deck

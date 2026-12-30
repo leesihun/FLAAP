@@ -1,0 +1,26 @@
+% FLAAP config - wing with a tip tank of oval section, turned about its axis, at Mach 1.5
+% The section file gives the contour of the tank point by point.  The force on the tank follows the apparent mass of
+% that contour, so the turned oval also gets a side force when the wing tip moves up and down.
+% Result: flutter at 341 m/s; 330 m/s with a round tank of the same section area (radius 0.0566 m, no
+% body_sections1 line).
+% An example of the feature, not a validation case: there is no measurement of this wing.
+model        flutter
+mode         pk
+title        Plate wing + oval tip tank, Mach 1.5 - PK flutter
+structure      nastran
+structure_file ../ex36/wing_tiptank.bdf
+units          si
+nmodes       6
+damping      0.0
+symmetry     symmetric
+surface1     wing, 0.0, 0.0, 0.0, 0.5, 0.0, 1.5, 0.0, 0.5, 10, 20
+bref         0.25
+mach         1.5
+altitude     30000
+aero_method  zona7
+body1        tiptank, -0.2, 1.5, 0.0, 0.9, 0.08, ellipsoid, nearest   # name, x_nose, y, z, length, radius, shape, attach
+body_sections1 oval_tank_section.txt                                  # contour of the tank at 17 stations
+kmax         2.0
+nk           12
+velocities   20, 900, 177      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_wing_oval_tank_mach15

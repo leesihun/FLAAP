@@ -1,0 +1,13 @@
+% FLAAP config - natural frequencies and modes straight from a Nastran bulk deck, without a Nastran run.
+% FLAAP builds the shell finite elements of the deck, solves for the modes and writes the grid point forces of every
+% elastic mode (elements, constraints, inertia) in the units of the deck: at a free grid they add up to zero.
+% Check: cantilever, EI = 7875 and 21875 N m^2, 4.05 kg/m, 2 m: beam theory gives 6.169 and 10.281 Hz for modes 1 and 2.
+model               modal
+mode                analysis
+title               Nastran bulk deck - modes and grid point forces
+structure           nastran
+structure_file      ../ex18/spar_static.bdf
+units               si
+nmodes              6
+grid_force_balance  true
+output_dir          ../../../output/modal_nastran_deck

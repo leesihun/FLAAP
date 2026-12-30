@@ -1,0 +1,33 @@
+% FLAAP config - general ASE: two flaps, two sensors, a control law of named elements, gain-scheduled with speed
+% Goland wing with an inboard and an outboard flap.  Sensors: the root bending moment (strain gauge, mode
+% displacement) and a pitch-rate gyro near the tip (rotation rate about +y = nose-up, through the spline).
+% The law filters the strain gauge (2nd-order low pass), washes out the gyro and mixes both into the two flap
+% commands with a 2 x 2 gain that is scheduled with the true airspeed.  Mode mimo_margins breaks both command
+% loops at once: sigma_min(I + L), sigma_min(I + L^-1) and the guaranteed simultaneous gain / phase margins.
+model               ase
+mode                mimo_margins
+title               Goland two-flap MIMO law - multivariable margins
+structure           goland
+symmetry            symmetric
+nmodes              4
+damping             0.02
+nchord              8
+nspan               12
+kmax                2.0
+nk                  17
+density             1.225
+control1            flap_in, goland, 0.75, 0.2, 0.5
+control2            flap_out, goland, 0.75, 0.5, 0.8333
+control_mass        1.0, 1.0      # [kg] per flap (uniform over its boxes)
+station1            root, 0.0, 0.01, 0.0, 0.0, 1.0, 0.0
+actuator1           flap_in, 2, 20.0, 0.7
+actuator2           flap_out, 2, 20.0, 0.7
+sensor1             root_bending, load, station=root, comp=mx, method=mdm
+sensor2             tip_q, rot_rate, at=0.6035, 5.79, 0.0, axis=0, 1, 0     # [rad/s] nose-up pitch rate
+element1            rb_f, lowpass, f=15, order=2, in=root_bending, out=rb_f
+element2            q_wo, washout, f=0.5, in=tip_q, out=q_wo
+element3            mix, gain, k=-1.0e-6, 0.0, -2.0e-6, 0.02, in=rb_f, q_wo, out=flap_in_cmd, flap_out_cmd
+schedule1           mix, v, 50, 0.5, 150, 1.0, 250, 1.2
+loop_cut            flap_in_cmd, flap_out_cmd
+velocity            120
+output_dir          ../../../output/ase_goland_mimo_margins

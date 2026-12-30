@@ -3,6 +3,7 @@ model          tsd
 mode           steady
 title          AGARD 445.6 - TSD steady M 0.954
 structure      agard445
+symmetry     symmetric    # half model: mirror image about y = 0 (the TSD default)
 mach           0.954
 tsd_thickness  naca65a004
 output_dir     ../../../output/tsd_agard_steady

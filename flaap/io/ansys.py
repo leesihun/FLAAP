@@ -99,6 +99,8 @@ import warnings
 import numpy as np
 
 from ..structures.modal import ModalModel
+from ..notices import FlaapWarning
+from .modal_import import BadRowError, missing_rows
 
 __all__ = ["read_frequencies", "read_nlist", "read_cdb_nodes", "read_cdb_elements",
            "read_prnsol", "read_mapdl_modal", "read_workbench_modal", "read_rst_modal",
@@ -132,6 +134,22 @@ def _data_row(line: str):
     if not m:
         return None
     return int(m.group(1)), _floats(m.group(2))
+
+
+def _broken_row(line: str, ncol: int) -> bool:
+    """A row of a listing (node number and ``ncol`` values) with a value missing or one that is not a number; page
+    headers, which also may start with a number, are not one."""
+    t = re.sub(r"(?<=[\d.])-(?=\d*\.)", " -", line).split()
+    if len(t) < 2 or len(t) > ncol + 1 or not t[0].isdigit():
+        return False
+    good = 0
+    for x in t[1:]:
+        try:
+            _num(x)
+        except ValueError:
+            continue
+        good += "." in x
+    return good >= max(1, len(t) - 2)
 
 
 def _read_text(path: str) -> str:
@@ -325,6 +343,8 @@ def read_nlist(path: str) -> dict[int, np.ndarray]:
             nodes[r[0]] = np.array(r[1][:3], float)
         elif r is not None and len(r[1]) in (1, 2):
             nodes[r[0]] = np.array(list(r[1]) + [0.0] * (3 - len(r[1])), float)
+        elif r is None and _broken_row(ln, 6):
+            raise BadRowError(f"{path}: the row '{ln.strip()[:70]}' of the node listing has text where a number belongs")
     if not nodes:
         raise ValueError(f"{path}: no NLIST node table found")
     return nodes
@@ -465,13 +485,16 @@ def read_prnsol(path: str) -> dict[int, dict]:
             continue
         r = _data_row(ln)
         if r is None or len(r[1]) != len(cols):
+            if _broken_row(ln, len(cols)):
+                raise BadRowError(f"{path}: the row '{ln.strip()[:70]}' of the nodal listing needs a node number and "
+                                 f"{len(cols)} numbers ({' '.join(cols)})")
             continue
         if sub is None:
             nanon += 1
             sub = nanon
         key = (ls, sub)
         if key not in blocks:
-            blocks[key] = {"vals": {}, "has_u": False, "has_rot": False, "freq": freq}
+            blocks[key] = {"vals": {}, "has_u": False, "has_rot": False, "freq": freq, "u": set(), "rot": set()}
             order.append(key)
         b = blocks[key]
         if freq is not None:
@@ -482,6 +505,7 @@ def read_prnsol(path: str) -> dict[int, dict]:
             if c is not None:
                 v[c] = val
                 b["has_u" if c < 3 else "has_rot"] = True
+                b["u" if c < 3 else "rot"].add(r[0])
     if not blocks:
         raise ValueError(f"{path}: no PRNSOL nodal DOF listing found")
     table = {(r[2], r[3]): r[0] for r in _setlist(lines)}
@@ -498,9 +522,9 @@ def read_prnsol(path: str) -> dict[int, dict]:
         a = np.array([b["vals"][i] for i in ids])
         d = {"ids": ids, "load_step": k[0], "substep": k[1]}
         if b["has_u"]:
-            d["U"] = a[:, :3]
+            d["U"], d["U_ids"] = a[:, :3], np.array(sorted(b["u"]))
         if b["has_rot"]:
-            d["ROT"] = a[:, 3:]
+            d["ROT"], d["ROT_ids"] = a[:, 3:], np.array(sorted(b["rot"]))
         if b["freq"] is not None:
             d["freq"] = b["freq"]
         out[keymap[k]] = d
@@ -534,6 +558,8 @@ def _node_source(nodes, paths) -> dict[int, np.ndarray]:
     for p in paths:
         try:
             return read_nlist(p)
+        except BadRowError:
+            raise
         except ValueError:
             pass
     raise ValueError("no node coordinates: pass nodes= (CDB, NLIST file or dict) "
@@ -559,10 +585,14 @@ def read_mapdl_modal(listing, nodes=None, nmodes: int | None = None, gen_mass=1.
     """
     paths = _paths(listing)
     sets: dict[int, dict] = {}
+    listed: dict[int, dict] = {}                 # mode -> {"U" / "ROT": nodes with a row}
     freqs = None if frequencies is None else np.asarray(frequencies, float)
     for p in paths:
         try:
             for k, d in read_prnsol(p).items():
+                for f in ("U", "ROT"):
+                    if f in d:
+                        listed.setdefault(k, {}).setdefault(f, set()).update(d.get(f + "_ids", d["ids"]).tolist())
                 if k in sets:
                     old = sets[k]
                     for f in ("U", "ROT"):
@@ -573,6 +603,8 @@ def read_mapdl_modal(listing, nodes=None, nmodes: int | None = None, gen_mass=1.
                                                for g in old["ids"]])
                 else:
                     sets[k] = d
+        except BadRowError:
+            raise
         except ValueError:
             pass
         if freqs is None:
@@ -582,6 +614,10 @@ def read_mapdl_modal(listing, nodes=None, nmodes: int | None = None, gen_mass=1.
                 pass
     if not sets:
         raise ValueError("no PRNSOL mode shapes found in " + ", ".join(paths))
+    for f, what in (("U", "displacements"), ("ROT", "rotations")):
+        msg = missing_rows({k: listed[k][f] for k in listed if f in listed[k]}, f"{what} of node")
+        if msg:
+            warnings.warn(msg, FlaapWarning, stacklevel=2)
     coords = _node_source(nodes, paths)
 
     def fr(k):
@@ -648,6 +684,8 @@ def _read_wb_table(path: str):
         try:
             data.append([_num(v) for v in c[:len(hdr)]])
         except ValueError:
+            if c and c[0].strip().isdigit():
+                raise BadRowError(f"{path}: the row '{ln.strip()[:70]}' has text where a number belongs") from None
             break
     a = np.array(data, float)
     ids = a[:, 0].astype(int)
@@ -704,9 +742,9 @@ def read_workbench_modal(mode_files, freq_file: str | None = None, frequencies=N
             rows = np.array([pos.get(g, -1) for g in ids0])
             for name, v in defs.items():
                 if re.search(r"total", name, re.I):
-                    warnings.warn(f"{p}: 'Total Deformation' is unsigned - the mode shape "
+                    warnings.warn(f"{os.path.basename(os.fspath(p))}: 'Total Deformation' is unsigned - the mode shape "
                                   "sign (and nodal lines) are lost; export Directional "
-                                  "Deformation instead", stacklevel=2)
+                                  "Deformation instead", FlaapWarning, stacklevel=2)
                 ax = _axis_of(name)
                 if ax is None or re.search(r"total", name, re.I):
                     ax = "XYZ".index(str(ax_given).upper())

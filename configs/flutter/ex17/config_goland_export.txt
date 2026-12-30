@@ -1,0 +1,22 @@
+% FLAAP config - Goland wing flutter (DLM, PK + p-method) with every post-processing / matrix export
+% export writes <output_dir>/export/: VTK, Tecplot and universal files (aero boxes, mode shapes, dCp per k, flutter mode
+% animated over one cycle), Nastran OUTPUT4 ASCII (MHH, KHH, BHH, QHHnnn, QHGnnn) + index, MATLAB .mat and
+% numpy .npz (the same matrices + Roger RFA, modal data, V-g-f tables, p-method state space) and a
+% Nastran SOL 145 aero bulk fragment.  See docs/OUTPUT_FORMAT.md, section "export/".
+model        flutter
+mode         all
+methods      pk, p
+title        Goland wing - flutter with exports
+structure    goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
+nmodes       4
+damping      0.0
+mach         0.0
+nchord       6
+nspan        12
+kmax         2.0
+nk           20
+density      1.225
+velocities   60, 260, 101      # start, stop, count [m/s]
+export       vtk, tecplot, unv, op4, mat, npz, nastran_aero
+output_dir   ../../../output/flutter_goland_export

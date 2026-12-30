@@ -1,0 +1,32 @@
+% FLAAP config - bilinear aileron hinge of a swept plate wing: LCO bifurcation diagram (time marching)
+% The aileron hinge (20 Hz nominal) is softer inside |delta| < 1 deg (inner = 0.2 of the outer stiffness).
+% Sweeping the speed up and down shows the subcritical LCO below the linear flutter speed (about 52 m/s)
+% and the hysteresis near it.  One nonlinearN per element; several elements are allowed in modes time and
+% bifurcation (the amplitude of the first one is plotted).
+model             freeplay
+mode              bifurcation
+title             Plate wing - bilinear aileron hinge
+structure         plate
+symmetry          symmetric
+plate_root_le     0.0, 0.0, 0.0
+plate_root_chord  0.50
+plate_tip_le      0.35, 1.00, 0.0
+plate_tip_chord   0.30
+plate_nchord      8
+plate_nspan       14
+thickness         0.003
+material          aluminum
+nmodes            6
+damping           0.005
+mach              0.0
+surface1          wing, 0.0, 0.0, 0.0, 0.50, 0.35, 1.00, 0.0, 0.30, 10, 10
+control1          aileron, wing, 0.75, 0.55, 0.95
+hinge_dof         aileron
+hinge_frequency   20.0
+control_mass      0.15        # [kg]
+nonlinear1        bilinear control=aileron gap=1.0 inner=0.2
+density           1.225
+velocities        40, 60, 21
+t_end             4.0
+scan_velocities   5, 150, 117
+output_dir        ../../../output/freeplay_plate_aileron

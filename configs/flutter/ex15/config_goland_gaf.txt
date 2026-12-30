@@ -1,0 +1,13 @@
+% FLAAP config - DLM generalized aerodynamic forces and unsteady pressures (the aerodynamics of the flutter task)
+model        flutter
+mode         gaf
+title        Goland wing - DLM GAF table
+structure    goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
+nmodes       4
+mach         0.0
+nchord       6
+nspan        12
+kmax         2.0
+nk           16
+output_dir   ../../../output/aero_goland

@@ -1,0 +1,32 @@
+% FLAAP config - ASE with the user's own control matrices (gust load alleviation of configs/ase/ex7)
+% flap_qhc.op4 holds QHCS0101 ... QHCS0117 (S = symmetric, Mach number 1, reduced frequency 1 ... 17; ZAERO names):
+% the flap column of the computed aerodynamics times 0.8, a flap that is 20 % less effective than in potential flow.
+% The modes, the gust and the hinge moment stay computed.  k = omega bref / V, exp(+i w t), flap in radian.
+model               ase
+mode                gla
+title               Goland + flap - gust load alleviation with own control matrices (flap 20 % less effective)
+structure           goland
+symmetry            symmetric
+nmodes              4
+damping             0.02
+nchord              8
+nspan               12
+k_list              0.0, 0.01, 0.015, 0.02, 0.03, 0.04, 0.06, 0.08, 0.12, 0.17, 0.24, 0.34, 0.49, 0.7, 1.0, 1.4, 2.0
+gaf_replace_file    flap_qhc.op4
+gaf_replace_k       0.0, 0.01, 0.015, 0.02, 0.03, 0.04, 0.06, 0.08, 0.12, 0.17, 0.24, 0.34, 0.49, 0.7, 1.0, 1.4, 2.0
+density             1.225
+control1            flap, goland, 0.75, 0.5, 0.8333
+hinge_static_moment 0.6689        # [kg m] about the hinge, c.g. aft
+hinge_inertia       0.2548        # [kg m^2] about the hinge
+station1            root, 0.0, 0.01, 0.0, 0.0, 1.0, 0.0
+station2            mid, 0.0, 3.048, 0.0, 0.0, 1.0, 0.0
+actuator1           flap, 2, 20.0, 0.7
+sensor1             root_bending, load, station=root, comp=mx, method=mdm
+feedback_gains      -2.0e-6                                            # flap_cmd = K [root_bending]
+velocity            100
+velocities          40, 250, 106
+gust_amplitude      5.0
+gust_gradients      5, 30, 3
+t_end               1.0
+dt                  5.0e-4
+output_dir          ../../../output/ase_goland_gla_own_qhc

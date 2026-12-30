@@ -1,0 +1,22 @@
+% FLAAP config - level flight (1 g) of the forward-swept-wing airplane: the steady flight before the pull-up and the gust.
+% config_total_loads_pull_up.txt and config_total_loads_gust.txt name this file in initial_trim and run it themselves.
+model            trim
+mode             static
+title            Forward-swept-wing airplane - level flight
+nz               1.0
+trim_free        alpha, ELEV
+trim_fixed       pitch_rate, 0.0
+structure        nastran
+structure_file   ../../trim/ex22/fsw_half.bdf
+units            ft_slug_s
+aero_deck        ../../trim/ex22/fsw_half.bdf
+spc_set          2
+symmetry         symmetric
+rigid_modes      true
+rigid_body_axes  plunge, pitch
+mach             0.9
+density          1.225
+velocity         306.27801
+station1         root, 9.144, 0, 0, 0, 1, 0, caero1100     # right wing root: y = 0, the wing panels only
+loads_output     true
+output_dir       ../../../output/maneuver_total_loads_level_flight

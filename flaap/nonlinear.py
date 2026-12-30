@@ -62,6 +62,12 @@ Time marching (:meth:`NonlinearAeroelastic.simulate`)
   ``(x + sqrt(x^2 + eps^2)) / 2``.  This is the method for smooth
   springs (cubic).
 
+On a corner the segment is chosen by the sign of the hinge rate, and
+by the sign of the hinge acceleration when the rate is exactly zero (a
+start on the gap edge at rest).  All three methods stop when the hinge
+rotation exceeds ``diverge x scale`` (default ``1e6`` gaps) and return
+``status = 'diverged'`` with the record up to that time.
+
 LCO post-processing (:func:`lco_from_history`) uses the last part of
 the history.  It returns the amplitude (half peak-to-peak and
 first-harmonic), the mean, the frequency from mean-crossings and a
@@ -213,6 +219,7 @@ class PiecewiseLinear(HingeNonlinearity):
     """
 
     piecewise_linear = True
+    typical = None                     # size of the motion of a law without corners
 
     def __init__(self, breaks, slopes, point=(0.0, 0.0), K: float | None = None):
         self.breaks = np.atleast_1d(np.asarray(breaks, float))
@@ -230,6 +237,8 @@ class PiecewiseLinear(HingeNonlinearity):
     def scale(self) -> float:
         if self.breaks.size > 1:
             return float(np.min(np.diff(self.breaks)) / 2)
+        if not self.breaks.size and self.typical:
+            return self.typical
         return max(abs(float(self.breaks[0])), 1e-3) if self.breaks.size else 0.01
 
     def moment(self, x):
@@ -257,6 +266,15 @@ class PiecewiseLinear(HingeNonlinearity):
             m = float(self.moment(xr)) - s * xr
             out.append((edges[j], edges[j + 1], float(s), m))
         return out
+
+    def shifted(self, dx: float, df: float = 0.0) -> "PiecewiseLinear":
+        """The law ``y -> M(y + dx) + df`` (corners at ``b - dx``): the characteristic seen from a state that is
+        displaced by ``dx`` (a steady equilibrium, :meth:`flaap.nonlinear_fe.MultiNonlinearAeroelastic.
+        preloaded_model`) with a constant moment ``df`` added."""
+        if self.breaks.size == 0:
+            return PiecewiseLinear([], self.slopes, (0.0, float(self.moment(dx)) + df), self.K)
+        xr = float(self.breaks[0]) - dx
+        return PiecewiseLinear(self.breaks - dx, self.slopes, (xr, float(self.moment(xr + dx)) + df), self.K)
 
     def segment_of(self, x, xdot=0.0) -> int:
         """Segment index of ``x``; at a corner the direction ``xdot`` decides."""
@@ -458,6 +476,14 @@ class SimulationResult:
     nswitch: int = 0
     y: np.ndarray | None = None   # (nt, nout) outputs of the linear state space (if requested)
     outputs: list[str] = field(default_factory=list)
+    # 'ok' | 'diverged': the hinge rotation left the band |delta - centre| <= diverge x scale and the march was
+    # stopped there (the record then ends at t_stop, before the requested end time)
+    status: str = "ok"
+    t_stop: float | None = None
+
+    @property
+    def diverged(self) -> bool:
+        return self.status == "diverged"
 
     def dof(self, name: str) -> np.ndarray:
         if name in ("delta", "hinge"):
@@ -470,13 +496,54 @@ class SimulationResult:
     def output(self, label: str) -> np.ndarray:
         return self.y[:, self.outputs.index(label)]
 
+    def element_lco(self, j: int = 0, **kw) -> LCOInfo:
+        """The motion of nonlinear element ``j`` (``deltas``).  A march that the divergence guard stopped has no
+        amplitude, mean or frequency: they would only say where the guard stands."""
+        info = lco_from_history(self.t, self.deltas[:, j], **kw)
+        if self.diverged:
+            info.kind = "growing"
+            info.amplitude = info.amplitude_h1 = info.mean = info.frequency = float("nan")
+        return info
+
     def lco(self, name: str = "delta", **kw) -> LCOInfo:
-        return lco_from_history(self.t, self.dof(name), **kw)
+        info = lco_from_history(self.t, self.dof(name), **kw)
+        if self.diverged:
+            info.kind = "growing"            # stopped by the divergence guard: unbounded, not an LCO
+        return info
 
 
 # ======================================================================
 # model
 # ======================================================================
+MAX_TIME_STEPS = 5_000_000            # one channel of such a record is 40 MB; the solvers keep tens of them
+
+
+def time_grid_problem(t_end, dt) -> tuple[str, str] | None:
+    """Why a time-marching record of ``t_end`` seconds with step ``dt`` cannot be run (None when it can).
+
+    Returns ``(key, sentence)``: ``key`` is the config key to change (``dt`` or ``t_end``), the sentence names the
+    settings in the words of the form (Simulation end time, Time step).  The march needs at least 2 steps and at most
+    ``MAX_TIME_STEPS``."""
+    try:
+        t_end, dt = float(t_end), float(dt)
+    except (TypeError, ValueError):
+        return None
+    if not (np.isfinite(t_end) and t_end > 0):
+        return "t_end", f"The simulation end time ({t_end:g} s) must be longer than 0 s."
+    if not (np.isfinite(dt) and dt > 0):
+        return "dt", f"The time step ({dt:g} s) must be longer than 0 s."
+    if t_end / dt > MAX_TIME_STEPS:
+        return "dt", (f"The time step ({dt:g} s) is too short for the simulation end time ({t_end:g} s): "
+                      f"{t_end / dt:.2g} steps, more than can be kept in memory. "
+                      f"Use a time step of {t_end / MAX_TIME_STEPS:.2g} s or more, or shorten the simulation end time.")
+    n = int(np.ceil((t_end + 0.5 * dt) / dt)) - 1          # entries of np.arange(0, t_end + dt / 2, dt), less one
+    if n < 2:
+        return "dt", (f"The time step ({dt:g} s) is too long for the simulation end time ({t_end:g} s): the record "
+                      f"holds {'no step' if n < 1 else '1 step'} and the march needs at least 2. "
+                      f"Shorten the time step to {t_end / 100:.3g} s or less, or lengthen the simulation end time.")
+    return None
+
+
 class NonlinearAeroelastic:
     """Linear aeroelastic system with one nonlinear hinge spring.
 
@@ -544,6 +611,21 @@ class NonlinearAeroelastic:
         self._cache[key] = out
         return out
 
+    #: roots with a reduced frequency above K_BEYOND x that of the aerodynamic table come from the rational fit
+    #: outside its data; they are left out of flutter speeds and limit cycles while others exist
+    K_BEYOND = 1.5
+
+    def omega_band(self, V) -> np.ndarray:
+        """Largest frequency [rad/s] at speed(s) ``V`` that the aerodynamic table supports (``K_BEYOND`` times its
+        largest reduced frequency); inf without a table."""
+        kmax = float(getattr(self.system.rfa, "kmax", np.inf))
+        return self.K_BEYOND * kmax * np.asarray(V, float) / self.system.bref
+
+    def in_band(self, V, omega) -> np.ndarray:
+        """Which cycles ``(V, omega)`` to keep: those inside :meth:`omega_band`, or all when none is inside."""
+        ok = np.asarray(omega, float) <= self.omega_band(V)
+        return ok if ok.any() else np.ones(ok.shape, bool)
+
     def equivalent_linear(self, V: float, rho: float, K: float) -> np.ndarray:
         """State matrix with a linear hinge spring ``K`` (e.g. ``K_eq``)."""
         L = self.linear(V, rho)
@@ -569,7 +651,7 @@ class NonlinearAeroelastic:
                  method: str | None = None, u=None, gust: bool | None = None,
                  integrator: str = "RK45", rtol: float = 1e-8, atol: float = 1e-11,
                  max_step: float | None = None, eps: float | None = None,
-                 outputs: bool = False) -> SimulationResult:
+                 outputs: bool = False, diverge: float | None = None) -> SimulationResult:
         """Time history from the initial state ``x0``.
 
         ``x0``: full state vector or a dict for :meth:`initial_state`
@@ -583,6 +665,11 @@ class NonlinearAeroelastic:
         Note that outputs involving ``eta''`` use the linear hinge
         spring, so use ``etadd`` from the result only when the spring
         is linear.
+        ``diverge``: divergence guard (default :attr:`DIVERGE`, ``1e6``).
+        When ``|delta - centre|`` exceeds ``diverge x scale`` (+ half the
+        width of the corner band) the march stops; the result then has
+        ``status = 'diverged'``, ``t_stop`` and a record that ends there.
+        ``0`` or ``inf`` switches the guard off.
         """
         nl = self.nl
         if method is None:
@@ -601,19 +688,28 @@ class NonlinearAeroelastic:
         if dt is None:
             w = np.sqrt(np.abs(np.linalg.eigvals(np.linalg.solve(self.system.M, self.system.K + np.eye(ns) * 1e-9))))
             dt = 2 * np.pi / max(w.max(), 1.0) / 100
+        bad = time_grid_problem(t_end, dt)
+        if bad:
+            raise ValueError(bad[1])
         t = np.arange(0.0, t_end + 0.5 * dt, dt)
+        lim = self._diverge_limit(self.DIVERGE if diverge is None else diverge)
         if method == "exact":
             if u is not None:
                 raise ValueError("method='exact' supports free responses only; use 'events'")
             if not nl.piecewise_linear:
                 raise ValueError("method='exact' needs a piecewise-linear spring")
-            X, nsw = self._march_exact(L, t, x0)
+            X, nsw, stop = self._march_exact(L, t, x0, lim)
         elif method == "events":
-            X, nsw = self._march_events(L, t, x0, u, integrator, rtol, atol, max_step)
+            X, nsw, stop = self._march_events(L, t, x0, u, integrator, rtol, atol, max_step, lim)
         elif method == "smooth":
-            X, nsw = self._march_smooth(L, t, x0, u, integrator, rtol, atol, max_step, eps)
+            X, nsw, stop = self._march_smooth(L, t, x0, u, integrator, rtol, atol, max_step, eps, lim)
         else:
             raise ValueError(method)
+        status, t_stop = "ok", None
+        if stop is not None:                      # divergence guard: keep the record up to the last sample
+            kstop, t_stop = stop
+            t, X = t[:kstop + 1], X[:kstop + 1]
+            status = "diverged"
         y = None
         labels = []
         if outputs:
@@ -622,7 +718,36 @@ class NonlinearAeroelastic:
             y = X @ ss.C.T + U @ ss.D.T
             labels = list(ss.outputs)
         return SimulationResult(t, X, X[:, :ns], X[:, ns:2 * ns], X @ L["c"], self.names, V, method,
-                                nsw, y, labels)
+                                nsw, y, labels, status, t_stop)
+
+    # ---- helpers of the marchers ---------------------------------------
+    #: default divergence guard: stop when |delta - centre| > DIVERGE x scale (+ half the corner band)
+    DIVERGE = 1e6
+    #: corner switches without any advance of time before the march is declared stalled (Zeno)
+    MAX_STALL = 1000
+
+    def _diverge_limit(self, diverge):
+        """``(limit, centre)`` of the divergence guard (``limit = inf``: no guard)."""
+        if diverge is None or not np.isfinite(diverge) or diverge <= 0:
+            return np.inf, 0.0
+        br = np.atleast_1d(np.asarray(getattr(self.nl, "breaks", ()), float))
+        ctr = 0.5 * (br.min() + br.max()) if br.size else 0.0
+        half = 0.5 * (br.max() - br.min()) if br.size else 0.0
+        return float(diverge) * float(self.nl.scale) + half, float(ctr)
+
+    def _corner_rate(self, L, x, extra=None) -> float:
+        """Direction of the hinge motion at ``x`` for the choice of segment on a corner.
+
+        The hinge rate ``cd . x``; when it is exactly zero (a start on a gap edge at rest, or a corner reached
+        with zero rate) the hinge acceleration decides.  The restoring moment is continuous at a corner, so the
+        acceleration is the same on both segments.  ``extra``: additional state derivative (input ``B u``)."""
+        v = float(L["cd"] @ x)
+        if v == 0.0:
+            a = L["A_free"] @ x - L["bh"] * float(self.nl.moment(L["c"] @ x))
+            if extra is not None:
+                a = a + extra
+            v = float(L["cd"] @ a)
+        return v
 
     # ---- exact piecewise-affine marching -----------------------------
     def _segment_mats(self, L):
@@ -636,7 +761,7 @@ class NonlinearAeroelastic:
             mats.append(Aa)
         return segs, mats
 
-    def _march_exact(self, L, t, x0):
+    def _march_exact(self, L, t, x0, lim=(np.inf, 0.0)):
         segs, mats = self._segment_mats(L)
         dt = t[1] - t[0]
         n = L["n"]
@@ -646,11 +771,13 @@ class NonlinearAeroelastic:
         X = np.zeros((t.size, n))
         X[0] = x0
         xa = np.r_[x0, 1.0]
-        seg = nl.segment_of(c @ x0, cd @ x0)
+        seg = nl.segment_of(c @ x0, self._corner_rate(L, x0))
         nsw = 0
+        dlim, ctr = lim
         for k in range(1, t.size):
             rem = dt
             full = True
+            ncross = 0
             while True:
                 if full:
                     xn = Phi[seg] @ xa
@@ -658,16 +785,28 @@ class NonlinearAeroelastic:
                     xn = sla.expm(mats[seg] * rem) @ xa
                 lo, hi = segs[seg][0], segs[seg][1]
                 dn = c @ xn[:n]
-                if lo <= dn <= hi:
+                if lo <= dn <= hi or not np.isfinite(dn):
                     xa = xn
                     break
+                ncross += 1
+                if ncross > self.MAX_STALL:
+                    raise RuntimeError(
+                        f"exact time marching stalled at t = {t[k - 1] + dt - rem:.6g} s: {ncross} corner switches "
+                        f"inside one output step (hinge rotation {np.degrees(c @ xa[:n]):.6g} deg); shorten dt or "
+                        "use method 'events'")
                 # switching inside the step: locate delta(tau) = corner
                 bnd = hi if dn > hi else lo
                 Aa = mats[seg]
                 d0, v0 = c @ xa[:n], cd @ xa[:n]
                 v1 = cd @ xn[:n]
-                tau = _hermite_root(d0 - bnd, v0, dn - bnd, v1, rem)
-                for _ in range(8):
+                back = abs(d0 - bnd) < 1e-9 * max(nl.scale, 1e-12) and v0 * (dn - bnd) < 0
+                if back:        # left this corner into the segment and returned to it: tau = 0 is not the root
+                    tau = brentq(lambda s: (c @ (sla.expm(Aa * s) @ xa)[:n] - bnd) / s if s > 0 else v0, 0.0, rem,
+                                 xtol=1e-14 * rem)
+                    xt = sla.expm(Aa * tau) @ xa
+                else:
+                    tau = _hermite_root(d0 - bnd, v0, dn - bnd, v1, rem)
+                for _ in range(0 if back else 8):
                     xt = sla.expm(Aa * tau) @ xa
                     f = c @ xt[:n] - bnd
                     fp = cd @ xt[:n]
@@ -684,33 +823,41 @@ class NonlinearAeroelastic:
                     tau = tau_new
                 xa = xt
                 xa[:n] += (bnd - c @ xa[:n]) * c / (c @ c)     # snap exactly onto the corner
-                seg = nl.segment_of(bnd, cd @ xa[:n])
+                seg = nl.segment_of(bnd, self._corner_rate(L, xa[:n]))
                 nsw += 1
                 rem -= tau
                 full = False
                 if rem <= 1e-14 * dt:
                     break
             X[k] = xa[:n]
-        return X, nsw
+            dk = c @ xa[:n]
+            if not np.isfinite(dk):                    # overflow: keep the record up to the last finite sample
+                return X, nsw, (k - 1, float(t[k - 1]))
+            if abs(dk - ctr) > dlim:                    # divergence guard
+                return X, nsw, (k, float(t[k]))
+        return X, nsw, None
 
     # ---- solve_ivp with events ---------------------------------------
-    def _march_events(self, L, t, x0, u, integrator, rtol, atol, max_step):
+    def _march_events(self, L, t, x0, u, integrator, rtol, atol, max_step, lim=(np.inf, 0.0)):
         nl = self.nl
         if not nl.piecewise_linear:
-            return self._march_smooth(L, t, x0, u, integrator, rtol, atol, max_step, eps=0.0)
+            return self._march_smooth(L, t, x0, u, integrator, rtol, atol, max_step, 0.0, lim)
         segs = nl.segments()
         n = L["n"]
-        A_free, bh, c, cd = L["A_free"], L["bh"], L["c"], L["cd"]
+        A_free, bh, c = L["A_free"], L["bh"], L["c"]
         B = L["ss"].B
         As = [A_free - s * np.outer(bh, c) for (_, _, s, _) in segs]
         bs = [-m * bh for (_, _, _, m) in segs]
         X = np.zeros((t.size, n))
         X[0] = x0
         tcur, x = 0.0, np.asarray(x0, float).copy()
-        seg = nl.segment_of(c @ x, cd @ x)
+        Bu = (lambda tt: None) if u is None else (lambda tt: B @ u(tt))
+        seg = nl.segment_of(c @ x, self._corner_rate(L, x, Bu(tcur)))
         nsw = 0
+        nstall = 0
         T = t[-1]
         ms = np.inf if max_step is None else max_step
+        dlim, ctr = lim
         while tcur < T - 1e-14:
             Aj, bj = As[seg], bs[seg]
             lo, hi = segs[seg][0], segs[seg][1]
@@ -718,37 +865,51 @@ class NonlinearAeroelastic:
                 f = lambda tt, xx, Aj=Aj, bj=bj: Aj @ xx + bj
             else:
                 f = lambda tt, xx, Aj=Aj, bj=bj: Aj @ xx + bj + B @ u(tt)
-            evs = []
+            evs, tags = [], []
             if np.isfinite(hi):
                 e_hi = lambda tt, xx, hi=hi: c @ xx - hi
                 e_hi.terminal, e_hi.direction = True, 1
-                evs.append(e_hi)
+                evs.append(e_hi), tags.append("hi")
             if np.isfinite(lo):
                 e_lo = lambda tt, xx, lo=lo: c @ xx - lo
                 e_lo.terminal, e_lo.direction = True, -1
-                evs.append(e_lo)
-            k0 = np.searchsorted(t, tcur, side="right")
+                evs.append(e_lo), tags.append("lo")
+            if np.isfinite(dlim):                          # divergence guard
+                e_dv = lambda tt, xx: abs(c @ xx - ctr) - dlim
+                e_dv.terminal, e_dv.direction = True, 1
+                evs.append(e_dv), tags.append("diverge")
+            k0 = int(np.searchsorted(t, tcur, side="right"))
             jac = {} if integrator in ("RK45", "RK23", "DOP853") else {"jac": lambda tt, xx, Aj=Aj: Aj}
             sol = solve_ivp(f, (tcur, T), x, method=integrator, t_eval=t[k0:], events=evs or None,
                             rtol=rtol, atol=atol, max_step=ms, **jac)
-            m = sol.t.size
-            X[k0:k0 + m] = sol.y.T
+            # with t_eval and a terminal event before the first output time, sol.t / sol.y are empty lists
+            m = int(np.size(sol.t))
+            if m:
+                X[k0:k0 + m] = np.asarray(sol.y).T
             if sol.status == 1:      # event
-                te = [e for e in sol.t_events if e.size]
-                ye = [e for e in sol.y_events if e.size]
-                tcur = float(te[0][0])
-                x = ye[0][0].copy()
-                dlt = c @ x
-                bnd = hi if abs(dlt - hi) < abs(dlt - lo) else lo
-                x += (bnd - dlt) * c / (c @ c)
-                seg = nl.segment_of(bnd, cd @ x)
+                hit = [(float(e[0]), i) for i, e in enumerate(sol.t_events) if np.size(e)]
+                te, i_ev = min(hit)
+                if tags[i_ev] == "diverge":
+                    return X, nsw, (k0 + m - 1, te)
+                x = np.asarray(sol.y_events[i_ev][0], float).copy()
+                bnd = hi if tags[i_ev] == "hi" else lo
+                x += (bnd - c @ x) * c / (c @ c)
+                seg = nl.segment_of(bnd, self._corner_rate(L, x, Bu(te)))
                 nsw += 1
+                nstall = nstall + 1 if te - tcur <= 1e-12 * max(T, 1.0) else 0
+                if nstall > self.MAX_STALL:
+                    raise RuntimeError(
+                        f"event time marching stalled at t = {te:.6g} s: {nstall} corner switches without any "
+                        f"advance of time (hinge rotation {np.degrees(bnd):.6g} deg)")
+                tcur = te
+            elif sol.status < 0:
+                raise RuntimeError(f"event time marching failed at t = {tcur:.6g} s: {sol.message}")
             else:
                 break
-        return X, nsw
+        return X, nsw, None
 
     # ---- smoothed characteristic --------------------------------------
-    def _march_smooth(self, L, t, x0, u, integrator, rtol, atol, max_step, eps):
+    def _march_smooth(self, L, t, x0, u, integrator, rtol, atol, max_step, eps, lim=(np.inf, 0.0)):
         A_free, bh, c = L["A_free"], L["bh"], L["c"]
         B = L["ss"].B
         nl = self.nl
@@ -761,16 +922,30 @@ class NonlinearAeroelastic:
         else:
             f = lambda tt, xx: A_free @ xx - bh * float(mom(c @ xx)) + B @ u(tt)
         ms = np.inf if max_step is None else max_step
+        dlim, ctr = lim
+        evs = None
+        if np.isfinite(dlim):                              # divergence guard
+            e_dv = lambda tt, xx: abs(c @ xx - ctr) - dlim
+            e_dv.terminal, e_dv.direction = True, 1
+            evs = [e_dv]
         sol = solve_ivp(f, (t[0], t[-1]), x0, method=integrator, t_eval=t, rtol=rtol, atol=atol,
-                        max_step=ms)
+                        max_step=ms, events=evs)
         if not sol.success:
             raise RuntimeError(sol.message)
-        return sol.y.T, 0
+        m = int(np.size(sol.t))
+        if sol.status == 1:                                # stopped by the divergence guard
+            X = np.zeros((t.size, L["n"]))
+            X[0] = x0
+            if m:
+                X[:m] = np.asarray(sol.y).T
+            return X, 0, (max(m - 1, 0), float(sol.t_events[0][0]))
+        return np.asarray(sol.y).T, 0, None
 
     # ------------------------------------------------------------------
-    def stability(self, V: float, rho: float, K, wmin: float = 1e-3):
+    def stability(self, V: float, rho: float, K, wmin: float = 1e-3, wmax: float = np.inf):
         """Largest real part (and its frequency) of the oscillatory roots of
-        the equivalent linear system for hinge stiffness(es) ``K``."""
+        the equivalent linear system for hinge stiffness(es) ``K`` (roots
+        between ``wmin`` and ``wmax`` rad/s; ``-inf`` when there is none)."""
         L = self.linear(V, rho)
         K = np.atleast_1d(np.asarray(K, float))
         sig = np.zeros(K.size)
@@ -778,7 +953,10 @@ class NonlinearAeroelastic:
         P = np.outer(L["bh"], L["c"])
         for i, k in enumerate(K):
             lam = np.linalg.eigvals(L["A_free"] - k * P)
-            lam = lam[lam.imag > wmin]
+            lam = lam[(lam.imag > wmin) & (lam.imag <= wmax)]
+            if not lam.size:
+                sig[i] = -np.inf
+                continue
             j = int(np.argmax(lam.real))
             sig[i], om[i] = lam[j].real, lam[j].imag
         return sig, om
@@ -841,6 +1019,8 @@ def bifurcation_sweep(model: NonlinearAeroelastic, velocities, rho: float, t_end
         r = model.simulate(V, rho, t_end, x0=xi, dt=dt, method=method)
         y = r.delta if dof in ("delta", "hinge") else r.dof(dof)
         info = lco_from_history(r.t, y, window)
+        if getattr(r, "diverged", False):
+            info.kind = "growing"                     # stopped by the divergence guard
         out["amp"][i] = info.amplitude
         out["amp_h1"][i] = info.amplitude_h1
         out["freq"][i] = info.frequency
@@ -865,22 +1045,28 @@ def bifurcation_sweep(model: NonlinearAeroelastic, velocities, rho: float, t_end
 
 
 def flutter_speed_vs_stiffness(model: NonlinearAeroelastic, rho: float, K_values, V_range,
-                               nV: int = 120) -> dict:
+                               nV: int = 120, all_roots: bool = False) -> dict:
     """Lowest flutter speed ``V_f(K)`` of the equivalent linear system for
     each hinge stiffness ``K`` (scan on ``nV`` speeds in ``V_range`` and
-    ``brentq`` refinement).  NaN if stable over the range."""
+    ``brentq`` refinement).  NaN if stable over the range.  Roots above
+    :meth:`NonlinearAeroelastic.omega_band` count only with ``all_roots``."""
     K_values = np.atleast_1d(np.asarray(K_values, float))
     Vg = np.linspace(V_range[0], V_range[1], nV)
     Vf = np.full(K_values.size, np.nan)
     wf = np.full(K_values.size, np.nan)
+
+    def least(V, K):
+        s, w = model.stability(V, rho, K, wmax=np.inf if all_roots else float(model.omega_band(V)))
+        return max(float(s[0]), -1e6), float(w[0])
+
     for i, K in enumerate(K_values):
-        s = np.array([model.stability(V, rho, K)[0][0] for V in Vg])
-        j = np.nonzero((s[:-1] < 0) & (s[1:] >= 0))[0]
-        if j.size:
-            a, b = Vg[j[0]], Vg[j[0] + 1]
-            V0 = brentq(lambda V: model.stability(V, rho, K)[0][0], a, b, xtol=1e-6 * b)
-            Vf[i] = V0
-            wf[i] = model.stability(V0, rho, K)[1][0]
+        s = np.array([least(V, K)[0] for V in Vg])
+        for j in np.nonzero((s[:-1] < 0) & (s[1:] >= 0))[0]:
+            V0 = brentq(lambda V: least(V, K)[0], Vg[j], Vg[j + 1], xtol=1e-6 * Vg[j + 1])
+            w0 = least(V0, K)[1]
+            if all_roots or min(abs(least(V0 * (1 + d), K)[0]) for d in (-2e-6, 0.0, 2e-6)) <= 1e-2 * w0:
+                Vf[i], wf[i] = V0, w0                 # a crossing, not a growing root that enters the band
+                break
     return {"K": K_values, "V_f": Vf, "omega_f": wf}
 
 
@@ -962,6 +1148,7 @@ class DFResult:
     dof_amplitude: np.ndarray | None = None     # (n, ns) amplitudes of all structural DOFs
     dof_phase: np.ndarray | None = None         # (n, ns) phase relative to the hinge rotation [rad]
     names: list = field(default_factory=list)
+    K_loss: np.ndarray | None = None            # imaginary part of the equivalent stiffness (friction elements)
 
     def dof(self, name: str):
         """Amplitudes of structural DOF ``name`` for every entry."""
@@ -983,6 +1170,10 @@ class DFResult:
         out = []
         for idx in self.branches():
             Vs, As, Ws, St = self.V[idx], self.A[idx], self.omega[idx], self.stable[idx]
+            hit = np.nonzero(np.abs(Vs - V) <= 1e-9 * abs(V))[0]
+            if hit.size:                   # a computed speed: its own point, also at the end of a branch
+                out += [(As[i], Ws[i]) for i in hit if St[i] or not stable_only]
+                continue
             for i in range(Vs.size - 1):
                 if Vs[i] <= V <= Vs[i + 1] and Vs[i + 1] > Vs[i]:
                     if stable_only and not (St[i] and St[i + 1]):
@@ -993,7 +1184,7 @@ class DFResult:
         return sorted(out)
 
     def amplitude(self, V: float, stable_only: bool = True) -> np.ndarray:
-        """LCO amplitude(s) at speed ``V`` (linear interpolation along each branch)."""
+        """LCO amplitude(s) at speed ``V``: the computed points, else linear interpolation along each branch."""
         return np.array([a for a, _ in self._interp(V, stable_only)])
 
     def frequency(self, V: float, stable_only: bool = True) -> np.ndarray:
@@ -1020,6 +1211,10 @@ def describing_function_lco(model: NonlinearAeroelastic, rho: float, velocities,
     eigenvalue perturbation.  The LCO is stable when
     ``Re(d lam/dK) dN1/dA < 0`` and all other roots of the equivalent
     system are stable.
+
+    Cycles far above the largest reduced frequency of the aerodynamic
+    table (:meth:`NonlinearAeroelastic.omega_band`) are left out unless
+    there are no others.
     """
     nl = model.nl
     sysm = model.system
@@ -1047,7 +1242,7 @@ def describing_function_lco(model: NonlinearAeroelastic, rho: float, velocities,
             tol = 1e-7 * max(w0, 1.0)
             others = np.delete(lam, i0)
             others = others[np.abs(others + 1j * w0) > 1e-6 * max(w0, 1.0)]
-            others_stable = bool(np.all(others.real < tol))
+            others_stable = bool(np.all(others.real[np.abs(others.imag) <= max(model.omega_band(V), w0)] < tol))
             Y = np.linalg.inv(X)
             dlam = -(Y[i0] @ P @ X[:, i0])          # d lam / dK
             g = N1g - Ks
@@ -1060,7 +1255,29 @@ def describing_function_lco(model: NonlinearAeroelastic, rho: float, velocities,
                 phi = X[:ns, i0] / (model.d @ X[:ns, i0])
                 shapes.append(phi * Aa)
     rows = np.array(rows, float) if rows else np.zeros((0, 6))
-    # branch linking by continuity in (V, omega)
+    rows, shapes, beyond = _keep_in_band(model, rows, shapes)
+    branch = link_branches(rows, velocities, Kref, link_tol)
+    vr = (velocities.min(), velocities.max())
+    f = flutter_speed_vs_stiffness(model, rho, [0.0, Kref], vr, nV=max(60, velocities.size), all_roots=beyond)
+    return DFResult(rows[:, 0], rows[:, 1], rows[:, 2], rows[:, 3], rows[:, 4].astype(bool),
+                    branch, Kref, f["V_f"][0], f["V_f"][1], rows[:, 5].astype(bool),
+                    np.abs(np.array(shapes)).reshape(-1, ns), np.angle(np.array(shapes)).reshape(-1, ns),
+                    model.names)
+
+
+def _keep_in_band(model, rows, shapes):
+    """``(rows, shapes, beyond)`` without the cycles above the frequency band of the aerodynamic table; ``beyond``:
+    every cycle lies above it (then all are kept, and the flutter speeds take every root too)."""
+    if not len(rows):
+        return rows, shapes, False
+    keep = model.in_band(rows[:, 0], rows[:, 3])
+    beyond = bool(np.all(rows[:, 3] > model.omega_band(rows[:, 0])))
+    return rows[keep], [s for s, k in zip(shapes, keep) if k], beyond
+
+
+def link_branches(rows, velocities, Kref: float, link_tol: float) -> np.ndarray:
+    """Branch id of every describing-function cycle ``rows = [V, A, K_eq, omega, ...]``: cycles of neighbouring
+    speeds are joined by continuity in ``(omega, K_eq)``."""
     branch = np.full(rows.shape[0], -1)
     last = {}            # branch id -> (V, omega, K_eq)
     nb = 0
@@ -1082,9 +1299,4 @@ def describing_function_lco(model: NonlinearAeroelastic, rho: float, velocities,
             used.add(best)
             branch[i] = best
             last[best] = (V, rows[i, 3], rows[i, 2])
-    vr = (velocities.min(), velocities.max())
-    f = flutter_speed_vs_stiffness(model, rho, [0.0, Kref], vr, nV=max(60, velocities.size))
-    return DFResult(rows[:, 0], rows[:, 1], rows[:, 2], rows[:, 3], rows[:, 4].astype(bool),
-                    branch, Kref, f["V_f"][0], f["V_f"][1], rows[:, 5].astype(bool),
-                    np.abs(np.array(shapes)).reshape(-1, ns), np.angle(np.array(shapes)).reshape(-1, ns),
-                    model.names)
+    return branch

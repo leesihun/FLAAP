@@ -1,0 +1,23 @@
+% FLAAP config - Goland wing on a fuselage: ZONA6-type wing-body panel method + PK (sea level)
+% The clamped Goland wing (root at y = 0) sits mid-wing on a fixed ogive fuselage.  The wing boxes inside the
+% fuselage are carry-through boxes; the fuselage carries 3-D unsteady source panels.
+% Compare with configs/flutter/ex1 (wing alone, DLM): body interference changes the root loading.
+model        flutter
+mode         pk
+title        Goland wing + fuselage - ZONA6-type PK flutter
+structure    goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
+nmodes       4
+damping      0.0
+mach         0.0
+nchord       6
+nspan        12
+aero_method  zona6
+body1        fuselage, -3.0, 0.0, 0.0, 9.0, 0.6, ogive     # name, x_nose, y, z, length, radius, shape
+body_n_axial 16
+body_n_circ  12
+kmax         2.0
+nk           12
+density      1.225
+velocities   60, 260, 101      # start, stop, count [m/s]
+output_dir   ../../../output/flutter_goland_zona6

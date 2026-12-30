@@ -1,0 +1,29 @@
+% FLAAP config - total wing-root loads of a pull-up: level flight + response to the canard command.
+% A maneuver is computed as a change from steady flight, so its station loads are increments. initial_trim names the trim of
+% that flight: FLAAP runs it (cases/initial_trim/) and adds its loads. Results: loads_maneuver.txt (increments),
+% loads_total_maneuver.txt and timehist_loads_total_maneuver.txt (totals, with n_z from 1 g).
+% The airplane is that of MSC Nastran example HA144E (canard, forward-swept wing), Mach 0.9 at sea level, half model.
+model            maneuver
+mode             command
+title            Forward-swept-wing airplane - pull-up, total wing-root loads
+control          ELEV
+command_table    0.0, 0.0,  0.2, 1.0,  1.2, 1.0,  1.4, 0.0     # time [s], canard angle [deg] (trailing edge down, nose up)
+t_end            3.0
+damping          0.03
+nlag             8
+kmax             1.0
+structure        nastran
+structure_file   ../../trim/ex22/fsw_half.bdf
+units            ft_slug_s
+aero_deck        ../../trim/ex22/fsw_half.bdf
+spc_set          2
+symmetry         symmetric
+rigid_modes      true
+rigid_body_axes  plunge, pitch
+mach             0.9
+density          1.225
+velocity         306.27801
+station1         root, 9.144, 0, 0, 0, 1, 0, caero1100     # right wing root: y = 0, the wing panels only
+loads_method     all
+initial_trim     config_level_flight.txt
+output_dir       ../../../output/maneuver_total_loads_pull_up

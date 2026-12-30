@@ -1,0 +1,16 @@
+% FLAAP config - static aerodynamics (steady VLM) with the planform taken from a structure model
+% The Goland wing preset brings its own aero planform: the VLM panels come from it, but no spline and
+% no elastic modes are used (rigid aerodynamics).
+model        aero
+mode         steady
+title        Goland wing planform - steady VLM polar
+structure    goland
+symmetry     symmetric
+mach         0.0
+alpha        2.0
+alphas       -4, 10, 8
+airfoil      flat
+cd0          0.007
+velocity     50.0
+altitude     0.0
+output_dir   ../../../output/aero_goland_planform

@@ -1,0 +1,29 @@
+% FLAAP config - strip theory with a control surface (aero_method strip): MSC Nastran example HA145D, PK flutter of the
+% cantilevered BAH jet transport wing with an aileron, Mach 0, sea-level density
+% (MSC Nastran Aeroelastic Analysis User's Guide 2023.1, Listings 8-11 / 8-12, PDF p.474-479).
+% Deck -> keys (deck units lb-in-s, WTMASS .0025907):
+%   CAERO4 1001 + AEFACT 1 (9 strips)         aero_deck reads them with aero_method strip; the strips 1006 - 1008 get
+%                                              two boxes, wing and aileron, with the hinge at 1 - CAOC = 75 % chord
+%   PAERO4 1001: CLA 0, CIRC 2, AEFACT 2       lift slope 2 pi, W. P. Jones approximation of C(k); DOC .50 / CAOC .25
+%   DMI WTFACT                                 factor 0.5 on the aileron hinge moments (rows 13, 16, 19)
+%   SPLINE2 100 / SPLINE3 151 - 153 COMP 6     wing motion / aileron angle = - R2 of grid 12
+%   AERO 1 . 131.232 1.1468-7                  density 1.1468e-7 lb-s2/in4 = 1.22557 kg/m3, bref = REFC / 2
+%   EIGR 10 MGIV, PARAM LMODES 11              nmodes 11 (10 of the wing, 1 of the aileron)
+% Printed results of the guide (PDF p.471, 480): flutter 1133 ft/s (345.3 m/s), divergence 1419.9 ft/s (432.8 m/s),
+% aileron mode 59.993 Hz.  Without the three SPLINE3 cards the flutter speed is about 3 % higher.
+model              flutter
+mode               pk
+title              MSC Nastran HA145D - BAH wing with aileron, strip theory, PK flutter, Mach 0
+structure          nastran
+structure_file     ha145d.bdf
+units              in_lbf_s
+aero_deck          ha145d.bdf
+aero_method        strip
+nmodes             11
+mach               0.0
+density            1.22557
+k_list             0.001, 0.02, 0.04, 0.06, 0.08, 0.10, 0.12, 0.20, 0.50, 1.0, 1.5
+velocities         121.92, 640.08, 171
+damping            0.0
+plots              true
+output_dir         ../../../output/flutter_ex51

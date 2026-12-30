@@ -1,0 +1,23 @@
+% FLAAP config - static aeroelastic response of a clamped plate wing to an aileron deflection:
+% aileron effectiveness (flexible / rigid) vs speed, reversal and divergence speeds, deformed wing at 'velocity'
+model        trim
+mode         control
+title        Plate wing - aileron effectiveness and reversal
+structure    plate
+symmetry     symmetric    # half model: mirror image about y = 0
+plate_root_le     0.0, 0.0, 0.0
+plate_root_chord  0.50
+plate_tip_le      0.35, 1.00, 0.0
+plate_tip_chord   0.30
+thickness    0.003
+nmodes       6
+surface1     wing, 0.0, 0.0, 0.0, 0.50, 0.35, 1.00, 0.0, 0.30, 10, 14
+control1     aileron, wing, 0.75, 0.55, 0.95
+control      aileron
+effectiveness_output  lift        # lift | roll | pitch
+amplitude_deg  5.0
+mach         0.0
+altitude     0.0
+velocities   5.0, 80.0, 76
+velocity     30.0
+output_dir   ../../../output/trim_plate_control

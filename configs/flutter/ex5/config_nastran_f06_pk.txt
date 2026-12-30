@@ -1,0 +1,21 @@
+% FLAAP config - MSC Nastran SOL 103 modes (.f06) + user aero surface
+% 20.f06: CQUAD4 plate of the original Fortran snapshot, legacy_fortran/.  In SI this is an aluminium plate of
+% 6 x 12 METRES and 1 mm thickness (E 7e10, rho 2700, t 0.001 as the .f06 echoes): f1 = 0.035 Hz, so the plate is
+% statically divergent at V_D = 0.576 m/s - a correct result for that model, not a scale error.  The sweep is
+% therefore 0.3 - 3 m/s.  For a plate of realistic stiffness see config_nastran_pk.txt (free-free deck).
+model           flutter
+mode            pk
+title           Nastran .f06 modes of a large thin plate (6 x 12 m, 1 mm) - PK flutter
+structure       nastran
+structure_file  ../../../legacy_fortran/20.f06
+units           si             # file unit system (m, kg, s); the 20.f06 units are illustrative
+nmodes          4
+surface1        plate, -6.0, 0.0, 0.0, 6.0, -6.0, 12.0, 0.0, 6.0, 6, 12
+symmetry        none
+bref            1.5
+mach            0.0
+kmax            1.0
+nk              12
+density         1.225
+velocities      0.3, 3, 55
+output_dir      ../../../output/flutter_nastran_f06

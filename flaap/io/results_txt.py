@@ -20,13 +20,14 @@ Rules
 * ``key value`` per line; the first whitespace splits key and value.
 * ``%`` starts a comment line, ``#`` (after a blank) an inline comment.
 * A value with commas is a list; ``[x]`` is a one-element list, ``[]`` empty.
-* ``true`` / ``false`` are booleans, ``none`` is a missing value; numbers are
-  ``int`` / ``float``.  A string that would otherwise be read as a number,
-  boolean or list is written in double quotes.
+* ``true`` / ``false`` are booleans, ``none`` (also ``null``) is a missing value; numbers are
+  ``int`` / ``float``; ``inf`` / ``-inf`` / ``nan`` are the non-finite floats.  A string that
+  would otherwise be read as a number, boolean, missing value or list is written in double quotes.
 * ``table <name> [records|matrix]`` ... ``end`` holds a table: the first line
   is the column header, then one row per line (blank separated, strings with
-  blanks quoted, ``nan`` = missing).  ``records`` tables are lists of dicts
-  and ``matrix`` tables lists of rows inside the key tree (e.g. route summaries).
+  blanks quoted, ``nan`` = missing, ``inf`` / ``-inf`` infinite).  ``records`` tables are lists of
+  dicts and ``matrix`` tables lists of rows inside the key tree (e.g. route summaries); the rows of
+  a ragged matrix keep their own length (``[]`` = an empty row).
 
 :func:`write_result` turns the contract dictionaries of the launcher into a
 text file and :func:`read_result` returns the same dictionary again (numbers
@@ -49,11 +50,13 @@ __all__ = ["TxtDoc", "parse_txt", "read_txt", "read_result", "write_result", "re
            "FORMAT"]
 
 FORMAT = "flaap-txt 1"
-KINDS = ("results", "modes", "aero_mesh", "cp", "flutter", "timehist", "curves", "tsd_steady")
+KINDS = ("results", "modes", "aero_mesh", "cp", "flutter", "timehist", "curves", "tsd_steady", "study")
 
 _INT = re.compile(r"^[+-]?\d+$")
+_NUMBERS = re.compile(r"^[0-9eE+\-. \t]+$")
 _FLOAT = re.compile(r"^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$")
-_SPECIAL = {"true", "false", "none", "nan", "inf", "+inf", "-inf", "[]", "{}", "end", "table"}
+_SPECIAL = {"true", "false", "none", "null", "nan", "+nan", "-nan", "inf", "+inf", "-inf", "[]", "{}", "end",
+            "table"}
 
 
 # ----------------------------------------------------------------- quoting
@@ -86,8 +89,8 @@ def _fmt(v, cell: bool = False, sig: int | None = None) -> str:
         return str(int(v))
     if isinstance(v, (float, np.floating)):
         v = float(v)
-        if not math.isfinite(v):
-            return "nan" if cell else "none"
+        if not math.isfinite(v):                   # written literally and read back as float (was 'none')
+            return "nan" if v != v else ("inf" if v > 0 else "-inf")
         return repr(v) if sig is None else f"{v:.{sig}g}"
     s = str(v)
     return _quote(s) if _needs_quote(s, cell) else s
@@ -111,9 +114,13 @@ def _fmt_value(v) -> str:
 def _tokens(line: str, sep=None):
     """Split ``line`` at blanks (``sep=None``) or at ``sep`` outside double quotes.
 
-    Returns (token, was_quoted) pairs; stops at an inline ``#`` comment."""
+    Returns (token, was_quoted) pairs; stops at an inline ``#`` comment.  Blanks around a quoted text (after the comma
+    of a list) are not part of it."""
+    if sep is None and '"' not in line and "#" not in line:      # the rows of a long table: 10 times faster
+        return [(t, False) for t in line.split()]
     out, buf, quoted, inq, i, n = [], [], False, False, 0, len(line)
     has = False
+    gap = ""                                       # blanks after a closing quote: kept only when more text follows
     while i < n:
         c = line[i]
         if inq:
@@ -127,22 +134,37 @@ def _tokens(line: str, sep=None):
             else:
                 buf.append(c)
         elif c == '"':
-            inq, quoted, has = True, True, True
+            buf = buf + [gap] if has else []
+            inq, quoted, has, gap = True, True, True, ""
         elif c == "#" and (i == 0 or line[i - 1].isspace() or (sep and line[i - 1] == sep)):
             break
         elif (sep is None and c.isspace()) or (sep is not None and c == sep):
             if sep is not None or has:
                 tok = "".join(buf)
                 out.append((tok if quoted else tok.strip(), quoted))
-            buf, quoted, has = [], False, False
+            buf, quoted, has, gap = [], False, False, ""
+        elif quoted and c.isspace():
+            gap += c
         else:
-            buf.append(c)
+            buf += [gap, c]
+            gap = ""
             has = has or not c.isspace()
         i += 1
     if has or (sep is not None and (out or buf)):
         tok = "".join(buf)
         out.append((tok if quoted else tok.strip(), quoted))
     return out
+
+
+def _number_row(s: str):
+    """The cells of a table row that holds plain numbers only (what _scalar gives for each), else None: the time histories
+    of a large model have a million cells."""
+    if not _NUMBERS.match(s):
+        return None
+    try:
+        return [float(t) if "." in t or "e" in t or "E" in t else int(t) for t in s.split()]
+    except ValueError:                             # '1-2', '.', '1e' ...: a text cell
+        return None
 
 
 def _scalar(tok: str, quoted: bool, cell: bool = False):
@@ -155,7 +177,11 @@ def _scalar(tok: str, quoted: bool, cell: bool = False):
     lo = tok.lower()
     if lo in ("true", "false"):
         return lo == "true"
-    if lo in ("none", "nan", "inf", "+inf", "-inf", "null"):
+    if lo in ("inf", "+inf", "-inf"):
+        return float(lo)
+    if lo in ("nan", "+nan", "-nan"):              # a table cell 'nan' = missing value (None)
+        return None if cell else float("nan")
+    if lo in ("none", "null"):
         return None
     if lo == "{}" and not cell:
         return {}
@@ -230,11 +256,17 @@ def parse_txt(text: str) -> dict:
             if s == "end":
                 cur = None
                 continue
+            row = _number_row(s) if cur["columns"] is not None else None
+            if row is not None:
+                cur["rows"].append(row)
+                continue
             toks = _tokens(s)
             if not toks:
                 continue
             if cur["columns"] is None:
                 cur["columns"] = [t for t, _ in toks]
+            elif toks == [("[]", False)]:            # an empty row of a ragged matrix
+                cur["rows"].append([])
             else:
                 cur["rows"].append([_scalar(t, q, True) for t, q in toks])
             continue
@@ -268,6 +300,19 @@ def _put(d: dict, segs, val):
             nxt = d[k] = {}
         d = nxt
     d[segs[-1]] = val
+
+
+def check_rows(path, tables: dict) -> None:
+    """Every row of the tables of a hand-written input file must have one value per column (a lost value would move
+    the ones behind it into the wrong column); else ``ValueError`` with the table and the row."""
+    for name, t in tables.items():
+        if t["type"] == "matrix":
+            continue
+        for n, row in enumerate(t["rows"], 1):
+            if len(row) != len(t["columns"]):
+                raise ValueError(f"{path}: table {name}, row {n} ({' '.join(str(x) for x in row[:8])}) has {len(row)} "
+                                 f"values, but the first line of the table names {len(t['columns'])} columns "
+                                 f"({' '.join(str(c) for c in t['columns'])})")
 
 
 def read_txt(path) -> dict:
@@ -365,7 +410,9 @@ class TxtDoc:
                 if all(not isinstance(v, (list, dict, tuple)) for r in rows for v in r):
                     ncol = max(len(r) for r in rows)
                     cols = {f"c{j + 1}": [r[j] if j < len(r) else None for r in rows] for j in range(ncol)}
-                    self._table_path(segs, "matrix", cols, sig=sig_tables)
+                    ragged = len({len(r) for r in rows}) > 1          # rows keep their own length (no padding)
+                    self._table_path(segs, "matrix", cols, sig=sig_tables,
+                                     row_len=[len(r) for r in rows] if ragged else None)
                     return
             if any(isinstance(x, (dict, list, tuple)) for x in obj):
                 self._kvpath(segs, json.dumps(obj, default=str))
@@ -377,7 +424,7 @@ class TxtDoc:
         segs = name if isinstance(name, (list, tuple)) else [name]
         self._table_path(segs, kind, columns, note=note, sig=sig)
 
-    def _table_path(self, segs, kind, columns: dict, note=None, sig=7):
+    def _table_path(self, segs, kind, columns: dict, note=None, sig=7, row_len=None):
         self._emit_kv()
         self.lines.append("")
         if note:
@@ -390,7 +437,7 @@ class TxtDoc:
         for v in columns.values():
             a = v if isinstance(v, np.ndarray) else list(v)
             if isinstance(a, np.ndarray) and a.dtype.kind == "f":
-                cells.append(["nan" if not math.isfinite(x) else f"{x:.{sig}g}" for x in a.tolist()])
+                cells.append([_fmt(x, True, sig) for x in a.tolist()])
             elif isinstance(a, np.ndarray) and a.dtype.kind in "iu":
                 cells.append([str(x) for x in a.tolist()])
             else:
@@ -399,6 +446,10 @@ class TxtDoc:
         widths = [max([len(h)] + [len(x) for x in c]) for h, c in zip(names, cells)]
         self.lines.append("  " + "  ".join(f"{h:>{w}s}" for h, w in zip(names, widths)))
         for i in range(nrow):
+            if row_len is not None:                # ragged matrix: only the cells the row has
+                row = [f"{c[i]:>{w}s}" for c, w in list(zip(cells, widths))[:row_len[i]]]
+                self.lines.append("  " + ("  ".join(row) if row else "[]"))
+                continue
             self.lines.append("  " + "  ".join(f"{(c[i] if i < len(c) else 'nan'):>{w}s}"
                                                 for c, w in zip(cells, widths)))
         self.lines.append("end")
@@ -422,11 +473,13 @@ def _np(x):
 
 
 def _w_results(doc: TxtDoc, d: dict):
-    for k in ("model", "mode", "status", "error", "elapsed_s", "created", "config", "output_dir"):
+    for k in ("model", "mode", "status", "error", "error_field", "error_hint", "error_code", "elapsed_s", "created",
+              "config", "output_dir"):
         if k in d:
             doc.kv(k, d[k])
-    extra = [k for k in d if k not in ("title", "model", "mode", "status", "error", "elapsed_s", "created",
-                                       "config", "output_dir", "summary", "artifacts")]
+    extra = [k for k in d if k not in ("title", "model", "mode", "status", "error", "error_field", "error_hint",
+                                       "error_code", "elapsed_s", "created", "config", "output_dir", "summary",
+                                       "artifacts")]
     for k in extra:
         doc.tree([k], d[k])
     doc.section("summary: key results of the run (nested keys as summary.<name>.<field>)")
@@ -460,22 +513,47 @@ def _w_modes(doc: TxtDoc, d: dict):
     doc.kv("n_modes", len(labels))
     doc.kv("n_nodes", int(nodes.shape[0]))
     doc.kv("node_numbering", "1-based (connectivity tables use the same numbers)")
-    doc.kv("shape_scaling", "each mode normalised to max |u| = 1")
-    doc.table("modes", {"mode": np.arange(1, len(labels) + 1), "label": labels, "freq_hz": f,
-                        "omega_rad_s": 2 * np.pi * f, "gen_mass": gm},
-              note="natural frequencies and generalized masses", sig=8)
+    if d.get("node_id_source"):
+        doc.kv("node_id_source", d["node_id_source"])
+    if d.get("vis_edges"):
+        doc.kv("vis_edges", d["vis_edges"])           # "none": the source has no element connectivity
+    # the launcher writes normalised shapes; write_modal_txt(normalise=False) writes them as they are
+    doc.kv("shape_scaling", d.get("shape_scaling") or "each mode normalised to max |u| = 1")
+    sig = int(d.get("sig") or 10)                     # digits of the shape tables (structure modal_txt reads them back)
+    if d.get("units"):
+        doc.kv("units", d["units"])                   # unit system of the file (modal_txt import; FLAAP writes si)
+    lu = _length_unit(d.get("units"))
+    cols = {"mode": np.arange(1, len(labels) + 1), "label": labels, "freq_hz": f, "omega_rad_s": 2 * np.pi * f,
+            "gen_mass": gm}
+    if d.get("shape_scale") is not None and len(d["shape_scale"]) == len(labels):
+        cols["shape_scale"] = _np(d["shape_scale"])          # physical shape = normalised shape * shape_scale
+    doc.table("modes", cols, note="natural frequencies and generalized masses", sig=max(sig, 12))
+    if d.get("aero_scale") is not None:
+        doc.kv("aero_scale", [float(x) for x in d["aero_scale"]])   # physical aero_h = table * aero_scale
+    if d.get("aero_names") is not None:
+        doc.kv("aero_names", [str(x) for x in d["aero_names"]])
     if nodes.size:
-        doc.table("nodes", {"node": np.arange(1, nodes.shape[0] + 1), "x": nodes[:, 0], "y": nodes[:, 1],
-                            "z": nodes[:, 2]}, note="structural node coordinates [m]")
+        ncol = {"node": np.arange(1, nodes.shape[0] + 1), "x": nodes[:, 0], "y": nodes[:, 1], "z": nodes[:, 2]}
+        if d.get("node_ids") is not None and len(d["node_ids"]) == nodes.shape[0]:
+            ncol["id"] = np.asarray(d["node_ids"], dtype=int)         # node ids of the source FE model
+        doc.table("nodes", ncol, note=f"structural node coordinates [{lu}]" + (
+            "; id = node id in the source model" if "id" in ncol else ""), sig=max(sig, 12))
     for key, cols in (("edges", ("n1", "n2")), ("quads", ("n1", "n2", "n3", "n4")), ("tris", ("n1", "n2", "n3"))):
         if key in d and len(d[key]):
             c = np.asarray(d[key], dtype=int) + 1
             doc.table(key, {n: c[:, j] for j, n in enumerate(cols)}, note=f"{key} for plotting (node numbers)")
+    rot = _np(d["rotations"]) if d.get("rotations") is not None else None
+    if rot is not None and rot.shape != shapes.shape:
+        rot = None
     for i in range(shapes.shape[0]):
         lab = labels[i] if i < len(labels) else f"mode {i + 1}"
-        doc.table(["shape", str(i + 1)], {"node": np.arange(1, shapes.shape[1] + 1), "ux": shapes[i, :, 0],
-                                          "uy": shapes[i, :, 1], "uz": shapes[i, :, 2]},
-                  note=f"mode {i + 1}: {lab}, f = {f[i]:.6g} Hz - nodal translations", sig=5)
+        scol = {"node": np.arange(1, shapes.shape[1] + 1), "ux": shapes[i, :, 0], "uy": shapes[i, :, 1],
+                "uz": shapes[i, :, 2]}
+        if rot is not None:                           # nodal rotations [rad per unit translation scale], same scaling
+            scol.update(rx=rot[i, :, 0], ry=rot[i, :, 1], rz=rot[i, :, 2])
+        doc.table(["shape", str(i + 1)], scol,
+                  note=f"mode {i + 1}: {lab}, f = {f[i]:.6g} Hz - nodal translations"
+                       + (" and rotations" if rot is not None else ""), sig=sig)
     if "aero_h" in d:
         h = _np(d["aero_h"])
         for i in range(h.shape[0]):
@@ -484,16 +562,41 @@ def _w_modes(doc: TxtDoc, d: dict):
                 note=f"mode {i + 1}: normal displacement at the 4 corners of each aero box", sig=5)
 
 
+def _length_unit(units) -> str:
+    """Length unit of a FLAAP unit-system name (``units`` line of a modes.txt): m for SI / unknown."""
+    u = str(units or "si").strip().lower()
+    for pre, name in (("mm", "mm"), ("cm", "cm"), ("in", "in"), ("ft", "ft")):
+        if u == pre or u.startswith(pre + "_"):
+            return name
+    return "m"
+
+
 def _r_modes(p) -> dict:
     v, t = p["values"], p["tables"]
     m = t.get("modes", {"columns": [], "rows": []})
     d = {"name": v.get("name"), "labels": [str(x) for x in _col(m, "label", [])],
          "freq_hz": _col(m, "freq_hz", []), "gen_mass": _col(m, "gen_mass", [])}
+    if "shape_scale" in m.get("columns", []):
+        d["shape_scale"] = _col(m, "shape_scale", [])
+    if v.get("aero_scale") is not None:
+        d["aero_scale"] = [float(x) for x in _as_list(v.get("aero_scale"))]
+    if v.get("aero_names") is not None:
+        d["aero_names"] = [str(x) for x in _as_list(v.get("aero_names"))]
     if "nodes" in t:
         nt = t["nodes"]
         d["nodes"] = [list(r[1:4]) for r in nt["rows"]]
-    d["shapes"] = [[list(r[1:4]) for r in s["rows"]] for s in _numbered(t, "shape")]
+        if "id" in nt.get("columns", []):
+            d["node_ids"] = [int(x) for x in _col(nt, "id", [])]
+    st = _numbered(t, "shape")
+    d["shapes"] = [[list(r[1:4]) for r in s["rows"]] for s in st]
+    if st and all("rx" in s.get("columns", []) and len(s["columns"]) >= 7 for s in st):
+        d["rotations"] = [[list(r[4:7]) for r in s["rows"]] for s in st]
+    if v.get("units") is not None:
+        d["units"] = str(v.get("units"))
     d["structure"] = v.get("structure")
+    for key in ("node_id_source", "vis_edges"):
+        if v.get(key) is not None:
+            d[key] = str(v.get(key))
     for key in ("edges", "quads", "tris"):
         if key in t:
             d[key] = [[int(x) - 1 for x in r] for r in t[key]["rows"]]
@@ -550,6 +653,8 @@ def _w_cp(doc: TxtDoc, d: dict):
     k = _np(d["k"]).ravel()
     modes = list(d["modes"])
     re_, im_ = _np(d["re"]), _np(d["im"])
+    if d.get("note"):                       # convention note (e.g. centreline boxes of a half model)
+        doc.comment(d["note"])
     for key in ("mach", "bref"):
         doc.kv(key, d.get(key))
     doc.kv("modes", modes)
@@ -586,19 +691,81 @@ def _w_flutter(doc: TxtDoc, d: dict):
         doc.kv(key, d.get(key))
     doc.kv("names", names)
     doc.kv("n_velocities", int(G.shape[0]))
+    if "warnings" in d:
+        doc.kv("warnings", d["warnings"])
+    if d.get("notices"):
+        doc.kv("notices", d["notices"])       # information that does not change the answer (flutter.tracking_notices)
+        if d.get("notice_details"):
+            doc.kv("notice_details", d["notice_details"])   # same order: why it does not matter, and the rule
     doc.kv("v_per_branch", bool(per))
     pts = d.get("points") or []
+    # the callers hold branch indices 0-based (flutter.FlutterPoint.branch); the file numbers them 1-based like the
+    # branch.<n> tables, the 'mode' keys of results.txt and the log lines.  ``branch_base`` marks a dict that is
+    # already 1-based (read back from a file), so write(read(file)) does not shift again.
+    shift = 0 if d.get("branch_base") == 1 else 1
+    pts = [{**x, "branch": x["branch"] + shift} if isinstance(x.get("branch"), (int, np.integer)) else x
+           for x in pts]
+    doc.kv("branch_base", 1)
     doc.section("identified flutter (g = 0 crossing) and divergence points;\n"
-                "branch = 0-based branch index (its V-g table is branch.<branch+1>)")
+                "branch = 1-based branch number: its V-g table is branch.<branch>, 'name' is the structural mode "
+                "the branch starts from (same numbering as the 'mode' keys of results.txt)")
     cols = ["kind", "branch", "velocity", "freq_hz", "k", "density"]
     for x in pts:
         cols += [c for c in x if c not in cols]
     doc.table("points", {c: [x.get(c) for x in pts] for c in cols}, kind="records", sig=8)
-    doc.section("V-g / V-f per branch: velocity V [m/s], damping g, frequency [Hz], reduced frequency k")
+    cr = d.get("crossings") or []
+    if cr:
+        doc.section("every crossing sorted by speed; point = row of the points table (1-based), name = structural "
+                    "mode the branch starts from, type = hard / hump (recovers later) / aperiodic / static / "
+                    "below-range / recovery, dg_dV = slope of g at the crossing [s/m]")
+        ccols = ["velocity", "freq_hz", "k", "kind", "type", "direction", "branch", "name", "dg_dV", "point"]
+        doc.table("crossings", {c: [(x.get(c) + 1 if c == "point" or (c == "branch" and shift) else x.get(c))
+                                    for x in cr] for c in ccols},
+                  kind="records", sig=8)
+    if d.get("k_valid") is not None:
+        doc.kv("k_valid", d["k_valid"])
+    doc.section("V-g / V-f per branch: velocity V [m/s], damping g, frequency [Hz], reduced frequency k"
+                + ("; k_extrap = 1: k beyond the GAF table (k_valid), extrapolated GAFs" if d.get("k_extrapolated")
+                   is not None else "")
+                + ("; real_root = 1: a real root (freq_hz and k exactly 0, g = +-10 is the sign placeholder)"
+                   if d.get("real_root") is not None else ""))
     for b in range(nb):
         Vb = V[:, b] if V.ndim == 2 else V
-        doc.table(["branch", str(b + 1)], {"V": Vb, "g": G[:, b], "freq_hz": F[:, b], "k": K[:, b]},
+        columns = {"V": Vb, "g": G[:, b], "freq_hz": F[:, b], "k": K[:, b]}
+        for key in ("converged", "iterations"):
+            if d.get(key) is not None:
+                columns[key] = np.asarray(d[key])[:, b]
+        if d.get("k_extrapolated") is not None:
+            columns["k_extrap"] = np.asarray(d["k_extrapolated"], int)[:, b]
+        if d.get("real_root") is not None:
+            columns["real_root"] = np.asarray(d["real_root"], int)[:, b]
+        doc.table(["branch", str(b + 1)], columns,
                   note=f"branch {b + 1}: {names[b] if b < len(names) else ''}")
+    pm = d.get("point_modes") or []
+    if pm:
+        doc.section("flutter / divergence mode shape at each identified point: complex modal amplitudes\n"
+                    "(largest component = 1 + 0i); point_mode.<n> belongs to row n of the points table")
+    for m in pm:
+        re_, im_ = _np(m["re"]), _np(m["im"])
+        mag = np.hypot(re_, im_)
+        part = mag ** 2 / (mag ** 2).sum() if mag.any() else mag
+        nmn = list(m.get("names") or names[:len(re_)])
+        cols = {"mode": np.arange(1, len(re_) + 1), "name": nmn, "re": re_, "im": im_, "participation": part}
+        for c in ("amplitude", "phase_deg", "factor"):           # flutter-parameter options (flutter_ext)
+            if m.get(c) is not None:
+                cols[c] = _np(m[c])
+        doc.table(["point_mode", str(int(m["point"]) + 1)], cols,
+                  note=f"{m.get('kind', '')} at V = {m.get('velocity', float('nan')):.6g} m/s, "
+                       f"f = {m.get('freq_hz', float('nan')):.6g} Hz; participation = |q_i|^2 / sum |q|^2"
+                       + ("; factor = Re(conj(q_i) (M q)_i) / q^H M q (sums to 1)" if m.get("factor") is not None
+                          else ""), sig=6)
+    if d.get("sweep"):
+        doc.kv("sweep", d["sweep"])
+    if d.get("density_range") is not None:
+        doc.kv("density_range", d["density_range"])
+    if d.get("path"):
+        doc.section("flight path of the solution (sweep altitude / pairs): one row per solution point")
+        doc.table("path", {c: _np(x) for c, x in d["path"].items()}, sig=7)
 
 
 def _r_flutter(p) -> dict:
@@ -610,10 +777,105 @@ def _r_flutter(p) -> dict:
     def mat(key):
         return [[c[key][i] for c in cols] for i in range(n)]
     V = mat("V") if (v.get("v_per_branch") or not cols) else [[cols[0]["V"][i]] * len(cols) for i in range(n)]
-    return {"method": v.get("method"), "method_title": v.get("method_title"), "V": V, "freq": mat("freq_hz"),
+    result = {"method": v.get("method"), "method_title": v.get("method_title"), "V": V, "freq": mat("freq_hz"),
             "g": mat("g"), "k": mat("k"), "names": [str(x) for x in _as_list(v.get("names"))],
             "density": v.get("density"), "bref": v.get("bref"), "g_struct": v.get("g_struct"),
             "points": v.get("points") or []}
+    if v.get("branch_base") is not None:        # files written before this key number the branches 0-based
+        result["branch_base"] = v["branch_base"]
+    if "warnings" in v:
+        result["warnings"] = _as_list(v["warnings"])
+    if "notices" in v:
+        result["notices"] = _as_list(v["notices"])
+    if "notice_details" in v:
+        result["notice_details"] = _as_list(v["notice_details"])
+    for key in ("converged", "iterations", "k_extrap", "real_root"):
+        if br and all(key in tb["columns"] for tb in br):
+            values = [_col(tb, key) for tb in br]
+            result[key] = [[c[i] for c in values] for i in range(n)]
+    for key in ("crossings", "k_valid"):
+        if v.get(key) is not None:
+            result[key] = v[key]
+    pm = []
+    for name, tb in t.items():
+        if name.startswith("point_mode.") and name[11:].isdigit():
+            pm.append({"point": int(name[11:]) - 1, "names": [str(x) for x in _col(tb, "name", [])],
+                       "re": _col(tb, "re", []), "im": _col(tb, "im", []),
+                       "participation": _col(tb, "participation", [])})
+            for c in ("amplitude", "phase_deg", "factor"):
+                if c in tb["columns"]:
+                    pm[-1][c] = _col(tb, c)
+    if v.get("sweep") is not None:
+        result["sweep"] = v["sweep"]
+    if v.get("density_range") is not None:
+        result["density_range"] = v["density_range"]
+    if "path" in t:
+        result["path"] = _cols(t["path"])
+    if pm:
+        pts = result["points"] if isinstance(result["points"], list) else []
+        for m in sorted(pm, key=lambda x: x["point"]):
+            if m["point"] < len(pts) and isinstance(pts[m["point"]], dict):
+                for key in ("kind", "velocity", "freq_hz"):
+                    m[key] = pts[m["point"]].get(key)
+        result["point_modes"] = sorted(pm, key=lambda x: x["point"])
+    return result
+
+
+def _w_spanload(doc: TxtDoc, d: dict):
+    st = d["stations"]
+    comps = [str(c) for c in d.get("components", ("Fz", "Mx", "My"))]
+    ns = len(st["name"])
+    doc.kv("method", d.get("method"))
+    doc.kv("components", comps)
+    doc.kv("n_stations", ns)
+    if d.get("note"):
+        doc.kv("note", d["note"])
+    doc.tree(["units"], d.get("units") or {})
+    doc.tree(["meta"], d.get("meta") or {})
+    doc.table("stations", {"station": np.arange(1, ns + 1), "name": list(st["name"]), "y": _np(st["y"]),
+                           "x_ref": _np(st["x_ref"]), "z_ref": _np(st["z_ref"])},
+              note="automatic spanwise cuts (normal +y): free body = main-wing boxes / wing nodes outboard of y;\n"
+                   "moments about (x_ref, y, z_ref), x_ref = local quarter chord")
+    env = d.get("envelope") or {}
+    cols = {"station": np.arange(1, ns + 1), "y": _np(st["y"])}
+    for c in comps:
+        if c in env:
+            cols[f"{c}_max"] = _np(env[c]["max"])
+            cols[f"{c}_min"] = _np(env[c]["min"])
+    doc.table("envelope", cols, note="maximum / minimum of each load component per station over the analysis",
+              sig=7)
+    t = _np(d.get("t", []))
+    if t.size:
+        stride = max(1, int(math.ceil(t.size / 2000)))
+        cols = {"t": t[::stride]}
+        for c in comps:
+            L = np.atleast_2d(_np(d["loads"][c]))
+            for i in range(ns):
+                cols[f"{c}:{i + 1}"] = L[::stride, i]
+        doc.table("frames", cols, note="time-resolved distribution: <component>:<station> per time row", sig=6)
+
+
+def _r_spanload(p) -> dict:
+    v, t = p["values"], p["tables"]
+    s = t["stations"]
+    comps = [str(c) for c in _as_list(v.get("components"))]
+    ns = len(s["rows"])
+    d = {"names": [str(x) for x in _col(s, "name", [])], "y": _col(s, "y", []), "x_ref": _col(s, "x_ref", []),
+         "z_ref": _col(s, "z_ref", []), "components": comps, "method": v.get("method"),
+         "units": v.get("units") or {}, "meta": v.get("meta") or {}, "note": v.get("note"), "envelope": {}}
+    e = t.get("envelope")
+    if e:
+        for c in comps:
+            if f"{c}_max" in e["columns"]:
+                d["envelope"][c] = {"max": _col(e, f"{c}_max"), "min": _col(e, f"{c}_min")}
+    f = t.get("frames")
+    d["t"] = _col(f, "t", []) if f else []
+    d["loads"] = {}
+    if f:
+        for c in comps:
+            cols = [_col(f, f"{c}:{i + 1}", []) for i in range(ns)]
+            d["loads"][c] = [list(r) for r in zip(*cols)]
+    return d
 
 
 def _w_timehist(doc: TxtDoc, d: dict):
@@ -630,6 +892,30 @@ def _r_timehist(p) -> dict:
     tab = t["timehist"]
     cols = _cols(tab, 1)
     return {"t": _col(tab, "t", []), "series": cols, "meta": v.get("meta") or {}, "units": v.get("units") or {}}
+
+
+def _w_freqresp(doc: TxtDoc, d: dict):
+    doc.tree(["meta"], d.get("meta") or {})
+    doc.tree(["units"], d.get("units") or {})
+    names = list(d.get("series_names") or d.get("abs", {}))
+    doc.kv("outputs", names)
+    cols = {"f_hz": _np(d["f"])}
+    for k in names:
+        cols[f"{k}.abs"] = _np(d["abs"][k])
+        cols[f"{k}.phase_deg"] = _np(d["phase_deg"][k])
+    doc.table("freqresp", cols, note="frequency response: f [Hz] and, for every output, the amplitude (.abs) and the "
+              "phase (.phase_deg, 0 .. 360, time dependence exp(i w t)) of the complex amplitude", sig=7)
+
+
+def _r_freqresp(p) -> dict:
+    v, t = p["values"], p["tables"]
+    tab = t["freqresp"]
+    cols = _cols(tab, 1)
+    names = [str(x) for x in _as_list(v.get("outputs"))]
+    return {"f": _col(tab, "f_hz", []), "series_names": names,
+            "abs": {k: cols.get(f"{k}.abs", []) for k in names},
+            "phase_deg": {k: cols.get(f"{k}.phase_deg", []) for k in names},
+            "meta": v.get("meta") or {}, "units": v.get("units") or {}}
 
 
 def _w_curves(doc: TxtDoc, d: dict):
@@ -674,6 +960,11 @@ def _w_tsd(doc: TxtDoc, d: dict):
                              "xs_upper": _np(d["shock_upper"]), "dcp_upper": _np(d["jump_upper"]),
                              "xs_lower": _np(d["shock_lower"]), "dcp_lower": _np(d["jump_lower"])},
                   note="section lift and shock position x/c (NaN = no shock) with the Cp rise across it", sig=6)
+    if d.get("boundary_layer"):
+        doc.table("boundary_layer", {**{k: cols[k] for k in ("j", "i", "y", "x")},
+                                     **{k: _np(a).ravel() for k, a in d["boundary_layer"].items()}},
+                  note="displacement (dstar) and momentum (theta) thickness [m], transformed shape parameter (hbar), "
+                       "skin friction coefficient (cf); negative cf = separated", sig=6)
 
 
 def _r_tsd(p) -> dict:
@@ -692,13 +983,42 @@ def _r_tsd(p) -> dict:
         for k_out, k_in in (("cl", "cl"), ("shock_upper", "xs_upper"), ("jump_upper", "dcp_upper"),
                             ("shock_lower", "xs_lower"), ("jump_lower", "dcp_lower")):
             d[k_out] = _col(s, k_in)
+    if "boundary_layer" in t:
+        b = t["boundary_layer"]
+        d["boundary_layer"] = {k: [_col(b, k)[j * nx:(j + 1) * nx] for j in range(ny)]
+                               for k in b["columns"] if k not in ("j", "i", "y", "x")}
     return d
 
 
+_NODAL_COLS = ("Fx", "Fy", "Fz", "Mx", "My", "Mz")
+
+
+def _w_nodal_loads(doc: TxtDoc, d: dict):
+    doc.tree(["meta"], d.get("meta") or {})
+    doc.tree(["check"], d.get("check") or {})
+    F = _np(d["F"]).reshape(-1, 6)
+    xyz = _np(d["xyz"]).reshape(-1, 3)
+    doc.table("nodes", {"id": np.asarray(d["id"], int), "x": xyz[:, 0], "y": xyz[:, 1], "z": xyz[:, 2],
+                        **{c: F[:, i] for i, c in enumerate(_NODAL_COLS)}},
+              note="structural nodes (aero axes, m) with the aerodynamic nodal loads [N, N m] of the spline "
+                   "transpose f = G_f^T (q dCp A)", sig=9)
+
+
+def _r_nodal_loads(p) -> dict:
+    v, t = p["values"], p["tables"]
+    tab = t["nodes"]
+    return {"id": [int(x) for x in _col(tab, "id")],
+            "xyz": [list(r) for r in zip(_col(tab, "x"), _col(tab, "y"), _col(tab, "z"))],
+            "F": [list(r) for r in zip(*(_col(tab, c) for c in _NODAL_COLS))],
+            "meta": v.get("meta") or {}, "check": v.get("check") or {}}
+
+
 _WRITERS = {"results": _w_results, "modes": _w_modes, "aero_mesh": _w_aero_mesh, "cp": _w_cp,
-            "flutter": _w_flutter, "timehist": _w_timehist, "curves": _w_curves, "tsd_steady": _w_tsd}
+            "flutter": _w_flutter, "timehist": _w_timehist, "curves": _w_curves, "tsd_steady": _w_tsd,
+            "spanload": _w_spanload, "nodal_loads": _w_nodal_loads, "freqresp": _w_freqresp}
 _READERS = {"results": _r_results, "modes": _r_modes, "aero_mesh": _r_aero_mesh, "cp": _r_cp,
-            "flutter": _r_flutter, "timehist": _r_timehist, "curves": _r_curves, "tsd_steady": _r_tsd}
+            "flutter": _r_flutter, "timehist": _r_timehist, "curves": _r_curves, "tsd_steady": _r_tsd,
+            "spanload": _r_spanload, "nodal_loads": _r_nodal_loads, "freqresp": _r_freqresp}
 
 
 def result_text(kind: str, data: dict, title: str | None = None, file: str | None = None) -> str:

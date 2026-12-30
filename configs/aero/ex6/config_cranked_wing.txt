@@ -1,0 +1,22 @@
+% FLAAP config - steady VLM of a cranked wing drawn as two surfaces that meet at the crank
+% Inboard panel: low sweep, large chord; outboard panel: more sweep, washout continued from the crank.
+% The two surfaces share the crank edge (tip of "inner" = root of "outer"), so their wakes join and the
+% Trefftz drag treats the crank as one continuous trailing edge (no spurious vortex pair at the junction).
+% Keep the twist continuous at the crank: twist2 starts where twist1 ends.
+model        aero
+mode         steady
+title        Cranked wing (two panels) with washout - steady VLM
+symmetry     symmetric
+%            name, rlex, rley, rlez, root_chord, tlex, tley, tlez, tip_chord, nchord, nspan
+surface1     inner, 0.0, 0.0, 0.0, 3.00, 0.60, 2.00, 0.0, 2.00, 8, 8
+surface2     outer, 0.60, 2.00, 0.0, 2.00, 2.60, 6.00, 0.0, 0.80, 8, 16
+incidence1   inner, 1.5
+incidence2   outer, 1.5
+twist1       inner, 0.0, -0.5
+twist2       outer, -0.5, -3.0
+airfoil1     inner, naca2412
+airfoil2     outer, naca2412, naca0012
+mach         0.4
+alpha        2.0
+alphas       -4, 10, 8
+output_dir   ../../../output/aero_cranked_wing

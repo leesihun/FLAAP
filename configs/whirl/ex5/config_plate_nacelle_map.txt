@@ -1,0 +1,41 @@
+% FLAAP config - whirl flutter stability map over the nacelle mount stiffness (rotor on the elastic airframe)
+% Half span of the 4 mm aluminium plate wing of ex4 (symmetric boundary at y = 0, the mirrored propeller turns in
+% the opposite sense) with one propeller nacelle at y = 0.6 m.  map_scales multiplies the pitch and the yaw mount
+% stiffness independently (log-spaced): the result is the coupled (wing GAF + rotor aero) critical speed over the
+% uncoupled nacelle pitch / yaw frequencies (curves_whirl_map.txt, figures/whirl_map.png; empty cells: stable up to
+% the last speed).  Illustrative case: no experimental or independent-code reference.
+model                  whirl
+mode                   airframe
+title                  Plate wing + propeller nacelle - whirl stability map
+structure              plate
+symmetry               symmetric        # half model, symmetric modes
+plate_root_le          0.0, 0.0, 0.0
+plate_root_chord       0.40
+plate_tip_le           0.0, 1.0, 0.0
+plate_tip_chord        0.40
+plate_nchord           6
+plate_nspan            10
+thickness              0.004
+material               aluminum
+nmodes                 4
+damping                0.01
+mach                   0.0
+nchord                 6
+nspan                  10
+kmax                   3.0
+nk                     16
+density                1.225
+velocities             6, 60, 28        # start, stop, count [m/s]
+whirl_coupling         full
+map_scales             0.25, 4.0, 9     # k_pitch and k_yaw x 0.25 .. 4 (log-spaced, 9 x 9 cells)
+rotor_blades           3
+rotor_radius           0.15
+rotor_chord            0.025
+rotor_root_cutout      0.2
+rotor_twist_deg        -20.0
+rotor_rpm              6000.0
+rotor_polar_inertia    0.002
+rotor_thrust           0.0              # windmilling
+rotor_inflow           momentum
+rotor1                 name=prop at=0.0,0.6,0 hub=-0.25,0,0 in_model=false mass=0.5 mount=25,25 mount_inertia=0.003,0.003,0.0005 nacelle_mass=0.4 nacelle_cg=-0.1,0,0
+output_dir             ../../../output/whirl_plate_map

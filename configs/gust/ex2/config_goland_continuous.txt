@@ -3,6 +3,7 @@ model              gust
 mode               continuous
 title              Goland wing - continuous turbulence
 structure          goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
 nmodes             4
 damping            0.02
 kmax               2.0

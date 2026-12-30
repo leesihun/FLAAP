@@ -1,0 +1,23 @@
+% FLAAP config - ASE: flutter suppression with a force instead of a control surface
+% Goland wing with a jet (thruster, proof-mass shaker) at the tip: effector1 is the force along z at the tip node per
+% unit of the output of its actuator, so jet_cmd is the commanded force [N].  The control law feeds the vertical
+% velocity of the same node back (a damper made of a force).  method=node reads exactly the motion the force works on.
+% effector_static_completeness in results.txt tells how much of the static deflection under the force the modes hold.
+model               ase
+mode                flutter_suppression
+title               Goland wing + tip jet - flutter suppression with a force effector
+structure           goland
+symmetry            symmetric
+nmodes              6
+damping             0.02
+nchord              8
+nspan               12
+kmax                2.0
+nk                  17
+density             1.225
+effector1           name=jet node=21 dof=fz
+actuator1           jet, 2, 30.0, 0.7
+sensor1             tip_rate, rate, at=0.6035, 6.096, 0.0, method=node
+element1            k, gain, k=-400, in=tip_rate, out=jet_cmd     # [N per m/s]
+velocities          60, 240, 37
+output_dir          ../../../output/ase_goland_tip_jet_suppression

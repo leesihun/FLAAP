@@ -1,0 +1,30 @@
+% FLAAP config - general static trim of a free-flying swept flexible wing with washout, and its spanwise loads.
+% Free-free swept, tapered aluminium plate (symmetric half model) built twisted: 0 deg at the root, -4 deg at the
+% tip (washout, leading edge down).  The rigid-body plunge equation (lift = n_z W) is solved for the incidence
+% alpha with the elastic deformation; the jig twist enters as the constant normalwash w0 together with the
+% deformation it causes itself (flexible CL0), so the trim alpha, the span load and the root bending moment
+% include both.  Compare with the same run without twist1 (flat jig) to see the load moved inboard.
+model        trim
+mode         static
+title        Swept plate wing with washout - 2.5 g trim and span loads
+structure    plate
+symmetry     symmetric            # half model: mirror image about y = 0
+clamp        none                 # free-free plate: its rigid-body modes give plunge
+plate_root_le     0.0, 0.0, 0.0
+plate_root_chord  0.50
+plate_tip_le      0.35, 1.00, 0.0
+plate_tip_chord   0.30
+plate_nchord 6
+plate_nspan  16
+thickness    0.003
+nmodes       8
+rigid_body_axes  plunge           # trim equation Fz
+surface1     wing, 0.0, 0.0, 0.0, 0.50, 0.35, 1.00, 0.0, 0.30, 8, 12
+twist1       wing, 0.0, -4.0      # jig twist root, tip [deg], positive leading edge up (washout < 0)
+trim_free    alpha                # solved: incidence [deg]
+nz           2.5
+velocity     30.0
+density      1.225
+mach         0.0
+span_stations 10
+output_dir   ../../../output/trim_plate_washout

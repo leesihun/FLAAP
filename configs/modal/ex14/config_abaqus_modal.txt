@@ -1,0 +1,15 @@
+% FLAAP config - Abaqus/Standard *FREQUENCY step: printed .dat + flat .inp -> modal model
+% plate.dat / plate.inp are written by FLAAP's own writers (examples/make_import_samples.py) from the swept
+% plate of configs/flutter/ex4 (SI).  The .dat must hold the eigenvectors, i.e. the frequency step asks for
+%     *NODE PRINT, FREQUENCY=1
+%     U, UR
+% bulk_file: optional here - plate.inp next to plate.dat is found automatically.
+model           modal
+mode            analysis
+title           Abaqus modes - swept plate (FLAAP-written sample in SI)
+structure       abaqus
+structure_file  ../../../examples/abaqus/plate.dat
+bulk_file       ../../../examples/abaqus/plate.inp
+units           si             # Abaqus has no unit system
+nmodes          6
+output_dir      ../../../output/modal_abaqus

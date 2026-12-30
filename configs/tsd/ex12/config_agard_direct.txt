@@ -1,0 +1,21 @@
+% FLAAP config - comparison for config_agard_flow_file.txt: the same wing, grid and Mach number, the steady flow
+% (1 deg incidence, NACA 65A004) solved by FLAAP.  make_flow.py writes the flow of this config to flow_M0954.txt.
+% The grid is coarse (tsd_nx 20, tsd_ny 8, tsd_nz 14); tsd/ex4 is the same case on the default grid.
+% Result: 308.25 m/s, 13.991 Hz.
+model          tsd
+mode           flutter
+title          AGARD 445.6 - M 0.954 - alpha 1 deg - steady flow solved by FLAAP
+structure      agard445
+symmetry       symmetric    # half model: mirror image about y = 0 (the TSD default)
+experimental_frequencies  true
+nmodes         4
+mach           0.954
+tsd_thickness  naca65a004
+tsd_alpha      1.0
+tsd_nx         20
+tsd_ny         8
+tsd_nz         14
+k_list         0.0001, 0.05, 0.1, 0.2, 0.4
+density        0.05802
+velocities     150, 450, 121
+output_dir     ../../../output/tsd_agard_flow_direct

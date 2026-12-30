@@ -1,0 +1,28 @@
+% FLAAP config - wing thickness from the PAFOIL7 cards of a ZAERO input deck: 15-degree swept plate wing with
+% bevelled edges (NACA RM L55E11, Tuovila & McCarty 1955), Mach 1.3, ZONA7 panels with the thickness correction
+% swept15_zaero.inp holds the aero model (CAERO7, PAFOIL7, SPLINE1); the structure is the Nastran deck of ex50.
+% The thickness of a deck is used only on request, by the word deck: thickness_section deck for aero_method zona7 (or
+% piston with piston_order 3), tsd_sections deck for the transonic solver. Leave the key out for the flat plate.
+% Test (RM Table I row C): V_f 1280 ft/s (390.1 m/s), f_f 102 Hz at density 0.00049 slug/ft3.
+% Result: 432.8 m/s, 122 Hz with the thickness; 482.6 m/s, 128 Hz without it (MSC Nastran HA145F, flat Mach box: 1582
+% ft/s = 482.2 m/s, 128 Hz). The thickness takes the speed towards the test; the rest of the gap stays.
+% The same section by its numbers: thickness_section bevel, 0.0198, 0.125 (configs/flutter/ex33).
+model              flutter
+mode               pk
+title              15-deg swept plate, M 1.3 - ZAERO deck with section thickness
+structure          nastran
+structure_file     ../ex50/ha145f.bdf
+units              in_lbf_s
+aero_deck          swept15_zaero.inp
+aero_method        zona7
+thickness_section  deck
+thickness_sweep    normal
+symmetry           symmetric
+nmodes             4
+damping            0.005
+mach               1.3
+speed_of_sound     300.1
+density            0.252536
+k_list             0, 0.01, 0.02, 0.04, 0.06, 0.08, 0.12, 0.16, 0.24, 0.32, 0.48, 0.64
+velocities         200, 800, 301
+output_dir         ../../../output/flutter_ex52

@@ -1,15 +1,18 @@
-% FLAAP config - steady (k = 0) DLM pressures of a plate wing with an aileron
+% FLAAP config - static aerodynamics (steady VLM) of a tapered, swept wing: incidence + aileron load case
+% The planform is drawn directly (surface1); no structure is needed for rigid static aerodynamics.
 model        aero
 mode         steady
-title        Plate wing with aileron - steady pressures
-structure    plate
-plate_root_le     0.0, 0.0, 0.0
-plate_root_chord  0.50
-plate_tip_le      0.35, 1.00, 0.0
-plate_tip_chord   0.30
-thickness    0.003
-nmodes       4
+title        Swept wing with aileron - steady VLM load case
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
 surface1     wing, 0.0, 0.0, 0.0, 0.50, 0.35, 1.00, 0.0, 0.30, 10, 14
 control1     aileron, wing, 0.75, 0.55, 0.95
 mach         0.3
+alpha        3.0                  # load case incidence [deg]
+deflections  aileron, 5.0         # control deflections [deg], trailing edge down
+airfoil      naca2412             # mean camber line in the boundary condition (thickness is not modelled)
+cd0          0.008                # profile drag added to the induced (Trefftz) drag: CD = cd0 + CDi
+alphas       -4, 12, 9            # incidence sweep: CL-alpha, drag polar, Cm-alpha
+velocity     60.0                 # with a speed the load case also gives forces [N] and moments [N m]
+altitude     0.0
+x_ref        0.25                 # moment reference x [m]
 output_dir   ../../../output/aero_plate_steady

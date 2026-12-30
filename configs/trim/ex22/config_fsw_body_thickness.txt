@@ -1,0 +1,32 @@
+% FLAAP config - thickness of the bodies at supersonic speed: stability derivatives of a forward-swept wing airplane, Mach 3
+% body_thickness shock_expansion replaces the linear lift of a round body by the second-order shock-expansion method
+% (Syvertson and Dennis, NACA TN 3527 / Report 1328).  The parameter study runs the case with the linear body and with the
+% thick one.  Result: lift slope of the fuselage 2.93 -> 3.07 per rad on its largest section; of the airplane (rigid)
+% 1.875 -> 1.882 per rad; the neutral point moves back from x = 6.540 to 6.562.  The fuselage is small next to the wing
+% here: the setting matters for missiles and slender airplanes.  The method itself is compared with the cone and ogive
+% measurements of the report in tests/test_body_shock_expansion.py; this airplane has no measurement.  Below Mach 3 the method
+% adds too much lift and linear theory is closer to the measurements (warning CFG-BODY-016).
+model            trim
+mode             derivatives
+title            Forward-swept wing with fuselage at Mach 3: stability derivatives with the thickness of the fuselage
+symmetry         symmetric
+spc_set          3
+rigid_body_axes  plunge, pitch
+structure        nastran
+structure_file   fsw_half.bdf
+units            ft_slug_s
+aero_deck        fsw_half.bdf
+rigid_modes      true
+aero_method      zona7
+body1            fuselage, -1.5, 0, 0, 13.8, 0.762      # name, x_nose, y, z, length, radius [m]
+body_sections1   profile, 0, 0, 0.5, 0.25, 1, 0.44, 1.5, 0.57, 2, 0.66, 2.5, 0.72, 3, 0.762, 13.8, 0.762   # x from the nose, radius
+body_thickness   shock_expansion                        # off = linear theory of the body axis
+body_n_axial     24
+body_n_circ      12
+mach 3.0
+altitude         11000
+velocity 885.0
+plots            false
+study_key        body_thickness
+study_values     off, shock_expansion
+output_dir       ../../../output/trim_fsw_body_thickness

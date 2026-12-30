@@ -46,11 +46,13 @@ system would otherwise be built on thousands of upper/lower-surface nodes).
 from __future__ import annotations
 
 import os
+import threading
 import time
 from dataclasses import dataclass, field
 
 import numpy as np
 
+from ..errors import InputError
 from .fem import FEMesh, build_fe_model, dofs_of_nodes, get_material, select_nodes, solve_modes
 from .modal import ModalModel
 from .solid import fix_tet10_order, tet4_to_tet10, tet_volumes
@@ -82,29 +84,43 @@ class GeometryModal:
 
 
 # ----------------------------------------------------------------- gmsh helpers
+# gmsh keeps one global state per process (current model, options, PETSc).  Two threads in it at once - e.g. two
+# previews of FLAAP Studio - end the whole process in a segmentation fault, so its use is one at a time.
+_GMSH_LOCK = threading.RLock()
+
+
 class _Gmsh:
-    """Context manager: initialise gmsh (quiet) unless already initialised."""
+    """Context manager: initialise gmsh (quiet) unless already initialised; one thread at a time."""
 
     def __init__(self, name="flaap", verbose=False):
         self.name, self.verbose = name, verbose
 
     def __enter__(self):
         import gmsh
-        self.gmsh = gmsh
-        self.own = not gmsh.isInitialized()
-        if self.own:
-            gmsh.initialize(interruptible=False)
-        gmsh.option.setNumber("General.Terminal", 1 if self.verbose else 0)
-        gmsh.option.setNumber("General.Verbosity", 5 if self.verbose else 1)
-        gmsh.model.add(self.name)
+        _GMSH_LOCK.acquire()
+        self.own = False
+        try:
+            self.gmsh = gmsh
+            self.own = not gmsh.isInitialized()
+            if self.own:
+                gmsh.initialize(interruptible=False)
+            gmsh.option.setNumber("General.Terminal", 1 if self.verbose else 0)
+            gmsh.option.setNumber("General.Verbosity", 5 if self.verbose else 1)
+            gmsh.model.add(self.name)
+        except BaseException:
+            _GMSH_LOCK.release()
+            raise
         return gmsh
 
     def __exit__(self, *exc):
         try:
             self.gmsh.model.remove()
         finally:
-            if self.own:
-                self.gmsh.finalize()
+            try:
+                if self.own:
+                    self.gmsh.finalize()
+            finally:
+                _GMSH_LOCK.release()
         return False
 
 
@@ -131,6 +147,11 @@ def _gmsh_elements(gmsh, etype, nper, lut):
 def _compress(nodes, conn):
     used, inv = np.unique(conn.ravel(), return_inverse=True)
     return nodes[used], inv.reshape(conn.shape)
+
+
+def _surface_area(verts, faces) -> float:
+    return 0.5 * float(np.linalg.norm(np.cross(verts[faces[:, 1]] - verts[faces[:, 0]],
+                                               verts[faces[:, 2]] - verts[faces[:, 0]]), axis=1).sum())
 
 
 def _set_sizes(gmsh, size, size_min=None):
@@ -271,6 +292,24 @@ def load_surface(path, length_scale: float = 1.0, size: float | None = None,
     return np.asarray(tm.vertices, float) * length_scale, np.asarray(tm.faces, int)
 
 
+DEFAULT_ELEMENTS = 15_000        # the automatic element size stays above the one that gives about this many elements
+MAX_ELEMENTS = 1_000_000         # a given size that needs more is refused before gmsh starts (270 000 tet10: 10 GB)
+
+
+def _element_size(size, automatic: float, extent: float, dim: int) -> float:
+    """Element size to mesh with: ``size``, else ``automatic`` made coarser for a model of ``extent`` (m^2, m^3)
+    that would need more than DEFAULT_ELEMENTS triangles (h^2 sqrt(3)/4 each) or tetrahedra (h^3 / (6 sqrt 2))."""
+    c = 3 ** 0.5 / 4 if dim == 2 else 1 / (6 * 2 ** 0.5)
+    if not size:
+        return max(automatic, (extent / (c * DEFAULT_ELEMENTS)) ** (1.0 / dim))
+    n = extent / (c * float(size) ** dim)
+    if n > MAX_ELEMENTS:
+        fit = (extent / (c * DEFAULT_ELEMENTS)) ** (1.0 / dim)
+        raise InputError(f"The mesh size {float(size):g} m would need about {n:.2g} elements for this geometry, more than "
+                         f"can be solved.", field_name="mesh_size", hint=f"mesh_size {fit:.2g}")
+    return float(size)
+
+
 def mesh_geometry(source, kind: str = "solid", element: str = "tet10", size: float | None = None,
                   thickness: float | None = None, material="aluminium_7075",
                   length_scale: float = 1.0, remesh: bool | None = None, angle_deg: float = 40.0,
@@ -282,7 +321,8 @@ def mesh_geometry(source, kind: str = "solid", element: str = "tet10", size: flo
     or a ``(vertices, faces)`` tuple.  ``kind``: ``"solid"`` (tet4/tet10,
     ``element``) or ``"shell"`` (tri3 DKT/Allman shells, ``thickness``
     required).  ``size``: target element size [m] (default 1/15 of the
-    smallest bounding-box edge for solids, 1/30 of the diagonal for shells).
+    smallest bounding-box edge for solids, 1/30 of the diagonal for shells;
+    coarser when that needs more than about ``DEFAULT_ELEMENTS`` elements).
     ``remesh`` (triangulated input only): remesh the surface at ``size``
     (default: True for solids, False for shells).
     """
@@ -314,7 +354,9 @@ def mesh_geometry(source, kind: str = "solid", element: str = "tet10", size: flo
                 _load_into_gmsh(gmsh, path, 1.0 if verts is not None else length_scale, occ_unit,
                                 True, angle_deg, verts, faces)
                 bb = np.array(gmsh.model.getBoundingBox(-1, -1))
-                _set_sizes(gmsh, size or float(np.linalg.norm(bb[3:] - bb[:3])) / 30.0)
+                area = (_surface_area(verts, faces) if verts is not None
+                        else sum(gmsh.model.occ.getMass(2, s[1]) for s in gmsh.model.getEntities(2)))
+                _set_sizes(gmsh, _element_size(size, float(np.linalg.norm(bb[3:] - bb[:3])) / 30.0, area, 2))
                 gmsh.model.mesh.generate(2)
                 xyz, lut = _gmsh_nodes(gmsh)
                 tris = _gmsh_elements(gmsh, 2, 3, lut)
@@ -334,7 +376,6 @@ def mesh_geometry(source, kind: str = "solid", element: str = "tet10", size: flo
                               bool(remesh), angle_deg, verts, faces)
         bb = np.array(gmsh.model.getBoundingBox(-1, -1))
         ext = bb[3:] - bb[:3]
-        h = size or float(np.min(ext[ext > 0])) / 15.0
         if not cad:
             surfs = [s[1] for s in gmsh.model.getEntities(2)]
             loop = gmsh.model.geo.addSurfaceLoop(surfs)
@@ -342,6 +383,10 @@ def mesh_geometry(source, kind: str = "solid", element: str = "tet10", size: flo
             gmsh.model.geo.synchronize()
         elif not gmsh.model.getEntities(3):
             raise ValueError(f"{path}: no solid volume in the CAD file (use kind='shell')")
+        volume = (sum(gmsh.model.occ.getMass(3, s[1]) for s in gmsh.model.getEntities(3)) if cad
+                  else abs(float(np.einsum("ij,ij->", verts[faces[:, 0]],
+                                           np.cross(verts[faces[:, 1]], verts[faces[:, 2]])))) / 6.0)
+        h = _element_size(size, float(np.min(ext[ext > 0])) / 15.0, volume, 3)
         _set_sizes(gmsh, h)
         gmsh.model.mesh.generate(3)
         xyz, lut = _gmsh_nodes(gmsh)
@@ -391,6 +436,16 @@ def geometry_modal(source, nmodes: int = 10, kind: str = "solid", element: str =
     shapes (Nn,6,nm), ``gen_mass = 1``; ``.mesh``; ``.clamped``; ``.info``
     with node/element/DOF counts and timings).
     """
+    try:
+        return _geometry_modal(source, nmodes, kind, element, size, thickness, material, clamp, components,
+                               length_scale, remesh, lumped, rotations, skip_rigid, damping, mesh, verbose, mesh_kw)
+    except MemoryError:
+        raise InputError("The finite-element mesh is too fine for the memory of this computer.",
+                         field_name="mesh_size", hint="mesh_size 0.05   # [m], larger than now") from None
+
+
+def _geometry_modal(source, nmodes, kind, element, size, thickness, material, clamp, components, length_scale,
+                    remesh, lumped, rotations, skip_rigid, damping, mesh, verbose, mesh_kw) -> GeometryModal:
     t0 = time.perf_counter()
     if mesh is None:
         mesh = mesh_geometry(source, kind, element, size, thickness, material, length_scale,

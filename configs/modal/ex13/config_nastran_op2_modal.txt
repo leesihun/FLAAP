@@ -1,0 +1,11 @@
+% FLAAP config - Nastran OP2 (SOL 103) -> modal model, native reader (pyNastran optional)
+% plate.op2 is written by FLAAP's own writer (examples/make_import_samples.py) from the swept plate of
+% configs/flutter/ex4 in inch-lbf-s units: GEOM1 (GRID), GEOM2 (CQUAD4), LAMA (generalized masses), OUGV1.
+model           modal
+mode            analysis
+title           Nastran OP2 modes - swept plate (FLAAP-written sample in in-lbf-s)
+structure       nastran_op2
+structure_file  ../../../examples/nastran_op2/plate.op2
+units           in_lbf_s       # the OP2 carries no unit system
+nmodes          6
+output_dir      ../../../output/modal_nastran_op2

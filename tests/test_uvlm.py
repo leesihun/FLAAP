@@ -157,3 +157,57 @@ def test_run_uvlm_steady_and_pitch(tmp_path):
     assert res["summary"]["CL_1st_harmonic_amplitude"] == pytest.approx(abs(ref), rel=0.06)
     th = read_result(tmp_path / "p/timehist_uvlm.txt")
     assert {"CL", "CD", "Cm"} <= set(th["series"])
+
+
+_GOLAND_BEAM = (
+    "model uvlm\nmode flutter\nstructure beam\nbeam_span 6.096\nbeam_chord 1.8288\nbeam_ei 9.77221e6\n"
+    "beam_gj 0.987581e6\nbeam_mass 35.71\nbeam_inertia 8.64\nbeam_ea 0.33\nbeam_cg 0.43\nnelem 20\n"
+    "symmetry symmetric\nnmodes 4\ndamping 0.0\nnchord 6\nnspan 6\nkmax 1.0\nnk 8\ndensity 1.0581\n"
+    "velocities 150, 190, 9\nwake_chords 8\nplots false\n")
+
+
+def test_uvlm_state_space_sweep_keeps_the_branches(tmp_path):
+    """The tracked bending and torsion branches of the Goland wing never swap (bending stays below torsion in
+    frequency) and the crossing lies in the torsion branch, at the PK speed within 3 %."""
+    from flaap.io.results_txt import read_result
+    from flaap.launcher import run_config
+    cfg = tmp_path / "config_goland_beam_uvlm.txt"
+    cfg.write_text(_GOLAND_BEAM, encoding="utf-8")
+    res = run_config(cfg, output_dir=tmp_path / "o", verbose=False)
+    assert res["status"] == "ok"
+    fr = read_result(tmp_path / "o/curves_uvlm_ss_frequency.txt")
+    f1, f2 = np.asarray(fr["curves"]["mode 1"]), np.asarray(fr["curves"]["mode 2"])
+    assert np.all(f1 < f2) and np.all(np.abs(np.diff(f2)) < 0.5)
+    cr = res["summary"]["flutter_uvlm_state_space"]
+    assert cr["mode"] == 2
+    assert cr["velocity"] == pytest.approx(res["summary"]["flutter_pk"]["velocity"], rel=0.03)
+
+
+def test_linear_uvlm_eigen_follows_a_branch_by_its_eigenvector(tmp_path, monkeypatch):
+    """Validation 119 (Goland wing, 16 x 16 lattice, 1500 m): the bending root has 0.096 of the structural share of the
+    torsion root, a fixed limit of 0.1 rejected it as a wake root from 167.2 m/s on and the torsion root took its place:
+    the columns swapped (169.80 m/s / 10.76 Hz instead of 167.17 m/s / 10.92 Hz).  Here the limit is raised to 0.5 to
+    stand for that on a coarse lattice (where the share ratio of bending is larger): with the modal vector and share of
+    the previous speed (``prev``) the limit is not used and both guesses keep their branches.  The swap itself needs the
+    16 x 16 lattice (minutes); its numbers are those of validation 119 in the report."""
+    import flaap.aero.uvlm as uv
+    from flaap.launcher import run_config
+    got = {}
+
+    def capture(lin, rho, M, K, V, C=None, modes=None, on_speed=None):
+        got.update(lin=lin, rho=rho, M=M, K=K, C=C)
+        return np.asarray(V, float), np.zeros((len(V), M.shape[0]), complex)
+
+    monkeypatch.setattr(uv, "flutter_eigen_sweep", capture)
+    cfg = tmp_path / "config_goland_beam_uvlm.txt"
+    cfg.write_text(_GOLAND_BEAM, encoding="utf-8")
+    run_config(cfg, output_dir=tmp_path / "o", verbose=False)
+    lin, args = got["lin"], (got["rho"], got["M"], got["K"], got["C"])
+    lam0, st0 = lin.eigen(160.0, *args, return_state=True)
+    assert lam0[0].imag < lam0[1].imag                         # bending below torsion
+    guess = lam0 + 0.002 * (lam0 - np.conj(lam0)) / 2            # a slightly different speed's roots
+    monkeypatch.setattr(uv.LinearUVLM, "WAKE_STRUCT_RATIO", 0.5)   # the bending root is a "wake" root without continuity
+    near = lambda a, b: abs(a - b) < 0.2 * abs(b)                  # noqa: E731
+    lam = lin.eigen(165.0, *args, guess=guess, prev=st0)
+    assert near(lam[0], lam0[0]) and near(lam[1], lam0[1])
+    assert np.all(lam.imag[:2] > 0) and lam[0].imag < lam[1].imag

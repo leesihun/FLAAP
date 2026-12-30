@@ -1,0 +1,27 @@
+% FLAAP config - hinge freeplay of a Nastran plate wing with a flap, nonlinear element = a CELAS2 of the deck
+% model freeplay on structure nastran: the plant is the deck's own modal model (FE solved by FLAAP) + DLM GAFs.
+% nonlinear1 celas=9001 replaces the linear spring of CELAS2 9001 (hinge station y = 0.30, 150 N m/rad) by a
+% freeplay of half-gap 0.5 deg; the second hinge (CELAS2 9002) stays linear.  The residual (static) vector of the
+% element is added to the modes (nonlinear_residual auto) so that the hinge flexibility is exact; the modal-basis
+% report is in results.txt.  Result: V_f with the free hinge (V_f_gap) and the nominal one (V_f_nominal),
+% V_f versus hinge stiffness, and the LCO amplitude of the hinge rotation from time marching.
+model            freeplay
+mode             time
+title            Plate wing with flap - CELAS2 hinge freeplay (Nastran deck)
+structure        nastran
+structure_file   wing_flap_hinge.bdf
+units            si
+nmodes           10
+damping           0.01
+symmetry         symmetric
+surface1         wing, 0.0, 0.0, 0.0, 0.5, 0.0, 1.0, 0.0, 0.5, 8, 12
+bref             0.25
+mach             0.0
+nonlinear1       freeplay celas=9001 gap=0.5 name=hinge_freeplay     # half-gap [deg]; outer stiffness = deck stiffness
+nonlinear_residual auto
+density          1.225
+velocity         60.0         # between V_f_gap and V_f_nominal [m/s]
+t_end            5.0
+nonlinear_scan   0, 1.2, 13
+scan_velocities  5, 200, 79
+output_dir       ../../../output/freeplay_wing_flap_celas

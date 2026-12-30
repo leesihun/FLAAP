@@ -1,0 +1,32 @@
+% FLAAP config - aileron command of a clamped (restrained) plate wing with net station loads of all three
+% recovery methods (loads_maneuver.txt: peaks, correlated loads, method comparison; flaap.loads_net)
+% loads_method all: fsm = box forces + nodal inertia, mdm = T K Phi eta (retained modes), mam = static solution
+% of the full FE stiffness with the modal inertia. The command is a 2 s ramp to 5 deg, held to 6 s: the held
+% part is the quasi-steady limit, where fsm and mam equal the static aeroelastic loads (inertia -> 0).
+model        maneuver
+mode         command
+title        Plate wing - aileron ramp command, net station loads (fsm / mdm / mam)
+structure    plate
+symmetry     symmetric
+plate_root_le     0.0, 0.0, 0.0
+plate_root_chord  0.50
+plate_tip_le      0.35, 1.00, 0.0
+plate_tip_chord   0.30
+thickness    0.003
+nmodes       6
+surface1     wing, 0.0, 0.0, 0.0, 0.50, 0.35, 1.00, 0.0, 0.30, 10, 14
+control1     aileron, wing, 0.75, 0.55, 0.95
+control      aileron
+command_table  0.0, 0.0, 2.0, 5.0, 100.0, 5.0   # t [s], deflection [deg] pairs
+t_end        6.0
+dt           0.005
+velocity     30.0
+mach         0.0
+altitude     0.0
+damping      0.02
+span_stations  8
+station1     root, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0     # name, point, normal (torsion axis)
+station2     mid, 0.35, 0.5, 0.0, 0.0, 1.0, 0.0
+loads_output true
+loads_method all
+output_dir   ../../../output/maneuver_plate_aileron_net_loads

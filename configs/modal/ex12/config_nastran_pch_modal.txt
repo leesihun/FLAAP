@@ -1,0 +1,15 @@
+% FLAAP config - Nastran punch eigenvectors (.pch) + bulk data GRIDs (.bdf) -> modal model
+% plate.pch / plate.bdf are written by FLAAP's own writers (examples/make_import_samples.py) from the swept
+% plate of configs/flutter/ex4, in mm-tonne-s with the shapes mass-normalised (Nastran EIGRL NORM=MASS).
+% bulk_file: optional here - plate.bdf next to plate.pch is found automatically.
+% A punch file has no generalized masses: they come from the .f06 of the run (frequency_file) or modal_mass.
+model           modal
+mode            analysis
+title           Nastran punch modes - swept plate (FLAAP-written sample in mm-tonne-s)
+structure       nastran_pch
+structure_file  ../../../examples/nastran_pch/plate.pch
+bulk_file       ../../../examples/nastran_pch/plate.bdf
+units           mm_tonne_s     # the punch / bulk files carry no unit system
+modal_mass      unit           # shapes mass-normalised in the file units (phi^T M phi = 1 tonne mm^2)
+nmodes          6
+output_dir      ../../../output/modal_nastran_pch

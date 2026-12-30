@@ -1,0 +1,22 @@
+% FLAAP config - discrete gust solved in the frequency domain (no rational approximation)
+% Same case as configs/gust/ex1 (time integration of the Roger state space): gust_method direct uses the tabulated GAFs at
+% every frequency line and the discrete Fourier transform, as Nastran SOL 146.  Agreement of the two peaks shows that the
+% rational approximation is good enough.
+model           gust
+mode            discrete
+structure       goland
+symmetry     symmetric    # half model: mirror image about y = 0 (the default is none)
+nmodes          4
+damping         0.02
+mach            0.0
+kmax            2.0
+nk              20
+nlag            4
+velocity        100.0
+altitude        0.0
+gust_gradients  9, 107, 8
+fg              1.0
+station1        root, 0.0, 0.05, 0.0, 0.0, 1.0, 0.0
+gust_method     direct
+title           Goland wing - 1-cos gust envelope, frequency-domain solution
+output_dir      ../../../output/gust_goland_direct

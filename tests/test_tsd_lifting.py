@@ -147,3 +147,48 @@ def test_launcher_alpha_sweep_and_checks(tmp_path):
     assert rep.has_errors()
     _, rep = resolve(parse_text("model tsd\nmode steady\nstructure agard445\nmach 0.9\ntsd_alpha 8\n"))
     assert not rep.has_errors() and any("CFG-RANGE-006" in d.code for d in rep.diagnostics)
+
+
+# ----------------------------------------------------- grid sequencing / non-convergence safeguards
+SEQ = dict(nchord=32, nspan=8, nz=18, n_up=10, n_down=10, n_out=8)
+
+
+def test_grid_sequencing_matches_plain_solve_and_coarse_grid_is_half(wing):
+    """grid_sequencing=True starts from the interpolated half-grid solution and reaches the same flow;
+    the coarse solver has half the wing nodes and the interpolation reproduces a smooth coarse field."""
+    th = naca4_thickness(0.12)
+    sol = LiftingTSDSolver(wing, 0.8, th, alpha_deg=1.0, **SEQ)
+    cs = sol._coarse_solver()
+    assert (cs.nchord, cs.nspan) == (16, 4)
+    plain = sol.steady(grid_sequencing=False)
+    seq = LiftingTSDSolver(wing, 0.8, th, alpha_deg=1.0, **SEQ).steady(grid_sequencing=True)
+    assert plain.converged and seq.converged
+    assert seq.CL == pytest.approx(plain.CL, rel=1e-6)
+    np.testing.assert_allclose(seq.cp, plain.cp, atol=1e-6)
+    # interpolation of a coarse-grid solution lands on the right physical points (smooth: close to the fine solve)
+    rc = cs.steady()
+    Xf = sol.interpolate_from(cs, cs._X_last)
+    assert Xf.shape == (2 * sol.N,)
+    assert np.linalg.norm(Xf - sol._X_last) < 0.2 * np.linalg.norm(sol._X_last)
+    with pytest.raises(ValueError):
+        sol.steady(grid_sequencing="maybe")
+    assert rc.converged
+
+
+def test_not_converged_returns_smallest_residual_iterate(wing):
+    """No fallback and too few iterations: converged False and the returned state is the best one seen."""
+    th = naca4_thickness(0.12)
+    sol = LiftingTSDSolver(wing, 0.8, th, alpha_deg=1.0, **COARSE)
+    r = sol.steady(maxiter=2, ptc=False, grid_sequencing=False)
+    assert not r.converged
+    assert r.residuals[-1] == min(r.residuals) < 1.0
+
+
+def test_ptc_divergence_detector():
+    from flaap.aero.tsd import PTC_DIVERGE_STEPS, _ptc_diverging
+    n = PTC_DIVERGE_STEPS + 1
+    grow = list(np.linspace(1.0, 10.0, n))
+    assert _ptc_diverging(grow)
+    assert not _ptc_diverging(grow[:-1])                       # too short a history
+    assert not _ptc_diverging(grow[:-2] + [0.5, 0.6])           # not monotone growth
+    assert not _ptc_diverging(list(np.linspace(1.0, 2.0, n)))   # growth below the factor over the minimum

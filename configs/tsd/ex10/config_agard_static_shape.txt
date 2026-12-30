@@ -1,0 +1,20 @@
+% FLAAP config - AGARD 445.6 at M 0.954 and 1 deg incidence: flutter about the wing bent and twisted by its own lift
+% The transonic mean flow depends on the shape of the wing.  tsd_static_q is the dynamic pressure of that shape: the
+% log compares it with the pressure of the flutter point, and the run is repeated with the new value until they agree
+% (a parameter study over tsd_static_q shows the trend).
+% Compare with ../ex4 (rigid mean shape).
+model          tsd
+mode           flutter
+title          AGARD 445.6 - M 0.954, 1 deg - flutter about the deformed wing
+structure      agard445
+symmetry       symmetric
+experimental_frequencies  true
+nmodes         4
+mach           0.954
+tsd_thickness  naca65a004
+alpha          1.0
+tsd_static_q   2724
+k_list         0.0001, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.9
+density        0.05802
+velocities     150, 450, 121
+output_dir     ../../../output/tsd_agard_static_shape

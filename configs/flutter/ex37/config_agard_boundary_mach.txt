@@ -1,0 +1,30 @@
+% FLAAP config - AGARD 445.6 weakened 3: flutter boundary versus Mach across M = 1 from one config
+% aero_method auto: DLM at M < 1, zona7 (supersonic constant-pressure panels) at M > 1, one GAF table per Mach;
+% structure, flat box mesh and spline plan are built once, the zona7 mesh and its mode shapes once per Mach.
+% gaf_save: all seven tables in one file (one set per Mach, with mesh / mode hashes for gaf_file reuse).
+% densities = test density x (model mass / test mass) = 0.91522 x rho_test (Yates 1987 Table II rho);
+% fsi_*: FSI = V_f / (b_s omega_alpha sqrt(mu)), mu = fsi_mass_density / rho, b_s = root semichord,
+% omega_alpha = 239.3 rad/s, fsi_mass_density = FLAAP model mass 1.7090 kg / frustum volume 0.130445 m^3
+% (flaap.models.agard445).  Experiment (Yates 1987, NASA TM-100492 Table II): FSI 0.4459 0.4174 0.3700 0.3059
+% 0.3076 0.3201 0.4031 at M 0.499 0.678 0.901 0.954 0.960 1.072 1.141.
+% Linear aerodynamics: no transonic dip (see configs/tsd for TSD flutter at M 0.954 / 0.960).
+model        flutter
+mode         pk
+title        AGARD 445.6 - flutter boundary versus Mach (DLM / zona7)
+structure    agard445
+symmetry     symmetric
+experimental_frequencies  true
+nmodes       4
+mach         0.901
+nchord       8
+nspan        10
+k_list       0.0001, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.9
+density      0.09104
+velocities   100, 700, 241      # start, stop, count [m/s]
+mach_list       0.499, 0.678, 0.901, 0.954, 0.960, 1.072, 1.141
+mach_densities  0.3915, 0.1906, 0.09104, 0.05802, 0.05802, 0.05047, 0.0717
+fsi_omega_alpha   239.3
+fsi_mass_density  13.1014
+fsi_b             0.2793385
+gaf_save     auto
+output_dir   ../../../output/flutter_agard_boundary_mach

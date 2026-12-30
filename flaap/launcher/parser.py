@@ -9,6 +9,13 @@
   ``int`` / ``float``;
 * keys and string values are lowercased except for *path keys*
   (:data:`PATH_KEYS`) and *text keys* (:data:`TEXT_KEYS`), which keep case;
+* a path key (every key typed ``path`` in :mod:`flaap.launcher.specs`) and a text key (``title``) is
+  one string: it is never split on commas or spaces;
+* a value written in double quotes (``structure_file "wing #2, v3.bdf"``) is
+  taken literally: ``#`` inside the quotes is not a comment, commas and
+  spaces do not split it, leading/trailing spaces are kept and numbers are
+  not converted (the case rule above still applies).  The quotes must
+  enclose the whole value; an unterminated quote is an error;
 * duplicate keys and a UTF-8 BOM are errors.
 """
 from __future__ import annotations
@@ -25,8 +32,14 @@ _ASSIGN_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*[=:]\s*(.+)")
 _INT_RE = re.compile(r"^[+-]?\d+$")
 _FLOAT_RE = re.compile(r"^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$")
 
-PATH_KEYS = frozenset({"output_dir", "structure_file", "bulk_file", "frequency_file", "geometry_file",
-                       "legacy_dir", "mode_files", "gaf_file", "log_file"})
+# Keys whose value is a file system path (kept as one case-preserving string).  specs.py adds every
+# key it types "path" when it is imported (single source of truth; a set so the update is seen by
+# everyone holding this object).
+PATH_KEYS = {"output_dir", "structure_file", "bulk_file", "frequency_file", "geometry_file",
+             "legacy_dir", "mode_files", "gaf_file", "log_file", "spline_bulk", "load_file", "mesh_save"}
+_QUOTED_RE = re.compile(r'^([A-Za-z_][A-Za-z0-9_]*)(\s*[=:]\s*|\s+)"')
+#: the values of a parameter study: a list in which a value with a comma (a file name) is quoted
+_STUDY_VALUES_RE = re.compile(r'study_values2?\b(?:"[^"]*"|[^"#])*(?=#|$)', re.I)
 TEXT_KEYS = frozenset({"title"})
 NAME_KEYS = frozenset({"clamp_group", "group_thickness"})   # case-sensitive names; numbers still converted
 
@@ -106,15 +119,40 @@ def parse_text(text: str, source: Path | None = None) -> ParsedConfig:
                                location=SourceLocation(src, 1),
                                hint="Save as UTF-8 without BOM (PowerShell 5.1 'Out-File -Encoding utf8' adds one).")
         text = text.lstrip("﻿")
+    try:                                        # registers the path-typed keys of specs.py in PATH_KEYS
+        from . import specs as _specs  # noqa: F401
+    except ImportError:                         # pragma: no cover
+        pass
     for ln, line in enumerate(text.splitlines(), start=1):
         s = line.strip()
         if not s or s.startswith("%"):
             continue
-        body = s.split("#", 1)[0].strip()
+        loc = SourceLocation(src, ln)
+        quoted = None
+        ms = _STUDY_VALUES_RE.match(s)
+        mq = None if ms else _QUOTED_RE.match(s)
+        if ms:
+            body = ms.group(0).strip()
+        elif mq:                                # key "literal value"  (# , and spaces inside are kept)
+            end = s.find('"', mq.end())
+            rest = s[end + 1:].strip() if end >= 0 else ""
+            if end < 0 or (rest and not rest.startswith("#")):
+                what = ("Unterminated double quote" if end < 0
+                        else f"Text {rest!r} after the closing double quote")
+                parsed.diagnostics.add("CFG-SYNTAX-004", Severity.ERROR,
+                                       f"{what} in the value of {mq.group(1).lower()!r}.",
+                                       field_name=mq.group(1).lower(), location=loc,
+                                       hint='Quote the whole value: key "value"  (a comment may follow as # ...).')
+                continue
+            quoted = s[mq.end():end]
+            body = s[:end + 1]
+        else:
+            body = s.split("#", 1)[0].strip()
         if not body:
             continue
-        loc = SourceLocation(src, ln)
         m = _ASSIGN_RE.fullmatch(body)
+        if m and quoted is not None and not mq.group(2).strip():
+            m = None                            # 'key "a = b"': the '=' is inside the quoted value
         if m:                                   # tolerate "key = value" / "key: value"
             parts = [m.group(1), m.group(2)]
             parsed.diagnostics.add("CFG-SYNTAX-003", Severity.NOTICE,
@@ -140,7 +178,21 @@ def parse_text(text: str, source: Path | None = None) -> ParsedConfig:
                                    hint="Each key may appear once; number repeated items (surface1, surface2 ...).")
             continue
         keep = key in PATH_KEYS or key in TEXT_KEYS
-        val = parse_names(raw_value) if key in NAME_KEYS else parse_value(raw_value, keep)
+        if quoted is not None:
+            val = quoted if (keep or key in NAME_KEYS) else quoted.lower()
+        elif key in TEXT_KEYS:                  # a title is one string: "forward, section lag" is not a list
+            val = raw_value.strip()
+        elif key in PATH_KEYS:                  # one path, never split on ',' or spaces
+            val = raw_value.strip()
+            cut = s.find("#")
+            if cut > 0 and not s[cut - 1].isspace():
+                parsed.diagnostics.add(
+                    "CFG-SYNTAX-005", Severity.WARNING,
+                    f"The value of {key!r} is cut at '#': it reads {val!r}, and '{s[cut:]}' is taken as a comment.",
+                    field_name=key, location=loc,
+                    hint=f'If the path really contains \'#\', write it in double quotes: {key} "{val}{s[cut:]}"')
+        else:
+            val = parse_names(raw_value) if key in NAME_KEYS else parse_value(raw_value, keep)
         parsed.values[key] = val
         parsed.raw_values[key] = raw_value
         parsed.locations[key] = loc

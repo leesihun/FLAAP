@@ -1,0 +1,27 @@
+% FLAAP config - aileron hinge of the Goland wing with freeplay and dry friction (hysteresis)
+% The case of ex5 with friction= on the element: a Coulomb slider of 0.6 N m behind a spring kstick (default:
+% the outer stiffness), in parallel with the freeplay.  The hinge sticks up to friction / kstick, then slips and
+% dissipates 4 friction (A - friction / kstick) per cycle.
+% Result: linear flutter speeds with the hinge free, nominal and stuck (V_f_gap, V_f_nominal, V_f_stuck), the
+% describing-function limit cycle with and without the friction, and a time-marching check at tm_velocities.
+model            freeplay
+mode             describing_function
+title            Goland wing - aileron hinge with freeplay and friction
+structure        goland
+symmetry         symmetric
+nmodes           4
+damping          0.0
+mach             0.0
+nchord           10
+nspan            10
+control1         aileron, goland, 0.75, 0.5, 0.8333
+hinge_dof        aileron
+hinge_frequency  10.0         # nominal hinge frequency [Hz] (K_nom inside the model)
+control_mass     3.7          # [kg] modelled half
+nonlinear1       freeplay control=aileron gap=0.5 friction=0.6      # half-gap [deg], friction moment [N m]
+density          1.225
+velocities       30, 70, 41
+tm_velocities    50, 60
+t_end            5.0
+scan_velocities  5, 260, 131  # speed range of the V_f(stiffness) scan
+output_dir       ../../../output/freeplay_goland_friction

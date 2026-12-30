@@ -1,0 +1,25 @@
+% FLAAP config - 15-deg sweptback untapered plate wing (NACA RM L55E11, Tuovila & McCarty 1955), M = 0.45, DLM + PK
+% the model of MSC Nastran HA145E; validation case validation/swept15_plate (README there)
+% structure: modes.txt written by validation/swept15_plate/swept15_flutter.py (MITC4 plate 16 x 40, 0.041 in
+% aluminium plate with bevelled edges, root clamped on y = 0; FE f = 40.5 / 240.0 / 274.2 / 683.8 Hz,
+% measured 36 / 210 / 242 Hz, RM Table I row D)
+% planform: streamwise chord 2/cos15 in, semispan 5.72 cos15 in, 15 deg LE sweep, half model with reflection plane
+% test (RM Table I row D): M 0.45, rho 0.0023 slug/ft^3, V_f 495 ft/s (150.9 m/s), f_f 120 Hz
+% this config (FE frequencies; spline on a 164-node planform subset): V_f 545 ft/s (166.2 m/s, +10.1 %), f_f 124.1 Hz (+3.4 %)
+% (the validation script with the measured frequencies: 479 ft/s, -3.3 %; 109.6 Hz, -9 %)
+model        flutter
+mode         pk
+title        15-deg swept plate RM L55E11 - M 0.45 - DLM PK
+structure       modal_txt
+structure_file  ../../../validation/swept15_plate/input/swept15_al_modes.txt
+nmodes       4
+symmetry     symmetric    # half model: mirror image about y = 0 (wall-mounted model assumed)
+mach         0.45
+aero_method  dlm
+spline       ips
+surface1     wing, 0.0, 0.0, 0.0, 0.052592, 0.037603, 0.140337, 0.0, 0.052592, 16, 32
+bref         0.026296
+k_list       0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.4
+density      1.18537
+velocities   90, 300, 211    # from 90 m/s: mode 4 stays inside kmax 1.4
+output_dir   ../../../output/flutter_swept15_M045_dlm

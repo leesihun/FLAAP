@@ -1,0 +1,31 @@
+% FLAAP config - steady level flight: the thrust that balances the drag is solved with the angle of attack.
+% The airplane of MSC Nastran example HA144E (forward-swept wing and canard), M 0.9, q = 40 psf, NZ = 1, pitch rate 0,
+% no acceleration along the flight path (nx 0).  surge in rigid_body_axes adds the equation thrust = drag.
+% Drag = 0.01 q S (aero_derivative1, a given drag at zero incidence) + the induced drag of the trimmed lift
+% (trim_drag induced).  The thrust is applied_force1, its name in trim_free: it acts 2 deg nose up at the node 90, so it
+% also carries a part of the weight and turns the airplane.  spc_set 3 is set 2 with x free.  Forces of a half model are
+% per half.
+model            trim
+mode             static
+title            Forward-swept wing in level flight: thrust against drag
+symmetry         symmetric
+spc_set          3
+rigid_body_axes  plunge, pitch, surge
+nz               1
+nx               0
+trim_drag        induced
+trim_free        alpha, ELEV, thrust
+trim_fixed       pitch_rate, 0, AILERON, 0
+aero_derivative1 variable=zero, drag=0.01
+applied_force1   name=thrust node=90 dir=-0.99939,0,0.034899 amp=1000
+structure        nastran
+structure_file   fsw_half.bdf
+units            ft_slug_s
+aero_deck        fsw_half.bdf
+rigid_modes      true
+mach             0.9
+density          0.0408333333      # q = 1915.2 Pa = 40 psf
+velocity         306.27801
+station1         root, 9.144, 0, 0, 0, 1, 0, caero1100
+plots            false
+output_dir       ../../../output/trim_fsw_thrust_level

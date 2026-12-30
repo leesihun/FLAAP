@@ -1,0 +1,13 @@
+% FLAAP config - AGARD 445.6 time-linearised TSD GAF table at M 0.954 (no flutter solution)
+% the same mean flow and k grid as tsd/ex2; gaf_table.txt can be reused by other tools
+model          tsd
+mode           gaf
+title          AGARD 445.6 - M 0.954 - TSD GAF table
+structure      agard445
+symmetry       symmetric    # half model: mirror image about y = 0 (the TSD default)
+experimental_frequencies  true
+nmodes         4
+mach           0.954
+tsd_thickness  naca65a004
+k_list         0.0001, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.9
+output_dir     ../../../output/tsd_agard_M0954_gaf

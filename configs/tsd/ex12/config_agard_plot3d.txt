@@ -1,0 +1,27 @@
+% FLAAP config - transonic flutter about a steady flow read from a PLOT3D grid and solution file
+% The unsteady transonic pressures need the steady flow around the wing: shocks and local Mach number.  Here it is not
+% solved by FLAAP but read from flow_M0954.q (Mach number, density, momentum, energy) on the grid flow_M0954.xyz.
+% The CFD model is in mm with y up and z to the left wing: tsd_mean_axes names the file axis along x (aft), y (right)
+% and z (up) of FLAAP, tsd_mean_scale turns mm into m.  Blanked points are left out.
+% The two files were written by make_plot3d.py with FLAAP's own steady solver (no outside data): this example shows the
+% use of the keys, it is no validation.  config_agard_flow_file.txt reads the same flow from a text file.
+% Result: 308.24 m/s, 13.991 Hz, as with the text file.
+model          tsd
+mode           flutter
+title          AGARD 445.6 - M 0.954 - flutter about a PLOT3D flow
+structure      agard445
+symmetry       symmetric    # half model: mirror image about y = 0 (the TSD default)
+experimental_frequencies  true
+nmodes         4
+mach           0.954
+tsd_mean_file  flow_M0954.q
+tsd_mean_grid  flow_M0954.xyz
+tsd_mean_axes  x -z y       # the file has y up and z to the left
+tsd_mean_scale 0.001        # the file is in mm
+tsd_nx         20
+tsd_ny         8
+tsd_nz         14
+k_list         0.0001, 0.05, 0.1, 0.2, 0.4
+density        0.05802
+velocities     150, 450, 121
+output_dir     ../../../output/tsd_agard_plot3d
