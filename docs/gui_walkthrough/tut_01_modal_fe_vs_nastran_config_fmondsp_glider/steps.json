@@ -1,0 +1,93 @@
+{
+ "slug": "tut_01_modal_fe_vs_nastran_config_fmondsp_glider",
+ "title": "01_modal_fe_vs_nastran",
+ "intro": "",
+ "summary": "\n\n**results.txt (앞부분)**\n```\n% ==========================================================================\n% FLAAP result file  results.txt\n% fmondsp_glider: modes of a Nastran bulk deck, FLAAP FE vs MSC Nastran\n% written 2026-12-28 15:43:43  (format flaap-txt 1: key value lines + 'table ... end' blocks)\n% ==========================================================================\nkind          results\ntitle         \"fmondsp_glider: modes of a Nastran bulk deck, FLAAP FE vs MSC Nastran\"\nmodel         modal\nmode          analysis\nstatus        ok\nerror         none\nelapsed_s     3.86\ncreated       2026-12-28 15:43:43\nconfig        C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\studio_runs\\tut_01_modal_fe_vs_nastran_config_fmonds\\config_tut_01_modal_fe_vs_nastran_config_fmonds.txt\noutput_dir    C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_tut_01_modal_fe_vs_nastran_config_fmonds\n\n% --------------------------------------------------------------------------\n% summary: key results of the run (nested keys as summary.<name>.<field>)\n% --------------------------------------------------------------------------\nsummary.frequencies_hz                 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.38961, 6.21634, 12.4777, 13.4918, 13.8489, 19.3405, 20.5282, 28.5681, 35.6033, 35.7625, 41.9363, 56.8328\nsummary.skipped_cards                  \"AECOMP x6, AEFACT x5, AELIST x10, AERO x1, AESTAT x12, AESURF x4, CAERO1 x5, DAREA x1, DLOAD x2, DMIG x2, EPOINT x1, FREQ1 x1, GUST x2, MKAERO1 x3, MONDSP1 x2, MONPNT1 x5, PAERO1 x5, PLOTEL x28, SET1 x9, SPLINE5 x5, SUPORT x1, TABDMP1 x1, TLOAD2 x4, TSTEP x1, USET x1\"\nsummary.laminate_shear                 energy\nsummary.n_modes_requested              12\nsummary.n_modes_returned               12\nsummary.n_modes_total                  18\nsummary.n_rigid_modes                  6\nsummary.modes_note                     \"the analysis uses 18 modes (12 elastic + 6 rigid-body), one flutter branch each; n_modes_requested / n_modes_returned count the elastic modes of the structure solver only\"\nsummary.nmodes                         18\nsummary.structural_modes               structural_modes.csv\nsummary.warnings                       \"Before the run: CFG-NASTRAN-001: fmondsp.dat: unsupported_cards ignore - these cards are NOT modelled: DMIG x2, EPOINT x1; the stiffness / mass / constraints differ from the deck's (frequencies and mode shapes are not those of the Nastran model)\", \"fmondsp.dat: unsupported_cards ignore - these cards are NOT modelled: DMIG x2, EPOINT x1; the stiffness / mass / constraints differ from the deck's (frequencies and mode shapes are not those of the Nastran model)\", Structural monitor R_ROOTD2 unavailable: MONDSP1 needs a structural SET1 component\nsummary.notices                        [SUPORT ignored: the modes are those of the full model]\nsummary.model.total_mass.value         none\nsummary.model.total_mass.unit          kg\nsummary.model.total_mass.source        none\nsummary.model.total_mass.reason        needs rigid_body_axes with rigid-body modes in the structure (a free-free model); the clamped or restrained model has no rigid-body mass properties\nsummary.model.cg.value                 none\nsummary.model.cg.unit                  m\nsummary.model.cg.source                none\nsummary.model.cg.reason                needs rigid_body_axes with rigid-body modes in the structure (a free-free model); the clamped or restrained model has no rigid-body mass properties\nsummary.model.inertia_pitch.value      none\n```",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "Studio 시작 화면",
+   "text": "FLAAP Studio를 열고 **+ New case**로 빈 케이스를 만든다. 이 문서는 검증 케이스 `config_fmondsp_glider.txt`를 파일 편집이 아니라 GUI만으로 다시 만드는 과정이다. Config: validation/01_modal_fe_vs_nastran/input/config_fmondsp_glider.txt - 모델 `modal` / 모드 `analysis`"
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job: modal / analysis",
+   "text": "Job 단계에서 무엇을 계산할지(task 카드 **modal**)를 고르고, 어떻게 계산할지(method)를 `modal / analysis`로 맞춘다. 선택한 job에 필요 없는 단계(예: 구조만 보는 modal은 공력 단계, plant 기반 freeplay/ASE는 공력 형상 단계들)는 탭에서 사라지고 나머지 단계 번호가 다시 매겨진다. 제목은 Run 단계에서 쓴다."
+  },
+  {
+   "n": 3,
+   "file": "03_structure_type.png",
+   "title": "2. Structure: Import file → `nastran`",
+   "text": "**Import file** 아래에서 모델 종류 `nastran`를 고른다. 3D 영역에 파일을 놓으라는 안내가 뜬다."
+  },
+  {
+   "n": 4,
+   "file": "04_structure_loaded.png",
+   "title": "2. Structure: 파일을 올린 뒤",
+   "text": "파일을 올리면 서버가 모델을 읽어 노드와 모드를 미리보기로 만든다. 파일 경로는 서버에 올라간 사본의 `structure_file`로 기록된다."
+  },
+  {
+   "n": 5,
+   "file": "05_structure_keys.png",
+   "title": "2. Structure: 불러오기 설정",
+   "text": "모드 수, 길이/질량 단위 환산 등 불러오기 키를 입력한다."
+  },
+  {
+   "n": 6,
+   "file": "06_analysis.png",
+   "title": "3. Options: 해석 조건과 옵션",
+   "text": "고른 method에 필요한 조건을 입력한다. 꼭 필요한 키는 **Main settings**에 펼쳐져 있고, 이 mode가 읽지 않는 키는 화면에 나오지 않는다. 속도 범위는 `velocities` = 시작, 끝, 개수."
+  },
+  {
+   "n": 7,
+   "file": "07_config.png",
+   "title": "4. Run: 생성된 config",
+   "text": "GUI 입력은 아래의 plain-text config로 변환된다. 이 텍스트는 `python FLAAP_main.py --config`에도 그대로 쓸 수 있는 같은 형식이다."
+  },
+  {
+   "n": 8,
+   "file": "08_diag.png",
+   "title": "4. Run: 실행 전 점검 (Validate)",
+   "text": "실행 전에 Validate 결과가 진단 창에 나온다. 오류가 없으면 실행할 수 있다.\n\n```\nNo blocking errors: 1 run check to review below. Settings check: 1 warning, 0 notes.\n1 run check to review\nUnsupported bulk cards (Structure): fmondsp.dat: “Unsupported bulk cards” ignore - these cards are NOT modelled: DMIG x2, EPOINT x1; the stiffness / mass / constraints differ from the deck's (frequencies and mode shapes are not those of the Nastran model)Open\nSEVERITY\tMESSAGE\tWHERE\nwarning\t\nfmondsp.dat: “Unsupported bulk cards” ignore - these cards are NOT modelled: DMIG x2, EPOINT x1; the stiffness / mass / constraints differ from the deck's (frequencies and mode shapes are not those of \n```"
+  },
+  {
+   "n": 9,
+   "file": "09_run_done.png",
+   "title": "4. Run: 실행 결과",
+   "text": "실행이 끝났다: `Last run tut_01_modal_fe_vs_nastran_config_fmonds: finished, 7 s`. 로그는 Run log 탭에서 볼 수 있다."
+  },
+  {
+   "n": 10,
+   "file": "10_results.png",
+   "title": "5. Results: 결과 첫 화면",
+   "text": "결과 화면. 상단 탭에서 볼 그래프를 고른다: Summary, Modes 3D, Tables, Figures, Files."
+  },
+  {
+   "n": 11,
+   "file": "11_view_summary.png",
+   "title": "5. Results: Summary",
+   "text": "`Summary` 결과 화면."
+  },
+  {
+   "n": 12,
+   "file": "12_view_modes_3d.png",
+   "title": "5. Results: Modes 3D",
+   "text": "`Modes 3D` 결과 화면."
+  },
+  {
+   "n": 13,
+   "file": "13_view_tables.png",
+   "title": "5. Results: Tables",
+   "text": "`Tables` 결과 화면."
+  },
+  {
+   "n": 14,
+   "file": "14_view_files.png",
+   "title": "5. Results: Files",
+   "text": "`Files` 결과 화면."
+  }
+ ],
+ "errors": []
+}

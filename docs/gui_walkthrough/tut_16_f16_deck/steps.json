@@ -1,0 +1,105 @@
+{
+ "slug": "tut_16_f16_deck",
+ "title": "16_flutter_transonic_complex_f16",
+ "intro": "",
+ "summary": "",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "start",
+   "text": ""
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job",
+   "text": ""
+  },
+  {
+   "n": 3,
+   "file": "03_structure.png",
+   "title": "structure",
+   "text": ""
+  },
+  {
+   "n": 4,
+   "file": "04_structure2.png",
+   "title": "structure2",
+   "text": ""
+  },
+  {
+   "n": 5,
+   "file": "05_structure3.png",
+   "title": "structure3",
+   "text": ""
+  },
+  {
+   "n": 6,
+   "file": "06_aero.png",
+   "title": "aero",
+   "text": ""
+  },
+  {
+   "n": 7,
+   "file": "07_dlm.png",
+   "title": "dlm",
+   "text": ""
+  },
+  {
+   "n": 8,
+   "file": "08_spline.png",
+   "title": "spline",
+   "text": ""
+  },
+  {
+   "n": 9,
+   "file": "09_analysis.png",
+   "title": "analysis",
+   "text": ""
+  },
+  {
+   "n": 10,
+   "file": "10_analysis2.png",
+   "title": "analysis2",
+   "text": ""
+  },
+  {
+   "n": 11,
+   "file": "11_run.png",
+   "title": "run",
+   "text": ""
+  },
+  {
+   "n": 12,
+   "file": "12_results0.png",
+   "title": "results0",
+   "text": ""
+  },
+  {
+   "n": 13,
+   "file": "13_results_filter.png",
+   "title": "results_filter",
+   "text": ""
+  },
+  {
+   "n": 14,
+   "file": "14_view_summary.png",
+   "title": "Summary",
+   "text": ""
+  },
+  {
+   "n": 15,
+   "file": "15_view_flutter.png",
+   "title": "Flutter",
+   "text": ""
+  },
+  {
+   "n": 16,
+   "file": "16_view_modes_3d.png",
+   "title": "Modes 3D",
+   "text": ""
+  }
+ ],
+ "errors": []
+}

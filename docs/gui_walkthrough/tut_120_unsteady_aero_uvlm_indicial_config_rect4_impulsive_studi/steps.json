@@ -1,0 +1,99 @@
+{
+ "slug": "tut_120_unsteady_aero_uvlm_indicial_config_rect4_impulsive_studi",
+ "title": "120_unsteady_aero_uvlm_indicial",
+ "intro": "",
+ "summary": "\n\n**results.txt (앞부분)**\n```\n% ==========================================================================\n% FLAAP result file  results.txt\n% Rectangular wing A = 4 - impulsive start alpha 1 deg (short, Studio)\n% written 2026-12-23 04:51:31  (format flaap-txt 1: key value lines + 'table ... end' blocks)\n% ==========================================================================\nkind          results\ntitle         \"Rectangular wing A = 4 - impulsive start alpha 1 deg (short, Studio)\"\nmodel         uvlm\nmode          impulsive\nstatus        ok\nerror         none\nelapsed_s     5.65\ncreated       2026-12-23 04:51:31\nconfig        C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\studio_runs\\tut_120_unsteady_aero_uvlm_indicial_conf\\config_tut_120_unsteady_aero_uvlm_indicial_conf.txt\noutput_dir    C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_tut_120_unsteady_aero_uvlm_indicial_conf\n\n% --------------------------------------------------------------------------\n% summary: key results of the run (nested keys as summary.<name>.<field>)\n% --------------------------------------------------------------------------\nsummary.n_boxes                           32\nsummary.geometry.wing.span                2.0\nsummary.geometry.wing.area                2.0\nsummary.geometry.wing.aspect_ratio        4.0\nsummary.geometry.wing.aspect_ratio_basis  panel and mirror image\nsummary.geometry.wing.taper               1.0\nsummary.geometry.wing.sweep_le_deg        0.0\nsummary.geometry.wing.sweep_c4_deg        0.0\nsummary.geometry.wing.sweep_te_deg        0.0\nsummary.geometry.wing.dihedral_deg        0.0\nsummary.geometry.wing.mac                 1.0\nsummary.geometry.wing.x_mac_le            0.0\nsummary.geometry.wing.y_mac               1.0\nsummary.geometry.wing.incidence_deg       0.0\nsummary.geometry.wing.twist_root_deg      0.0\nsummary.geometry.wing.twist_tip_deg       0.0\nsummary.s_ref                             2.0\nsummary.s_ref_basis                       half\nsummary.c_ref                             1.0\nsummary.x_ref                             0.25\nsummary.n_panels                          32\n```",
+ "steps": [
+  {
+   "n": 1,
+   "file": "01_start.png",
+   "title": "Studio 시작 화면",
+   "text": "FLAAP Studio를 열고 **+ New case**로 빈 케이스를 만든다. 이 문서는 검증 케이스 `config_rect4_impulsive_studio.txt`를 파일 편집이 아니라 GUI만으로 다시 만드는 과정이다. Config: validation/120_unsteady_aero_uvlm_indicial/input/config_rect4_impulsive_studio.txt - 모델 `uvlm` / 모드 `impulsive`"
+  },
+  {
+   "n": 2,
+   "file": "02_job.png",
+   "title": "1. Job: uvlm / impulsive",
+   "text": "Job 단계에서 무엇을 계산할지(task 카드 **unsteady**)를 고르고, 어떻게 계산할지(method)를 `uvlm / impulsive`로 맞춘다. 선택한 job에 필요 없는 단계(예: 구조만 보는 modal은 공력 단계, plant 기반 freeplay/ASE는 공력 형상 단계들)는 탭에서 사라지고 나머지 단계 번호가 다시 매겨진다. 제목은 Run 단계에서 쓴다."
+  },
+  {
+   "n": 3,
+   "file": "03_structure.png",
+   "title": "2. Structure: 이 해석은 구조 모델이 필요 없음",
+   "text": "이 job은 공력만 계산하므로 구조를 정하지 않는다 (설정 파일에도 `structure` 키가 없다)."
+  },
+  {
+   "n": 4,
+   "file": "04_surface1_added.png",
+   "title": "2. Aero geometry: surface1 추가",
+   "text": "**+ Surface**로 양력면을 추가한다. 기본 사다리꼴이 생기고 오른쪽 Inspector에 모서리 좌표가 나온다."
+  },
+  {
+   "n": 5,
+   "file": "05_surface1_typed.png",
+   "title": "2. Aero geometry: surface1 좌표와 패널 수 입력",
+   "text": "루트/팁 앞전 좌표와 코드, 패널 수(코드방향×스팬방향)를 입력한다: `wing, 0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 1.0, 4, 8`."
+  },
+  {
+   "n": 6,
+   "file": "06_dlm.png",
+   "title": "3. Aero panels",
+   "text": "패널 수, 마하수, 공력 방법과 환산 진동수 격자를 입력한다. 아래의 검사 항목(패널 종횡비, 코드/파장 등)이 그 자리에서 경고를 준다."
+  },
+  {
+   "n": 7,
+   "file": "07_analysis.png",
+   "title": "4. Motion and conditions: 해석 조건과 옵션",
+   "text": "고른 method에 필요한 조건을 입력한다. 꼭 필요한 키는 **Main settings**에 펼쳐져 있고, 이 mode가 읽지 않는 키는 화면에 나오지 않는다. 속도 범위는 `velocities` = 시작, 끝, 개수."
+  },
+  {
+   "n": 8,
+   "file": "08_config.png",
+   "title": "5. Run: 생성된 config",
+   "text": "GUI 입력은 아래의 plain-text config로 변환된다. 이 텍스트는 `python FLAAP_main.py --config`에도 그대로 쓸 수 있는 같은 형식이다."
+  },
+  {
+   "n": 9,
+   "file": "09_diag.png",
+   "title": "5. Run: 실행 전 점검 (Validate)",
+   "text": "실행 전에 Validate 결과가 진단 창에 나온다. 오류가 없으면 실행할 수 있다.\n\n```\nNo errors: 0 warnings, 2 notes.\nSEVERITY\tMESSAGE\tWHERE\nnotice\t\nUVLM with 4 chordwise rings: the lattice converges at first order in “Chordwise panels (auto surface)”, so the pitching-moment GAFs are off by about 19-25 % and the lift by 4-8 % against Theodorsen (k <= 1).\n\t\nnotice\t\ndensity 1.225 kg/m^3 is the ISA density at 0.0 km.\n\tMotion and conditions →\nshow 8 defaults applied\n```"
+  },
+  {
+   "n": 10,
+   "file": "10_run_done.png",
+   "title": "5. Run: 실행 결과",
+   "text": "실행이 끝났다: `Last run tut_120_unsteady_aero_uvlm_indicial_conf: finished, 9 s`. 로그는 Run log 탭에서 볼 수 있다."
+  },
+  {
+   "n": 11,
+   "file": "11_results.png",
+   "title": "6. Results: 결과 첫 화면",
+   "text": "결과 화면. 상단 탭에서 볼 그래프를 고른다: ."
+  },
+  {
+   "n": 12,
+   "file": "12_view_summary.png",
+   "title": "6. Results: Summary",
+   "text": "`Summary` 결과 화면."
+  },
+  {
+   "n": 13,
+   "file": "13_view_time.png",
+   "title": "6. Results: Time",
+   "text": "`Time` 결과 화면."
+  },
+  {
+   "n": 14,
+   "file": "14_view_curves.png",
+   "title": "6. Results: Curves",
+   "text": "`Curves` 결과 화면."
+  },
+  {
+   "n": 15,
+   "file": "15_view_files.png",
+   "title": "6. Results: Files",
+   "text": "`Files` 결과 화면."
+  }
+ ],
+ "errors": []
+}
