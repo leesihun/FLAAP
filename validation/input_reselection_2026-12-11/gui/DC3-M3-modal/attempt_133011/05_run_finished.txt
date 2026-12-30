@@ -1,0 +1,78 @@
+FLAAP
+Studio
+DC3-M3-modal: public input structural modes
+input_20261211_DC3_M3_modal_133025, saved 13:30
++ New case
+Open case…
+Save…
+Last run input_20261211_DC3_M3_modal_133025: finished, 2 s
+1
+Job
+2
+Structure
+3
+Options
+4
+Run
+5
+Results
+Config keys
+Run case
+saved as studio_runs/input_20261211_DC3_M3_modal_133025/config_input_20261211_DC3_M3_modal_133025.txt
+Summary
+Config text
+Diagnostics ✓
+Run log
+$ python FLAAP_main.py --config studio_runs/input_20261211_DC3_M3_modal_133025/config_input_20261211_DC3_M3_modal_133025.txt --output-dir output/studio_input_20261211_DC3_M3_modal_133025
+Preflight: PASSED (0 errors, 0 warnings, 9 notices)
+NOTICES: 9
+== FLAAP modal/analysis: DC3-M3-modal: public input structural modes
+[stage 1/3] Structure and modes
+  nastran FE: 0 quads, 0 trias, 127 CONM2, 93 RBE2, 0 RBE3, 82 bars/beams, 0 rods, 0 springs, 0 bushes, 0 CMASS/CONM1, 0 RBAR; 498 free DOFs (SPC set None [none], 0 PS DOFs, MPC set None)
+  nastran FE: GPWG check (reference basic origin): mass 11884, cg [8.62280e+00, 5.43474e-08, 3.11704e-01] (from reference [8.62280e+00, 5.43474e-08, 3.11704e-01]), inertia about cg Ixx 69320.1 Iyy 140925 Izz 197105 Ixy -0.000380957 Ixz 11772.9 Iyz -0.000174795, principal [ 68244.53085, 140925.49173, 198180.13551]
+  nastran FE: mass 11884 deck units (shell 0, conm2 11884, bar 0), CG [8.6228, 0.0, 0.3117]; modes 0, 0, 0, 0, 0, 0, 3.137, 4.683, 7.208, 7.882, 8.337, 8.491 Hz
+  structure bounding box 16.13 x 27.46 x 4.725 m (x, y, z; units si, length_scale 1, mass_scale 1)
+mode  label                  freq [Hz]      omega [rad/s]   gen. mass
+   1  rigid1                    0.00000        0.00000            1
+   2  rigid2                    0.00000        0.00000            1
+   3  rigid3                    0.00000        0.00000            1
+   4  rigid4                    0.00000        0.00000            1
+   5  rigid5                    0.00000        0.00000            1
+   6  rigid6                    0.00000        0.00000            1
+   7  mode 7                    3.13716       19.71137            1
+   8  mode 8                    4.68252       29.42112            1
+   9  mode 9                    7.20799       45.28913            1
+  10  mode 10                   7.88159       49.52150            1
+  11  mode 11                   8.33703       52.38313            1
+  12  mode 12                   8.49130       53.35244            1
+  13  mode 13                   9.88499       62.10924            1
+  14  mode 14                  12.56952       78.97659            1
+[stage 2/3] Figures
+[stage 3/3] Writing results
+== ok in 1.4 s -> C:\Users\Lee\Desktop\Huni\FLAAP\output\studio_input_20261211_DC3_M3_modal_133025
+
+Result values (55 lines, the same as in Results and results.txt)
+% full results: C:\Users\Lee\Desktop\Huni\FLAAP\output\studio_input_20261211_DC3_M3_modal_133025\results.txt
+[studio] process exited with code 0 (done)
+
+Run
+Finished: input_20261211_DC3_M3_modal_133025
+Case title
+Run name
+Output folder
+output/studio_input_20261211_DC3_
+M3_modal_133025/
+Copy
+Case file
+studio_runs/input_20261211_DC3_M3_modal_133025/config_input_20261211_DC3_M3_
+modal_133025.txt
+Copy
+Check config
+Run ▶
+Open results →
+input_20261211_DC3_M3_modal_133025: finished in 2 s.
+Run name: the run of this case (today 13:30); running again replaces it after asking.
+Write mode animations (slower)
+← Options
+Browse results →
+run input_20261211_DC3_M3_modal_133025 finished

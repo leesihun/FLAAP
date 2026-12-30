@@ -1,0 +1,23 @@
+[
+  {
+    "id": "BAH-plane-modal",
+    "url": "http://127.0.0.1:8765/#run",
+    "library_open": true,
+    "run_enabled": true,
+    "scope": "registered entry and model preview, no repeated solver run"
+  },
+  {
+    "id": "DC3-M3-modal",
+    "url": "http://127.0.0.1:8765/#run",
+    "library_open": true,
+    "run_enabled": true,
+    "scope": "registered entry and model preview, no repeated solver run"
+  },
+  {
+    "id": "NACA0012-modal",
+    "url": "http://127.0.0.1:8765/#run",
+    "library_open": true,
+    "run_enabled": true,
+    "scope": "registered entry and model preview, no repeated solver run"
+  }
+]

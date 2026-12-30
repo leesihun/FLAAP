@@ -1,0 +1,44 @@
+{
+  "source": "sources\\dc3_loadskernel\\doc\\tutorials\\DC3_model\\fem\\NastranSOL103\\SOL103_M3.bdf",
+  "source_sha256": "2055e2d91b123a6172ede93e1203b64ba83b726fe2f000c9590147c0ade5e9e4",
+  "derived": "derived\\DC3_M3_structure.bdf",
+  "derived_sha256": "5390152fe931bcdbf5f479737d6a1aad734087fdd69e51d3a8aa724e1f09f6ad",
+  "changes": [
+    {
+      "operation": "remove_output_directive",
+      "line": "HDF5OUT PRCISION     64 CMPRMTHD   NONE     MTX     YES",
+      "reason": "HDF5OUT only requests Nastran HDF5 output; it defines no stiffness, mass, boundary condition or load."
+    },
+    {
+      "operation": "resolve_include",
+      "original": "include '../assembly/structure_only.bdf'",
+      "replacement": "INCLUDE 'C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/assembly/structure_only.bdf'"
+    },
+    {
+      "operation": "resolve_include",
+      "original": "include '../nonstructural_masses/systems-mass.csv'",
+      "replacement": "INCLUDE 'C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/nonstructural_masses/systems-mass.csv'"
+    },
+    {
+      "operation": "resolve_include",
+      "original": "include '../nonstructural_masses/crew_and_equipment-mass.csv'",
+      "replacement": "INCLUDE 'C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/nonstructural_masses/crew_and_equipment-mass.csv'"
+    },
+    {
+      "operation": "resolve_include",
+      "original": "include '../nonstructural_masses/fueltanks_low_mi.SCONM2'",
+      "replacement": "INCLUDE 'C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/nonstructural_masses/fueltanks_low_mi.SCONM2'"
+    },
+    {
+      "operation": "resolve_include",
+      "original": "include '../nonstructural_masses/fueltanks_low_mi.SCONM2_mrd'",
+      "replacement": "INCLUDE 'C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/nonstructural_masses/fueltanks_low_mi.SCONM2_mrd'"
+    },
+    {
+      "operation": "resolve_include",
+      "original": "include '../nonstructural_masses/payload.csv'",
+      "replacement": "INCLUDE 'C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/nonstructural_masses/payload.csv'"
+    }
+  ],
+  "physical_parameter_changes": []
+}

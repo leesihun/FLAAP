@@ -1,0 +1,848 @@
+{
+  "id": "F-T-1",
+  "title": "AGARD 445.6 M0.954 TSD",
+  "task": "flutter",
+  "source": "configs/tsd/ex2/config_agard_M0954_flutter.txt",
+  "started": "2026-12-10T08:49:43.457996+09:00",
+  "scope": "candidate",
+  "steps": [
+    {
+      "file": "01_task_entry.png",
+      "stage": "task_entry",
+      "url": "http://127.0.0.1:8765/#job"
+    },
+    {
+      "file": "02_candidate_search.png",
+      "stage": "candidate_search",
+      "url": "http://127.0.0.1:8765/#job"
+    },
+    {
+      "file": "03_loaded_job.png",
+      "stage": "loaded_job",
+      "url": "http://127.0.0.1:8765/#job"
+    },
+    {
+      "file": "04_structure.png",
+      "stage": "structure",
+      "url": "http://127.0.0.1:8765/#structure"
+    },
+    {
+      "file": "05_aero.png",
+      "stage": "aero",
+      "url": "http://127.0.0.1:8765/#aero"
+    },
+    {
+      "file": "06_dlm.png",
+      "stage": "dlm",
+      "url": "http://127.0.0.1:8765/#dlm"
+    },
+    {
+      "file": "07_spline.png",
+      "stage": "spline",
+      "url": "http://127.0.0.1:8765/#spline"
+    },
+    {
+      "file": "08_analysis.png",
+      "stage": "analysis",
+      "url": "http://127.0.0.1:8765/#analysis"
+    },
+    {
+      "file": "09_checked_config.png",
+      "stage": "checked_config",
+      "url": "http://127.0.0.1:8765/#run"
+    },
+    {
+      "file": "10_running.png",
+      "stage": "running",
+      "url": "http://127.0.0.1:8765/#run"
+    },
+    {
+      "file": "11_finished_run.png",
+      "stage": "finished_run",
+      "url": "http://127.0.0.1:8765/#run"
+    }
+  ],
+  "errors": [],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:8765/api/validate",
+      "status": 200,
+      "data": {
+        "summary": {
+          "errors": 0,
+          "warnings": 1,
+          "notices": 15
+        },
+        "diagnostics": [
+          {
+            "code": "CFG-SYM-002",
+            "severity": "warning",
+            "message": "The structure (goland) is a wing clamped at its root y = 0 and every aerodynamic surface lies at y >= 0, but Symmetry is none: the aerodynamics treat this one wing alone in the flow, without the wing on the other side of the plane y = 0 that the real aircraft has, so the loading near the root and with it the flutter, divergence and gust results differ from the half model of a symmetric aircraft. Choose symmetric to mirror the wing about y = 0 (antisymmetric for roll and lateral motions), or keep none when the single wing is meant.",
+            "field": "symmetry",
+            "hint": "symmetry symmetric   # mirror image about y = 0"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Make plots not given; the default True is used.",
+            "field": "plots"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Verbose log not given; the default True is used.",
+            "field": "verbose"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structure model not given; the default 'goland' is used.",
+            "field": "structure"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structural damping ratio not given; the default 0.0 is used.",
+            "field": "damping"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Mach number not given; the default 0.0 is used.",
+            "field": "mach"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Symmetry not given; the default 'none' is used.",
+            "field": "symmetry"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Max reduced frequency not given; the default 2.0 is used.",
+            "field": "kmax"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Reduced-frequency points not given; the default 20 is used.",
+            "field": "nk"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structure to aero spline not given; the default 'auto' is used.",
+            "field": "spline"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Aerodynamic method not given; the default 'auto' is used.",
+            "field": "aero_method"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Length scale not given; the default 1.0 is used.",
+            "field": "length_scale"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Mass scale not given; the default 1.0 is used.",
+            "field": "mass_scale"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Speed sweep not given; the default [10.0, 300.0, 146] is used.",
+            "field": "velocities"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Write animation (GIF) not given; the default True is used.",
+            "field": "animation"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Output folder not given; using output\\config_studio_check.",
+            "field": "output_dir"
+          }
+        ],
+        "resolved": {
+          "aero_method": "auto",
+          "animation": true,
+          "clamp": "y, 0.0",
+          "damping": 0.0,
+          "fe_type": "shell",
+          "kmax": 2.0,
+          "length_scale": 1.0,
+          "mach": 0.0,
+          "mass_scale": 1.0,
+          "material": "aluminum",
+          "methods": [
+            "pk",
+            "k",
+            "p"
+          ],
+          "mode": "pk",
+          "model": "flutter",
+          "nk": 20,
+          "nlag": 4,
+          "plate_nchord": 8,
+          "plate_nspan": 12,
+          "plots": true,
+          "spline": "auto",
+          "structure": "goland",
+          "symmetry": "none",
+          "thickness": 0.002,
+          "velocities": [
+            10.0,
+            300.0,
+            146
+          ],
+          "verbose": true
+        },
+        "defaulted": [
+          "aero_method",
+          "animation",
+          "clamp",
+          "damping",
+          "fe_type",
+          "kmax",
+          "length_scale",
+          "mach",
+          "mass_scale",
+          "material",
+          "methods",
+          "nk",
+          "nlag",
+          "output_dir",
+          "plate_nchord",
+          "plate_nspan",
+          "plots",
+          "spline",
+          "structure",
+          "symmetry",
+          "thickness",
+          "velocities",
+          "verbose"
+        ],
+        "ok": true,
+        "choices": {}
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/api/validate",
+      "status": 200,
+      "data": {
+        "summary": {
+          "errors": 0,
+          "warnings": 0,
+          "notices": 9
+        },
+        "diagnostics": [
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Make plots not given; the default True is used.",
+            "field": "plots"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Verbose log not given; the default True is used.",
+            "field": "verbose"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structural damping ratio not given; the default 0.0 is used.",
+            "field": "damping"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Max reduced frequency not given; the default 2.0 is used.",
+            "field": "kmax"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Reduced-frequency points not given; the default 20 is used.",
+            "field": "nk"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structure to aero spline not given; the default 'auto' is used.",
+            "field": "spline"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Length scale not given; the default 1.0 is used.",
+            "field": "length_scale"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Mass scale not given; the default 1.0 is used.",
+            "field": "mass_scale"
+          },
+          {
+            "code": "CFG-FLIGHT-002",
+            "severity": "notice",
+            "message": "density 0.05802 kg/m^3 is the ISA density at 22.7 km.",
+            "field": "density",
+            "location": {
+              "path": "config_studio_check.txt",
+              "line": 13,
+              "column": 1
+            }
+          }
+        ],
+        "resolved": {
+          "aero_method": "tsd",
+          "clamp": "y, 0.0",
+          "damping": 0.0,
+          "density": 0.05802,
+          "experimental_frequencies": true,
+          "fe_type": "shell",
+          "k_list": [
+            0.0001,
+            0.03,
+            0.06,
+            0.1,
+            0.15,
+            0.2,
+            0.3,
+            0.45,
+            0.6,
+            0.9
+          ],
+          "kmax": 2.0,
+          "length_scale": 1.0,
+          "mach": 0.954,
+          "mass_scale": 1.0,
+          "material": "aluminum",
+          "mode": "flutter",
+          "model": "tsd",
+          "nk": 20,
+          "nlag": 4,
+          "nmodes": 4,
+          "plate_nchord": 8,
+          "plate_nspan": 12,
+          "plots": true,
+          "spline": "auto",
+          "structure": "agard445",
+          "symmetry": "symmetric",
+          "thickness": 0.002,
+          "title": "AGARD 445.6 - M 0.954 - TSD PK",
+          "tsd_thickness": "naca65a004",
+          "velocities": [
+            150,
+            450,
+            121
+          ],
+          "verbose": true
+        },
+        "defaulted": [
+          "aero_method",
+          "clamp",
+          "damping",
+          "fe_type",
+          "kmax",
+          "length_scale",
+          "mass_scale",
+          "material",
+          "nk",
+          "nlag",
+          "plate_nchord",
+          "plate_nspan",
+          "plots",
+          "spline",
+          "thickness",
+          "verbose"
+        ],
+        "ok": true,
+        "choices": {}
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/api/run_exists?name=agard_M0954_flutter",
+      "status": 200,
+      "data": {
+        "name": "agard_M0954_flutter",
+        "exists": false,
+        "has_output": false
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/api/validate",
+      "status": 200,
+      "data": {
+        "summary": {
+          "errors": 0,
+          "warnings": 0,
+          "notices": 9
+        },
+        "diagnostics": [
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Make plots not given; the default True is used.",
+            "field": "plots"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Verbose log not given; the default True is used.",
+            "field": "verbose"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structural damping ratio not given; the default 0.0 is used.",
+            "field": "damping"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Max reduced frequency not given; the default 2.0 is used.",
+            "field": "kmax"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Reduced-frequency points not given; the default 20 is used.",
+            "field": "nk"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structure to aero spline not given; the default 'auto' is used.",
+            "field": "spline"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Length scale not given; the default 1.0 is used.",
+            "field": "length_scale"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Mass scale not given; the default 1.0 is used.",
+            "field": "mass_scale"
+          },
+          {
+            "code": "CFG-FLIGHT-002",
+            "severity": "notice",
+            "message": "density 0.05802 kg/m^3 is the ISA density at 22.7 km.",
+            "field": "density",
+            "location": {
+              "path": "config_studio_check.txt",
+              "line": 13,
+              "column": 1
+            }
+          }
+        ],
+        "resolved": {
+          "aero_method": "tsd",
+          "clamp": "y, 0.0",
+          "damping": 0.0,
+          "density": 0.05802,
+          "experimental_frequencies": true,
+          "fe_type": "shell",
+          "k_list": [
+            0.0001,
+            0.03,
+            0.06,
+            0.1,
+            0.15,
+            0.2,
+            0.3,
+            0.45,
+            0.6,
+            0.9
+          ],
+          "kmax": 2.0,
+          "length_scale": 1.0,
+          "mach": 0.954,
+          "mass_scale": 1.0,
+          "material": "aluminum",
+          "mode": "flutter",
+          "model": "tsd",
+          "nk": 20,
+          "nlag": 4,
+          "nmodes": 4,
+          "plate_nchord": 8,
+          "plate_nspan": 12,
+          "plots": true,
+          "spline": "auto",
+          "structure": "agard445",
+          "symmetry": "symmetric",
+          "thickness": 0.002,
+          "title": "AGARD 445.6 - M 0.954 - TSD PK",
+          "tsd_thickness": "naca65a004",
+          "velocities": [
+            150,
+            450,
+            121
+          ],
+          "verbose": true
+        },
+        "defaulted": [
+          "aero_method",
+          "clamp",
+          "damping",
+          "fe_type",
+          "kmax",
+          "length_scale",
+          "mass_scale",
+          "material",
+          "nk",
+          "nlag",
+          "plate_nchord",
+          "plate_nspan",
+          "plots",
+          "spline",
+          "thickness",
+          "verbose"
+        ],
+        "ok": true,
+        "choices": {}
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/api/run_exists?name=gui_20261210_F_T_1_084953",
+      "status": 200,
+      "data": {
+        "name": "gui_20261210_F_T_1_084953",
+        "exists": false,
+        "has_output": false
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/api/validate",
+      "status": 200,
+      "data": {
+        "summary": {
+          "errors": 0,
+          "warnings": 0,
+          "notices": 9
+        },
+        "diagnostics": [
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Make plots not given; the default True is used.",
+            "field": "plots"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Verbose log not given; the default True is used.",
+            "field": "verbose"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structural damping ratio not given; the default 0.0 is used.",
+            "field": "damping"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Max reduced frequency not given; the default 2.0 is used.",
+            "field": "kmax"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Reduced-frequency points not given; the default 20 is used.",
+            "field": "nk"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structure to aero spline not given; the default 'auto' is used.",
+            "field": "spline"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Length scale not given; the default 1.0 is used.",
+            "field": "length_scale"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Mass scale not given; the default 1.0 is used.",
+            "field": "mass_scale"
+          },
+          {
+            "code": "CFG-FLIGHT-002",
+            "severity": "notice",
+            "message": "density 0.05802 kg/m^3 is the ISA density at 22.7 km.",
+            "field": "density",
+            "location": {
+              "path": "config_studio_check.txt",
+              "line": 13,
+              "column": 1
+            }
+          }
+        ],
+        "resolved": {
+          "aero_method": "tsd",
+          "clamp": "y, 0.0",
+          "damping": 0.0,
+          "density": 0.05802,
+          "experimental_frequencies": true,
+          "fe_type": "shell",
+          "k_list": [
+            0.0001,
+            0.03,
+            0.06,
+            0.1,
+            0.15,
+            0.2,
+            0.3,
+            0.45,
+            0.6,
+            0.9
+          ],
+          "kmax": 2.0,
+          "length_scale": 1.0,
+          "mach": 0.954,
+          "mass_scale": 1.0,
+          "material": "aluminum",
+          "mode": "flutter",
+          "model": "tsd",
+          "nk": 20,
+          "nlag": 4,
+          "nmodes": 4,
+          "plate_nchord": 8,
+          "plate_nspan": 12,
+          "plots": true,
+          "spline": "auto",
+          "structure": "agard445",
+          "symmetry": "symmetric",
+          "thickness": 0.002,
+          "title": "AGARD 445.6 - M 0.954 - TSD PK",
+          "tsd_thickness": "naca65a004",
+          "velocities": [
+            150,
+            450,
+            121
+          ],
+          "verbose": true
+        },
+        "defaulted": [
+          "aero_method",
+          "clamp",
+          "damping",
+          "fe_type",
+          "kmax",
+          "length_scale",
+          "mass_scale",
+          "material",
+          "nk",
+          "nlag",
+          "plate_nchord",
+          "plate_nspan",
+          "plots",
+          "spline",
+          "thickness",
+          "verbose"
+        ],
+        "ok": true,
+        "choices": {}
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/api/validate",
+      "status": 200,
+      "data": {
+        "summary": {
+          "errors": 0,
+          "warnings": 0,
+          "notices": 9
+        },
+        "diagnostics": [
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Make plots not given; the default True is used.",
+            "field": "plots"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Verbose log not given; the default True is used.",
+            "field": "verbose"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structural damping ratio not given; the default 0.0 is used.",
+            "field": "damping"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Max reduced frequency not given; the default 2.0 is used.",
+            "field": "kmax"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Reduced-frequency points not given; the default 20 is used.",
+            "field": "nk"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structure to aero spline not given; the default 'auto' is used.",
+            "field": "spline"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Length scale not given; the default 1.0 is used.",
+            "field": "length_scale"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Mass scale not given; the default 1.0 is used.",
+            "field": "mass_scale"
+          },
+          {
+            "code": "CFG-FLIGHT-002",
+            "severity": "notice",
+            "message": "density 0.05802 kg/m^3 is the ISA density at 22.7 km.",
+            "field": "density",
+            "location": {
+              "path": "config_studio_check.txt",
+              "line": 13,
+              "column": 1
+            }
+          }
+        ],
+        "resolved": {
+          "aero_method": "tsd",
+          "clamp": "y, 0.0",
+          "damping": 0.0,
+          "density": 0.05802,
+          "experimental_frequencies": true,
+          "fe_type": "shell",
+          "k_list": [
+            0.0001,
+            0.03,
+            0.06,
+            0.1,
+            0.15,
+            0.2,
+            0.3,
+            0.45,
+            0.6,
+            0.9
+          ],
+          "kmax": 2.0,
+          "length_scale": 1.0,
+          "mach": 0.954,
+          "mass_scale": 1.0,
+          "material": "aluminum",
+          "mode": "flutter",
+          "model": "tsd",
+          "nk": 20,
+          "nlag": 4,
+          "nmodes": 4,
+          "plate_nchord": 8,
+          "plate_nspan": 12,
+          "plots": true,
+          "spline": "auto",
+          "structure": "agard445",
+          "symmetry": "symmetric",
+          "thickness": 0.002,
+          "title": "AGARD 445.6 - M 0.954 - TSD PK",
+          "tsd_thickness": "naca65a004",
+          "velocities": [
+            150,
+            450,
+            121
+          ],
+          "verbose": true
+        },
+        "defaulted": [
+          "aero_method",
+          "clamp",
+          "damping",
+          "fe_type",
+          "kmax",
+          "length_scale",
+          "mass_scale",
+          "material",
+          "nk",
+          "nlag",
+          "plate_nchord",
+          "plate_nspan",
+          "plots",
+          "spline",
+          "thickness",
+          "verbose"
+        ],
+        "ok": true,
+        "choices": {}
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/api/run_exists?name=gui_20261210_F_T_1_084953",
+      "status": 200,
+      "data": {
+        "name": "gui_20261210_F_T_1_084953",
+        "exists": false,
+        "has_output": false
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/api/run",
+      "status": 200,
+      "data": {
+        "id": "9ced8cc70539",
+        "name": "gui_20261210_F_T_1_084953",
+        "config": "studio_runs/gui_20261210_F_T_1_084953/run_gui_20261210_F_T_1_084953.txt",
+        "output_dir": "output/studio_gui_20261210_F_T_1_084953"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/api/run_exists?name=gui_20261210_F_T_1_084953",
+      "status": 200,
+      "data": {
+        "name": "gui_20261210_F_T_1_084953",
+        "exists": true,
+        "model": "tsd",
+        "mode": "flutter",
+        "title": "AGARD 445.6 - M 0.954 - TSD PK",
+        "path": "studio_runs/gui_20261210_F_T_1_084953/config_gui_20261210_F_T_1_084953.txt",
+        "mtime": 1796860194.774112,
+        "has_output": false
+      }
+    }
+  ],
+  "status": "gui_run_failed_no_results",
+  "library_matches": 1,
+  "library_text": "FLUTTER · 1 OF 55\nAGARD 445.6 - M 0.954 - TSD PK\nTSD transonic + PK · agard445 · tsd/ex2 · config_agard_M0954_flutter · about 30 s\nOpen\nOpen → Run",
+  "loaded_config": "% FLAAP config - AGARD 445.6 transonic flutter with TSD GAFs (transonic dip), ~1 min\n% experiment (Yates 1987 TM-100492 Table II): FSI 0.3059, V_f 307.4 m/s at M 0.954\nmodel          tsd\nmode           flutter\ntitle          AGARD 445.6 - M 0.954 - TSD PK\nstructure      agard445\nsymmetry     symmetric    # half model: mirror image about y = 0 (the TSD default)\nexperimental_frequencies  true\nnmodes         4\nmach           0.954\ntsd_thickness  naca65a004\nk_list         0.0001, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.9\ndensity        0.05802\nvelocities     150, 450, 121\noutput_dir     ../../../output/tsd_agard_M0954_flutter\n",
+  "run_name": "gui_20261210_F_T_1_084953",
+  "diagnostics": "No errors: 0 warnings, 1 note.\nSEVERITY\tMESSAGE\tWHERE\nnotice\t\ndensity 0.05802 kg/m^3 is the ISA density at 22.7 km.\n\tFlight conditions →\nshow 8 defaults applied",
+  "job_badge": "Last run gui_20261210_F_T_1_084953: preflight failed, 1 s",
+  "run_state": "gui_20261210_F_T_1_084953: preflight failed in 1 s.",
+  "log": "[studio] mode animations off (tick 'Write mode animations' on the Run step to write the GIFs); run_gui_20261210_F_T_1_084953.txt is config_gui_20261210_F_T_1_084953.txt with only the animation line set by that box\n$ python FLAAP_main.py --config studio_runs/gui_20261210_F_T_1_084953/run_gui_20261210_F_T_1_084953.txt --output-dir output/studio_gui_20261210_F_T_1_084953\nPreflight: FAILED (1 errors, 0 warnings, 9 notices)\n\nERRORS (1)\n  Airfoil thickness profile: Section 'C:/Users/Lee/Desktop/Huni/FLAAP/configs/tsd/ex2/naca65a004': neither a section name (flat, naca65a004, a NACA 4-digit name such as naca2412, biconvexXX) nor an existing section coordinate file (C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\configs\\tsd\\ex2\\naca65a004).\nNOTICES: 9\n[studio] process exited with code 1 (preflight_failed)\n",
+  "finished": "2026-12-10T08:49:58.257587+09:00"
+}

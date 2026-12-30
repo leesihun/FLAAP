@@ -1,0 +1,83 @@
+% ==========================================================================
+% FLAAP result file  results.txt
+% NACA0012-modal: public input structural modes
+% written 2026-12-11 13:30:38  (format flaap-txt 1: key value lines + 'table ... end' blocks)
+% ==========================================================================
+kind          results
+title         NACA0012-modal: public input structural modes
+model         modal
+mode          analysis
+status        ok
+error         none
+elapsed_s     0.82
+created       2026-12-11 13:30:38
+config        C:\Users\Lee\Desktop\Huni\FLAAP\studio_runs\input_20261211_NACA0012_modal_133036\config_input_20261211_NACA0012_modal_133036.txt
+output_dir    C:\Users\Lee\Desktop\Huni\FLAAP\output\studio_input_20261211_NACA0012_modal_133036
+
+% --------------------------------------------------------------------------
+% summary: key results of the run (nested keys as summary.<name>.<field>)
+% --------------------------------------------------------------------------
+summary.frequencies_hz                 2.66709, 10.6282
+summary.skipped_cards                  "AERO x1, AEROS x1, CAERO1 x1, FLFACT x3, FLUTTER x1, MDLPRM x1, MKAERO1 x4, PAERO1 x1, SET1 x1, SPLINE1 x1"
+summary.n_modes_requested              2
+summary.n_modes_returned               2
+summary.n_modes_total                  2
+summary.n_rigid_modes                  0
+summary.modes_note                     "the analysis uses 2 modes (2 elastic + 0 rigid-body), one flutter branch each; n_modes_requested / n_modes_returned count the elastic modes of the structure solver only"
+summary.nmodes                         2
+summary.model.total_mass.value         none
+summary.model.total_mass.unit          kg
+summary.model.total_mass.source        none
+summary.model.total_mass.reason        needs rigid_body_axes with rigid-body modes in the structure (a free-free model); the clamped or restrained model has no rigid-body mass properties
+summary.model.cg.value                 none
+summary.model.cg.unit                  m
+summary.model.cg.source                none
+summary.model.cg.reason                needs rigid_body_axes with rigid-body modes in the structure (a free-free model); the clamped or restrained model has no rigid-body mass properties
+summary.model.inertia_pitch.value      none
+summary.model.inertia_pitch.unit       kg m^2
+summary.model.inertia_pitch.source     none
+summary.model.inertia_pitch.reason     needs rigid_body_axes with rigid-body modes in the structure (a free-free model); the clamped or restrained model has no rigid-body mass properties
+summary.model.inertia_roll.value       none
+summary.model.inertia_roll.unit        kg m^2
+summary.model.inertia_roll.source      none
+summary.model.inertia_roll.reason      needs rigid_body_axes with rigid-body modes in the structure (a free-free model); the clamped or restrained model has no rigid-body mass properties
+summary.model.n_rigid_modes.value      0
+summary.model.n_rigid_modes.unit       -
+summary.model.n_rigid_modes.source     modal frequencies; modes below rigid_hz 0.5 Hz count as rigid-body
+summary.model.n_rigid_modes.reason     none
+summary.model.n_elastic_modes.value    2
+summary.model.n_elastic_modes.unit     -
+summary.model.n_elastic_modes.source   modal frequencies; modes below rigid_hz 0.5 Hz count as rigid-body
+summary.model.n_elastic_modes.reason   none
+summary.model.first_elastic_hz.value   2.6670902114664936, 10.628202602419206
+summary.model.first_elastic_hz.unit    Hz
+summary.model.first_elastic_hz.source  modal frequencies; modes below rigid_hz 0.5 Hz count as rigid-body
+summary.model.first_elastic_hz.reason  none
+summary.model.bounding_box.value.min   0.0, 0.0, 0.0
+summary.model.bounding_box.value.max   1.0, 10.0, 0.0
+summary.model.bounding_box.unit        m
+summary.model.bounding_box.source      structural nodes (log: structure bounding box)
+summary.model.bounding_box.reason      none
+summary.model.units.value              si
+summary.model.units.unit               -
+summary.model.units.source             "the unit system of the file, as set in the configuration"
+summary.model.units.reason             none
+summary.model.length_scale.value       1.0
+summary.model.length_scale.unit        -
+summary.model.length_scale.source      the length scale (file length unit to m)
+summary.model.length_scale.reason      none
+summary.model.mass_scale.value         1.0
+summary.model.mass_scale.unit          -
+summary.model.mass_scale.source        the mass scale (file mass unit to kg)
+summary.model.mass_scale.reason        none
+
+% --------------------------------------------------------------------------
+% artifacts: files written by the run
+% --------------------------------------------------------------------------
+
+table artifacts records
+                 file    kind                          title
+  config_resolved.txt  config              "Resolved config"
+            modes.txt   modes  "Mode shapes and frequencies"
+    figures/modes.png  figure                  "Mode shapes"
+end

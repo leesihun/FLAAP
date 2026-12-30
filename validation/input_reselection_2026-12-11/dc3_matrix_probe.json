@@ -1,0 +1,57 @@
+[
+  {
+    "name": "MGG",
+    "shape": [
+      1668,
+      1668
+    ],
+    "form": 6,
+    "flaap_shape": [
+      1668,
+      1668
+    ],
+    "node_count": 278,
+    "ids_sorted": true,
+    "stored_asymmetry": 0.0,
+    "stored_lower": 580,
+    "stored_upper": 580,
+    "relative_frobenius_difference": 1.0874593992719744e-16,
+    "max_abs_difference": 9.094947017729282e-13,
+    "qualification": "Assumes Nastran g-set order is ascending GRID ID / component; not yet independently verified from USET."
+  },
+  {
+    "name": "KGG",
+    "shape": [
+      1668,
+      1668
+    ],
+    "form": 6,
+    "flaap_shape": [
+      1668,
+      1668
+    ],
+    "node_count": 278,
+    "ids_sorted": true,
+    "stored_asymmetry": 0.0,
+    "stored_lower": 3150,
+    "stored_upper": 3150,
+    "relative_frobenius_difference": 3.1410661470117447e-16,
+    "max_abs_difference": 0.0003662109375,
+    "qualification": "Assumes Nastran g-set order is ascending GRID ID / component; not yet independently verified from USET."
+  },
+  {
+    "name": "GM",
+    "shape": [
+      1170,
+      498
+    ],
+    "form": 2,
+    "flaap_shape": [
+      1170,
+      498
+    ],
+    "relative_frobenius_difference": 0.0,
+    "max_abs_difference": 0.0,
+    "qualification": "Partitions from FLAAP independent DOFs; ordering not decoded independently from USET."
+  }
+]

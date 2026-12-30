@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-10",
+  "scope": "Benchmark selection, narrow GUI entry-point change and reversal-root correction. Not experimental validation of all candidates.",
+  "catalog": {
+    "file": "BENCHMARK_CANDIDATES_2026-12-10.md",
+    "unique_candidates": 22,
+    "reference_links_defined": true,
+    "all_candidate_solver_runs_completed": false,
+    "vtol_upward_matching_experimental_boundary_found": false
+  },
+  "checkout_at_start": {
+    "validation_directory_present": false,
+    "tests_directory_present": false,
+    "preexisting_worktree_changes_preserved": true
+  },
+  "preflight": {
+    "meaning": "Input validation only; checks performed during the 2026-12-09 investigation.",
+    "passed": [
+      "configs/flutter/ex10/config_agard_M0499_pk.txt",
+      "configs/tsd/ex2/config_agard_M0954_flutter.txt",
+      "configs/flutter/ex8/config_agard_M1141_machbox.txt",
+      "configs/trim/ex15/config_ha144a_deck.txt",
+      "configs/trim/ex16/config_ha144d_trim1.txt",
+      "configs/freeplay/ex8/config_wing_flap_two_elements.txt",
+      "configs/freeplay/ex1/config_section_df.txt",
+      "configs/whirl/ex1/config_whirl_forward.txt"
+    ],
+    "failed": [{
+      "config": "configs/flutter/ex28/config_swept15_M13_zona7_pk.txt",
+      "code": "CFG-PATH-001",
+      "missing_file": "validation/swept15_plate/input/swept15_al_modes.txt"
+    }]
+  },
+  "gui": {
+    "change": "Job page Browse examples for this task button; filter by TASKS model/mode membership; regular Open case resets task scope.",
+    "test": "Headless Chromium through Playwright, current Studio Handler on temporary localhost port, 1280x900.",
+    "live_8765_during_final_check": "connection refused; isolated test server used and closed after check",
+    "task_filter_counts": {"flutter": 55, "gust": 8, "trim": 19, "maneuver": 6, "ase": 14, "whirl": 6},
+    "all_counts_equal_api_task_membership": true,
+    "opening_library_preserves_case_text": true,
+    "normal_open_resets_task_filter": true,
+    "page_errors": [],
+    "javascript_syntax": "node --check studio/web/js/model_tab.js passed"
+  },
+  "reversal": {
+    "change": "Root search capped strictly below first positive divergence; no post-divergence effectiveness samples; explicit none-before-divergence log.",
+    "analytic_regression": "python validation/check_reversal.py",
+    "analytic_cases_passed": 6,
+    "python_syntax": "trim.py, launcher/runner.py and check_reversal.py passed",
+    "existing_control_case": {
+      "config": "configs/trim/ex3/config_plate_aileron_control.txt",
+      "status": "ok",
+      "effectiveness_output": "lift",
+      "q_reversal_Pa": 1640.359,
+      "V_reversal_mps": 51.75072,
+      "q_divergence_Pa": null,
+      "result_file": "../output/validation_selection_20261210_control/results.txt"
+    },
+    "divergence_crossing_case": {
+      "status": "ok",
+      "modifications": "Plate sweep changed from +0.35 m to -0.35 m tip x; speed sweep 1..300 m/s; static evaluation speed 1 m/s.",
+      "q_reversal_Pa": null,
+      "q_divergence_Pa": 769.0767,
+      "V_divergence_mps": 35.43495,
+      "log": "reversal: none before divergence V_D = 35.43 m/s",
+      "config_file": "../output/validation_selection_20261210_control_divergent/config_probe.txt",
+      "result_file": "../output/validation_selection_20261210_control_divergent/result/results.txt",
+      "post_divergence_curve_samples": "NaN, not plotted as finite effectiveness"
+    },
+    "output_note": "Two generated check output folders were moved into output/ after running; original config/output path strings inside generated files retain the run-time paths.",
+    "external_accuracy_claim": false
+  }
+}

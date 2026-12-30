@@ -1,0 +1,129 @@
+ID MSC, HA144A
+$ USERS GUIDE FOR AEROELASTIC ANALYSIS EXAMPLE HA144A (Listing 7-1), written by
+$ validation/fsw_airplane/ha144a_trim.py write_deck(); lb-ft-s, WTMASS = AUNITS = 1/g
+TIME 5
+SOL 144
+CEND
+TITLE = EXAMPLE HA144A: 30 DEG FWD SWEPT WING WITH CANARD
+SUBTI = SYMMETRIC FLIGHT CONDITIONS, DOUBLET-LATTICE AERO
+LABEL = HALF-SPAN MODEL, STATIC SYMMETRIC LOADING
+ECHO = BOTH
+SPC = 1
+DISP = ALL
+AEROF = ALL
+APRES = ALL
+SUBCASE 1
+  TRIM = 1
+SUBCASE 2
+  TRIM = 2
+SUBCASE 3
+  TRIM = 3
+BEGIN BULK
+$ structure (p. 208)
+GRID    90              15.     0.      0.
+GRID    97              0.      0.      0.
+GRID    98              10.     0.      0.
+GRID    99              20.     0.      0.
+GRID    100             30.     0.      0.
+GRID    111             24.61325+5.     0.
+GRID    110             27.11325+5.     0.
+GRID    112             29.61325+5.     0.
+GRID    121             18.83975+15.    0.
+GRID    120             21.33975+15.    0.
+GRID    122             23.83975+15.    0.
+CBAR    101     100     97      98      0.      0.      1.
+CBAR    102     100     98      90      0.      0.      1.
+CBAR    100     100     90      99      0.      0.      1.
+CBAR    103     100     99      100     0.      0.      1.
+PBAR    100     1       2.0     .173611 0.15    0.5
++       1.0     1.0     1.0     -1.0    -1.0    1.0     -1.0    -1.0
++                       0.0
+CBAR    110     101     100     110     0.      0.      1.
+CBAR    120     101     110     120     0.      0.      1.
+RBAR    111     110     111     123456
+RBAR    112     110     112     123456
+RBAR    121     120     121     123456
+RBAR    122     120     122     123456
+PBAR    101     1       1.5     0.173611+2.0    0.462963
++       0.5     3.0     0.5     -3.0    -0.5    3.0     -0.5    -3.0
++                       0.0
+$ material, masses, parameters (p. 209)
+MAT1    1       1.44+9  5.40+8
+CONM2   97      97      0       1500.0
+CONM2   98      98      0       1500.0
+CONM2   99      99      0       1500.0
+CONM2   100     100     0       1500.0
+CONM2   311     111     0       600.0
+CONM2   312     112     0       400.0
+CONM2   321     121     0       600.0
+CONM2   322     122     0       400.0
+PARAM   GRDPNT  90
+PARAM   WTMASS  .031081
+PARAM   AUNITS  .031081
+$ constraints, support, aero reference (p. 210)
+SPC1    1       1246    90
+SPC1    1       246     97      98      99      100
+SUPORT  90      35
+AEROS   1       100     10.0    40.0    200.0   1
+CORD2R  1       0       12.5    0.      0.      12.5    0.      10.
++       20.     0.      0.
+CORD2R  100     0       15.0    0.0     0.0     15.0    0.0     -10.0
++       0.0     0.0     0.0
+$ wing: beam spline, panel, spline set and axis; canard control surface (p. 211)
+SPLINE2 1601    1100    1100    1131    1100    0.      1.      2
++       -1.     -1.
+CAERO1  1100    1000            8       4                       1
++       25.     0.      0.      10.     13.45299+20.    0.      10.
+PAERO1  1000
+SET1    1100    99      100     111     112     121     122
+CORD2R  2       0       30.     0.      0.      30.     0.      10.
++       38.66025+5.0    0.
+AESURF  505     ELEV    1       1000
+$ canard: control boxes, beam spline, panel; user matrices (p. 212)
+AELIST  1000    1000    THRU    1007
+SPLINE2 1501    1000    1000    1007    1000    0.      1.      1
++       1.      -1.
+CAERO1  1000    1000            2       4                       1
++       10.     0.      0.      10.     10.     5.      0.      10.
+SET1    1000    98      99
+DMI     WKK     0       3       1       0               80      1
+DMI     WKK     1       1       1.0     THRU    80
+DMI     W2GJ    0       2       1       0               40      1
+DMI     W2GJ    1       9       .0017453THRU    40
+DMI     FA2J    0       2       1       0               40      1
+DMI     FA2J    1       1       0.0     THRU    40
+$ trim variables and trim conditions (p. 213)
+AESTAT  501     ANGLEA
+AESTAT  502     PITCH
+AESTAT  503     URDD3
+AESTAT  504     URDD5
+TRIM    1       0.9     40.0    PITCH   0.0     URDD3   -1.0
++       URDD5   0.0
+TRIM    2       0.9     1200.0  PITCH   0.0     URDD3   -1.0
++       URDD5   0.0
+TRIM    3       1.3     1151.0  PITCH   0.0     URDD3   -1.0
++       URDD5   0.0
+$ monitor points (pp. 213-214; output requests only)
+AECOMP  WINGSTRCSET1    1
+SET1    1       110     111     112     120     121     122
+MONPNT1 WINGSTRCWING    STRUCTUR
++       123456  WINGSTRC
+AECOMP  WINGAEROAELIST  2
+AELIST  2       1100    THRU    1131
+MONPNT1 WINGAEROWING    AERO
++       35      WINGAERO
+MONPNT2 RWISX1A RIGHT   WING
++       STRESS  CBAR    SX1A    110
+MONPNT2 RSOSX1A RIGHT   WING
++       STRESS  CBAR    SX1A    120
+AECOMP  RWTSD   SET1    10004
+SET1    10004   110     120     121     122
+MONDSP1 RWTAD   RIGHT   WING
++       35      RWTAD
+AECOMP  RWTAD   AELIST  10003
+AELIST  10003   1124    THRU    1131
+MONCNCM CNCMWINGNORMAL  FORCE
++               1100
+MONCNCM CNCMCAN NORMAL  FORCE
++               1000
+ENDDATA

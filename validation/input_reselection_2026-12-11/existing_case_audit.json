@@ -1,0 +1,485 @@
+{
+  "date": "2026-12-11",
+  "criteria": "Matching executable input first; demo output is not a replacement for a named external benchmark.",
+  "counts": {
+    "input_present_external_comparison": 4,
+    "excluded_no_input": 18,
+    "excluded_incomplete_input": 1,
+    "input_present_demo_only": 17
+  },
+  "cases": [
+    {
+      "id": "F-S-1",
+      "title": "AGARD 445.6 · 아음속 flutter",
+      "source": "configs/flutter/ex10/config_agard_M0499_pk.txt",
+      "source_exists": true,
+      "run": "gui_20261210_F_S_1_084925",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_external_comparison",
+      "variants": [
+        "F-S-1-FINE"
+      ],
+      "preflight_errors": [],
+      "input_sha256": "0e146e0cbf7dc7d2898d2d385972c0bc96553ccce33923f73e250662d32e4688"
+    },
+    {
+      "id": "F-S-2",
+      "title": "B-52E · 전기체 아음속 flutter",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "F-T-1",
+      "title": "AGARD 445.6 · 천음속 flutter",
+      "source": "configs/tsd/ex2/config_agard_M0954_flutter.txt",
+      "source_exists": true,
+      "run": "gui_20261210_F_T_1_085147",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_external_comparison",
+      "variants": [
+        "F-T-1-FINE"
+      ],
+      "preflight_errors": [],
+      "input_sha256": "197920ea362022e2d04988283b1bccb0bfaf804285e137c7e32033f116691a43"
+    },
+    {
+      "id": "F-T-2",
+      "title": "SCAT-15F · 전기체 천음속 flutter",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "F-U-1",
+      "title": "15° 후퇴 평판 · 초음속 flutter",
+      "source": "configs/flutter/ex28/config_swept15_M13_zona7_pk.txt",
+      "source_exists": true,
+      "run": "gui_20261210_F_U_1_085008",
+      "previous_status": "blocked_preflight",
+      "current_classification": "excluded_incomplete_input",
+      "variants": [],
+      "preflight_errors": [
+        {
+          "code": "CFG-PATH-001",
+          "severity": "error",
+          "message": "Model file not found: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\configs\\flutter\\ex28\\..\\..\\..\\validation\\swept15_plate\\input\\swept15_al_modes.txt.",
+          "field": "structure_file",
+          "location": {
+            "path": "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\configs\\flutter\\ex28\\config_swept15_M13_zona7_pk.txt",
+            "line": 13,
+            "column": 1
+          }
+        }
+      ],
+      "input_sha256": "722862ef0acb04d0b48ccb791d383fc5b4bc679314df363fff4e09cafeadf0c4"
+    },
+    {
+      "id": "F-U-2",
+      "title": "Wing–tail 모형 · 초음속 flutter",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "G-D-1",
+      "title": "FFWT Wing A · Discrete gust",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "G-D-2",
+      "title": "DLR DC-3 · 전기체 discrete gust",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "G-C-1",
+      "title": "BACT 날개 · Continuous gust",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "G-C-2",
+      "title": "NACA TR-1181 · 전기체 난류 응답",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "T-1",
+      "title": "HA144B 날개 · Steady-roll trim",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "T-2",
+      "title": "HA144A 항공기 · Trim 및 공력 미계수",
+      "source": "configs/trim/ex15/config_ha144a_deck.txt",
+      "source_exists": true,
+      "run": "gui_20261210_T_2_085250",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_external_comparison",
+      "variants": [
+        "T-2-TRIM40",
+        "T-2-TRIM1200"
+      ],
+      "preflight_errors": [],
+      "input_sha256": "f358c5e1757781cfc41a78247125ebe7b47cd678dc56c7b7892f1a82acfba2d3"
+    },
+    {
+      "id": "M-1",
+      "title": "HA146B 날개 · Aileron step maneuver",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "M-2",
+      "title": "AFW 모형 · Rolling maneuver",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "A-1",
+      "title": "BACT 날개 · Active flutter control",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "A-2",
+      "title": "AFW 모형 · Flutter suppression",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "W-F-1",
+      "title": "NASA D-1807 · Propeller–pylon whirl",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "W-F-2",
+      "title": "NASA D-1806 · 4발 항공기 whirl",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "W-V-1",
+      "title": "NASA TP-1047 · Hinged proprotor",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "W-V-2",
+      "title": "WRATS · Wing–pylon–proprotor",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "L-1",
+      "title": "Conner 단면 실험 · Freeplay LCO",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "L-2",
+      "title": "Sun wing–aileron 실험 · 3D freeplay LCO",
+      "source": null,
+      "source_exists": false,
+      "run": null,
+      "previous_status": "no_matching_benchmark_in_library",
+      "current_classification": "excluded_no_input",
+      "variants": []
+    },
+    {
+      "id": "S-U",
+      "title": "AGARD 445.6 · 초음속 Mach-box",
+      "source": "configs/flutter/ex8/config_agard_M1141_machbox.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_U_085337",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_external_comparison",
+      "variants": [
+        "S-U-FINE"
+      ],
+      "preflight_errors": [],
+      "input_sha256": "4b0f17a0d894693590ecc09866ec649df47bb550ad676cd7daaad1cef1099c0e"
+    },
+    {
+      "id": "S-GD",
+      "title": "Goland 날개 · Discrete gust",
+      "source": "configs/gust/ex1/config_goland_discrete.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_GD_085405",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [],
+      "preflight_errors": [],
+      "input_sha256": "64916ca581a03e19106d13632f797eeee1f8570b840edfecfc3ebc41bb427a80"
+    },
+    {
+      "id": "S-GC",
+      "title": "Goland 날개 · Continuous gust",
+      "source": "configs/gust/ex2/config_goland_continuous.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_GC_085434",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [],
+      "preflight_errors": [],
+      "input_sha256": "15b0db4378dcbbfc4f658309310eda26a7074055f802697035fad47d34dc94d3"
+    },
+    {
+      "id": "S-GDM",
+      "title": "T-tail 다중면 · 횡방향 discrete gust",
+      "source": "configs/gust/ex5/config_ttail_lateral_gust.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_GDM_085504",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [],
+      "preflight_errors": [],
+      "input_sha256": "aad6300651ae346dbdee899c73fe1f6ab0db7bf1cfbc10a37446cac56d3ab8fe"
+    },
+    {
+      "id": "S-T",
+      "title": "HA144D 항공기 · 횡방향 static trim",
+      "source": "configs/trim/ex16/config_ha144d_trim1.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_T_085534",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [],
+      "preflight_errors": [],
+      "input_sha256": "7f7a48b3c3059dca24e86b2990e47be246180196196f687dc851d840e4bbd129"
+    },
+    {
+      "id": "S-R",
+      "title": "Plate–aileron · Control reversal",
+      "source": "configs/trim/ex3/config_plate_aileron_control.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_R_085558",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [
+        "S-R-D"
+      ],
+      "preflight_errors": [],
+      "input_sha256": "5061e2919935fae0d79c5b9dab6f510186d178b590ff8daee59b594e29279b16"
+    },
+    {
+      "id": "S-M1",
+      "title": "Demo aircraft · Checked pitch maneuver",
+      "source": "configs/maneuver/ex1/config_demo_checked.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_M1_085624",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [],
+      "preflight_errors": [],
+      "input_sha256": "ec597100b8ce89e6998907e7acc1ac7cc030b287b0b83166a06179ad228a4aca"
+    },
+    {
+      "id": "S-M2",
+      "title": "FE wing–aileron · Abrupt maneuver",
+      "source": "configs/maneuver/ex4/config_plate_aileron_abrupt.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_M2_085654",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [],
+      "preflight_errors": [],
+      "input_sha256": "3dfa7ade468790ad18395f29a6a3030b09ac39b8d2d48614163f3bdf9e678221"
+    },
+    {
+      "id": "S-A1",
+      "title": "Typical section · Flutter suppression",
+      "source": "configs/ase/ex1/config_section_afs.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_A1_085719",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [],
+      "preflight_errors": [],
+      "input_sha256": "88c113c633087fbe9358e8e5d851fcc8b385add82b672892abc0ddf8a68a80a3"
+    },
+    {
+      "id": "S-A2",
+      "title": "Goland–flap FE · Flutter suppression",
+      "source": "configs/ase/ex5/config_goland_general_fs.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_A2_085744",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [],
+      "preflight_errors": [],
+      "input_sha256": "abb8b878e57727617b6f4fe3e18f5bd56a1a7d4b202d470dfe24f2c0e9c04954"
+    },
+    {
+      "id": "S-A3",
+      "title": "Goland–flap FE · 연속 돌풍 하중 경감",
+      "source": "configs/ase/ex7/config_goland_general_turbulence.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_A3_085813",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [],
+      "preflight_errors": [],
+      "input_sha256": "d2429b164035ccd17847ce965891aa25461ae3399fcb80d5c3565206eec88adc"
+    },
+    {
+      "id": "S-WF1",
+      "title": "전진 propeller · Whirl flutter demo",
+      "source": "configs/whirl/ex1/config_whirl_forward.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_WF1_085837",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [],
+      "preflight_errors": [],
+      "input_sha256": "9e19b0383f6a1403ece5ada7ee1614694237799650e44dbabca041d9aaca8c18"
+    },
+    {
+      "id": "S-WF2",
+      "title": "Twin-rotor plate · Coupled whirl flutter",
+      "source": "configs/whirl/ex4/config_plate_twin_rotors.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_WF2_085904",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [
+        "S-WF2-FINE"
+      ],
+      "preflight_errors": [],
+      "input_sha256": "691a1ae424c4ba15d6545445e78a2afa245458f49ffc7028ceaad61405d991b9"
+    },
+    {
+      "id": "S-WV",
+      "title": "수직축 rigid rotor · Edgewise whirl demo",
+      "source": "configs/whirl/ex2/config_whirl_upward.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_WV_090004",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [],
+      "preflight_errors": [],
+      "input_sha256": "c79d82d35d1bc75e1e2976db1493b7bd3f2e8380c441dbbc9b1bee3aabfe1f0c"
+    },
+    {
+      "id": "S-L1",
+      "title": "Typical section · Freeplay 시간적분",
+      "source": "configs/freeplay/ex2/config_section_time.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_L1_090026",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [
+        "S-L1-HALFDT"
+      ],
+      "preflight_errors": [],
+      "input_sha256": "5e8b1b22ddcb686c84e8de4ff1358bb8e3e39a1373b175d973c743cd479523b2"
+    },
+    {
+      "id": "S-L2",
+      "title": "FE wing–flap · 다중 비선형 LCO",
+      "source": "configs/freeplay/ex8/config_wing_flap_two_elements.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_L2_090050",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [
+        "S-L2-LONG"
+      ],
+      "preflight_errors": [],
+      "input_sha256": "b89413d7b6d232a02e4c6c21b93a25668c973b2647e0ad7fa73f45287cca23fc"
+    },
+    {
+      "id": "S-D",
+      "title": "Goland 날개 · Static divergence",
+      "source": "configs/trim/ex2/config_goland_divergence.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_D_125208",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [],
+      "preflight_errors": [],
+      "input_sha256": "e4d1325f9aec399a705a215e7127a1669f1286394c88248eb9c23c6edd7fcce9"
+    },
+    {
+      "id": "S-TS",
+      "title": "Demo aircraft · 1g static trim",
+      "source": "configs/trim/ex1/config_demo_trim.txt",
+      "source_exists": true,
+      "run": "gui_20261210_S_TS_125235",
+      "previous_status": "gui_run_finished",
+      "current_classification": "input_present_demo_only",
+      "variants": [],
+      "preflight_errors": [],
+      "input_sha256": "6dc5fbc97ae7c76be6e3850b161cbc39cc45ab5714dcadc653b49bb4f06bc5e9"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+FLAAP
+Studio
+New case
++ New case
+Open case…
+Save…
+1
+Job
+2
+Structure
+3
+Aero geometry
+4
+Aero panels
+5
+Interpolation
+6
+Flight conditions
+7
+Run
+8
+Results
+Config keys
+What do you want to compute?
+Modal
+Frequencies, mode shapes
+Flutter
+Flutter speed, V-g, LCO, scatter
+Static aero
+Steady loads, derivatives
+Gust
+Discrete, turbulence loads
+Trim
+Trim, divergence, reversal
+Maneuver
+Pitch and control response
+ASE
+Flutter suppression, controller design
+Whirl flutter
+Propeller / rotor on a pylon
+Transient loads
+Applied forces, store ejection
+Unsteady aero
+GAF table, indicial response
+Browse examples for this task…
+How should it be computed?
+Method
+PK method
+K method (V-g)
+p method (state space)
+g method
+PK, K and p compared
+Uncertainty (Monte Carlo)
+TSD transonic + PK
+UVLM + PK
+Freeplay LCO, describing function
+Freeplay LCO, time marching
+Freeplay LCO, bifurcation sweep
+LINEAR AERODYNAMICS
+PK methodRecommended
+The standard flutter solution
+K method (V-g)
+Classic V-g diagram with artificial damping
+p method (state space)
+Eigenvalues of a state-space model (rational aero fit)
+g method
+Damping perturbation; also finds divergence roots
+PK, K and p compared
+Runs PK, K and p and compares them
+TRANSONIC AERODYNAMICS
+TSD + PK
+Transonic flutter with shock effects from the TSD flow
+VORTEX-LATTICE AERODYNAMICS
+UVLM + PK
+Flutter from the unsteady vortex-lattice aerodynamics
+UNCERTAINTY / STATISTICS
+Uncertainty (Monte Carlo)
+Spread of the flutter speed when stiffness and frequencies vary at random (many PK runs)
+NONLINEAR: FREEPLAY LCO
+Describing function
+LCO amplitude and frequency versus speed
+Time marching
+Time history at one speed: LCO and phase plane
+Bifurcation sweep
+Speed sweep up and down: shows hysteresis
+Next: Structure →
+Open case
+Close
+Refresh
+MODAL · 3 OF 18
+BAH-plane-modal: public input structural modes
+Modal analysis · nastran · bah_plane.bdf · modal/public_input · config_BAH-plane-modal
+Open
+Open → Run
+DC3-M3-modal: public input structural modes
+Modal analysis · nastran · DC3_M3_structure.bdf · modal/public_input · config_DC3-M3-modal
+Open
+Open → Run
+NACA0012-modal: public input structural modes
+Modal analysis · nastran · 0012_flutter.bdf · modal/public_input · config_NACA0012-modal
+Open
+Open → Run

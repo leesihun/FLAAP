@@ -1,0 +1,50 @@
+FLAAP
+Studio
+BAH-plane-modal: public input structural modes
+input_20261211_BAH_plane_modal_133015, saved 13:30
++ New case
+Open case…
+Save…
+Running input_20261211_BAH_plane_modal_133015 · 1 s
+1
+Job
+2
+Structure
+3
+Options
+4
+Run
+5
+Results
+Config keys
+Run case
+saved as studio_runs/input_20261211_BAH_plane_modal_133015/config_input_20261211_BAH_plane_modal_133015.txt
+Summary
+Config text
+Diagnostics ✓
+Run log
+$ python FLAAP_main.py --config studio_runs/input_20261211_BAH_plane_modal_133015/config_input_20261211_BAH_plane_modal_133015.txt --output-dir output/studio_input_20261211_BAH_plane_modal_133015
+
+Run
+Running input_20261211_BAH_plane_modal_133015…
+Case title
+Run name
+Output folder
+output/studio_input_20261211_BAH_pla
+ne_modal_133015/
+Copy
+Case file
+studio_runs/input_20261211_BAH_plane_modal_133015/config_input_20261211_BAH_plane_
+modal_133015.txt
+Copy
+Check config
+Run ▶
+Stop
+Running input_20261211_BAH_plane_modal_133015…
+Starting…
+1 s elapsed · usually about 2 s
+Run name: the run of this case (today 13:30); running again replaces it after asking.
+Write mode animations (slower)
+← Options
+Browse results →
+started input_20261211_BAH_plane_modal_133015 → output/studio_input_20261211_BAH_plane_modal_133015

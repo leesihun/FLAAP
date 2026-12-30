@@ -1,0 +1,13 @@
+{
+  "kind": "image_text",
+  "title": "입력 파일과 GUI 실행 경로",
+  "image": "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\NACA0012-modal\\attempt_133011\\01_input_file_config.png",
+  "caption": "Apply 직전의 입력 파일 경로와 설정 원본",
+  "lines": [
+    "원본 파일의 Git blob 및 SHA-256 기록",
+    "지원하지 않는 구조 카드는 오류로 처리",
+    "GUI에서 Apply, Check config, Run을 차례로 실행",
+    "구조 물성·질량·경계조건 변경 없음"
+  ],
+  "notes": "{\n  \"id\": \"NACA0012-modal\",\n  \"run\": \"input_20261211_NACA0012_modal_133036\",\n  \"n_nodes\": 116,\n  \"frequencies_hz\": [\n    2.66709021147,\n    10.6282026024\n  ],\n  \"elastic_count\": 2,\n  \"gui_evidence\": \"gui/NACA0012-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": false,\n  \"reference\": \"sources/nastran_public/models/aero/2_mode_flutter/0012_flutter.f06\",\n  \"reference_sha256\": \"a22f50cf5aac79fcedfc35f258d64841d0c87a68ff7d93f0b686e2aedb725a64\",\n  \"reference_rows\": [\n    {\n      \"mode\": 1,\n      \"freq_hz\": 2.66709,\n      \"line\": 180\n    },\n    {\n      \"mode\": 2,\n      \"freq_hz\": 10.6282,\n      \"line\": 181\n    }\n  ],\n  \"rows\": [\n    {\n      \"mode\": 1,\n      \"reference_hz\": 2.66709,\n      \"flaap_hz\": 2.66709021147,\n      \"relative_error_pct\": 7.928866296857962e-06\n    },\n    {\n      \"mode\": 2,\n      \"reference_hz\": 10.6282,\n      \"flaap_hz\": 10.6282026024,\n      \"relative_error_pct\": 2.4485801919382766e-05\n    }\n  ],\n  \"max_abs_elastic_error_pct\": 2.4485801919382766e-05,\n  \"status\": \"frequency_agreement_only\",\n  \"uncompared_flaap_modes\": [],\n  \"limitation\": \"Frequency comparison only. No MAC or aeroelastic comparison completed.\"\n}\nSource: https://github.com/SteveDoyle2/pyNastran/tree/a8c5ea6971c71582a69c02099d9aec104844d0d8/models/aero\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\NACA0012-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_NACA0012_modal_133036"
+}

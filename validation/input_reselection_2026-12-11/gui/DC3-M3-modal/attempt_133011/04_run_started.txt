@@ -1,0 +1,51 @@
+FLAAP
+Studio
+DC3-M3-modal: public input structural modes
+input_20261211_DC3_M3_modal_133025, saved 13:30
++ New case
+Open case…
+Save…
+Running input_20261211_DC3_M3_modal_133025 · 1 s
+Building the model…
+1
+Job
+2
+Structure
+3
+Options
+4
+Run
+5
+Results
+Config keys
+Run case
+saved as studio_runs/input_20261211_DC3_M3_modal_133025/config_input_20261211_DC3_M3_modal_133025.txt
+Summary
+Config text
+Diagnostics ✓
+Run log
+$ python FLAAP_main.py --config studio_runs/input_20261211_DC3_M3_modal_133025/config_input_20261211_DC3_M3_modal_133025.txt --output-dir output/studio_input_20261211_DC3_M3_modal_133025
+
+Run
+Running input_20261211_DC3_M3_modal_133025…
+Case title
+Run name
+Output folder
+output/studio_input_20261211_DC3_
+M3_modal_133025/
+Copy
+Case file
+studio_runs/input_20261211_DC3_M3_modal_133025/config_input_20261211_DC3_M3_
+modal_133025.txt
+Copy
+Check config
+Run ▶
+Stop
+Running input_20261211_DC3_M3_modal_133025…
+Starting…
+1 s elapsed · usually about 1 s
+Run name: the run of this case (today 13:30); running again replaces it after asking.
+Write mode animations (slower)
+← Options
+Browse results →
+started input_20261211_DC3_M3_modal_133025 → output/studio_input_20261211_DC3_M3_modal_133025

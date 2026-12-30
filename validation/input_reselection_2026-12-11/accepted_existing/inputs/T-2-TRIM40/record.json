@@ -1,0 +1,645 @@
+{
+  "id": "T-2-TRIM40",
+  "title": "HA144A aircraft derivatives - GUI variant",
+  "task": "trim",
+  "source": "configs/trim/ex15/config_ha144a_deck.txt",
+  "started": "2026-12-10T12:52:50.114332+09:00",
+  "scope": "candidate",
+  "steps": [
+    {
+      "file": "01_task_entry.png",
+      "stage": "task_entry",
+      "url": "http://127.0.0.1:8765/#job"
+    },
+    {
+      "file": "02_candidate_search.png",
+      "stage": "candidate_search",
+      "url": "http://127.0.0.1:8765/#job"
+    },
+    {
+      "file": "03_discard_audit_task_selection.png",
+      "stage": "discard_audit_task_selection",
+      "url": "http://127.0.0.1:8765/#job"
+    },
+    {
+      "file": "04_exception.png",
+      "stage": "exception",
+      "url": "http://127.0.0.1:8765/#run"
+    }
+  ],
+  "errors": [
+    "TimeoutError('Locator.fill: Timeout 15000ms exceeded.\\nCall log:\\n  - waiting for locator(\"#cfgText\")\\n    - locator resolved to <textarea readonly id=\"cfgText\" class=\"mono\" spellcheck=\"false\" aria-label=\"Case configuration\"></textarea>\\n    - fill(\"% FLAAP config - stability derivatives of a free-flying aircraft read from a Nastran SOL 144 run deck: the\\n% forward-swept-wing / canard airplane of MSC Nastran example HA144A (Aeroelastic Analysis User\\'s Guide,\\n% Listing 7-1, guide pp. 207-214), TRIM 1: M 0.9, q = 40 psf.\\n% ha144a.bdf is written by validation/fsw_airplane/ha144a_trim.py --write-deck (fixed 8-column cards).\\n% structure: FLAAP solves the deck\\'s beam / RBAR / CONM2 model itself (SPC = 1 from the case control).\\n% aero_deck: CAERO1 / PAERO1 panels, SPLINE2 beam splines (SET1 grids, CORD2R axes), AESURF ELEV with its\\n% CORD2R hinge frame and AELIST boxes, DMI W2GJ (0.1 deg wing incidence), AEROS reference values (c 10 ft,\\n% b 40 ft, S 200 ft^2, moments about the RCSID origin x = 15 ft) and XZ symmetry.  Monitor cards are listed\\n% in the log as skipped.  Compare the restrained / unrestrained derivatives with Listing 7-2.\\nmodel            trim\\nmode static\\ntitle HA144A SOL144 TRIM 1 - q 40 psf\\nstructure        nastran\\nstructure_file   ha144a.bdf\\nunits            ft_slug_s\\naero_deck        ha144a.bdf\\nrigid_body_axes  plunge, pitch\\nrigid_modes      true\\nmach             0.9\\ndensity          1.225\\nvelocity         55.91846       # q = 1915.21 Pa = 40 psf (TRIM 1)\\noutput_dir       ../../../output/trim_ha144a_deck\\n\\naero_deck_trim 1\\n\")\\n  - attempting fill action\\n    2 × waiting for element to be visible, enabled and editable\\n      - element is not editable\\n    - retrying fill action\\n    - waiting 20ms\\n    2 × waiting for element to be visible, enabled and editable\\n      - element is not editable\\n    - retrying fill action\\n      - waiting 100ms\\n    29 × waiting for element to be visible, enabled and editable\\n       - element is not editable\\n     - retrying fill action\\n       - waiting 500ms\\n')"
+  ],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:8765/api/validate",
+      "status": 200,
+      "data": {
+        "summary": {
+          "errors": 0,
+          "warnings": 1,
+          "notices": 15
+        },
+        "diagnostics": [
+          {
+            "code": "CFG-SYM-002",
+            "severity": "warning",
+            "message": "The structure (goland) is a wing clamped at its root y = 0 and every aerodynamic surface lies at y >= 0, but Symmetry is none: the aerodynamics treat this one wing alone in the flow, without the wing on the other side of the plane y = 0 that the real aircraft has, so the loading near the root and with it the flutter, divergence and gust results differ from the half model of a symmetric aircraft. Choose symmetric to mirror the wing about y = 0 (antisymmetric for roll and lateral motions), or keep none when the single wing is meant.",
+            "field": "symmetry",
+            "hint": "symmetry symmetric   # mirror image about y = 0"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Make plots not given; the default True is used.",
+            "field": "plots"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Verbose log not given; the default True is used.",
+            "field": "verbose"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structure model not given; the default 'goland' is used.",
+            "field": "structure"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structural damping ratio not given; the default 0.0 is used.",
+            "field": "damping"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Mach number not given; the default 0.0 is used.",
+            "field": "mach"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Symmetry not given; the default 'none' is used.",
+            "field": "symmetry"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Max reduced frequency not given; the default 2.0 is used.",
+            "field": "kmax"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Reduced-frequency points not given; the default 20 is used.",
+            "field": "nk"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structure to aero spline not given; the default 'auto' is used.",
+            "field": "spline"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Aerodynamic method not given; the default 'auto' is used.",
+            "field": "aero_method"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Length scale not given; the default 1.0 is used.",
+            "field": "length_scale"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Mass scale not given; the default 1.0 is used.",
+            "field": "mass_scale"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Speed sweep not given; the default [10.0, 300.0, 146] is used.",
+            "field": "velocities"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Write animation (GIF) not given; the default True is used.",
+            "field": "animation"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Output folder not given; using output\\config_studio_check.",
+            "field": "output_dir"
+          }
+        ],
+        "resolved": {
+          "aero_method": "auto",
+          "animation": true,
+          "clamp": "y, 0.0",
+          "damping": 0.0,
+          "fe_type": "shell",
+          "kmax": 2.0,
+          "length_scale": 1.0,
+          "mach": 0.0,
+          "mass_scale": 1.0,
+          "material": "aluminum",
+          "methods": [
+            "pk",
+            "k",
+            "p"
+          ],
+          "mode": "pk",
+          "model": "flutter",
+          "nk": 20,
+          "nlag": 4,
+          "plate_nchord": 8,
+          "plate_nspan": 12,
+          "plots": true,
+          "spline": "auto",
+          "structure": "goland",
+          "symmetry": "none",
+          "thickness": 0.002,
+          "velocities": [
+            10.0,
+            300.0,
+            146
+          ],
+          "verbose": true
+        },
+        "defaulted": [
+          "aero_method",
+          "animation",
+          "clamp",
+          "damping",
+          "fe_type",
+          "kmax",
+          "length_scale",
+          "mach",
+          "mass_scale",
+          "material",
+          "methods",
+          "nk",
+          "nlag",
+          "output_dir",
+          "plate_nchord",
+          "plate_nspan",
+          "plots",
+          "spline",
+          "structure",
+          "symmetry",
+          "thickness",
+          "velocities",
+          "verbose"
+        ],
+        "ok": true,
+        "choices": {}
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/api/validate",
+      "status": 200,
+      "data": {
+        "summary": {
+          "errors": 0,
+          "warnings": 1,
+          "notices": 10
+        },
+        "diagnostics": [
+          {
+            "code": "CFG-SYM-002",
+            "severity": "warning",
+            "message": "The structure (goland) is a wing clamped at its root y = 0 and every aerodynamic surface lies at y >= 0, but Symmetry is none: the aerodynamics treat this one wing alone in the flow, without the wing on the other side of the plane y = 0 that the real aircraft has, so the loading near the root and with it the flutter, divergence and gust results differ from the half model of a symmetric aircraft. Choose symmetric to mirror the wing about y = 0 (antisymmetric for roll and lateral motions), or keep none when the single wing is meant.",
+            "field": "symmetry",
+            "hint": "symmetry symmetric   # mirror image about y = 0"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Make plots not given; the default True is used.",
+            "field": "plots"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Verbose log not given; the default True is used.",
+            "field": "verbose"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structure model not given; the default 'goland' is used.",
+            "field": "structure"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Mach number not given; the default 0.0 is used.",
+            "field": "mach"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Symmetry not given; the default 'none' is used.",
+            "field": "symmetry"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structure to aero spline not given; the default 'auto' is used.",
+            "field": "spline"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Aerodynamic method not given; the default 'auto' is used.",
+            "field": "aero_method"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Length scale not given; the default 1.0 is used.",
+            "field": "length_scale"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Mass scale not given; the default 1.0 is used.",
+            "field": "mass_scale"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Output folder not given; using output\\config_studio_check.",
+            "field": "output_dir"
+          }
+        ],
+        "resolved": {
+          "aero_method": "auto",
+          "animation": true,
+          "clamp": "y, 0.0",
+          "cload_file": "cload.inp",
+          "damping": 0.0,
+          "fe_type": "shell",
+          "kmax": 2.0,
+          "length_scale": 1.0,
+          "mach": 0.0,
+          "mass_scale": 1.0,
+          "material": "aluminum",
+          "mode": "divergence",
+          "model": "trim",
+          "nk": 20,
+          "nlag": 4,
+          "nz": 1.0,
+          "plate_nchord": 8,
+          "plate_nspan": 12,
+          "plots": true,
+          "span_stations": 10,
+          "spline": "auto",
+          "structure": "goland",
+          "symmetry": "none",
+          "thickness": 0.002,
+          "verbose": true
+        },
+        "defaulted": [
+          "aero_method",
+          "animation",
+          "clamp",
+          "cload_file",
+          "damping",
+          "fe_type",
+          "kmax",
+          "length_scale",
+          "mach",
+          "mass_scale",
+          "material",
+          "nk",
+          "nlag",
+          "nz",
+          "output_dir",
+          "plate_nchord",
+          "plate_nspan",
+          "plots",
+          "span_stations",
+          "spline",
+          "structure",
+          "symmetry",
+          "thickness",
+          "verbose"
+        ],
+        "ok": true,
+        "choices": {}
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/api/validate",
+      "status": 200,
+      "data": {
+        "summary": {
+          "errors": 0,
+          "warnings": 0,
+          "notices": 9
+        },
+        "diagnostics": [
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Make plots not given; the default True is used.",
+            "field": "plots"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Verbose log not given; the default True is used.",
+            "field": "verbose"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Symmetry not given; the default 'none' is used.",
+            "field": "symmetry"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structure to aero spline not given; the default 'auto' is used.",
+            "field": "spline"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Aerodynamic method not given; the default 'auto' is used.",
+            "field": "aero_method"
+          },
+          {
+            "code": "CFG-DEFAULT-004",
+            "severity": "notice",
+            "message": "No surface1 given: the aero planform is generated from the structural nodes of the nastran model (leading / trailing edge envelope, y >= 0 half for a symmetric run). Check it in the geometry plot, or give surface1 ... explicitly.",
+            "field": "surface1",
+            "hint": "surface1 wing, 0, 0, 0, 1.0, 0.2, 5.0, 0, 0.6, 8, 12"
+          },
+          {
+            "code": "CFG-DEFAULT-005",
+            "severity": "notice",
+            "message": "No bref: the reference semi-chord is MAC / 2 of the aero surfaces.",
+            "field": "bref",
+            "hint": "bref 0.5   # semi-chord in metres"
+          },
+          {
+            "code": "CFG-FLIGHT-002",
+            "severity": "notice",
+            "message": "density 1.225 kg/m^3 is the ISA density at 0.0 km.",
+            "field": "density",
+            "location": {
+              "path": "config_studio_check.txt",
+              "line": 20,
+              "column": 1
+            }
+          },
+          {
+            "code": "CFG-FLIGHT-003",
+            "severity": "notice",
+            "message": "velocity 55.9185 m/s is M = 0.164 (speed of sound 340.3 m/s at this altitude), but mach is 0.9. FLAAP uses both as given (a non-matched state): the aerodynamics at mach 0.9, the dynamic pressure from velocity and density; the compressibility factor sqrt|1 - M^2| differs by 126%. (In a heavy-gas tunnel this is expected: the gas has a lower speed of sound than air.)",
+            "field": "velocity",
+            "location": {
+              "path": "config_studio_check.txt",
+              "line": 21,
+              "column": 1
+            },
+            "hint": "for a matched state use mach 0.164 or velocity 306.3"
+          }
+        ],
+        "resolved": {
+          "aero_deck": "ha144a.bdf",
+          "aero_method": "auto",
+          "animation": true,
+          "clamp": "y, 0.0",
+          "cload_file": "cload.inp",
+          "damping": 0.0,
+          "density": 1.225,
+          "fe_type": "shell",
+          "kmax": 2.0,
+          "length_scale": 0.3048,
+          "mach": 0.9,
+          "mass_scale": 14.5939029,
+          "material": "aluminum",
+          "mode": "derivatives",
+          "model": "trim",
+          "nk": 20,
+          "nlag": 4,
+          "nz": 1.0,
+          "plate_nchord": 8,
+          "plate_nspan": 12,
+          "plots": true,
+          "rigid_body_axes": [
+            "plunge",
+            "pitch"
+          ],
+          "rigid_modes": true,
+          "span_stations": 10,
+          "spline": "auto",
+          "structure": "nastran",
+          "structure_file": "ha144a.bdf",
+          "symmetry": "none",
+          "thickness": 0.002,
+          "title": "HA144A FSW airplane from its Nastran deck - derivatives at M 0.9, q 40 psf",
+          "units": "ft_slug_s",
+          "velocity": 55.91846,
+          "verbose": true
+        },
+        "defaulted": [
+          "aero_method",
+          "animation",
+          "clamp",
+          "cload_file",
+          "damping",
+          "fe_type",
+          "kmax",
+          "length_scale",
+          "mass_scale",
+          "material",
+          "nk",
+          "nlag",
+          "nz",
+          "plate_nchord",
+          "plate_nspan",
+          "plots",
+          "span_stations",
+          "spline",
+          "symmetry",
+          "thickness",
+          "verbose"
+        ],
+        "ok": true,
+        "choices": {}
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/api/run_exists?name=ha144a_deck",
+      "status": 200,
+      "data": {
+        "name": "ha144a_deck",
+        "exists": false,
+        "has_output": false
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/api/validate",
+      "status": 200,
+      "data": {
+        "summary": {
+          "errors": 0,
+          "warnings": 0,
+          "notices": 9
+        },
+        "diagnostics": [
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Make plots not given; the default True is used.",
+            "field": "plots"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Verbose log not given; the default True is used.",
+            "field": "verbose"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Symmetry not given; the default 'none' is used.",
+            "field": "symmetry"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structure to aero spline not given; the default 'auto' is used.",
+            "field": "spline"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Aerodynamic method not given; the default 'auto' is used.",
+            "field": "aero_method"
+          },
+          {
+            "code": "CFG-DEFAULT-004",
+            "severity": "notice",
+            "message": "No surface1 given: the aero planform is generated from the structural nodes of the nastran model (leading / trailing edge envelope, y >= 0 half for a symmetric run). Check it in the geometry plot, or give surface1 ... explicitly.",
+            "field": "surface1",
+            "hint": "surface1 wing, 0, 0, 0, 1.0, 0.2, 5.0, 0, 0.6, 8, 12"
+          },
+          {
+            "code": "CFG-DEFAULT-005",
+            "severity": "notice",
+            "message": "No bref: the reference semi-chord is MAC / 2 of the aero surfaces.",
+            "field": "bref",
+            "hint": "bref 0.5   # semi-chord in metres"
+          },
+          {
+            "code": "CFG-FLIGHT-002",
+            "severity": "notice",
+            "message": "density 1.225 kg/m^3 is the ISA density at 0.0 km.",
+            "field": "density",
+            "location": {
+              "path": "config_studio_check.txt",
+              "line": 20,
+              "column": 1
+            }
+          },
+          {
+            "code": "CFG-FLIGHT-003",
+            "severity": "notice",
+            "message": "velocity 55.9185 m/s is M = 0.164 (speed of sound 340.3 m/s at this altitude), but mach is 0.9. FLAAP uses both as given (a non-matched state): the aerodynamics at mach 0.9, the dynamic pressure from velocity and density; the compressibility factor sqrt|1 - M^2| differs by 126%. (In a heavy-gas tunnel this is expected: the gas has a lower speed of sound than air.)",
+            "field": "velocity",
+            "location": {
+              "path": "config_studio_check.txt",
+              "line": 21,
+              "column": 1
+            },
+            "hint": "for a matched state use mach 0.164 or velocity 306.3"
+          }
+        ],
+        "resolved": {
+          "aero_deck": "ha144a.bdf",
+          "aero_method": "auto",
+          "animation": true,
+          "clamp": "y, 0.0",
+          "cload_file": "cload.inp",
+          "damping": 0.0,
+          "density": 1.225,
+          "fe_type": "shell",
+          "kmax": 2.0,
+          "length_scale": 0.3048,
+          "mach": 0.9,
+          "mass_scale": 14.5939029,
+          "material": "aluminum",
+          "mode": "derivatives",
+          "model": "trim",
+          "nk": 20,
+          "nlag": 4,
+          "nz": 1.0,
+          "plate_nchord": 8,
+          "plate_nspan": 12,
+          "plots": true,
+          "rigid_body_axes": [
+            "plunge",
+            "pitch"
+          ],
+          "rigid_modes": true,
+          "span_stations": 10,
+          "spline": "auto",
+          "structure": "nastran",
+          "structure_file": "ha144a.bdf",
+          "symmetry": "none",
+          "thickness": 0.002,
+          "title": "HA144A FSW airplane from its Nastran deck - derivatives at M 0.9, q 40 psf",
+          "units": "ft_slug_s",
+          "velocity": 55.91846,
+          "verbose": true
+        },
+        "defaulted": [
+          "aero_method",
+          "animation",
+          "clamp",
+          "cload_file",
+          "damping",
+          "fe_type",
+          "kmax",
+          "length_scale",
+          "mass_scale",
+          "material",
+          "nk",
+          "nlag",
+          "nz",
+          "plate_nchord",
+          "plate_nspan",
+          "plots",
+          "span_stations",
+          "spline",
+          "symmetry",
+          "thickness",
+          "verbose"
+        ],
+        "ok": true,
+        "choices": {}
+      }
+    }
+  ],
+  "status": "audit_exception",
+  "library_matches": 1,
+  "library_text": "TRIM / STATIC AEROELASTIC · 1 OF 17\nHA144A FSW airplane from its Nastran deck - derivatives at M 0.9, q 40 psf\nStability and control derivatives · nastran · ha144a.bdf · trim/ex15 · config_ha144a_deck\nOpen\nOpen → Run",
+  "gui_config_edits": {
+    "mode": "static",
+    "aero_deck_trim": "1",
+    "title": "HA144A SOL144 TRIM 1 - q 40 psf"
+  },
+  "finished": "2026-12-10T12:53:08.911313+09:00"
+}

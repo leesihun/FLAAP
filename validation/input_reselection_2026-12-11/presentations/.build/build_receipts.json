@@ -1,0 +1,29 @@
+[
+  {
+    "id": "BAH-plane-modal",
+    "path": "C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/presentations/decks/BAH-plane-modal.pptx",
+    "slides": 4,
+    "tables": [
+      3
+    ],
+    "variants": []
+  },
+  {
+    "id": "DC3-M3-modal",
+    "path": "C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/presentations/decks/DC3-M3-modal.pptx",
+    "slides": 4,
+    "tables": [
+      3
+    ],
+    "variants": []
+  },
+  {
+    "id": "NACA0012-modal",
+    "path": "C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/presentations/decks/NACA0012-modal.pptx",
+    "slides": 4,
+    "tables": [
+      3
+    ],
+    "variants": []
+  }
+]

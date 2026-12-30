@@ -1,0 +1,846 @@
+[
+  {
+    "key": "dc3_loadskernel",
+    "repository": "DLR-AE/LoadsKernel",
+    "ref": "f7d90f147bce2492683b00fdadc3c007f15f09bd",
+    "files": [
+      {
+        "path": "AUTHORS.md",
+        "size": 743,
+        "git_blob_sha": "f25907545398a07f624a0b80dc6a704a3b69afd4"
+      },
+      {
+        "path": "LICENSE",
+        "size": 1561,
+        "git_blob_sha": "dc6b845f3107f7ccf865e5778658a078b5a324ac"
+      },
+      {
+        "path": "README.md",
+        "size": 6305,
+        "git_blob_sha": "043b2e02b01cba28e2f13af78c9a0514a7b80e85"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/JCLs/jcl_dc3_Nastran95.py",
+        "size": 14932,
+        "git_blob_sha": "008ca9c4904af12cc6fd6285cd77b202442f61ed"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/JCLs/jcl_dc3_firststeps.py",
+        "size": 15721,
+        "git_blob_sha": "979bbde29056d9fe3f130d2c122ae43f68f39f70"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/JCLs/jcl_dc3_flutter.py",
+        "size": 15086,
+        "git_blob_sha": "a74ecb7b427b22ef966013a6f46c228943f26860"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/JCLs/jcl_dc3_gust.py",
+        "size": 49894,
+        "git_blob_sha": "46f5735ab20c5d91201383d3fe6245a127527136"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/JCLs/jcl_dc3_gust_H23.py",
+        "size": 14840,
+        "git_blob_sha": "b53f84d7ae79ee0cce7b76bf879e010640fb8c70"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/JCLs/jcl_dc3_maneuvers.py",
+        "size": 18955,
+        "git_blob_sha": "bfb083048d9f644625f89defadf2b5c66b9c1e5b"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/JCLs/jcl_dc3_trim.py",
+        "size": 15721,
+        "git_blob_sha": "979bbde29056d9fe3f130d2c122ae43f68f39f70"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/JCLs/launch.py",
+        "size": 286,
+        "git_blob_sha": "9bc9632b5d10b29401fa5d513a7da53891b5951f"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/left-ht/left-ht.AELIST",
+        "size": 1157,
+        "git_blob_sha": "36a1b1b3978d274273bcae889040d98e659578fc"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/left-ht/left-ht.AESURF",
+        "size": 1369,
+        "git_blob_sha": "48327275ec6b213a69567806f1daa5f025c3eba8"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/left-ht/left-ht.CAERO1",
+        "size": 1472,
+        "git_blob_sha": "776e1ecc9fc19aeecb88833d57b6ceb72cc44e21"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/left-wing/left-wing.AELIST",
+        "size": 1157,
+        "git_blob_sha": "ab949132b00b51b75d8594125e33620c926c50b0"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/left-wing/left-wing.AESURF",
+        "size": 1369,
+        "git_blob_sha": "18bbbda91240ab287e3401d0b52b210e512318f2"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/left-wing/left-wing.CAERO1",
+        "size": 1630,
+        "git_blob_sha": "53b36fad8740d975d787220f4f1ff96680fd2c5e"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/right-ht/right-ht.AELIST",
+        "size": 1157,
+        "git_blob_sha": "b01208ab51acbfa363066c03642807d4159e2a82"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/right-ht/right-ht.AESURF",
+        "size": 1369,
+        "git_blob_sha": "3e8ce226b06578ec305ee30e8e5c212b5ae992b6"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/right-ht/right-ht.CAERO1",
+        "size": 1472,
+        "git_blob_sha": "3437a8a3f30275512935ee8999ea37d5984c094c"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/right-wing/right-wing.AELIST",
+        "size": 1157,
+        "git_blob_sha": "8511e18badb6cd94096ae1ecbaf6ffb51acb1668"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/right-wing/right-wing.AESURF",
+        "size": 1369,
+        "git_blob_sha": "81853eb46468943d0c6407d4c99965f864062dd2"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/right-wing/right-wing.CAERO1",
+        "size": 1630,
+        "git_blob_sha": "e124380ff1f8d73386c9493a945148a90b7d7672"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/vt/vt.AELIST",
+        "size": 1157,
+        "git_blob_sha": "944cb7f21111ca96e492462a14c0d9b6aef51dfb"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/vt/vt.AESURF",
+        "size": 1369,
+        "git_blob_sha": "693484e4bd28b82413cd870d33aa20a0eb4caf0a"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/aero/vt/vt.CAERO1",
+        "size": 1316,
+        "git_blob_sha": "81382fc77c83f8fcf9040882b13e4542aec1e7f5"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/efcs/efcs_dc3.py",
+        "size": 701,
+        "git_blob_sha": "6b4c81bababf4bc6fcf298a25daf7b6ca1af6732"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/Nast95_M3.op2",
+        "size": 96408,
+        "git_blob_sha": "abcb4f83bf56b11d9eb5f51c62560850772ba4bc"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/Nast95_structure_only.op2",
+        "size": 274728,
+        "git_blob_sha": "c27ffc94b864eae17605d5f0fa6b84d245cfb62d"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/Nastran95/Nast95_M3.bdf",
+        "size": 46974,
+        "git_blob_sha": "eb8072a144e9b7b09074d194d32a0b672da9ad5d"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/Nastran95/Nast95_structure_only.bdf",
+        "size": 43900,
+        "git_blob_sha": "2d14b8f84c23c8a9b1f0388bf22f6426596aba37"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/NastranSOL103/SOL103_M3.bdf",
+        "size": 1202,
+        "git_blob_sha": "446087a284a38026b618d6f4f9910d8dd591250f"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/NastranSOL103/SOL103_structure_only.bdf",
+        "size": 867,
+        "git_blob_sha": "4d669bb5e3586fd59a5342db2ac9ba4ed0e127d1"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/SOL103_M3.mtx.h5",
+        "size": 312640,
+        "git_blob_sha": "1a4573e926a357ad571548dab7ca3f01e9d20eae"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/SOL103_structure_only.mtx.h5",
+        "size": 312640,
+        "git_blob_sha": "e22d8580968dcfc646d933e812bf69fcaf3483fe"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/assembly/structure_only.bdf",
+        "size": 2559,
+        "git_blob_sha": "cdc5bac5b7ee32f3ba3d2a37799750b7d6d99a31"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/export_FUS.csv",
+        "size": 3608,
+        "git_blob_sha": "81e31dbfa5a47819b7ce8e49f11997f613cb8cb1"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/export_left-nacell.csv",
+        "size": 1727,
+        "git_blob_sha": "04544f8266c064f67cdc18d8d5a9a054dddeb88d"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/export_monitoring-stations.csv",
+        "size": 15643,
+        "git_blob_sha": "e5b0805d746963f1ee49ac6f1268c49ecba7d8ba"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/export_right-nacell.csv",
+        "size": 1727,
+        "git_blob_sha": "5ceacc10ca533cfd8f0d13b91471d2a66cdfa963"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/left-ht/export_left-ht.csv",
+        "size": 3410,
+        "git_blob_sha": "b9c42b3f128b4f06c518b233c3566d77e149354d"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/left-ht/left-ht.CORD2R_LREFAX",
+        "size": 1257,
+        "git_blob_sha": "5500346abe0938056da162d52de92d2fa09809dd"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/left-ht/left-ht.DMI_W2GJb",
+        "size": 1973,
+        "git_blob_sha": "968895845bebd362490ba4f3ee209e81d1b6aa75"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/left-ht/left-ht.GRID_LREFAX_3330001",
+        "size": 1465,
+        "git_blob_sha": "0d502be40276ba6c76d6e99f18d0f1f4b06969a9"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/left-ht/left-ht.MAT_ZR",
+        "size": 1075,
+        "git_blob_sha": "85728ea1bd54f3b0dd92aec345b55639cc077803"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/left-ht/left-ht.RBE2_LREFAX_3330001",
+        "size": 2178,
+        "git_blob_sha": "ba136897a0ab8a8c9017961c1ec8f7a9508ac72d"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/left-wing/export_left-wing.csv",
+        "size": 10920,
+        "git_blob_sha": "6a9190e2099c6ac59b44d428bfeb8ccd696ca0a6"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/left-wing/left-wing.CORD2R_LREFAX",
+        "size": 1257,
+        "git_blob_sha": "9246963931144fd0c393e5e639269453a67f4cb8"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/left-wing/left-wing.DMI_W2GJb",
+        "size": 8365,
+        "git_blob_sha": "f0393ffc954fd0aeec84b559b9085e8c2d4f0ff0"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/left-wing/left-wing.GRID_LREFAX_5400001",
+        "size": 2592,
+        "git_blob_sha": "1f54d29367b3f453900582f324ab6f1f1dac0b33"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/left-wing/left-wing.MAT_ZR",
+        "size": 1075,
+        "git_blob_sha": "a751db243c6ebf232e7daa4e82c4a30d555b2c97"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/left-wing/left-wing.RBE2_LREFAX_5400001",
+        "size": 5559,
+        "git_blob_sha": "9ed84808ebd381af77fdc0793c535d4b1c0394ac"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/nonstructural_masses/crew_and_equipment-mass.csv",
+        "size": 871,
+        "git_blob_sha": "219879f07eab36056b1a605b802ecc891f1d5fac"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/nonstructural_masses/fueltanks_low_mi.SCONM2",
+        "size": 1728,
+        "git_blob_sha": "0fe6934f6fd9b63352bdf8d143a6d11060cf711a"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/nonstructural_masses/fueltanks_low_mi.SCONM2_mrd",
+        "size": 1398,
+        "git_blob_sha": "815cfd529ca18d8f4d9a511798137c65c95720d7"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/nonstructural_masses/payload.csv",
+        "size": 1115,
+        "git_blob_sha": "bd40d5ced864a67a7c14cceb958f2b22370d062e"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/nonstructural_masses/payload_modified.csv",
+        "size": 1419,
+        "git_blob_sha": "027566e7ab91de107597aa95e1c764bb271687be"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/nonstructural_masses/systems-mass.csv",
+        "size": 5795,
+        "git_blob_sha": "5b72093b2a5f7bde22c75446a0b69240e39813de"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/right-ht/export_right-ht.csv",
+        "size": 3410,
+        "git_blob_sha": "5c3122e1c7e33d71353d44a2aeea88ad80c0af05"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/right-ht/right-ht.CORD2R_LREFAX",
+        "size": 1257,
+        "git_blob_sha": "04d1448da7ea96a9d65d705c536a90a1e3588932"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/right-ht/right-ht.DMI_W2GJb",
+        "size": 1973,
+        "git_blob_sha": "8c65294754c38d41be793b01f0d83f567b2df208"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/right-ht/right-ht.GRID_LREFAX_3340001",
+        "size": 1465,
+        "git_blob_sha": "0e18f84fd477dfe000767a130271d406194dfb32"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/right-ht/right-ht.MAT_ZR",
+        "size": 1075,
+        "git_blob_sha": "b9a09297c251819974ca265fa0bc9b76d5a0fd51"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/right-ht/right-ht.RBE2_LREFAX_3340001",
+        "size": 2178,
+        "git_blob_sha": "7a60bfb3e238114a61e2f6a2217514b1d8fd2833"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/right-wing/export_right-wing.csv",
+        "size": 10920,
+        "git_blob_sha": "30cb9c519093bdd7d96ea92f9e6b6ebfeb31c32f"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/right-wing/right-wing.CORD2R_LREFAX",
+        "size": 1257,
+        "git_blob_sha": "a37df2bdd43dde49d4a9cf35a5acb33a9804d6f1"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/right-wing/right-wing.DMI_W2GJb",
+        "size": 8365,
+        "git_blob_sha": "f40a21794c9531da4985fefefa29c3d55ecfb848"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/right-wing/right-wing.GRID_LREFAX_6400001",
+        "size": 2592,
+        "git_blob_sha": "f968752a0520c02df6ccbf36b70fc4824f8a88a5"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/right-wing/right-wing.MAT_ZR",
+        "size": 1075,
+        "git_blob_sha": "125c405449d2164b64487630f56426de62bf0baa"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/right-wing/right-wing.RBE2_LREFAX_6400001",
+        "size": 5559,
+        "git_blob_sha": "ac6e30fa3e1d76e04b582f77a67c6fa1eb324121"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/sets_for_splines.bdf",
+        "size": 659,
+        "git_blob_sha": "9bda39863bd08fc6a626f46e4fffe67fd6dff67f"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/structure_only.bdf",
+        "size": 2689,
+        "git_blob_sha": "04ed94505070ebd7a419966151e59c090dc93591"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/uset.op2",
+        "size": 6936,
+        "git_blob_sha": "048d933746722086950dfe8a1e40fd8bf3289f28"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/vt/export_vt.csv",
+        "size": 3640,
+        "git_blob_sha": "1b9499692fde4d39813b79f34e2967531e34e218"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/vt/vt.CORD2R_LREFAX",
+        "size": 1257,
+        "git_blob_sha": "115e0ca6ccd0fdca0e47ad609ac36559ba6dbf3a"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/vt/vt.DMI_W2GJb",
+        "size": 1722,
+        "git_blob_sha": "b3e4362fe054572757c6c296cfeb83d06b5a8ce0"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/vt/vt.GRID_LREFAX_3320001",
+        "size": 1514,
+        "git_blob_sha": "fc7a7756af9e5a0fd04e50433218f25f767c285f"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/vt/vt.MAT_ZR",
+        "size": 1075,
+        "git_blob_sha": "5bb48b3986687ff97d2b4640776987c12f22901c"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/vt/vt.RBE2_LREFAX_3320001",
+        "size": 2325,
+        "git_blob_sha": "d325b51140c55bb2add208ddc0263b912fdb84a9"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/fem/w2gj_list.DMI_merge",
+        "size": 20385,
+        "git_blob_sha": "ef3bebe6726f1be3d6929f83ee1653f7037bfe73"
+      },
+      {
+        "path": "doc/tutorials/DC3_model/scripts/plot_wing_defo_trim_cases.py",
+        "size": 3770,
+        "git_blob_sha": "cfb61a43c660f1c014ec4da3980f99e6780d6ff4"
+      },
+      {
+        "path": "doc/tutorials/aeroelastic_modeling.md",
+        "size": 19843,
+        "git_blob_sha": "45002013ff06a8ed98e9ef18a28177c7759119fe"
+      },
+      {
+        "path": "doc/tutorials/first_steps.ipynb",
+        "size": 9754,
+        "git_blob_sha": "9bbc221f8d498fe68503374b438429ac9b6be57a"
+      },
+      {
+        "path": "doc/tutorials/flutter.ipynb",
+        "size": 12280,
+        "git_blob_sha": "f6e17bdce98761d90b30f24e1759e0fb353f8b25"
+      },
+      {
+        "path": "doc/tutorials/gust_time_domain.ipynb",
+        "size": 17669,
+        "git_blob_sha": "9176e0a787e8f07b63e46af9892d4f722f486fb1"
+      },
+      {
+        "path": "doc/tutorials/images/MxMy.png",
+        "size": 37545,
+        "git_blob_sha": "fcc7872ac11aa27e96968c22ea31bee231a1f90a"
+      },
+      {
+        "path": "doc/tutorials/images/MxMy_gust_adv.png",
+        "size": 58951,
+        "git_blob_sha": "4cad146e743b025160a3c82976ac2c7e99879927"
+      },
+      {
+        "path": "doc/tutorials/images/Mx_t_gust_adv.png",
+        "size": 64920,
+        "git_blob_sha": "92816647c1c3288bc8cdda1ca79391fa39231de2"
+      },
+      {
+        "path": "doc/tutorials/images/Mx_time.png",
+        "size": 94792,
+        "git_blob_sha": "7b0887784be54ead3f7160e6b843d211021edf83"
+      },
+      {
+        "path": "doc/tutorials/images/Mx_y.png",
+        "size": 57294,
+        "git_blob_sha": "095ef056cc6e9ae632d5fc825e15b7b66fa4bfd7"
+      },
+      {
+        "path": "doc/tutorials/images/Mx_y_gust.png",
+        "size": 90878,
+        "git_blob_sha": "0aaac440652c5497c021559fbf1c51dfccdd6132"
+      },
+      {
+        "path": "doc/tutorials/images/Mx_y_gust_adv.png",
+        "size": 49162,
+        "git_blob_sha": "5eda827a5fff5b5969aa0627a6e6ca41e353c1d8"
+      },
+      {
+        "path": "doc/tutorials/images/MyMx_gust.png",
+        "size": 66952,
+        "git_blob_sha": "8a947a2e6745e6ba524e7a0fff9cb3de9acb62c5"
+      },
+      {
+        "path": "doc/tutorials/images/aero_mesh.png",
+        "size": 233785,
+        "git_blob_sha": "d4201f2ced5f9097394b93e57416100c01185be8"
+      },
+      {
+        "path": "doc/tutorials/images/alpha_trim.png",
+        "size": 25022,
+        "git_blob_sha": "cea65e82e89da1977be6707ae976848e41b0d917"
+      },
+      {
+        "path": "doc/tutorials/images/cg_vs_mass.png",
+        "size": 58438,
+        "git_blob_sha": "3a747be052f430e33fd92d4fc1e1ad103b69affb"
+      },
+      {
+        "path": "doc/tutorials/images/dc3.png",
+        "size": 390942,
+        "git_blob_sha": "61c493d60823b91f4fb33fbe22bad4d9e9c4cbe5"
+      },
+      {
+        "path": "doc/tutorials/images/eigenmodes.png",
+        "size": 169495,
+        "git_blob_sha": "685e066a79eff7780e14bb154c03c77deddf1e23"
+      },
+      {
+        "path": "doc/tutorials/images/fem_model.png",
+        "size": 68403,
+        "git_blob_sha": "32ffaea1b969caeb735e970c13b87ba2cd9af844"
+      },
+      {
+        "path": "doc/tutorials/images/flutter_LK.png",
+        "size": 757070,
+        "git_blob_sha": "9d4911daa5c8330baa1f1d6ade0d04f93558b5e9"
+      },
+      {
+        "path": "doc/tutorials/images/flutter_Nastran.png",
+        "size": 387869,
+        "git_blob_sha": "fd136a0ca93611a5592e06a82c9afb8eb2e6fcc6"
+      },
+      {
+        "path": "doc/tutorials/images/fuel_tanks.png",
+        "size": 15925,
+        "git_blob_sha": "c576a987f537f1c6febbd65d4cf9fdcd12e49c13"
+      },
+      {
+        "path": "doc/tutorials/images/gust_shapes.png",
+        "size": 121918,
+        "git_blob_sha": "4ccb7518cf755ad8cf7e9c394d25e1c74cff8073"
+      },
+      {
+        "path": "doc/tutorials/images/gust_table.png",
+        "size": 19711,
+        "git_blob_sha": "f23cf47f65b19b508712a4a4b8ca09e833d5b697"
+      },
+      {
+        "path": "doc/tutorials/images/lift_flex.png",
+        "size": 14732,
+        "git_blob_sha": "8b2a5426cb45915862a10c80ec8cac873777adb7"
+      },
+      {
+        "path": "doc/tutorials/images/mass_conf.png",
+        "size": 27887,
+        "git_blob_sha": "34df601063f94b0ed7221389d967c8f6b69ae2af"
+      },
+      {
+        "path": "doc/tutorials/images/mass_model.png",
+        "size": 60915,
+        "git_blob_sha": "909641c8c1766e0c36a1c73817f58efbea2c78ff"
+      },
+      {
+        "path": "doc/tutorials/images/pannel_align.png",
+        "size": 12806,
+        "git_blob_sha": "e121bbe67cca46c1685eff61918cc8b3a4706ca1"
+      },
+      {
+        "path": "doc/tutorials/images/structural_disc.png",
+        "size": 38012,
+        "git_blob_sha": "f745f54d93060c6a89393a2f2fea81d78adf7552"
+      },
+      {
+        "path": "doc/tutorials/images/trim_def.png",
+        "size": 159861,
+        "git_blob_sha": "e53adbcec75a3fee6815e30f781748fafab4f411"
+      },
+      {
+        "path": "doc/tutorials/images/trim_deflections.png",
+        "size": 130541,
+        "git_blob_sha": "2e64f0ca83a58979c4cc96501e3fa4db17f233b6"
+      },
+      {
+        "path": "doc/tutorials/images/trim_results.png",
+        "size": 27001,
+        "git_blob_sha": "865b8a3ac9e47d9617b976585922d51aac332325"
+      },
+      {
+        "path": "doc/tutorials/intro.md",
+        "size": 650,
+        "git_blob_sha": "b14931a5206586b4350397a09e330c7a987d21e8"
+      },
+      {
+        "path": "doc/tutorials/maneuver_loads.ipynb",
+        "size": 17213,
+        "git_blob_sha": "5dc47efbf4526220081a26c0f2211b6286e75b50"
+      },
+      {
+        "path": "doc/tutorials/myst.yml",
+        "size": 525,
+        "git_blob_sha": "fd83e34db097f816e3c55eff4433fed1c6e41d42"
+      },
+      {
+        "path": "doc/tutorials/references.bib",
+        "size": 1657,
+        "git_blob_sha": "433cc96888b3023dda27c5229e0531d5388a15ec"
+      },
+      {
+        "path": "doc/tutorials/requirements.txt",
+        "size": 30,
+        "git_blob_sha": "7e821e45db31376729c73f3616fb24db2b655a95"
+      },
+      {
+        "path": "doc/tutorials/simulation_set_up.ipynb",
+        "size": 25052,
+        "git_blob_sha": "c7f940720c675aaa900569b59ebee4e9ceed3a87"
+      },
+      {
+        "path": "doc/tutorials/trim.ipynb",
+        "size": 12781,
+        "git_blob_sha": "30b07eb0757880d9fa569e4de94b5ae1549cd762"
+      }
+    ]
+  },
+  {
+    "key": "nastran_public",
+    "repository": "SteveDoyle2/pyNastran",
+    "ref": "a8c5ea6971c71582a69c02099d9aec104844d0d8",
+    "files": [
+      {
+        "path": "LICENSE.md",
+        "size": 1523,
+        "git_blob_sha": "bfb0a7390839e85b192461b22eba5f2c64112413"
+      },
+      {
+        "path": "README.md",
+        "size": 14143,
+        "git_blob_sha": "1382829bd2fa1dc5bc8d845ad0df6410db64aeed"
+      },
+      {
+        "path": "docs/pyNastran_in_MATLAB_example/BAH_Plane.bdf",
+        "size": 2216,
+        "git_blob_sha": "de83b8a6d8ef4b2d75dddcdc113ce359f35b1985"
+      },
+      {
+        "path": "docs/pyNastran_in_MATLAB_example/BAH_Plane.f06",
+        "size": 1705194,
+        "git_blob_sha": "4dd23087d98d92bc1f38f41b6da388d26e84dbbf"
+      },
+      {
+        "path": "docs/pyNastran_in_MATLAB_example/BAH_Plane.op2",
+        "size": 362680,
+        "git_blob_sha": "832afc94f202eaedbd47057050836b6d3260bded"
+      },
+      {
+        "path": "docs/pyNastran_in_MATLAB_example/bah_Paero.dat",
+        "size": 732,
+        "git_blob_sha": "10f2a646562f3cbf96266806f703e9e7d445dc62"
+      },
+      {
+        "path": "docs/pyNastran_in_MATLAB_example/bah_Pinterface.dat",
+        "size": 209,
+        "git_blob_sha": "b5eb7ea68379608d2ccf3a118ff4bb8a3891a047"
+      },
+      {
+        "path": "docs/pyNastran_in_MATLAB_example/bah_Pstructure.dat",
+        "size": 1677,
+        "git_blob_sha": "d013feb6149bd61e93caf650d969e1a4959bb0a9"
+      },
+      {
+        "path": "docs/pyNastran_in_MATLAB_example/get_eigenvalues_eigenvectors.m",
+        "size": 995,
+        "git_blob_sha": "fc54477cfed6f0cb6f53aaf923fbd1d487335a8b"
+      },
+      {
+        "path": "docs/pyNastran_in_MATLAB_example/get_flutter_bdf.m",
+        "size": 2668,
+        "git_blob_sha": "633068d4cbacfbefffc3ce903f84a4f18bed7f15"
+      },
+      {
+        "path": "docs/pyNastran_in_MATLAB_example/main.m",
+        "size": 1185,
+        "git_blob_sha": "cc0391bc8a1292a32768aa213fd8c95a1f59ebe6"
+      },
+      {
+        "path": "docs/pyNastran_in_MATLAB_example/mat2nparray.m",
+        "size": 953,
+        "git_blob_sha": "b2fe953b02b60e4c85ca4e9fa8c5c59da6404b65"
+      },
+      {
+        "path": "docs/pyNastran_in_MATLAB_example/ndarray2mat.m",
+        "size": 1789,
+        "git_blob_sha": "763558b26842d5f33e7b834115d2c70da004fbc8"
+      },
+      {
+        "path": "docs/pyNastran_in_MATLAB_example/readme.txt",
+        "size": 303,
+        "git_blob_sha": "6fb9fcad4b365eddc5d7503f89fba8fff6004a71"
+      },
+      {
+        "path": "docs/pyNastran_in_MATLAB_example/redirectstdout/readme.txt",
+        "size": 253,
+        "git_blob_sha": "eeb3484137a66e8b2d357524b7bb95e5e6c8d838"
+      },
+      {
+        "path": "docs/pyNastran_in_MATLAB_example/redirectstdout/redirectstdout.m",
+        "size": 1345,
+        "git_blob_sha": "d17c9a968d66b1c557f3d6af6cf41a7931e5bed5"
+      },
+      {
+        "path": "models/aero/2_mode_flutter/0012_flutter.bdf",
+        "size": 556,
+        "git_blob_sha": "9dc8ae3565b80fb0c1365988d6ff976b10c904c7"
+      },
+      {
+        "path": "models/aero/2_mode_flutter/0012_flutter.f06",
+        "size": 62133,
+        "git_blob_sha": "1892eabfeb1eae64e5581d5c39821dd10be77f3e"
+      },
+      {
+        "path": "models/aero/2_mode_flutter/0012_flutter.op2",
+        "size": 219764,
+        "git_blob_sha": "24c9feba935893a578d99d64101c6d294004d906"
+      },
+      {
+        "path": "models/aero/2_mode_flutter/0012_flutter2.f06",
+        "size": 71301,
+        "git_blob_sha": "2e8b6c0318df3732018ebd4dd9c9c679d0b77c65"
+      },
+      {
+        "path": "models/aero/2_mode_flutter/aero_cards.inc",
+        "size": 1005,
+        "git_blob_sha": "46c87fd618526269eab83648b7ab685d75ddb03b"
+      },
+      {
+        "path": "models/aero/2_mode_flutter/flutter_cards.inc",
+        "size": 5200,
+        "git_blob_sha": "deeaf31860c9ee3b924694d61cb28e83b64ce2e9"
+      },
+      {
+        "path": "models/aero/2_mode_flutter/geom.inc",
+        "size": 10101,
+        "git_blob_sha": "41da3972ee29c5e373f68ce6022b8b031868aead"
+      },
+      {
+        "path": "models/aero/2_mode_flutter/rigid_modes.inc",
+        "size": 1447,
+        "git_blob_sha": "fb76a940d8ab37c2885fbc967a406dcd9c471fe8"
+      },
+      {
+        "path": "models/aero/bah_plane/aero_bah.inc",
+        "size": 732,
+        "git_blob_sha": "10f2a646562f3cbf96266806f703e9e7d445dc62"
+      },
+      {
+        "path": "models/aero/bah_plane/bah_plane.bdf",
+        "size": 1525,
+        "git_blob_sha": "d1edbbb1016f7459745722fc7250818fd821d6a1"
+      },
+      {
+        "path": "models/aero/bah_plane/bah_plane.f06",
+        "size": 150454,
+        "git_blob_sha": "8100e4d4b6e2fc36bd0f9c1608c7d443bc923863"
+      },
+      {
+        "path": "models/aero/bah_plane/bah_plane.op2",
+        "size": 13944,
+        "git_blob_sha": "c6cb97edafee4b434103e112b669148338fe797b"
+      },
+      {
+        "path": "models/aero/bah_plane/bah_plane2.bdf",
+        "size": 1150,
+        "git_blob_sha": "a89375544362a29a7690a734d4413fac8c85e682"
+      },
+      {
+        "path": "models/aero/bah_plane/bah_plane2.op2",
+        "size": 29868,
+        "git_blob_sha": "1f82481678a25ced3089d3d6ef69a20f8baf7da9"
+      },
+      {
+        "path": "models/aero/bah_plane/bah_plane_no_subcase.f06",
+        "size": 74616,
+        "git_blob_sha": "4805a858d6f25cdb6202c40de97f714f32b28fb4"
+      },
+      {
+        "path": "models/aero/bah_plane/bah_plane_qhh.bdf",
+        "size": 1740,
+        "git_blob_sha": "ecc10eb1ff3fd094eac1a96933c4ad8add96fa53"
+      },
+      {
+        "path": "models/aero/bah_plane/bah_plane_qhh.f06",
+        "size": 208291,
+        "git_blob_sha": "553c3a973ad4a416ff391fab6f3e2b16ebb514ec"
+      },
+      {
+        "path": "models/aero/bah_plane/bah_plane_qhh.op2",
+        "size": 17144,
+        "git_blob_sha": "b3832e40a7f28a9d492ab3237b13da30b4173869"
+      },
+      {
+        "path": "models/aero/bah_plane/bah_plane_qhh.op4",
+        "size": 109050,
+        "git_blob_sha": "c88df5d57e6d3ae2449f51e637949721437ea8d2"
+      },
+      {
+        "path": "models/aero/bah_plane/interface_bah.inc",
+        "size": 209,
+        "git_blob_sha": "b5eb7ea68379608d2ccf3a118ff4bb8a3891a047"
+      },
+      {
+        "path": "models/aero/bah_plane/structure_bah.inc",
+        "size": 1677,
+        "git_blob_sha": "d013feb6149bd61e93caf650d969e1a4959bb0a9"
+      },
+      {
+        "path": "models/aero/ha145z.bdf",
+        "size": 32543,
+        "git_blob_sha": "81a258f3fcc2b026254f1981177569b8c8fc93d7"
+      },
+      {
+        "path": "models/aero/monpnt3/BAH_Plane_cont_gust_LINE5000000_10FREQs.bdf",
+        "size": 4629,
+        "git_blob_sha": "fbb7ce825fbf99ca0662d3aa483bdf74fe0a27c5"
+      },
+      {
+        "path": "models/aero/monpnt3/BAH_Plane_cont_gust_LINE5000000_10FREQs.f06",
+        "size": 106011,
+        "git_blob_sha": "67394338c629617cf5f0edbcb69d48ba72c2a991"
+      },
+      {
+        "path": "models/aero/monpnt3/BAH_Plane_cont_gust_LINE5000000_10FREQs.op2",
+        "size": 14536,
+        "git_blob_sha": "804000d485fa78c764bc81ef98558f8e9c258550"
+      },
+      {
+        "path": "models/aero/monpnt3/Monitor_Points_data_LINE5000000_10FREQs.op2",
+        "size": 11472,
+        "git_blob_sha": "ccb01f053d0062a653ab03f1ccc20359a3c691bd"
+      },
+      {
+        "path": "models/aero/monpnt3/bah_Paero.dat",
+        "size": 732,
+        "git_blob_sha": "10f2a646562f3cbf96266806f703e9e7d445dc62"
+      },
+      {
+        "path": "models/aero/monpnt3/bah_Pinterface.dat",
+        "size": 273,
+        "git_blob_sha": "892e46938ca26832d38229da7ba80479b24d4e90"
+      },
+      {
+        "path": "models/aero/monpnt3/bah_Pstructure.dat",
+        "size": 1677,
+        "git_blob_sha": "d013feb6149bd61e93caf650d969e1a4959bb0a9"
+      },
+      {
+        "path": "models/aero/pt145.bdf",
+        "size": 5650,
+        "git_blob_sha": "e571cd0eaa043cad9d8602f94b09ee9dc4551dd9"
+      },
+      {
+        "path": "models/aero/pt145.f06",
+        "size": 31839,
+        "git_blob_sha": "91d96adffec6445145cb624f46db9e5848381348"
+      }
+    ]
+  }
+]

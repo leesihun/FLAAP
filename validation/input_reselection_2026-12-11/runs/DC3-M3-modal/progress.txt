@@ -1,0 +1,15 @@
+% ==========================================================================
+% FLAAP result file  progress.txt
+% FLAAP run progress
+% written 2026-12-11 13:30:28  (format flaap-txt 1: key value lines + 'table ... end' blocks)
+% ==========================================================================
+kind          progress
+title         FLAAP run progress
+state         finished
+stage         Writing results
+stage_index   3
+stage_count   3
+item_done     none
+item_total    none
+item_what     none
+elapsed_s     1.4

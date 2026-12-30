@@ -1,0 +1,51 @@
+FLAAP
+Studio
+NACA0012-modal: public input structural modes
+input_20261211_NACA0012_modal_132613, saved 13:26
++ New case
+Open case…
+Save…
+Running input_20261211_NACA0012_modal_132613 · 1 s
+Building the model…
+1
+Job
+2
+Structure
+3
+Options
+4
+Run
+5
+Results
+Config keys
+Run case
+saved as studio_runs/input_20261211_NACA0012_modal_132613/config_input_20261211_NACA0012_modal_132613.txt
+Summary
+Config text
+Diagnostics ✓
+Run log
+$ python FLAAP_main.py --config studio_runs/input_20261211_NACA0012_modal_132613/config_input_20261211_NACA0012_modal_132613.txt --output-dir output/studio_input_20261211_NACA0012_modal_132613
+
+Run
+Running input_20261211_NACA0012_modal_132613…
+Case title
+Run name
+Output folder
+output/studio_input_20261211_NACA00
+12_modal_132613/
+Copy
+Case file
+studio_runs/input_20261211_NACA0012_modal_132613/config_input_20261211_NACA0012_
+modal_132613.txt
+Copy
+Check config
+Run ▶
+Stop
+Running input_20261211_NACA0012_modal_132613…
+Starting…
+1 s elapsed · usually about 2 s
+Run name: the run of this case (today 13:26); running again replaces it after asking.
+Write mode animations (slower)
+← Options
+Browse results →
+started input_20261211_NACA0012_modal_132613 → output/studio_input_20261211_NACA0012_modal_132613

@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-11",
+  "source_files_verified": 166,
+  "gui_solver_runs": 3,
+  "gui_step_screenshots": 24,
+  "library_screenshots": 1,
+  "original_endpoint_entry_checks": [
+    {
+      "id": "BAH-plane-modal",
+      "url": "http://127.0.0.1:8765/#run",
+      "library_open": true,
+      "run_enabled": true,
+      "scope": "registered entry and model preview, no repeated solver run"
+    },
+    {
+      "id": "DC3-M3-modal",
+      "url": "http://127.0.0.1:8765/#run",
+      "library_open": true,
+      "run_enabled": true,
+      "scope": "registered entry and model preview, no repeated solver run"
+    },
+    {
+      "id": "NACA0012-modal",
+      "url": "http://127.0.0.1:8765/#run",
+      "library_open": true,
+      "run_enabled": true,
+      "scope": "registered entry and model preview, no repeated solver run"
+    }
+  ],
+  "decks": [
+    {
+      "id": "BAH-plane-modal",
+      "slides": 4,
+      "sha256": "2e8e4019a6cb5e5bcb48088c580071a0815005bc23f0123d299fd35efa0cafb9",
+      "rendered_slides_reviewed": 4,
+      "scope": "structural input checks, not completed aeroelastic validation"
+    },
+    {
+      "id": "DC3-M3-modal",
+      "slides": 4,
+      "sha256": "e7c303772531dad4e0dc18b67629a7a838391198e4da9745f40c725daa5e6b4d",
+      "rendered_slides_reviewed": 4,
+      "scope": "structural input checks, not completed aeroelastic validation"
+    },
+    {
+      "id": "NACA0012-modal",
+      "slides": 4,
+      "sha256": "c8f75a6db7815b17042a8dc74cf396aad6d38ea7958675d5c3016066d29faa70",
+      "rendered_slides_reviewed": 4,
+      "scope": "structural input checks, not completed aeroelastic validation"
+    }
+  ],
+  "zip_integrity": "passed",
+  "gallery_links": "all local targets exist",
+  "presentation_renderer": "Artifact Tool; all 12 slides visually reviewed; native PowerPoint not exercised this turn",
+  "server": "8765 left running with modal preview fix; temporary 8766 server stopped after checks"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "BAH-plane-modal",
+  "config": "configs\\config_BAH-plane-modal.txt",
+  "scope": "structural input import and modal comparison only",
+  "steps": [
+    {
+      "stage": "input_file_config",
+      "screenshot": "01_input_file_config.png",
+      "url": "http://127.0.0.1:8765/#run"
+    },
+    {
+      "stage": "structure",
+      "screenshot": "02_structure.png",
+      "url": "http://127.0.0.1:8765/#structure"
+    },
+    {
+      "stage": "preflight",
+      "screenshot": "03_preflight.png",
+      "url": "http://127.0.0.1:8765/#run"
+    },
+    {
+      "stage": "failure",
+      "screenshot": "04_failure.png",
+      "url": "http://127.0.0.1:8765/#run"
+    }
+  ],
+  "page_errors": [],
+  "status": "failed",
+  "run_name": "input_20261211_BAH_plane_modal_132607",
+  "error": "AssertionError('GUI Run blocked')"
+}

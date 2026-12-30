@@ -1,0 +1,23 @@
+% FLAAP resolved config (C:\Users\Lee\Desktop\Huni\FLAAP\studio_runs\input_20261211_DC3_M3_modal_133025\config_input_20261211_DC3_M3_modal_133025.txt) - defaults included
+% re-runnable: paths are relative to this file's folder; only the keys this route/mode reads
+model              modal
+mode               analysis
+title              DC3-M3-modal: public input structural modes
+structure          nastran
+structure_file     ../../validation/input_reselection_2026-12-11/derived/DC3_M3_structure.bdf
+units              si
+nmodes             8
+rigid_modes        true
+unsupported_cards  error
+output_dir         .
+length_scale       1
+mass_scale         1
+plots              true
+verbose            true
+damping            0
+mach               0
+symmetry           none
+kmax               2
+nk                 20
+spline             auto
+aero_method        auto

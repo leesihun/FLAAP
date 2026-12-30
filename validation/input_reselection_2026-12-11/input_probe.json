@@ -1,0 +1,150 @@
+[
+  {
+    "id": "DC3-M3",
+    "input": "sources\\dc3_loadskernel\\doc\\tutorials\\DC3_model\\fem\\NastranSOL103\\SOL103_M3.bdf",
+    "status": "input_only",
+    "grids": 278,
+    "parse": "passed",
+    "modal_error": "SOL103_M3.bdf: cards that change stiffness, mass or constraints but are not modelled by FLAAP's Nastran FE: HDF5OUT x1.  Remedies: run the deck in Nastran (SOL 103) and import the modes ('structure nastran' with the .f06, or 'structure nastran_op2' / 'nastran_pch'), or set 'unsupported_cards ignore' to solve without these cards (WARNING: not the deck's model)",
+    "aero_error": "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\sources\\dc3_loadskernel\\doc\\tutorials\\DC3_model\\fem\\NastranSOL103\\SOL103_M3.bdf: no CAERO1 card (the aero model of a deck needs CAERO1 panels)",
+    "warnings": []
+  },
+  {
+    "id": "BAH-plane",
+    "input": "sources\\nastran_public\\models\\aero\\bah_plane\\bah_plane.bdf",
+    "status": "structure_modes_computed",
+    "grids": 20,
+    "parse": "passed",
+    "frequencies_hz": [
+      0.0,
+      0.0,
+      2.454015787886523,
+      3.7539960542212034,
+      8.702603963559529,
+      9.002153068479956
+    ],
+    "nodes": 20,
+    "aero_error": "AEROS ACSID 2: the aerodynamic frame must have the basic axes (flow along basic x); a rotated aero frame is not supported",
+    "warnings": [
+      "bah_plane.bdf: the constrained model has 2 mode(s) below 0.01 Hz (a mechanism or insufficient constraints: check SPC / PS / rigid elements)"
+    ]
+  },
+  {
+    "id": "BAH-continuous",
+    "input": "sources\\nastran_public\\models\\aero\\monpnt3\\BAH_Plane_cont_gust_LINE5000000_10FREQs.bdf",
+    "status": "structure_modes_computed",
+    "grids": 20,
+    "parse": "passed",
+    "frequencies_hz": [
+      0.0,
+      0.0,
+      2.454015787886523,
+      3.7539960542212034,
+      8.702603963559529,
+      9.002153068479956
+    ],
+    "nodes": 20,
+    "aero_error": "AEROS ACSID 2: the aerodynamic frame must have the basic axes (flow along basic x); a rotated aero frame is not supported",
+    "warnings": [
+      "BAH_Plane_cont_gust_LINE5000000_10FREQs.bdf: the constrained model has 2 mode(s) below 0.01 Hz (a mechanism or insufficient constraints: check SPC / PS / rigid elements)"
+    ]
+  },
+  {
+    "id": "NACA0012-2mode",
+    "input": "sources\\nastran_public\\models\\aero\\2_mode_flutter\\0012_flutter.bdf",
+    "status": "structure_modes_computed",
+    "grids": 117,
+    "parse": "passed",
+    "frequencies_hz": [
+      2.6670902114664936,
+      10.628202602419206
+    ],
+    "nodes": 116,
+    "aero_attributes": [
+      "path",
+      "surfaces",
+      "caero",
+      "box_index",
+      "symmetry",
+      "refs",
+      "controls",
+      "links",
+      "splines",
+      "w2gj",
+      "aestat",
+      "trims",
+      "params",
+      "skipped",
+      "unsupported",
+      "notes"
+    ],
+    "aero_surface_count": 1,
+    "warnings": [
+      "0012_flutter.bdf: nmodes 4 requested but the FE model has only 2 elastic modes (n_modes_returned = 2; 2 free DOFs, massless DOFs have no mode)"
+    ]
+  },
+  {
+    "id": "HA145Z",
+    "input": "sources\\nastran_public\\models\\aero\\ha145z.bdf",
+    "status": "structure_modes_computed",
+    "grids": 40,
+    "parse": "passed",
+    "frequencies_hz": [
+      33.170682274857434,
+      203.11786185389437,
+      249.15566084065787,
+      629.4140683334685
+    ],
+    "nodes": 40,
+    "aero_attributes": [
+      "path",
+      "surfaces",
+      "caero",
+      "box_index",
+      "symmetry",
+      "refs",
+      "controls",
+      "links",
+      "splines",
+      "w2gj",
+      "aestat",
+      "trims",
+      "params",
+      "skipped",
+      "unsupported",
+      "notes"
+    ],
+    "aero_surface_count": 1,
+    "warnings": [
+      "ASET1 ignored: FLAAP solves the full model (no reduction / SUPORT)"
+    ]
+  },
+  {
+    "id": "PT145",
+    "input": "sources\\nastran_public\\models\\aero\\pt145.bdf",
+    "status": "input_only",
+    "grids": 11,
+    "parse": "passed",
+    "modal_error": "CBAR 1: OFFT 1 not understood",
+    "aero_attributes": [
+      "path",
+      "surfaces",
+      "caero",
+      "box_index",
+      "symmetry",
+      "refs",
+      "controls",
+      "links",
+      "splines",
+      "w2gj",
+      "aestat",
+      "trims",
+      "params",
+      "skipped",
+      "unsupported",
+      "notes"
+    ],
+    "aero_surface_count": 1,
+    "warnings": []
+  }
+]

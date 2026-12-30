@@ -1,0 +1,53 @@
+{
+  "kind": "table",
+  "title": "공개 Nastran F06 고유진동수와 비교",
+  "headers": [
+    "모드",
+    "Nastran [Hz]",
+    "FLAAP [Hz]",
+    "차이 [%]"
+  ],
+  "rows": [
+    [
+      "3",
+      "2.454016",
+      "2.454016",
+      "-8.643e-06"
+    ],
+    [
+      "4",
+      "3.753996",
+      "3.753996",
+      "1.444e-06"
+    ],
+    [
+      "5",
+      "8.702604",
+      "8.702604",
+      "-4.187e-07"
+    ],
+    [
+      "6",
+      "9.002153",
+      "9.002153",
+      "7.607e-07"
+    ],
+    [
+      "7",
+      "14.506730",
+      "14.506733",
+      "1.864e-05"
+    ],
+    [
+      "8",
+      "22.159150",
+      "22.159145",
+      "-2.343e-05"
+    ]
+  ],
+  "lines": [
+    "최대 절대 상대오차 2.34314e-05%. 기준 표의 동일 모드 번호끼리 비교.",
+    "BAH 모드 1·2는 강체 모드. 추가 계산한 9·10번에는 이 F06 표의 기준값이 없다."
+  ],
+  "notes": "{\n  \"id\": \"BAH-plane-modal\",\n  \"run\": \"input_20261211_BAH_plane_modal_133015\",\n  \"n_nodes\": 20,\n  \"frequencies_hz\": [\n    0.0,\n    0.0,\n    2.45401578789,\n    3.75399605422,\n    8.70260396356,\n    9.00215306848,\n    14.5067327044,\n    22.1591448078,\n    24.2531850631,\n    32.0906145895\n  ],\n  \"elastic_count\": 8,\n  \"gui_evidence\": \"gui/BAH-plane-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": false,\n  \"reference\": \"sources/nastran_public/models/aero/bah_plane/bah_plane.f06\",\n  \"reference_sha256\": \"e6d21384db19015fac84c40a00e04622ed279e40c92547ebe1772dda2451c95b\",\n  \"reference_rows\": [\n    {\n      \"mode\": 1,\n      \"freq_hz\": 4.449504e-08,\n      \"line\": 173\n    },\n    {\n      \"mode\": 2,\n      \"freq_hz\": 2.689851e-07,\n      \"line\": 174\n    },\n    {\n      \"mode\": 3,\n      \"freq_hz\": 2.454016,\n      \"line\": 175\n    },\n    {\n      \"mode\": 4,\n      \"freq_hz\": 3.753996,\n      \"line\": 176\n    },\n    {\n      \"mode\": 5,\n      \"freq_hz\": 8.702604,\n      \"line\": 177\n    },\n    {\n      \"mode\": 6,\n      \"freq_hz\": 9.002153,\n      \"line\": 178\n    },\n    {\n      \"mode\": 7,\n      \"freq_hz\": 14.50673,\n      \"line\": 179\n    },\n    {\n      \"mode\": 8,\n      \"freq_hz\": 22.15915,\n      \"line\": 180\n    }\n  ],\n  \"rows\": [\n    {\n      \"mode\": 1,\n      \"reference_hz\": 4.449504e-08,\n      \"flaap_hz\": 0.0,\n      \"relative_error_pct\": null\n    },\n    {\n      \"mode\": 2,\n      \"reference_hz\": 2.689851e-07,\n      \"flaap_hz\": 0.0,\n      \"relative_error_pct\": null\n    },\n    {\n      \"mode\": 3,\n      \"reference_hz\": 2.454016,\n      \"flaap_hz\": 2.45401578789,\n      \"relative_error_pct\": -8.643382942707944e-06\n    },\n    {\n      \"mode\": 4,\n      \"reference_hz\": 3.753996,\n      \"flaap_hz\": 3.75399605422,\n      \"relative_error_pct\": 1.4443275908604392e-06\n    },\n    {\n      \"mode\": 5,\n      \"reference_hz\": 8.702604,\n      \"flaap_hz\": 8.70260396356,\n      \"relative_error_pct\": -4.187252433673905e-07\n    },\n    {\n      \"mode\": 6,\n      \"reference_hz\": 9.002153,\n      \"flaap_hz\": 9.00215306848,\n      \"relative_error_pct\": 7.607069196780003e-07\n    },\n    {\n      \"mode\": 7,\n      \"reference_hz\": 14.50673,\n      \"flaap_hz\": 14.5067327044,\n      \"relative_error_pct\": 1.864238183824085e-05\n    },\n    {\n      \"mode\": 8,\n      \"reference_hz\": 22.15915,\n      \"flaap_hz\": 22.1591448078,\n      \"relative_error_pct\": -2.3431404183593685e-05\n    }\n  ],\n  \"max_abs_elastic_error_pct\": 2.3431404183593685e-05,\n  \"status\": \"frequency_agreement_only\",\n  \"uncompared_flaap_modes\": [\n    9,\n    10\n  ],\n  \"limitation\": \"Frequency comparison only. No MAC or aeroelastic comparison completed.\"\n}\nSource: https://github.com/SteveDoyle2/pyNastran/tree/a8c5ea6971c71582a69c02099d9aec104844d0d8/models/aero\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\BAH-plane-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_BAH_plane_modal_133015"
+}

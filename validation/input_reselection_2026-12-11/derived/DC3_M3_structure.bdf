@@ -1,0 +1,43 @@
+NASTRAN OP2NEW=0
+$ Direct Text Input for File Management Section
+ASSIGN OUTPUT2 = 'uset.op2', UNIT = 12
+$ Direct Text Input for Executive Control
+MALTER 'AFTER UPSTREAM SUPERELEMENT MATRIX AND LOAD ASSEMBLY'$
+CRDB_MTX MGG//'MGG' $
+CRDB_MTX KGG//'KGG' $
+ENDALTER $
+MALTER 'MALTER:AFTER SUPERELEMENT MATRIX AND LOAD REDUCTION TO A-SET' $
+CRDB_MTX GM//'GM' $
+OUTPUT2 USET//0/12///'USET' $
+ENDALTER $
+ECHOON $
+$
+SOL 103
+CEND
+$
+METHOD=100
+ECHO=NONE
+$
+BEGIN BULK
+PARAM    GRDPNT   0
+$------><------><------><------><------><------><------><------><------>
+EIGRL   100                          100
+$------><------><------><------><------><------><------><------><------>
+$
+$-----------------------------------------------------------------------
+$ Structural model
+INCLUDE 'C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/assembly/structure_only.bdf'
+$
+$ Non-structural masses
+INCLUDE 'C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/nonstructural_masses/systems-mass.csv'
+INCLUDE 'C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/nonstructural_masses/crew_and_equipment-mass.csv'
+$
+$ Low fuel
+INCLUDE 'C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/nonstructural_masses/fueltanks_low_mi.SCONM2'
+INCLUDE 'C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/nonstructural_masses/fueltanks_low_mi.SCONM2_mrd'
+$
+$ Payload mass
+INCLUDE 'C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/nonstructural_masses/payload.csv'
+$
+ENDDATA
+$

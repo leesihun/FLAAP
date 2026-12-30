@@ -1,0 +1,197 @@
+{
+  "id": "F-S-1-FINE",
+  "title": "AGARD 445.6 M0.499 - GUI variant",
+  "task": "flutter",
+  "source": "configs/flutter/ex10/config_agard_M0499_pk.txt",
+  "started": "2026-12-10T12:53:27.743891+09:00",
+  "scope": "candidate",
+  "steps": [
+    {
+      "file": "01_task_entry.png",
+      "stage": "task_entry",
+      "url": "http://127.0.0.1:8765/#job"
+    },
+    {
+      "file": "02_candidate_search.png",
+      "stage": "candidate_search",
+      "url": "http://127.0.0.1:8765/#job"
+    }
+  ],
+  "errors": [],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:8765/api/validate",
+      "status": 200,
+      "data": {
+        "summary": {
+          "errors": 0,
+          "warnings": 1,
+          "notices": 15
+        },
+        "diagnostics": [
+          {
+            "code": "CFG-SYM-002",
+            "severity": "warning",
+            "message": "The structure (goland) is a wing clamped at its root y = 0 and every aerodynamic surface lies at y >= 0, but Symmetry is none: the aerodynamics treat this one wing alone in the flow, without the wing on the other side of the plane y = 0 that the real aircraft has, so the loading near the root and with it the flutter, divergence and gust results differ from the half model of a symmetric aircraft. Choose symmetric to mirror the wing about y = 0 (antisymmetric for roll and lateral motions), or keep none when the single wing is meant.",
+            "field": "symmetry",
+            "hint": "symmetry symmetric   # mirror image about y = 0"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Make plots not given; the default True is used.",
+            "field": "plots"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Verbose log not given; the default True is used.",
+            "field": "verbose"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structure model not given; the default 'goland' is used.",
+            "field": "structure"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structural damping ratio not given; the default 0.0 is used.",
+            "field": "damping"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Mach number not given; the default 0.0 is used.",
+            "field": "mach"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Symmetry not given; the default 'none' is used.",
+            "field": "symmetry"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Max reduced frequency not given; the default 2.0 is used.",
+            "field": "kmax"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Reduced-frequency points not given; the default 20 is used.",
+            "field": "nk"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Structure to aero spline not given; the default 'auto' is used.",
+            "field": "spline"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Aerodynamic method not given; the default 'auto' is used.",
+            "field": "aero_method"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Length scale not given; the default 1.0 is used.",
+            "field": "length_scale"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Mass scale not given; the default 1.0 is used.",
+            "field": "mass_scale"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Speed sweep not given; the default [10.0, 300.0, 146] is used.",
+            "field": "velocities"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Write animation (GIF) not given; the default True is used.",
+            "field": "animation"
+          },
+          {
+            "code": "CFG-DEFAULT-001",
+            "severity": "notice",
+            "message": "Output folder not given; using output\\config_studio_check.",
+            "field": "output_dir"
+          }
+        ],
+        "resolved": {
+          "aero_method": "auto",
+          "animation": true,
+          "clamp": "y, 0.0",
+          "damping": 0.0,
+          "fe_type": "shell",
+          "kmax": 2.0,
+          "length_scale": 1.0,
+          "mach": 0.0,
+          "mass_scale": 1.0,
+          "material": "aluminum",
+          "methods": [
+            "pk",
+            "k",
+            "p"
+          ],
+          "mode": "pk",
+          "model": "flutter",
+          "nk": 20,
+          "nlag": 4,
+          "plate_nchord": 8,
+          "plate_nspan": 12,
+          "plots": true,
+          "spline": "auto",
+          "structure": "goland",
+          "symmetry": "none",
+          "thickness": 0.002,
+          "velocities": [
+            10.0,
+            300.0,
+            146
+          ],
+          "verbose": true
+        },
+        "defaulted": [
+          "aero_method",
+          "animation",
+          "clamp",
+          "damping",
+          "fe_type",
+          "kmax",
+          "length_scale",
+          "mach",
+          "mass_scale",
+          "material",
+          "methods",
+          "nk",
+          "nlag",
+          "output_dir",
+          "plate_nchord",
+          "plate_nspan",
+          "plots",
+          "spline",
+          "structure",
+          "symmetry",
+          "thickness",
+          "velocities",
+          "verbose"
+        ],
+        "ok": true,
+        "choices": {}
+      }
+    }
+  ],
+  "status": "incomplete",
+  "library_matches": 1,
+  "library_text": "FLUTTER · 1 OF 55\nAGARD 445.6 - M 0.499 - DLM PK\nPK method · agard445 · flutter/ex10 · config_agard_M0499_pk · about 11 s\nOpen\nOpen → Run"
+}

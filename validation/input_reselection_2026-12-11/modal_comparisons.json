@@ -1,0 +1,258 @@
+[
+  {
+    "id": "BAH-plane-modal",
+    "run": "input_20261211_BAH_plane_modal_133015",
+    "n_nodes": 20,
+    "frequencies_hz": [
+      0.0,
+      0.0,
+      2.45401578789,
+      3.75399605422,
+      8.70260396356,
+      9.00215306848,
+      14.5067327044,
+      22.1591448078,
+      24.2531850631,
+      32.0906145895
+    ],
+    "elastic_count": 8,
+    "gui_evidence": "gui/BAH-plane-modal/attempt_133011",
+    "comparison_scope": "vacuum structural eigenfrequencies",
+    "experiment": false,
+    "input_modified": false,
+    "reference": "sources/nastran_public/models/aero/bah_plane/bah_plane.f06",
+    "reference_sha256": "e6d21384db19015fac84c40a00e04622ed279e40c92547ebe1772dda2451c95b",
+    "reference_rows": [
+      {
+        "mode": 1,
+        "freq_hz": 4.449504e-08,
+        "line": 173
+      },
+      {
+        "mode": 2,
+        "freq_hz": 2.689851e-07,
+        "line": 174
+      },
+      {
+        "mode": 3,
+        "freq_hz": 2.454016,
+        "line": 175
+      },
+      {
+        "mode": 4,
+        "freq_hz": 3.753996,
+        "line": 176
+      },
+      {
+        "mode": 5,
+        "freq_hz": 8.702604,
+        "line": 177
+      },
+      {
+        "mode": 6,
+        "freq_hz": 9.002153,
+        "line": 178
+      },
+      {
+        "mode": 7,
+        "freq_hz": 14.50673,
+        "line": 179
+      },
+      {
+        "mode": 8,
+        "freq_hz": 22.15915,
+        "line": 180
+      }
+    ],
+    "rows": [
+      {
+        "mode": 1,
+        "reference_hz": 4.449504e-08,
+        "flaap_hz": 0.0,
+        "relative_error_pct": null
+      },
+      {
+        "mode": 2,
+        "reference_hz": 2.689851e-07,
+        "flaap_hz": 0.0,
+        "relative_error_pct": null
+      },
+      {
+        "mode": 3,
+        "reference_hz": 2.454016,
+        "flaap_hz": 2.45401578789,
+        "relative_error_pct": -8.643382942707944e-06
+      },
+      {
+        "mode": 4,
+        "reference_hz": 3.753996,
+        "flaap_hz": 3.75399605422,
+        "relative_error_pct": 1.4443275908604392e-06
+      },
+      {
+        "mode": 5,
+        "reference_hz": 8.702604,
+        "flaap_hz": 8.70260396356,
+        "relative_error_pct": -4.187252433673905e-07
+      },
+      {
+        "mode": 6,
+        "reference_hz": 9.002153,
+        "flaap_hz": 9.00215306848,
+        "relative_error_pct": 7.607069196780003e-07
+      },
+      {
+        "mode": 7,
+        "reference_hz": 14.50673,
+        "flaap_hz": 14.5067327044,
+        "relative_error_pct": 1.864238183824085e-05
+      },
+      {
+        "mode": 8,
+        "reference_hz": 22.15915,
+        "flaap_hz": 22.1591448078,
+        "relative_error_pct": -2.3431404183593685e-05
+      }
+    ],
+    "max_abs_elastic_error_pct": 2.3431404183593685e-05,
+    "status": "frequency_agreement_only",
+    "uncompared_flaap_modes": [
+      9,
+      10
+    ],
+    "limitation": "Frequency comparison only. No MAC or aeroelastic comparison completed."
+  },
+  {
+    "id": "DC3-M3-modal",
+    "run": "input_20261211_DC3_M3_modal_133025",
+    "n_nodes": 267,
+    "frequencies_hz": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      3.1371614031,
+      4.68251648213,
+      7.20798842494,
+      7.88159198295,
+      8.33703334426,
+      8.49130434214,
+      9.88499185082,
+      12.5695152408
+    ],
+    "elastic_count": 8,
+    "gui_evidence": "gui/DC3-M3-modal/attempt_133011",
+    "comparison_scope": "vacuum structural eigenfrequencies",
+    "experiment": false,
+    "input_modified": true,
+    "status": "matrix_assembly_agreement_only",
+    "reference": "sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/SOL103_M3.mtx.h5",
+    "reference_sha256": "e312d801bf7a56c455a06db863422d4d994a8d9dd0fa48c84a6d25a5ddd7fffa",
+    "matrix_comparison": [
+      {
+        "name": "MGG",
+        "shape": [
+          1668,
+          1668
+        ],
+        "form": 6,
+        "flaap_shape": [
+          1668,
+          1668
+        ],
+        "node_count": 278,
+        "ids_sorted": true,
+        "stored_asymmetry": 0.0,
+        "stored_lower": 580,
+        "stored_upper": 580,
+        "relative_frobenius_difference": 1.0874593992719744e-16,
+        "max_abs_difference": 9.094947017729282e-13,
+        "qualification": "Assumes Nastran g-set order is ascending GRID ID / component; not yet independently verified from USET."
+      },
+      {
+        "name": "KGG",
+        "shape": [
+          1668,
+          1668
+        ],
+        "form": 6,
+        "flaap_shape": [
+          1668,
+          1668
+        ],
+        "node_count": 278,
+        "ids_sorted": true,
+        "stored_asymmetry": 0.0,
+        "stored_lower": 3150,
+        "stored_upper": 3150,
+        "relative_frobenius_difference": 3.1410661470117447e-16,
+        "max_abs_difference": 0.0003662109375,
+        "qualification": "Assumes Nastran g-set order is ascending GRID ID / component; not yet independently verified from USET."
+      },
+      {
+        "name": "GM",
+        "shape": [
+          1170,
+          498
+        ],
+        "form": 2,
+        "flaap_shape": [
+          1170,
+          498
+        ],
+        "relative_frobenius_difference": 0.0,
+        "max_abs_difference": 0.0,
+        "qualification": "Partitions from FLAAP independent DOFs; ordering not decoded independently from USET."
+      }
+    ],
+    "limitation": "KGG/MGG and rigid-constraint GM agree in the assumed sorted GRID/component ordering. GM partitions use FLAAP independent DOFs; USET ordering was not separately decoded. This is matrix assembly verification, not an independent mode-shape or aeroelastic validation. Older tutorial values (3.17 / 9.60 Hz) were not used as a matching-revision frequency reference."
+  },
+  {
+    "id": "NACA0012-modal",
+    "run": "input_20261211_NACA0012_modal_133036",
+    "n_nodes": 116,
+    "frequencies_hz": [
+      2.66709021147,
+      10.6282026024
+    ],
+    "elastic_count": 2,
+    "gui_evidence": "gui/NACA0012-modal/attempt_133011",
+    "comparison_scope": "vacuum structural eigenfrequencies",
+    "experiment": false,
+    "input_modified": false,
+    "reference": "sources/nastran_public/models/aero/2_mode_flutter/0012_flutter.f06",
+    "reference_sha256": "a22f50cf5aac79fcedfc35f258d64841d0c87a68ff7d93f0b686e2aedb725a64",
+    "reference_rows": [
+      {
+        "mode": 1,
+        "freq_hz": 2.66709,
+        "line": 180
+      },
+      {
+        "mode": 2,
+        "freq_hz": 10.6282,
+        "line": 181
+      }
+    ],
+    "rows": [
+      {
+        "mode": 1,
+        "reference_hz": 2.66709,
+        "flaap_hz": 2.66709021147,
+        "relative_error_pct": 7.928866296857962e-06
+      },
+      {
+        "mode": 2,
+        "reference_hz": 10.6282,
+        "flaap_hz": 10.6282026024,
+        "relative_error_pct": 2.4485801919382766e-05
+      }
+    ],
+    "max_abs_elastic_error_pct": 2.4485801919382766e-05,
+    "status": "frequency_agreement_only",
+    "uncompared_flaap_modes": [],
+    "limitation": "Frequency comparison only. No MAC or aeroelastic comparison completed."
+  }
+]

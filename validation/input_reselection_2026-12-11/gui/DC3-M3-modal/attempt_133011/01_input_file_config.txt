@@ -1,0 +1,50 @@
+FLAAP
+Studio
+New case
++ New case
+Open case…
+Save…
+1
+Job
+2
+Structure
+3
+Aero geometry
+4
+Aero panels
+5
+Interpolation
+6
+Flight conditions
+7
+Run
+8
+Results
+Config keys
+Run case
+New case
+Summary
+Config text
+Diagnostics 2
+Run log
+Edited: Apply to use the text in the case, Revert to drop it.
+Apply
+Revert
+Run
+Not ready
+Case title
+Run name
+Output folder
+output/st
+udio_flutter_pk/
+Copy
+Case file
+studio_runs/flutter_pk/confi
+g_flutter_pk.txt
+Copy
+Check config
+Run ▶
+Run is blocked: apply or revert the edits in Config text; choose a structure. Show Config text
+Write mode animations (slower)
+← Flight conditions
+Browse results →

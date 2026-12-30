@@ -1,0 +1,57 @@
+[
+  {
+    "id": "config_BAH-plane-modal",
+    "nodes": 20,
+    "frequencies_hz": [
+      0.0,
+      0.0,
+      2.454,
+      3.754,
+      8.7026,
+      9.0022,
+      14.5067,
+      22.1591,
+      24.2532,
+      32.0906
+    ],
+    "aero": null
+  },
+  {
+    "id": "config_DC3-M3-modal",
+    "nodes": 267,
+    "frequencies_hz": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      3.1372,
+      4.6825,
+      7.208,
+      7.8816,
+      8.337,
+      8.4913,
+      9.885,
+      12.5695
+    ],
+    "aero": null
+  },
+  {
+    "id": "config_NACA0012-modal",
+    "nodes": 116,
+    "frequencies_hz": [
+      2.6671,
+      10.6282
+    ],
+    "aero": null
+  },
+  {
+    "id": "goland_modal",
+    "panels": 8
+  },
+  {
+    "id": "goland_flutter",
+    "panels": 8
+  }
+]

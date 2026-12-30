@@ -1,0 +1,43 @@
+FLAAP
+Studio
+DC3-M3-modal: public input structural modes
+not saved
++ New case
+Open case…
+Save…
+1
+Job
+2
+Structure
+3
+Options
+4
+Run
+5
+Results
+Config keys
+Run case
+New case
+Summary
+Config text
+Diagnostics ✓
+Run log
+No errors: 0 warnings, 0 notes.
+show 9 defaults applied
+Run
+Ready to run
+Case title
+Run name
+Output folder
+output/studio_input_20261211_DC3_
+M3_modal_133025/
+Copy
+Case file
+studio_runs/input_20261211_DC3_M3_modal_133025/config_input_20261211_DC3_M3_
+modal_133025.txt
+Copy
+Check config
+Run ▶
+Write mode animations (slower)
+← Options
+Browse results →

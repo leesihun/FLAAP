@@ -1,0 +1,255 @@
+[
+  {
+    "id": "BAH-plane-modal",
+    "title": "BAH-plane 구조 검증",
+    "slides": [
+      {
+        "kind": "image_text",
+        "title": "BAH-plane 공개 입력의 구조 해석",
+        "image": "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\BAH-plane-modal\\attempt_133011\\08_elastic_mode.png",
+        "caption": "Playwright로 GUI 실행 후 첫 번째 탄성 모드를 선택하고 정지한 화면",
+        "lines": [
+          "파일에서 읽은 구조 20개 노드",
+          "탄성 모드 8개 계산",
+          "실제 BDF와 INCLUDE 파일 확보",
+          "현재 범위: 구조 입력과 모드 확인"
+        ],
+        "notes": "{\n  \"id\": \"BAH-plane-modal\",\n  \"run\": \"input_20261211_BAH_plane_modal_133015\",\n  \"n_nodes\": 20,\n  \"frequencies_hz\": [\n    0.0,\n    0.0,\n    2.45401578789,\n    3.75399605422,\n    8.70260396356,\n    9.00215306848,\n    14.5067327044,\n    22.1591448078,\n    24.2531850631,\n    32.0906145895\n  ],\n  \"elastic_count\": 8,\n  \"gui_evidence\": \"gui/BAH-plane-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": false,\n  \"reference\": \"sources/nastran_public/models/aero/bah_plane/bah_plane.f06\",\n  \"reference_sha256\": \"e6d21384db19015fac84c40a00e04622ed279e40c92547ebe1772dda2451c95b\",\n  \"reference_rows\": [\n    {\n      \"mode\": 1,\n      \"freq_hz\": 4.449504e-08,\n      \"line\": 173\n    },\n    {\n      \"mode\": 2,\n      \"freq_hz\": 2.689851e-07,\n      \"line\": 174\n    },\n    {\n      \"mode\": 3,\n      \"freq_hz\": 2.454016,\n      \"line\": 175\n    },\n    {\n      \"mode\": 4,\n      \"freq_hz\": 3.753996,\n      \"line\": 176\n    },\n    {\n      \"mode\": 5,\n      \"freq_hz\": 8.702604,\n      \"line\": 177\n    },\n    {\n      \"mode\": 6,\n      \"freq_hz\": 9.002153,\n      \"line\": 178\n    },\n    {\n      \"mode\": 7,\n      \"freq_hz\": 14.50673,\n      \"line\": 179\n    },\n    {\n      \"mode\": 8,\n      \"freq_hz\": 22.15915,\n      \"line\": 180\n    }\n  ],\n  \"rows\": [\n    {\n      \"mode\": 1,\n      \"reference_hz\": 4.449504e-08,\n      \"flaap_hz\": 0.0,\n      \"relative_error_pct\": null\n    },\n    {\n      \"mode\": 2,\n      \"reference_hz\": 2.689851e-07,\n      \"flaap_hz\": 0.0,\n      \"relative_error_pct\": null\n    },\n    {\n      \"mode\": 3,\n      \"reference_hz\": 2.454016,\n      \"flaap_hz\": 2.45401578789,\n      \"relative_error_pct\": -8.643382942707944e-06\n    },\n    {\n      \"mode\": 4,\n      \"reference_hz\": 3.753996,\n      \"flaap_hz\": 3.75399605422,\n      \"relative_error_pct\": 1.4443275908604392e-06\n    },\n    {\n      \"mode\": 5,\n      \"reference_hz\": 8.702604,\n      \"flaap_hz\": 8.70260396356,\n      \"relative_error_pct\": -4.187252433673905e-07\n    },\n    {\n      \"mode\": 6,\n      \"reference_hz\": 9.002153,\n      \"flaap_hz\": 9.00215306848,\n      \"relative_error_pct\": 7.607069196780003e-07\n    },\n    {\n      \"mode\": 7,\n      \"reference_hz\": 14.50673,\n      \"flaap_hz\": 14.5067327044,\n      \"relative_error_pct\": 1.864238183824085e-05\n    },\n    {\n      \"mode\": 8,\n      \"reference_hz\": 22.15915,\n      \"flaap_hz\": 22.1591448078,\n      \"relative_error_pct\": -2.3431404183593685e-05\n    }\n  ],\n  \"max_abs_elastic_error_pct\": 2.3431404183593685e-05,\n  \"status\": \"frequency_agreement_only\",\n  \"uncompared_flaap_modes\": [\n    9,\n    10\n  ],\n  \"limitation\": \"Frequency comparison only. No MAC or aeroelastic comparison completed.\"\n}\nSource: https://github.com/SteveDoyle2/pyNastran/tree/a8c5ea6971c71582a69c02099d9aec104844d0d8/models/aero\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\BAH-plane-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_BAH_plane_modal_133015"
+      },
+      {
+        "kind": "image_text",
+        "title": "입력 파일과 GUI 실행 경로",
+        "image": "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\BAH-plane-modal\\attempt_133011\\01_input_file_config.png",
+        "caption": "Apply 직전의 입력 파일 경로와 설정 원본",
+        "lines": [
+          "원본 파일의 Git blob 및 SHA-256 기록",
+          "지원하지 않는 구조 카드는 오류로 처리",
+          "GUI에서 Apply, Check config, Run을 차례로 실행",
+          "구조 물성·질량·경계조건 변경 없음"
+        ],
+        "notes": "{\n  \"id\": \"BAH-plane-modal\",\n  \"run\": \"input_20261211_BAH_plane_modal_133015\",\n  \"n_nodes\": 20,\n  \"frequencies_hz\": [\n    0.0,\n    0.0,\n    2.45401578789,\n    3.75399605422,\n    8.70260396356,\n    9.00215306848,\n    14.5067327044,\n    22.1591448078,\n    24.2531850631,\n    32.0906145895\n  ],\n  \"elastic_count\": 8,\n  \"gui_evidence\": \"gui/BAH-plane-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": false,\n  \"reference\": \"sources/nastran_public/models/aero/bah_plane/bah_plane.f06\",\n  \"reference_sha256\": \"e6d21384db19015fac84c40a00e04622ed279e40c92547ebe1772dda2451c95b\",\n  \"reference_rows\": [\n    {\n      \"mode\": 1,\n      \"freq_hz\": 4.449504e-08,\n      \"line\": 173\n    },\n    {\n      \"mode\": 2,\n      \"freq_hz\": 2.689851e-07,\n      \"line\": 174\n    },\n    {\n      \"mode\": 3,\n      \"freq_hz\": 2.454016,\n      \"line\": 175\n    },\n    {\n      \"mode\": 4,\n      \"freq_hz\": 3.753996,\n      \"line\": 176\n    },\n    {\n      \"mode\": 5,\n      \"freq_hz\": 8.702604,\n      \"line\": 177\n    },\n    {\n      \"mode\": 6,\n      \"freq_hz\": 9.002153,\n      \"line\": 178\n    },\n    {\n      \"mode\": 7,\n      \"freq_hz\": 14.50673,\n      \"line\": 179\n    },\n    {\n      \"mode\": 8,\n      \"freq_hz\": 22.15915,\n      \"line\": 180\n    }\n  ],\n  \"rows\": [\n    {\n      \"mode\": 1,\n      \"reference_hz\": 4.449504e-08,\n      \"flaap_hz\": 0.0,\n      \"relative_error_pct\": null\n    },\n    {\n      \"mode\": 2,\n      \"reference_hz\": 2.689851e-07,\n      \"flaap_hz\": 0.0,\n      \"relative_error_pct\": null\n    },\n    {\n      \"mode\": 3,\n      \"reference_hz\": 2.454016,\n      \"flaap_hz\": 2.45401578789,\n      \"relative_error_pct\": -8.643382942707944e-06\n    },\n    {\n      \"mode\": 4,\n      \"reference_hz\": 3.753996,\n      \"flaap_hz\": 3.75399605422,\n      \"relative_error_pct\": 1.4443275908604392e-06\n    },\n    {\n      \"mode\": 5,\n      \"reference_hz\": 8.702604,\n      \"flaap_hz\": 8.70260396356,\n      \"relative_error_pct\": -4.187252433673905e-07\n    },\n    {\n      \"mode\": 6,\n      \"reference_hz\": 9.002153,\n      \"flaap_hz\": 9.00215306848,\n      \"relative_error_pct\": 7.607069196780003e-07\n    },\n    {\n      \"mode\": 7,\n      \"reference_hz\": 14.50673,\n      \"flaap_hz\": 14.5067327044,\n      \"relative_error_pct\": 1.864238183824085e-05\n    },\n    {\n      \"mode\": 8,\n      \"reference_hz\": 22.15915,\n      \"flaap_hz\": 22.1591448078,\n      \"relative_error_pct\": -2.3431404183593685e-05\n    }\n  ],\n  \"max_abs_elastic_error_pct\": 2.3431404183593685e-05,\n  \"status\": \"frequency_agreement_only\",\n  \"uncompared_flaap_modes\": [\n    9,\n    10\n  ],\n  \"limitation\": \"Frequency comparison only. No MAC or aeroelastic comparison completed.\"\n}\nSource: https://github.com/SteveDoyle2/pyNastran/tree/a8c5ea6971c71582a69c02099d9aec104844d0d8/models/aero\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\BAH-plane-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_BAH_plane_modal_133015"
+      },
+      {
+        "kind": "table",
+        "title": "공개 Nastran F06 고유진동수와 비교",
+        "headers": [
+          "모드",
+          "Nastran [Hz]",
+          "FLAAP [Hz]",
+          "차이 [%]"
+        ],
+        "rows": [
+          [
+            "3",
+            "2.454016",
+            "2.454016",
+            "-8.643e-06"
+          ],
+          [
+            "4",
+            "3.753996",
+            "3.753996",
+            "1.444e-06"
+          ],
+          [
+            "5",
+            "8.702604",
+            "8.702604",
+            "-4.187e-07"
+          ],
+          [
+            "6",
+            "9.002153",
+            "9.002153",
+            "7.607e-07"
+          ],
+          [
+            "7",
+            "14.506730",
+            "14.506733",
+            "1.864e-05"
+          ],
+          [
+            "8",
+            "22.159150",
+            "22.159145",
+            "-2.343e-05"
+          ]
+        ],
+        "lines": [
+          "최대 절대 상대오차 2.34314e-05%. 기준 표의 동일 모드 번호끼리 비교.",
+          "BAH 모드 1·2는 강체 모드. 추가 계산한 9·10번에는 이 F06 표의 기준값이 없다."
+        ],
+        "notes": "{\n  \"id\": \"BAH-plane-modal\",\n  \"run\": \"input_20261211_BAH_plane_modal_133015\",\n  \"n_nodes\": 20,\n  \"frequencies_hz\": [\n    0.0,\n    0.0,\n    2.45401578789,\n    3.75399605422,\n    8.70260396356,\n    9.00215306848,\n    14.5067327044,\n    22.1591448078,\n    24.2531850631,\n    32.0906145895\n  ],\n  \"elastic_count\": 8,\n  \"gui_evidence\": \"gui/BAH-plane-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": false,\n  \"reference\": \"sources/nastran_public/models/aero/bah_plane/bah_plane.f06\",\n  \"reference_sha256\": \"e6d21384db19015fac84c40a00e04622ed279e40c92547ebe1772dda2451c95b\",\n  \"reference_rows\": [\n    {\n      \"mode\": 1,\n      \"freq_hz\": 4.449504e-08,\n      \"line\": 173\n    },\n    {\n      \"mode\": 2,\n      \"freq_hz\": 2.689851e-07,\n      \"line\": 174\n    },\n    {\n      \"mode\": 3,\n      \"freq_hz\": 2.454016,\n      \"line\": 175\n    },\n    {\n      \"mode\": 4,\n      \"freq_hz\": 3.753996,\n      \"line\": 176\n    },\n    {\n      \"mode\": 5,\n      \"freq_hz\": 8.702604,\n      \"line\": 177\n    },\n    {\n      \"mode\": 6,\n      \"freq_hz\": 9.002153,\n      \"line\": 178\n    },\n    {\n      \"mode\": 7,\n      \"freq_hz\": 14.50673,\n      \"line\": 179\n    },\n    {\n      \"mode\": 8,\n      \"freq_hz\": 22.15915,\n      \"line\": 180\n    }\n  ],\n  \"rows\": [\n    {\n      \"mode\": 1,\n      \"reference_hz\": 4.449504e-08,\n      \"flaap_hz\": 0.0,\n      \"relative_error_pct\": null\n    },\n    {\n      \"mode\": 2,\n      \"reference_hz\": 2.689851e-07,\n      \"flaap_hz\": 0.0,\n      \"relative_error_pct\": null\n    },\n    {\n      \"mode\": 3,\n      \"reference_hz\": 2.454016,\n      \"flaap_hz\": 2.45401578789,\n      \"relative_error_pct\": -8.643382942707944e-06\n    },\n    {\n      \"mode\": 4,\n      \"reference_hz\": 3.753996,\n      \"flaap_hz\": 3.75399605422,\n      \"relative_error_pct\": 1.4443275908604392e-06\n    },\n    {\n      \"mode\": 5,\n      \"reference_hz\": 8.702604,\n      \"flaap_hz\": 8.70260396356,\n      \"relative_error_pct\": -4.187252433673905e-07\n    },\n    {\n      \"mode\": 6,\n      \"reference_hz\": 9.002153,\n      \"flaap_hz\": 9.00215306848,\n      \"relative_error_pct\": 7.607069196780003e-07\n    },\n    {\n      \"mode\": 7,\n      \"reference_hz\": 14.50673,\n      \"flaap_hz\": 14.5067327044,\n      \"relative_error_pct\": 1.864238183824085e-05\n    },\n    {\n      \"mode\": 8,\n      \"reference_hz\": 22.15915,\n      \"flaap_hz\": 22.1591448078,\n      \"relative_error_pct\": -2.3431404183593685e-05\n    }\n  ],\n  \"max_abs_elastic_error_pct\": 2.3431404183593685e-05,\n  \"status\": \"frequency_agreement_only\",\n  \"uncompared_flaap_modes\": [\n    9,\n    10\n  ],\n  \"limitation\": \"Frequency comparison only. No MAC or aeroelastic comparison completed.\"\n}\nSource: https://github.com/SteveDoyle2/pyNastran/tree/a8c5ea6971c71582a69c02099d9aec104844d0d8/models/aero\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\BAH-plane-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_BAH_plane_modal_133015"
+      },
+      {
+        "kind": "figures",
+        "title": "주파수 일치와 남은 검증 범위",
+        "images": [
+          "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\figures\\BAH-plane-modal_comparison.png"
+        ],
+        "captions": [
+          "주파수는 표시 정밀도 수준으로 일치. 모드 형상의 MAC 및 공력탄성 비교는 별도 검증이 필요하다."
+        ],
+        "lines": [
+          "이 자료는 flutter·gust 검증 완료 사례 수에 포함하지 않는다."
+        ],
+        "notes": "{\n  \"id\": \"BAH-plane-modal\",\n  \"run\": \"input_20261211_BAH_plane_modal_133015\",\n  \"n_nodes\": 20,\n  \"frequencies_hz\": [\n    0.0,\n    0.0,\n    2.45401578789,\n    3.75399605422,\n    8.70260396356,\n    9.00215306848,\n    14.5067327044,\n    22.1591448078,\n    24.2531850631,\n    32.0906145895\n  ],\n  \"elastic_count\": 8,\n  \"gui_evidence\": \"gui/BAH-plane-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": false,\n  \"reference\": \"sources/nastran_public/models/aero/bah_plane/bah_plane.f06\",\n  \"reference_sha256\": \"e6d21384db19015fac84c40a00e04622ed279e40c92547ebe1772dda2451c95b\",\n  \"reference_rows\": [\n    {\n      \"mode\": 1,\n      \"freq_hz\": 4.449504e-08,\n      \"line\": 173\n    },\n    {\n      \"mode\": 2,\n      \"freq_hz\": 2.689851e-07,\n      \"line\": 174\n    },\n    {\n      \"mode\": 3,\n      \"freq_hz\": 2.454016,\n      \"line\": 175\n    },\n    {\n      \"mode\": 4,\n      \"freq_hz\": 3.753996,\n      \"line\": 176\n    },\n    {\n      \"mode\": 5,\n      \"freq_hz\": 8.702604,\n      \"line\": 177\n    },\n    {\n      \"mode\": 6,\n      \"freq_hz\": 9.002153,\n      \"line\": 178\n    },\n    {\n      \"mode\": 7,\n      \"freq_hz\": 14.50673,\n      \"line\": 179\n    },\n    {\n      \"mode\": 8,\n      \"freq_hz\": 22.15915,\n      \"line\": 180\n    }\n  ],\n  \"rows\": [\n    {\n      \"mode\": 1,\n      \"reference_hz\": 4.449504e-08,\n      \"flaap_hz\": 0.0,\n      \"relative_error_pct\": null\n    },\n    {\n      \"mode\": 2,\n      \"reference_hz\": 2.689851e-07,\n      \"flaap_hz\": 0.0,\n      \"relative_error_pct\": null\n    },\n    {\n      \"mode\": 3,\n      \"reference_hz\": 2.454016,\n      \"flaap_hz\": 2.45401578789,\n      \"relative_error_pct\": -8.643382942707944e-06\n    },\n    {\n      \"mode\": 4,\n      \"reference_hz\": 3.753996,\n      \"flaap_hz\": 3.75399605422,\n      \"relative_error_pct\": 1.4443275908604392e-06\n    },\n    {\n      \"mode\": 5,\n      \"reference_hz\": 8.702604,\n      \"flaap_hz\": 8.70260396356,\n      \"relative_error_pct\": -4.187252433673905e-07\n    },\n    {\n      \"mode\": 6,\n      \"reference_hz\": 9.002153,\n      \"flaap_hz\": 9.00215306848,\n      \"relative_error_pct\": 7.607069196780003e-07\n    },\n    {\n      \"mode\": 7,\n      \"reference_hz\": 14.50673,\n      \"flaap_hz\": 14.5067327044,\n      \"relative_error_pct\": 1.864238183824085e-05\n    },\n    {\n      \"mode\": 8,\n      \"reference_hz\": 22.15915,\n      \"flaap_hz\": 22.1591448078,\n      \"relative_error_pct\": -2.3431404183593685e-05\n    }\n  ],\n  \"max_abs_elastic_error_pct\": 2.3431404183593685e-05,\n  \"status\": \"frequency_agreement_only\",\n  \"uncompared_flaap_modes\": [\n    9,\n    10\n  ],\n  \"limitation\": \"Frequency comparison only. No MAC or aeroelastic comparison completed.\"\n}\nSource: https://github.com/SteveDoyle2/pyNastran/tree/a8c5ea6971c71582a69c02099d9aec104844d0d8/models/aero\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\BAH-plane-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_BAH_plane_modal_133015"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "id": "DC3-M3-modal",
+    "title": "DC3-M3 구조 검증",
+    "slides": [
+      {
+        "kind": "image_text",
+        "title": "DC3-M3 공개 입력의 구조 해석",
+        "image": "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\DC3-M3-modal\\attempt_133011\\08_elastic_mode.png",
+        "caption": "Playwright로 GUI 실행 후 첫 번째 탄성 모드를 선택하고 정지한 화면",
+        "lines": [
+          "파일에서 읽은 구조 267개 노드",
+          "탄성 모드 8개 계산",
+          "실제 BDF와 INCLUDE 파일 확보",
+          "현재 범위: 구조 입력과 모드 확인"
+        ],
+        "notes": "{\n  \"id\": \"DC3-M3-modal\",\n  \"run\": \"input_20261211_DC3_M3_modal_133025\",\n  \"n_nodes\": 267,\n  \"frequencies_hz\": [\n    0.0,\n    0.0,\n    0.0,\n    0.0,\n    0.0,\n    0.0,\n    3.1371614031,\n    4.68251648213,\n    7.20798842494,\n    7.88159198295,\n    8.33703334426,\n    8.49130434214,\n    9.88499185082,\n    12.5695152408\n  ],\n  \"elastic_count\": 8,\n  \"gui_evidence\": \"gui/DC3-M3-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": true,\n  \"status\": \"matrix_assembly_agreement_only\",\n  \"reference\": \"sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/SOL103_M3.mtx.h5\",\n  \"reference_sha256\": \"e312d801bf7a56c455a06db863422d4d994a8d9dd0fa48c84a6d25a5ddd7fffa\",\n  \"matrix_comparison\": [\n    {\n      \"name\": \"MGG\",\n      \"shape\": [\n        1668,\n        1668\n      ],\n      \"form\": 6,\n      \"flaap_shape\": [\n        1668,\n        1668\n      ],\n      \"node_count\": 278,\n      \"ids_sorted\": true,\n      \"stored_asymmetry\": 0.0,\n      \"stored_lower\": 580,\n      \"stored_upper\": 580,\n      \"relative_frobenius_difference\": 1.0874593992719744e-16,\n      \"max_abs_difference\": 9.094947017729282e-13,\n      \"qualification\": \"Assumes Nastran g-set order is ascending GRID ID / component; not yet independently verified from USET.\"\n    },\n    {\n      \"name\": \"KGG\",\n      \"shape\": [\n        1668,\n        1668\n      ],\n      \"form\": 6,\n      \"flaap_shape\": [\n        1668,\n        1668\n      ],\n      \"node_count\": 278,\n      \"ids_sorted\": true,\n      \"stored_asymmetry\": 0.0,\n      \"stored_lower\": 3150,\n      \"stored_upper\": 3150,\n      \"relative_frobenius_difference\": 3.1410661470117447e-16,\n      \"max_abs_difference\": 0.0003662109375,\n      \"qualification\": \"Assumes Nastran g-set order is ascending GRID ID / component; not yet independently verified from USET.\"\n    },\n    {\n      \"name\": \"GM\",\n      \"shape\": [\n        1170,\n        498\n      ],\n      \"form\": 2,\n      \"flaap_shape\": [\n        1170,\n        498\n      ],\n      \"relative_frobenius_difference\": 0.0,\n      \"max_abs_difference\": 0.0,\n      \"qualification\": \"Partitions from FLAAP independent DOFs; ordering not decoded independently from USET.\"\n    }\n  ],\n  \"limitation\": \"KGG/MGG and rigid-constraint GM agree in the assumed sorted GRID/component ordering. GM partitions use FLAAP independent DOFs; USET ordering was not separately decoded. This is matrix assembly verification, not an independent mode-shape or aeroelastic validation. Older tutorial values (3.17 / 9.60 Hz) were not used as a matching-revision frequency reference.\"\n}\nSource: https://github.com/DLR-AE/LoadsKernel/tree/f7d90f147bce2492683b00fdadc3c007f15f09bd/doc/tutorials/DC3_model\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\DC3-M3-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_DC3_M3_modal_133025"
+      },
+      {
+        "kind": "image_text",
+        "title": "입력 파일과 GUI 실행 경로",
+        "image": "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\DC3-M3-modal\\attempt_133011\\01_input_file_config.png",
+        "caption": "Apply 직전의 입력 파일 경로와 설정 원본",
+        "lines": [
+          "원본 파일의 Git blob 및 SHA-256 기록",
+          "지원하지 않는 구조 카드는 오류로 처리",
+          "GUI에서 Apply, Check config, Run을 차례로 실행",
+          "DC3는 출력 지시문 1개와 INCLUDE 경로만 변환"
+        ],
+        "notes": "{\n  \"id\": \"DC3-M3-modal\",\n  \"run\": \"input_20261211_DC3_M3_modal_133025\",\n  \"n_nodes\": 267,\n  \"frequencies_hz\": [\n    0.0,\n    0.0,\n    0.0,\n    0.0,\n    0.0,\n    0.0,\n    3.1371614031,\n    4.68251648213,\n    7.20798842494,\n    7.88159198295,\n    8.33703334426,\n    8.49130434214,\n    9.88499185082,\n    12.5695152408\n  ],\n  \"elastic_count\": 8,\n  \"gui_evidence\": \"gui/DC3-M3-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": true,\n  \"status\": \"matrix_assembly_agreement_only\",\n  \"reference\": \"sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/SOL103_M3.mtx.h5\",\n  \"reference_sha256\": \"e312d801bf7a56c455a06db863422d4d994a8d9dd0fa48c84a6d25a5ddd7fffa\",\n  \"matrix_comparison\": [\n    {\n      \"name\": \"MGG\",\n      \"shape\": [\n        1668,\n        1668\n      ],\n      \"form\": 6,\n      \"flaap_shape\": [\n        1668,\n        1668\n      ],\n      \"node_count\": 278,\n      \"ids_sorted\": true,\n      \"stored_asymmetry\": 0.0,\n      \"stored_lower\": 580,\n      \"stored_upper\": 580,\n      \"relative_frobenius_difference\": 1.0874593992719744e-16,\n      \"max_abs_difference\": 9.094947017729282e-13,\n      \"qualification\": \"Assumes Nastran g-set order is ascending GRID ID / component; not yet independently verified from USET.\"\n    },\n    {\n      \"name\": \"KGG\",\n      \"shape\": [\n        1668,\n        1668\n      ],\n      \"form\": 6,\n      \"flaap_shape\": [\n        1668,\n        1668\n      ],\n      \"node_count\": 278,\n      \"ids_sorted\": true,\n      \"stored_asymmetry\": 0.0,\n      \"stored_lower\": 3150,\n      \"stored_upper\": 3150,\n      \"relative_frobenius_difference\": 3.1410661470117447e-16,\n      \"max_abs_difference\": 0.0003662109375,\n      \"qualification\": \"Assumes Nastran g-set order is ascending GRID ID / component; not yet independently verified from USET.\"\n    },\n    {\n      \"name\": \"GM\",\n      \"shape\": [\n        1170,\n        498\n      ],\n      \"form\": 2,\n      \"flaap_shape\": [\n        1170,\n        498\n      ],\n      \"relative_frobenius_difference\": 0.0,\n      \"max_abs_difference\": 0.0,\n      \"qualification\": \"Partitions from FLAAP independent DOFs; ordering not decoded independently from USET.\"\n    }\n  ],\n  \"limitation\": \"KGG/MGG and rigid-constraint GM agree in the assumed sorted GRID/component ordering. GM partitions use FLAAP independent DOFs; USET ordering was not separately decoded. This is matrix assembly verification, not an independent mode-shape or aeroelastic validation. Older tutorial values (3.17 / 9.60 Hz) were not used as a matching-revision frequency reference.\"\n}\nSource: https://github.com/DLR-AE/LoadsKernel/tree/f7d90f147bce2492683b00fdadc3c007f15f09bd/doc/tutorials/DC3_model\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\DC3-M3-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_DC3_M3_modal_133025"
+      },
+      {
+        "kind": "table",
+        "title": "공개 Nastran HDF5 행렬과 비교",
+        "headers": [
+          "행렬",
+          "크기",
+          "상대 Frobenius 차이"
+        ],
+        "rows": [
+          [
+            "MGG",
+            "1668 × 1668",
+            "1.087e-16"
+          ],
+          [
+            "KGG",
+            "1668 × 1668",
+            "3.141e-16"
+          ],
+          [
+            "GM",
+            "1170 × 498",
+            "0.000e+00"
+          ]
+        ],
+        "lines": [
+          "행렬 조립 확인: 질량 MGG, 강성 KGG, 강체 연결 GM이 일치한다.",
+          "GRID ID/성분 정렬을 가정. GM 분할은 FLAAP의 독립 자유도 목록을 사용했다."
+        ],
+        "notes": "{\n  \"id\": \"DC3-M3-modal\",\n  \"run\": \"input_20261211_DC3_M3_modal_133025\",\n  \"n_nodes\": 267,\n  \"frequencies_hz\": [\n    0.0,\n    0.0,\n    0.0,\n    0.0,\n    0.0,\n    0.0,\n    3.1371614031,\n    4.68251648213,\n    7.20798842494,\n    7.88159198295,\n    8.33703334426,\n    8.49130434214,\n    9.88499185082,\n    12.5695152408\n  ],\n  \"elastic_count\": 8,\n  \"gui_evidence\": \"gui/DC3-M3-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": true,\n  \"status\": \"matrix_assembly_agreement_only\",\n  \"reference\": \"sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/SOL103_M3.mtx.h5\",\n  \"reference_sha256\": \"e312d801bf7a56c455a06db863422d4d994a8d9dd0fa48c84a6d25a5ddd7fffa\",\n  \"matrix_comparison\": [\n    {\n      \"name\": \"MGG\",\n      \"shape\": [\n        1668,\n        1668\n      ],\n      \"form\": 6,\n      \"flaap_shape\": [\n        1668,\n        1668\n      ],\n      \"node_count\": 278,\n      \"ids_sorted\": true,\n      \"stored_asymmetry\": 0.0,\n      \"stored_lower\": 580,\n      \"stored_upper\": 580,\n      \"relative_frobenius_difference\": 1.0874593992719744e-16,\n      \"max_abs_difference\": 9.094947017729282e-13,\n      \"qualification\": \"Assumes Nastran g-set order is ascending GRID ID / component; not yet independently verified from USET.\"\n    },\n    {\n      \"name\": \"KGG\",\n      \"shape\": [\n        1668,\n        1668\n      ],\n      \"form\": 6,\n      \"flaap_shape\": [\n        1668,\n        1668\n      ],\n      \"node_count\": 278,\n      \"ids_sorted\": true,\n      \"stored_asymmetry\": 0.0,\n      \"stored_lower\": 3150,\n      \"stored_upper\": 3150,\n      \"relative_frobenius_difference\": 3.1410661470117447e-16,\n      \"max_abs_difference\": 0.0003662109375,\n      \"qualification\": \"Assumes Nastran g-set order is ascending GRID ID / component; not yet independently verified from USET.\"\n    },\n    {\n      \"name\": \"GM\",\n      \"shape\": [\n        1170,\n        498\n      ],\n      \"form\": 2,\n      \"flaap_shape\": [\n        1170,\n        498\n      ],\n      \"relative_frobenius_difference\": 0.0,\n      \"max_abs_difference\": 0.0,\n      \"qualification\": \"Partitions from FLAAP independent DOFs; ordering not decoded independently from USET.\"\n    }\n  ],\n  \"limitation\": \"KGG/MGG and rigid-constraint GM agree in the assumed sorted GRID/component ordering. GM partitions use FLAAP independent DOFs; USET ordering was not separately decoded. This is matrix assembly verification, not an independent mode-shape or aeroelastic validation. Older tutorial values (3.17 / 9.60 Hz) were not used as a matching-revision frequency reference.\"\n}\nSource: https://github.com/DLR-AE/LoadsKernel/tree/f7d90f147bce2492683b00fdadc3c007f15f09bd/doc/tutorials/DC3_model\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\DC3-M3-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_DC3_M3_modal_133025"
+      },
+      {
+        "kind": "image_text",
+        "title": "구조 행렬 확인 후 공력탄성 비교 준비",
+        "image": "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\DC3-M3-modal\\attempt_133011\\06_results.png",
+        "caption": "GUI 결과: 강체 모드 6개와 탄성 모드 8개",
+        "lines": [
+          "첫 탄성 모드 3.137161 Hz",
+          "USET 순서의 독립 해독 및 모드 MAC 검증은 남아 있음",
+          "DC3 JCL의 Mach·모드 수·보간 조건 일치 필요",
+          "Flutter·gust·trim·maneuver 결과 비교는 미완료"
+        ],
+        "notes": "{\n  \"id\": \"DC3-M3-modal\",\n  \"run\": \"input_20261211_DC3_M3_modal_133025\",\n  \"n_nodes\": 267,\n  \"frequencies_hz\": [\n    0.0,\n    0.0,\n    0.0,\n    0.0,\n    0.0,\n    0.0,\n    3.1371614031,\n    4.68251648213,\n    7.20798842494,\n    7.88159198295,\n    8.33703334426,\n    8.49130434214,\n    9.88499185082,\n    12.5695152408\n  ],\n  \"elastic_count\": 8,\n  \"gui_evidence\": \"gui/DC3-M3-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": true,\n  \"status\": \"matrix_assembly_agreement_only\",\n  \"reference\": \"sources/dc3_loadskernel/doc/tutorials/DC3_model/fem/SOL103_M3.mtx.h5\",\n  \"reference_sha256\": \"e312d801bf7a56c455a06db863422d4d994a8d9dd0fa48c84a6d25a5ddd7fffa\",\n  \"matrix_comparison\": [\n    {\n      \"name\": \"MGG\",\n      \"shape\": [\n        1668,\n        1668\n      ],\n      \"form\": 6,\n      \"flaap_shape\": [\n        1668,\n        1668\n      ],\n      \"node_count\": 278,\n      \"ids_sorted\": true,\n      \"stored_asymmetry\": 0.0,\n      \"stored_lower\": 580,\n      \"stored_upper\": 580,\n      \"relative_frobenius_difference\": 1.0874593992719744e-16,\n      \"max_abs_difference\": 9.094947017729282e-13,\n      \"qualification\": \"Assumes Nastran g-set order is ascending GRID ID / component; not yet independently verified from USET.\"\n    },\n    {\n      \"name\": \"KGG\",\n      \"shape\": [\n        1668,\n        1668\n      ],\n      \"form\": 6,\n      \"flaap_shape\": [\n        1668,\n        1668\n      ],\n      \"node_count\": 278,\n      \"ids_sorted\": true,\n      \"stored_asymmetry\": 0.0,\n      \"stored_lower\": 3150,\n      \"stored_upper\": 3150,\n      \"relative_frobenius_difference\": 3.1410661470117447e-16,\n      \"max_abs_difference\": 0.0003662109375,\n      \"qualification\": \"Assumes Nastran g-set order is ascending GRID ID / component; not yet independently verified from USET.\"\n    },\n    {\n      \"name\": \"GM\",\n      \"shape\": [\n        1170,\n        498\n      ],\n      \"form\": 2,\n      \"flaap_shape\": [\n        1170,\n        498\n      ],\n      \"relative_frobenius_difference\": 0.0,\n      \"max_abs_difference\": 0.0,\n      \"qualification\": \"Partitions from FLAAP independent DOFs; ordering not decoded independently from USET.\"\n    }\n  ],\n  \"limitation\": \"KGG/MGG and rigid-constraint GM agree in the assumed sorted GRID/component ordering. GM partitions use FLAAP independent DOFs; USET ordering was not separately decoded. This is matrix assembly verification, not an independent mode-shape or aeroelastic validation. Older tutorial values (3.17 / 9.60 Hz) were not used as a matching-revision frequency reference.\"\n}\nSource: https://github.com/DLR-AE/LoadsKernel/tree/f7d90f147bce2492683b00fdadc3c007f15f09bd/doc/tutorials/DC3_model\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\DC3-M3-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_DC3_M3_modal_133025"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "id": "NACA0012-modal",
+    "title": "NACA0012 구조 검증",
+    "slides": [
+      {
+        "kind": "image_text",
+        "title": "NACA0012 공개 입력의 구조 해석",
+        "image": "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\NACA0012-modal\\attempt_133011\\08_elastic_mode.png",
+        "caption": "Playwright로 GUI 실행 후 첫 번째 탄성 모드를 선택하고 정지한 화면",
+        "lines": [
+          "파일에서 읽은 구조 116개 노드",
+          "탄성 모드 2개 계산",
+          "실제 BDF와 INCLUDE 파일 확보",
+          "현재 범위: 구조 입력과 모드 확인"
+        ],
+        "notes": "{\n  \"id\": \"NACA0012-modal\",\n  \"run\": \"input_20261211_NACA0012_modal_133036\",\n  \"n_nodes\": 116,\n  \"frequencies_hz\": [\n    2.66709021147,\n    10.6282026024\n  ],\n  \"elastic_count\": 2,\n  \"gui_evidence\": \"gui/NACA0012-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": false,\n  \"reference\": \"sources/nastran_public/models/aero/2_mode_flutter/0012_flutter.f06\",\n  \"reference_sha256\": \"a22f50cf5aac79fcedfc35f258d64841d0c87a68ff7d93f0b686e2aedb725a64\",\n  \"reference_rows\": [\n    {\n      \"mode\": 1,\n      \"freq_hz\": 2.66709,\n      \"line\": 180\n    },\n    {\n      \"mode\": 2,\n      \"freq_hz\": 10.6282,\n      \"line\": 181\n    }\n  ],\n  \"rows\": [\n    {\n      \"mode\": 1,\n      \"reference_hz\": 2.66709,\n      \"flaap_hz\": 2.66709021147,\n      \"relative_error_pct\": 7.928866296857962e-06\n    },\n    {\n      \"mode\": 2,\n      \"reference_hz\": 10.6282,\n      \"flaap_hz\": 10.6282026024,\n      \"relative_error_pct\": 2.4485801919382766e-05\n    }\n  ],\n  \"max_abs_elastic_error_pct\": 2.4485801919382766e-05,\n  \"status\": \"frequency_agreement_only\",\n  \"uncompared_flaap_modes\": [],\n  \"limitation\": \"Frequency comparison only. No MAC or aeroelastic comparison completed.\"\n}\nSource: https://github.com/SteveDoyle2/pyNastran/tree/a8c5ea6971c71582a69c02099d9aec104844d0d8/models/aero\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\NACA0012-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_NACA0012_modal_133036"
+      },
+      {
+        "kind": "image_text",
+        "title": "입력 파일과 GUI 실행 경로",
+        "image": "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\NACA0012-modal\\attempt_133011\\01_input_file_config.png",
+        "caption": "Apply 직전의 입력 파일 경로와 설정 원본",
+        "lines": [
+          "원본 파일의 Git blob 및 SHA-256 기록",
+          "지원하지 않는 구조 카드는 오류로 처리",
+          "GUI에서 Apply, Check config, Run을 차례로 실행",
+          "구조 물성·질량·경계조건 변경 없음"
+        ],
+        "notes": "{\n  \"id\": \"NACA0012-modal\",\n  \"run\": \"input_20261211_NACA0012_modal_133036\",\n  \"n_nodes\": 116,\n  \"frequencies_hz\": [\n    2.66709021147,\n    10.6282026024\n  ],\n  \"elastic_count\": 2,\n  \"gui_evidence\": \"gui/NACA0012-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": false,\n  \"reference\": \"sources/nastran_public/models/aero/2_mode_flutter/0012_flutter.f06\",\n  \"reference_sha256\": \"a22f50cf5aac79fcedfc35f258d64841d0c87a68ff7d93f0b686e2aedb725a64\",\n  \"reference_rows\": [\n    {\n      \"mode\": 1,\n      \"freq_hz\": 2.66709,\n      \"line\": 180\n    },\n    {\n      \"mode\": 2,\n      \"freq_hz\": 10.6282,\n      \"line\": 181\n    }\n  ],\n  \"rows\": [\n    {\n      \"mode\": 1,\n      \"reference_hz\": 2.66709,\n      \"flaap_hz\": 2.66709021147,\n      \"relative_error_pct\": 7.928866296857962e-06\n    },\n    {\n      \"mode\": 2,\n      \"reference_hz\": 10.6282,\n      \"flaap_hz\": 10.6282026024,\n      \"relative_error_pct\": 2.4485801919382766e-05\n    }\n  ],\n  \"max_abs_elastic_error_pct\": 2.4485801919382766e-05,\n  \"status\": \"frequency_agreement_only\",\n  \"uncompared_flaap_modes\": [],\n  \"limitation\": \"Frequency comparison only. No MAC or aeroelastic comparison completed.\"\n}\nSource: https://github.com/SteveDoyle2/pyNastran/tree/a8c5ea6971c71582a69c02099d9aec104844d0d8/models/aero\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\NACA0012-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_NACA0012_modal_133036"
+      },
+      {
+        "kind": "table",
+        "title": "공개 Nastran F06 고유진동수와 비교",
+        "headers": [
+          "모드",
+          "Nastran [Hz]",
+          "FLAAP [Hz]",
+          "차이 [%]"
+        ],
+        "rows": [
+          [
+            "1",
+            "2.667090",
+            "2.667090",
+            "7.929e-06"
+          ],
+          [
+            "2",
+            "10.628200",
+            "10.628203",
+            "2.449e-05"
+          ]
+        ],
+        "lines": [
+          "최대 절대 상대오차 2.44858e-05%. 기준 표의 동일 모드 번호끼리 비교.",
+          "기준 F06의 탄성 모드 2개를 모두 비교."
+        ],
+        "notes": "{\n  \"id\": \"NACA0012-modal\",\n  \"run\": \"input_20261211_NACA0012_modal_133036\",\n  \"n_nodes\": 116,\n  \"frequencies_hz\": [\n    2.66709021147,\n    10.6282026024\n  ],\n  \"elastic_count\": 2,\n  \"gui_evidence\": \"gui/NACA0012-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": false,\n  \"reference\": \"sources/nastran_public/models/aero/2_mode_flutter/0012_flutter.f06\",\n  \"reference_sha256\": \"a22f50cf5aac79fcedfc35f258d64841d0c87a68ff7d93f0b686e2aedb725a64\",\n  \"reference_rows\": [\n    {\n      \"mode\": 1,\n      \"freq_hz\": 2.66709,\n      \"line\": 180\n    },\n    {\n      \"mode\": 2,\n      \"freq_hz\": 10.6282,\n      \"line\": 181\n    }\n  ],\n  \"rows\": [\n    {\n      \"mode\": 1,\n      \"reference_hz\": 2.66709,\n      \"flaap_hz\": 2.66709021147,\n      \"relative_error_pct\": 7.928866296857962e-06\n    },\n    {\n      \"mode\": 2,\n      \"reference_hz\": 10.6282,\n      \"flaap_hz\": 10.6282026024,\n      \"relative_error_pct\": 2.4485801919382766e-05\n    }\n  ],\n  \"max_abs_elastic_error_pct\": 2.4485801919382766e-05,\n  \"status\": \"frequency_agreement_only\",\n  \"uncompared_flaap_modes\": [],\n  \"limitation\": \"Frequency comparison only. No MAC or aeroelastic comparison completed.\"\n}\nSource: https://github.com/SteveDoyle2/pyNastran/tree/a8c5ea6971c71582a69c02099d9aec104844d0d8/models/aero\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\NACA0012-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_NACA0012_modal_133036"
+      },
+      {
+        "kind": "figures",
+        "title": "주파수 일치와 남은 검증 범위",
+        "images": [
+          "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\figures\\NACA0012-modal_comparison.png"
+        ],
+        "captions": [
+          "주파수는 표시 정밀도 수준으로 일치. 모드 형상의 MAC 및 공력탄성 비교는 별도 검증이 필요하다."
+        ],
+        "lines": [
+          "이 자료는 flutter·gust 검증 완료 사례 수에 포함하지 않는다."
+        ],
+        "notes": "{\n  \"id\": \"NACA0012-modal\",\n  \"run\": \"input_20261211_NACA0012_modal_133036\",\n  \"n_nodes\": 116,\n  \"frequencies_hz\": [\n    2.66709021147,\n    10.6282026024\n  ],\n  \"elastic_count\": 2,\n  \"gui_evidence\": \"gui/NACA0012-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": false,\n  \"reference\": \"sources/nastran_public/models/aero/2_mode_flutter/0012_flutter.f06\",\n  \"reference_sha256\": \"a22f50cf5aac79fcedfc35f258d64841d0c87a68ff7d93f0b686e2aedb725a64\",\n  \"reference_rows\": [\n    {\n      \"mode\": 1,\n      \"freq_hz\": 2.66709,\n      \"line\": 180\n    },\n    {\n      \"mode\": 2,\n      \"freq_hz\": 10.6282,\n      \"line\": 181\n    }\n  ],\n  \"rows\": [\n    {\n      \"mode\": 1,\n      \"reference_hz\": 2.66709,\n      \"flaap_hz\": 2.66709021147,\n      \"relative_error_pct\": 7.928866296857962e-06\n    },\n    {\n      \"mode\": 2,\n      \"reference_hz\": 10.6282,\n      \"flaap_hz\": 10.6282026024,\n      \"relative_error_pct\": 2.4485801919382766e-05\n    }\n  ],\n  \"max_abs_elastic_error_pct\": 2.4485801919382766e-05,\n  \"status\": \"frequency_agreement_only\",\n  \"uncompared_flaap_modes\": [],\n  \"limitation\": \"Frequency comparison only. No MAC or aeroelastic comparison completed.\"\n}\nSource: https://github.com/SteveDoyle2/pyNastran/tree/a8c5ea6971c71582a69c02099d9aec104844d0d8/models/aero\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\NACA0012-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_NACA0012_modal_133036"
+      }
+    ],
+    "variants": []
+  }
+]

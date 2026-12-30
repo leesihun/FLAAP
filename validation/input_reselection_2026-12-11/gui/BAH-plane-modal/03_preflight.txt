@@ -1,0 +1,44 @@
+FLAAP
+Studio
+BAH-plane-modal: public input structural modes
+not saved
++ New case
+Open case…
+Save…
+1
+Job
+2
+Structure
+3
+Options
+4
+Run
+5
+Results
+Config keys
+Run case
+New case
+Summary
+Config text
+Diagnostics 1
+Run log
+No errors in the settings, but Run still needs: change “Node distance to the panel” (the model cannot be built with it).
+show 9 defaults applied
+Run
+Not ready
+Case title
+Run name
+Output folder
+output/studio_input_20261211_BAH_pla
+ne_modal_132607/
+Copy
+Case file
+studio_runs/input_20261211_BAH_plane_modal_132607/config_input_20261211_BAH_plane_
+modal_132607.txt
+Copy
+Check config
+Run ▶
+Run is blocked: change “Node distance to the panel” (the model cannot be built with it). Go to the field
+Write mode animations (slower)
+← Options
+Browse results →

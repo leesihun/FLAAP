@@ -1,0 +1,120 @@
+FLAAP
+Studio
+BAH-plane-modal: public input structural modes
+not saved
++ New case
+Open case…
+Save…
+1
+Job
+2
+Structure
+3
+Options
+4
+Run
+5
+Results
+Inspector
+↺
+Reset layout
+Config keys
+Structure planform
+2D plan
+3D
+↶
+↷
+The model cannot be built: A planar spline cannot cover lifting surfaces in different planes (wing1 0.0 deg, wing2 -16.7 deg, wing3 16.7 deg, wing4 0.0 deg, wing5 0.0 deg; spread 16.7 deg), and surface wing1, wing2, wing3, wing4 has fewer than 4 structural nodes close enough to its panel (Node distance to the panel = 0.15 of the chord). The whole reason is under “Node distance to the panel”.
+Go to the field
+Iso
+Top
+Front
+Side
+Vertical scale ×
+1
+2
+5
+10
+20
+Grid
+Fit
+3D: drag empty space to rotate · right-drag or Shift-drag: pan · wheel: zoom · click an item, then drag a handle (the axis arrows move it along x / y / z)
+Structure source
+Import file
+Draw plate
+Beam
+Built-in example
+File format
+Nastran (.f06 / .bdf)
+ANSYS modal listing
+OpenRadioss deck (.rad)
+OpenRadioss /EIG modes (.vtk)
+CalculiX .frd
+Universal file (.unv)
+Nastran punch (.pch)
+Nastran OP2 (.op2)
+Abaqus .dat
+FLAAP modal text (.txt)
+STEP / IGES geometry (meshed here)
+STL surface (meshed here)
+Gmsh mesh / geometry
+Legacy FLAAP Fortran deck
+Model file
+Bulk deck: FLAAP builds the shell FE model and solves its modes.
+Drop file(s) here or
+Browse…
+Or an example file shipped with FLAAP (used in place):
+Choose one of 11…
+configs/flutter/ex5/plate_free_free.bdf
+configs/flutter/ex35/wing_clean.bdf
+configs/flutter/ex35/wing_store.bdf
+configs/flutter/ex36/wing_tiptank.bdf
+configs/flutter/ex38/ttail.bdf
+configs/freeplay/ex7/wing_flap_hinge.bdf
+configs/freeplay/ex8/wing_flap_hinge.bdf
+configs/trim/ex15/ha144a.bdf
+configs/trim/ex16/ha144d.bdf
+examples/nastran_pch/plate.bdf
+legacy_fortran/20.f06
+File path: C:/Users/Lee/Desktop/Huni/FLAAP/validation/input_reselection_2026-12-11/sources/nastran_public/models/aero/bah_plane/bah_plane.bdf
+?
+Units of the file
+— not set (read as m, kg, s) —
+m, kg, s (SI)
+mm, tonne, s (N, MPa)
+mm, kg, s
+cm, g, s
+in, lbf·s²/in, s
+ft, slug, s
+Size appears once the file is read
+Import and modal settings
+Number of modes
+Empty = every mode in the file
+?
+Structural damping ratio
+ζ
+?
+Length scale
+?
+Mass scale
+?
+Advanced structure settings2 changed
+Case overview
+BAH-PLANE-MODAL: PUBLIC INPUT STRUCTURAL MODES
+Structure
+Nastran (.f06 / .bdf)
+Aero surfaces
+from the structure
+Controls
+0
+Load stations
+0
+Aero panels
+counted on Aero geometry
+Surface area
+–
+Orientation in the aero frame
+Move structure
+← Job
+Check the imported model and its unit system on the right.
+Next: Options →

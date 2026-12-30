@@ -1,0 +1,32 @@
+FLAAP
+Studio
+NACA0012-modal: public input structural modes
+input_20261211_NACA0012_modal_132613, saved 13:26
++ New case
+Open case…
+Save…
+Last run input_20261211_NACA0012_modal_132613: finished, 2 s
+1
+Job
+2
+Structure
+3
+Options
+4
+Run
+5
+Results
+Runs
+Options
+Log
+↺
+Reset layout
+Config keys
+RUNS
+Select
+↻
+0 Studio runs
+No runs in output/ yet — run a case from the Run step.
+loading input_20261211_NACA0012_modal_132613…
+loading input_20261211_NACA0012_modal_132613…
+run input_20261211_NACA0012_modal_132613 finished

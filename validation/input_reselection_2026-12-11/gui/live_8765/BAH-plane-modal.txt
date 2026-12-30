@@ -1,0 +1,43 @@
+FLAAP
+Studio
+BAH-plane-modal: public input structural modes
+from example modal/public_input
++ New case
+Open case…
+Save…
+1
+Job
+2
+Structure
+3
+Options
+4
+Run
+5
+Results
+Config keys
+Run case
+based on configs/modal/public_input/config_BAH-plane-modal.txt (left unchanged)
+Summary
+Config text
+Diagnostics ✓
+Run log
+No errors: 0 warnings, 0 notes.
+show 10 defaults applied
+Run
+Ready to run
+Case title
+Run name
+Output folder
+output/studio_
+BAH-plane-modal/
+Copy
+Case file
+studio_runs/BAH-plane-modal/config_BAH
+-plane-modal.txt
+Copy
+Check config
+Run ▶
+Write mode animations (slower)
+← Options
+Browse results →

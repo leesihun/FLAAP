@@ -1,0 +1,44 @@
+FLAAP
+Studio
+DC3-M3-modal: public input structural modes
+not saved
++ New case
+Open case…
+Save…
+1
+Job
+2
+Structure
+3
+Options
+4
+Run
+5
+Results
+Config keys
+Run case
+New case
+Summary
+Config text
+Diagnostics 1
+Run log
+No errors in the settings, but Run still needs: fix the structure input (the model cannot be built from it).
+show 9 defaults applied
+Run
+Not ready
+Case title
+Run name
+Output folder
+output/studio_input_20261211_DC3_
+M3_modal_132610/
+Copy
+Case file
+studio_runs/input_20261211_DC3_M3_modal_132610/config_input_20261211_DC3_M3_
+modal_132610.txt
+Copy
+Check config
+Run ▶
+Run is blocked: fix the structure input (the model cannot be built from it). Go to the field
+Write mode animations (slower)
+← Options
+Browse results →

@@ -1,0 +1,57 @@
+{
+  "id": "DC3-M3-modal",
+  "config": "configs\\config_DC3-M3-modal.txt",
+  "scope": "structural input import and modal comparison only",
+  "steps": [
+    {
+      "stage": "input_file_config",
+      "screenshot": "01_input_file_config.png",
+      "url": "http://127.0.0.1:8766/#run"
+    },
+    {
+      "stage": "structure",
+      "screenshot": "02_structure.png",
+      "url": "http://127.0.0.1:8766/#structure"
+    },
+    {
+      "stage": "preflight",
+      "screenshot": "03_preflight.png",
+      "url": "http://127.0.0.1:8766/#run"
+    },
+    {
+      "stage": "run_started",
+      "screenshot": "04_run_started.png",
+      "url": "http://127.0.0.1:8766/#run"
+    },
+    {
+      "stage": "run_finished",
+      "screenshot": "05_run_finished.png",
+      "url": "http://127.0.0.1:8766/#run"
+    },
+    {
+      "stage": "results",
+      "screenshot": "06_results.png",
+      "url": "http://127.0.0.1:8766/#results/studio_input_20261211_DC3_M3_modal_133025/summary"
+    },
+    {
+      "stage": "modes_3d",
+      "screenshot": "07_modes_3d.png",
+      "url": "http://127.0.0.1:8766/#results/studio_input_20261211_DC3_M3_modal_133025/modes"
+    },
+    {
+      "stage": "elastic_mode",
+      "screenshot": "08_elastic_mode.png",
+      "url": "http://127.0.0.1:8766/#results/studio_input_20261211_DC3_M3_modal_133025/modes",
+      "mode_label": "mode 7"
+    }
+  ],
+  "page_errors": [],
+  "status": "gui_modal_run_finished",
+  "server": "http://127.0.0.1:8766",
+  "evidence_folder": "gui/DC3-M3-modal/attempt_133011",
+  "driver": "Playwright Chromium headless",
+  "run_name": "input_20261211_DC3_M3_modal_133025",
+  "run_state": "input_20261211_DC3_M3_modal_133025: finished in 2 s.",
+  "log": "$ python FLAAP_main.py --config studio_runs/input_20261211_DC3_M3_modal_133025/config_input_20261211_DC3_M3_modal_133025.txt --output-dir output/studio_input_20261211_DC3_M3_modal_133025\nPreflight: PASSED (0 errors, 0 warnings, 9 notices)\nNOTICES: 9\n== FLAAP modal/analysis: DC3-M3-modal: public input structural modes\n[stage 1/3] Structure and modes\n  nastran FE: 0 quads, 0 trias, 127 CONM2, 93 RBE2, 0 RBE3, 82 bars/beams, 0 rods, 0 springs, 0 bushes, 0 CMASS/CONM1, 0 RBAR; 498 free DOFs (SPC set None [none], 0 PS DOFs, MPC set None)\n  nastran FE: GPWG check (reference basic origin): mass 11884, cg [8.62280e+00, 5.43474e-08, 3.11704e-01] (from reference [8.62280e+00, 5.43474e-08, 3.11704e-01]), inertia about cg Ixx 69320.1 Iyy 140925 Izz 197105 Ixy -0.000380957 Ixz 11772.9 Iyz -0.000174795, principal [ 68244.53085, 140925.49173, 198180.13551]\n  nastran FE: mass 11884 deck units (shell 0, conm2 11884, bar 0), CG [8.6228, 0.0, 0.3117]; modes 0, 0, 0, 0, 0, 0, 3.137, 4.683, 7.208, 7.882, 8.337, 8.491 Hz\n  structure bounding box 16.13 x 27.46 x 4.725 m (x, y, z; units si, length_scale 1, mass_scale 1)\nmode  label                  freq [Hz]      omega [rad/s]   gen. mass\n   1  rigid1                    0.00000        0.00000            1\n   2  rigid2                    0.00000        0.00000            1\n   3  rigid3                    0.00000        0.00000            1\n   4  rigid4                    0.00000        0.00000            1\n   5  rigid5                    0.00000        0.00000            1\n   6  rigid6                    0.00000        0.00000            1\n   7  mode 7                    3.13716       19.71137            1\n   8  mode 8                    4.68252       29.42112            1\n   9  mode 9                    7.20799       45.28913            1\n  10  mode 10                   7.88159       49.52150            1\n  11  mode 11                   8.33703       52.38313            1\n  12  mode 12                   8.49130       53.35244            1\n  13  mode 13                   9.88499       62.10924            1\n  14  mode 14                  12.56952       78.97659            1\n[stage 2/3] Figures\n[stage 3/3] Writing results\n== ok in 1.4 s -> C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_DC3_M3_modal_133025\n\nResult values (55 lines, the same as in Results and results.txt)\n% full results: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_DC3_M3_modal_133025\\results.txt\n[studio] process exited with code 0 (done)\n",
+  "output_folder": "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_DC3_M3_modal_133025"
+}

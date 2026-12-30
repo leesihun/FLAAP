@@ -1,0 +1,13 @@
+{
+  "kind": "image_text",
+  "title": "NACA0012 공개 입력의 구조 해석",
+  "image": "C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\NACA0012-modal\\attempt_133011\\08_elastic_mode.png",
+  "caption": "Playwright로 GUI 실행 후 첫 번째 탄성 모드를 선택하고 정지한 화면",
+  "lines": [
+    "파일에서 읽은 구조 116개 노드",
+    "탄성 모드 2개 계산",
+    "실제 BDF와 INCLUDE 파일 확보",
+    "현재 범위: 구조 입력과 모드 확인"
+  ],
+  "notes": "{\n  \"id\": \"NACA0012-modal\",\n  \"run\": \"input_20261211_NACA0012_modal_133036\",\n  \"n_nodes\": 116,\n  \"frequencies_hz\": [\n    2.66709021147,\n    10.6282026024\n  ],\n  \"elastic_count\": 2,\n  \"gui_evidence\": \"gui/NACA0012-modal/attempt_133011\",\n  \"comparison_scope\": \"vacuum structural eigenfrequencies\",\n  \"experiment\": false,\n  \"input_modified\": false,\n  \"reference\": \"sources/nastran_public/models/aero/2_mode_flutter/0012_flutter.f06\",\n  \"reference_sha256\": \"a22f50cf5aac79fcedfc35f258d64841d0c87a68ff7d93f0b686e2aedb725a64\",\n  \"reference_rows\": [\n    {\n      \"mode\": 1,\n      \"freq_hz\": 2.66709,\n      \"line\": 180\n    },\n    {\n      \"mode\": 2,\n      \"freq_hz\": 10.6282,\n      \"line\": 181\n    }\n  ],\n  \"rows\": [\n    {\n      \"mode\": 1,\n      \"reference_hz\": 2.66709,\n      \"flaap_hz\": 2.66709021147,\n      \"relative_error_pct\": 7.928866296857962e-06\n    },\n    {\n      \"mode\": 2,\n      \"reference_hz\": 10.6282,\n      \"flaap_hz\": 10.6282026024,\n      \"relative_error_pct\": 2.4485801919382766e-05\n    }\n  ],\n  \"max_abs_elastic_error_pct\": 2.4485801919382766e-05,\n  \"status\": \"frequency_agreement_only\",\n  \"uncompared_flaap_modes\": [],\n  \"limitation\": \"Frequency comparison only. No MAC or aeroelastic comparison completed.\"\n}\nSource: https://github.com/SteveDoyle2/pyNastran/tree/a8c5ea6971c71582a69c02099d9aec104844d0d8/models/aero\nGUI: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\validation\\input_reselection_2026-12-11\\gui\\NACA0012-modal\\attempt_133011\nRun: C:\\Users\\Lee\\Desktop\\Huni\\FLAAP\\output\\studio_input_20261211_NACA0012_modal_133036"
+}

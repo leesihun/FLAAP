@@ -1,0 +1,110 @@
+FLAAP
+Studio
+New case
++ New case
+Open case…
+Save…
+1
+Job
+2
+Structure
+3
+Aero geometry
+4
+Aero panels
+5
+Interpolation
+6
+Flight conditions
+7
+Run
+8
+Results
+Runs
+Options
+Log
+↺
+Reset layout
+Config keys
+RUNS
+Select
+↻
+131 Studio runs · 279 other folders
+▾
+This session
+3
+input_20261211_NACA0012_modal_133036
+Modal analysis · NACA0012-modal: public input structural modes
+13:30
+input_20261211_DC3_M3_modal_133025
+Modal analysis · DC3-M3-modal: public input structural modes
+13:30
+input_20261211_BAH_plane_modal_133015
+Modal analysis · BAH-plane-modal: public input structural modes
+13:30
+▸
+Today
+5
+▸
+10 Dec
+32
+▸
+9 Dec
+3
+▸
+7 Dec
+5
+▸
+5 Dec
+10
+▸
+4 Dec
+8
+▸
+30 Nov
+15
+▸
+29 Nov
+23
+▸
+28 Nov
+27
+▸
+Other output folders
+279
+Summary
+Modes 3D
+Tables
+Figures
+Files
+input_20261211_NACA0012_modal_133036 · Modal analysis · NACA0012-modal: public input structural modes
+nastran_fe · mode 1 · 2.6671 Hz (peak)
+PNG
+|u| / max (structure)
+0.0
+0.5
+1.0
+MODES 3D
+#	f [Hz]	gen. mass
+mode 1	2.6671	1
+mode 2	10.628	1
+ANIMATION
+▶ Play
+amplitude 12 % of model size
+SHOW
+aero panels
+structure
+undeformed
+mirror (none)
+perspective
+colour
+|u| (sequential)
+plain
+VIEW
+Iso
+Top
+Front
+Side
+Fit
+Nastran · 116 nodes · 84 quads
+?

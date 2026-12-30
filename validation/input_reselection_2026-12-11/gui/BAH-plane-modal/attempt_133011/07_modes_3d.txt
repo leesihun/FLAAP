@@ -1,0 +1,108 @@
+FLAAP
+Studio
+BAH-plane-modal: public input structural modes
+input_20261211_BAH_plane_modal_133015, saved 13:30
++ New case
+Open case…
+Save…
+Last run input_20261211_BAH_plane_modal_133015: finished, 2 s
+1
+Job
+2
+Structure
+3
+Options
+4
+Run
+5
+Results
+Runs
+Options
+Log
+↺
+Reset layout
+Config keys
+RUNS
+Select
+↻
+129 Studio runs · 279 other folders
+▾
+This session
+1
+input_20261211_BAH_plane_modal_133015
+Modal analysis · BAH-plane-modal: public input structural modes
+13:30
+▸
+Today
+5
+▸
+10 Dec
+32
+▸
+9 Dec
+3
+▸
+7 Dec
+5
+▸
+5 Dec
+10
+▸
+4 Dec
+8
+▸
+30 Nov
+15
+▸
+29 Nov
+23
+▸
+28 Nov
+27
+▸
+Other output folders
+279
+Summary
+Modes 3D
+Tables
+Figures
+Files
+input_20261211_BAH_plane_modal_133015 · Modal analysis · BAH-plane-modal: public input structural modes
+nastran_fe · rigid1 · 0 Hz
+PNG
+|u| / max (structure)
+0.0
+0.5
+1.0
+MODES 3D
+#	f [Hz]	gen. mass
+rigid1	0	1
+rigid2	0	1
+mode 3	2.454	1
+mode 4	3.754	1
+mode 5	8.7026	1
+mode 6	9.0022	1
+mode 7	14.507	1
+mode 8	22.159	1
+mode 9	24.253	1
+mode 10	32.091	1
+ANIMATION
+❚❚ Pause
+amplitude 12 % of model size
+SHOW
+aero panels
+structure
+undeformed
+mirror (none)
+perspective
+colour
+|u| (sequential)
+plain
+VIEW
+Iso
+Top
+Front
+Side
+Fit
+Nastran · 20 nodes · 5 beam edges
+?
